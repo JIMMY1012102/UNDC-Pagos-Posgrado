@@ -8,7 +8,7 @@
 body.market-reference-home{margin:0!important;padding:0!important;background:#f3f7ef!important;color:#0b3d27;font-family:'Inter',system-ui,sans-serif}
 body.market-reference-home .site-header,body.market-reference-home .footer,body.market-reference-home .market-with-social-rail>.social-rail{display:none!important}
 body.market-reference-home a{color:inherit}
-body.market-reference-home .disp{font-family:'Inter Tight','Inter',system-ui,sans-serif;font-weight:800;letter-spacing:-.035em;text-transform:uppercase;line-height:.92}
+body.market-reference-home .disp{font-family:'Inter',system-ui,sans-serif;font-weight:800;letter-spacing:-.035em;text-transform:uppercase;line-height:.92}
 body.market-reference-home .serif{font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-weight:400;letter-spacing:-.01em}
 body.market-reference-home .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 body.market-reference-home .export-market{--accent:#d9f43c;background:#f3f7ef;color:#0b3d27;min-width:0;overflow:hidden;position:relative}
@@ -128,6 +128,12 @@ body.market-reference-home .catalog-heading h2 .disp{font-size:clamp(2.4rem,5vw,
 body.market-reference-home .catalog-heading h2 .serif{font-size:clamp(2rem,4vw,3.6rem);line-height:1;color:#1d6a43}
 body.market-reference-home .catalog-intro{margin:0;max-width:380px;font-size:17px;line-height:1.5;color:#3c5646}
 body.market-reference-home .catalog-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;margin-bottom:28px}
+body.market-reference-home .catalog-office-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+body.market-reference-home .catalog-office-controls label{font-size:14px;font-weight:700}
+body.market-reference-home .catalog-office-controls select{min-height:44px;max-width:100%;padding:0 34px 0 14px;border:1px solid #6f8f77;border-radius:12px;background:#fff;color:#0b3d27;font:inherit}
+body.market-reference-home .catalog-retry{min-height:44px;padding:0 18px;border:1px solid #0b3d27;border-radius:22px;background:#fff;color:#0b3d27;font:inherit;font-weight:700;cursor:pointer}
+body.market-reference-home .catalog-retry:focus-visible,body.market-reference-home .catalog-office-controls select:focus-visible{outline:3px solid #0b3d27;outline-offset:3px}
+
 body.market-reference-home .catalog-filters{display:flex;flex-wrap:wrap;gap:10px}
 body.market-reference-home .home-persistent-search{max-width:1320px;margin:0 auto;padding:14px 24px 18px;}
 body.market-reference-home .home-persistent-search .hero-search{display:flex;max-width:720px;margin:0 auto;}
