@@ -170,6 +170,7 @@ jobs:
           done
           curl -fsS http://127.0.0.1:8000/tienda >/dev/null || { cat /tmp/undc-serve.log; exit 1; }
           node tests/browser/storefront.mjs
+          node tests/browser/accessibility-visual-audit.mjs
 
       - name: Publicar capturas de los tres pasos a 1366x768
         if: always()
