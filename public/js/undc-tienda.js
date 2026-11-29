@@ -353,9 +353,51 @@ function searchCatalog(reveal=false){
  tusneCategory='all';renderTusneCatalog();
  if(reveal){setMainView('catalogs');const results=$('tusneCatalog');results?.scrollIntoView({behavior:'smooth',block:'start'});const title=$('catalogResultsTitle');title?.setAttribute('tabindex','-1');title?.focus({preventScroll:true})}
 }
+function renderHomeFeaturedCard(item,index){
+ const category=categoryById(item.category);
+ const normalized=String(item.name||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase();
+ const band=category.id==='matricula_pensiones'?(normalized.includes('pension')?'p':'m'):(category.id==='certificados_constancias'||category.id==='tesis_grados'||category.id==='servicios_administrativos'?'c':'m');
+ const label=category.id==='matricula_pensiones'?(band==='p'?'Pensiones':'Matrícula'):(category.id==='certificados_constancias'?'Constancias':category.name);
+ const added=(state.cart?.items||[]).some(line=>String(line.catalog_item_id)===String(item.id));
+ const li=document.createElement('li');li.style.animationDelay=(index*.06)+'s';
+ const article=document.createElement('article');article.className='pay prod';article.style.cssText='display:flex;flex-direction:column;width:100%;border-radius:24px;background:#fff;border:1px solid #dbe7d8;overflow:hidden';
+ const panel=document.createElement('div');panel.className='pv '+band;
+ const tag=document.createElement('span');tag.className='pv-label';tag.textContent=label;panel.append(tag);
+ const icon=document.createElement('span');icon.className='pvi';icon.setAttribute('aria-hidden','true');
+ const icons={
+  m:'<svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5z"></path><path d="M6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5"></path></svg>',
+  p:'<svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"></rect><path d="M2 10h20M6 15h4"></path></svg>',
+  c:'<svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h8l5 5v15H6z"></path><path d="M14 2v5h5M9 13h7M9 17h7"></path></svg>'
+ };
+ icon.innerHTML=icons[band];panel.append(icon);
+ const content=document.createElement('div');content.className='card-content';
+ const copy=document.createElement('div');copy.className='card-copy';
+ const title=document.createElement('h3');title.className='disp';title.textContent=localized(item.name,item.en);
+ const office=document.createElement('span');office.className='card-office';office.textContent=item.office?.name||localized('Oficina responsable no especificada','Responsible office not specified');
+ copy.append(title,office);
+ const facts=document.createElement('div');facts.className='card-facts';
+ const price=document.createElement('span');price.className='card-price';price.textContent=item.price||localized('Por confirmar','To be confirmed');
+ const code=document.createElement('span');code.className='card-code';code.textContent='N.º '+(item.code||item.id);
+ facts.append(price,code);
+ const button=document.createElement('button');button.type='button';button.className='btn card-add';button.dataset.storeCart=String(item.id);button.setAttribute('aria-pressed',String(added));
+ button.innerHTML=added?'<span>Agregado</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>':'<span>Agregar al carrito</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>';
+ content.append(copy,facts,button);article.append(panel,content);li.append(article);
+ return li;
+}
 function renderTusneCatalog(){
  const featured=$('homeFeaturedCards');
- if(featured){featured.replaceChildren();tusneConcepts.slice(0,4).forEach(item=>{const link=document.createElement('a');link.className='home-featured-link';link.href='/tienda/catalogo?q='+encodeURIComponent(item.name);const name=document.createElement('h3'),cta=document.createElement('span');name.textContent=item.name;cta.textContent=localized('Ver trámite ↗','View service ↗');link.append(name,cta);featured.append(link);});if(!tusneConcepts.length)featured.textContent=localized('Consulta los conceptos disponibles en el catálogo.','Browse available services in the catalogue.');}
+ if(featured){
+  featured.replaceChildren();
+  const count=$('homeFeaturedCount');
+  if(catalogLoading){if(count)count.textContent=localized('Cargando trámites disponibles…','Loading available services…');const li=document.createElement('li');const p=document.createElement('p');p.className='catalog-loading';p.textContent=localized('Cargando trámites disponibles…','Loading available services…');li.append(p);featured.append(li);}
+  else if(catalogFailed){if(count)count.textContent=localized('Catálogo no disponible','Catalogue unavailable');const li=document.createElement('li');const p=document.createElement('p');p.className='catalog-loading';p.textContent=localized('No se pudo cargar el catálogo. Reintenta en el catálogo completo.','Could not load the catalogue. Retry in the full catalogue.');li.append(p);featured.append(li);}
+  else{
+   const preview=tusneConcepts.slice(0,4);
+   if(count)count.textContent=localized('Mostrando '+preview.length+' de '+tusneConcepts.length+' trámites disponibles','Showing '+preview.length+' of '+tusneConcepts.length+' available services');
+   preview.forEach((item,index)=>featured.append(renderHomeFeaturedCard(item,index)));
+   if(!preview.length){const li=document.createElement('li');const p=document.createElement('p');p.className='catalog-loading';p.textContent=localized('No hay trámites publicados para esta oficina.','No services are published for this office.');li.append(p);featured.append(li);}
+  }
+ }
 
 updateCategoryNavigation();
 if(!$('tusneResults'))return;
@@ -652,6 +694,15 @@ document.addEventListener('click',event=>{if(!event.target.closest('.header-sear
 document.addEventListener('focusin',event=>{if(!event.target.closest('.header-search')&&!searchSuggestions?.contains(event.target))closeSearchSuggestions()});
 
 $('search')?.addEventListener('input',()=>{if(!isMarketHome)searchCatalog();renderSearchSuggestions();});
+$('homeFeaturedCards')?.addEventListener('click',async event=>{
+ const button=event.target.closest('[data-store-cart]');
+ if(!button)return;
+ button.disabled=true;
+ const id=button.dataset.storeCart;
+ const line=(state.cart?.items||[]).find(item=>String(item.catalog_item_id)===id);
+ try{if(line)await removeItem(line.id);else await addItem(id);}
+ finally{button.disabled=false;}
+});
 $('tusneResults')?.addEventListener('click',async event=>{
  const cartButton=event.target.closest('[data-store-cart]');
  if(cartButton){cartButton.disabled=true;const id=cartButton.dataset.storeCart,line=(state.cart?.items||[]).find(item=>String(item.catalog_item_id)===id);try{if(line)await removeItem(line.id);else await addItem(id);}finally{cartButton.disabled=false;}return;}
