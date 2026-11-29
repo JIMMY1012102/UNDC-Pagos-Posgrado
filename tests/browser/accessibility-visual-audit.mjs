@@ -31,7 +31,7 @@ async function auditTargets(page, label) {
 }
 async function auditContrast(page, label) {
   const findings = await page.evaluate(() => {
-    const rgb = v => { const m=v.match(/rgba?\(([^)]+)\\)/); if(!m)return null;return m[1].split(',').slice(0,3).map(x=>parseFloat(x.trim())/255); };
+    const rgb = v => { const m=v.match(/^rgba?\((.*)\)$/); if(!m)return null;return m[1].split(',').slice(0,3).map(x=>parseFloat(x.trim())/255); };
     const lum = c => c.map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((s,v,i)=>s+v*[.2126,.7152,.0722][i],0);
     const selectors=['body','.site-header','.nav-links a','.hero h1','.hero p','.catalog-results-heading','.catalog-product-name','.catalog-product-price','.market-login-heading h1','.footer'];
     return selectors.flatMap(selector => { const el=document.querySelector(selector);if(!el)return[];const s=getComputedStyle(el),fg=rgb(s.color);let bg=null,n=el;
