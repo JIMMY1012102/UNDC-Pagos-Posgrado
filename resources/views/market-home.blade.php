@@ -5,7 +5,7 @@
 
 @section('heroes')
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@700;800&display=swap');
 body.market-reference-home{--ref-green:#0b3d27;--ref-green-2:#15583a;--ref-gold:#e6c36f;--ref-cream:#faf9f5;--ref-ink:#17251c;--ref-muted:#647268;background:var(--ref-cream);color:var(--ref-ink);font-family:Inter,system-ui,sans-serif}
 body.market-reference-home .site-header{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid #e8e7df;box-shadow:none}
 body.market-reference-home .site-header .top{height:auto;background:#fff}
@@ -109,35 +109,159 @@ body.market-reference-home .footer{margin:0;background:var(--ref-green);color:#e
 body.market-reference-home :is(a,button,input):focus-visible{outline:3px solid #bd8b31;outline-offset:3px}
 @media(max-width:900px){body.market-reference-home .market-reference-nav{order:6;flex-basis:100%;justify-content:flex-start;overflow-x:auto;padding:6px 0}body.market-reference-home .ref-hero-inner{grid-template-columns:1fr;padding:42px 28px;gap:12px}body.market-reference-home .ref-art{min-height:230px}body.market-reference-home .tusne-results{grid-template-columns:repeat(2,minmax(0,1fr))}body.market-reference-home .top-inner{width:calc(100% - 24px);flex-wrap:wrap}.ref-hero-title{font-size:clamp(40px,8vw,64px)}}
 @media(max-width:600px){body.market-reference-home .market-reference-hero{width:calc(100% - 20px);margin-top:12px;border-radius:18px}body.market-reference-home .ref-hero-inner{padding:34px 20px 24px;min-height:0}body.market-reference-home .ref-hero-title{font-size:42px}body.market-reference-home .ref-hero-title em{font-size:40px}body.market-reference-home .ref-art{min-height:190px}body.market-reference-home main.wrap{width:calc(100% - 24px);padding:34px 0}.ref-step-grid{grid-template-columns:1fr!important}body.market-reference-home .tusne-results{grid-template-columns:1fr}body.market-reference-home .catalog-results-heading{align-items:start;flex-direction:column}body.market-reference-home .ref-steps{padding:22px}}
+
+body.market-reference-home .market-reference-hero{max-width:1366px;width:calc(100% - 48px);margin:24px auto 0;padding:0;border-radius:32px;overflow:hidden;background:#0b3d27;color:#f4f7ec}
+body.market-reference-home .ref-carousel{position:relative;overflow:hidden}
+body.market-reference-home .ref-carousel-track{display:flex;transition:transform .9s cubic-bezier(.77,0,.18,1)}
+body.market-reference-home .ref-carousel-slide{flex:0 0 100%;min-width:0;box-sizing:border-box;min-height:560px;padding:clamp(40px,6vw,64px) clamp(20px,4vw,56px) 32px;display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,.9fr);gap:40px;align-items:center;visibility:hidden;transition:visibility 0s .9s}
+body.market-reference-home .ref-carousel-slide.is-active{visibility:visible;transition-delay:0s}
+body.market-reference-home .ref-carousel-slide.is-active .ref-carousel-copy>*{animation:refRise .9s cubic-bezier(.2,.7,.2,1) both}
+body.market-reference-home .ref-carousel-slide.is-active .ref-carousel-copy>*:nth-child(1){animation-delay:.15s}
+body.market-reference-home .ref-carousel-slide.is-active .ref-carousel-copy>*:nth-child(2){animation-delay:.3s}
+body.market-reference-home .ref-carousel-slide.is-active .ref-carousel-copy>*:nth-child(3){animation-delay:.45s}
+body.market-reference-home .ref-carousel-slide.is-active .ref-carousel-copy>*:nth-child(4){animation-delay:.6s}
+@keyframes refRise{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+body.market-reference-home .ref-carousel-title{display:flex;flex-direction:column;gap:10px;margin:0;color:#f4f7ec;font-family:'Inter Tight',Inter,system-ui,sans-serif;font-size:clamp(2.3rem,6.2vw,5.4rem);font-weight:800;letter-spacing:-.035em;line-height:.92;text-transform:uppercase}
+body.market-reference-home .ref-carousel-title em{color:var(--ref-gold);font-family:'Instrument Serif',Georgia,serif;font-size:clamp(2.2rem,5vw,4.4rem);font-style:italic;font-weight:400;letter-spacing:-.01em;line-height:1;text-transform:none}
+body.market-reference-home .ref-carousel-copy{display:flex;flex-direction:column;gap:22px;min-width:0}
+body.market-reference-home .ref-carousel-copy .ref-eyebrow{margin:0}
+body.market-reference-home .ref-carousel-copy .ref-hero-copy{max-width:520px;margin:0;font-size:18px;line-height:1.5;color:#d4e2d4}
+body.market-reference-home .ref-carousel-cta{display:inline-flex;align-items:center;gap:12px;min-height:56px;width:max-content;padding:0 28px;border-radius:28px;background:var(--ref-gold);color:#0b3d27;font-size:16px;font-weight:700;text-decoration:none}
+body.market-reference-home .ref-carousel-cta span{font-size:20px}
+body.market-reference-home .ref-carousel-art{position:relative;width:100%;max-width:440px;height:380px;margin:0 auto;display:flex;align-items:center;justify-content:center}
+body.market-reference-home .ref-ring{position:absolute;width:320px;height:320px;border:1px solid rgb(217 244 60 / 28%);border-radius:50%}
+body.market-reference-home .ref-ring-b{width:410px;height:410px;border-color:rgb(217 244 60 / 16%)}
+body.market-reference-home .ref-ticket{position:relative;width:min(320px,100%);min-height:150px;padding:26px;display:flex;align-items:center;gap:20px;border-radius:20px;background:#f6f4e8;color:#0b3d27;box-shadow:0 30px 60px rgb(0 0 0 / 35%);transform:rotate(-5deg)}
+body.market-reference-home .ref-ticket-icon{width:76px;height:90px;flex:none;display:grid;place-items:center;border-right:2px dashed rgb(11 61 39 / 35%);font-size:40px}
+body.market-reference-home .ref-ticket strong{display:block;font-size:23px;line-height:1.1}
+body.market-reference-home .ref-ticket small{display:block;margin-top:8px;color:#647268;font-size:11px;letter-spacing:.1em}
+body.market-reference-home .ref-ticket-lime{background:#d9f43c}
+body.market-reference-home .ref-ticket-mint{background:#c5ead8}
+body.market-reference-home .ref-ticket-cream{background:#f6f4e8}
+body.market-reference-home .ref-carousel-note{position:absolute;right:0;bottom:12px;padding:12px 16px;border-radius:12px 0 0 0;background:var(--ref-gold);color:#0b3d27;font-size:12px;font-weight:700;letter-spacing:.08em}
+body.market-reference-home .ref-steps-art .ref-steps-ticket{position:relative;display:flex;gap:10px;padding:22px;border:1px solid rgb(217 244 60 / 50%);border-radius:20px;background:rgb(255 255 255 / 10%);transform:rotate(-5deg)}
+body.market-reference-home .ref-steps-ticket b{width:48px;height:72px;display:grid;place-items:center;border-radius:10px;background:#f6f4e8;color:#0b3d27;font-size:22px}
+body.market-reference-home .ref-carousel-controls{position:absolute;right:clamp(20px,4vw,56px);bottom:20px;display:flex;align-items:center;gap:12px}
+body.market-reference-home .ref-carousel-controls>button{width:38px;height:38px;border:1px solid rgb(244 247 236 / 45%);border-radius:50%;background:transparent;color:#fff;font-size:18px;cursor:pointer}
+body.market-reference-home .ref-carousel-dots{display:flex;align-items:center;gap:7px}
+body.market-reference-home .ref-carousel-dots button{width:7px;height:7px;padding:0;border:0;border-radius:50%;background:rgb(244 247 236 / 42%);cursor:pointer}
+body.market-reference-home .ref-carousel-dots button[aria-current=true]{width:24px;border-radius:8px;background:var(--ref-gold)}
+body.market-reference-home .ref-carousel-counter{color:#f4f7ec;font-size:11px;font-variant-numeric:tabular-nums;letter-spacing:.08em}
+body.market-reference-home .ref-catalog-preview{padding:28px 0 8px}
+body.market-reference-home .ref-preview-heading{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:22px}
+body.market-reference-home .ref-preview-heading h2{margin:0;color:var(--ref-ink);font:700 clamp(32px,4vw,48px)/1 Inter,system-ui,sans-serif;letter-spacing:-.05em}
+body.market-reference-home .ref-preview-heading p{margin:0;color:#647268;font-size:15px}
+body.market-reference-home #homeFeaturedCards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+body.market-reference-home .home-featured-link{min-height:164px;display:flex;flex-direction:column;justify-content:space-between;gap:18px;padding:22px;border:1px solid #e0e5db;border-radius:18px;background:#fff;color:#17251c;text-decoration:none;box-shadow:0 5px 20px rgb(28 55 38 / 5%);transition:transform .18s,box-shadow .18s}
+body.market-reference-home .home-featured-link:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgb(28 55 38 / 10%)}
+body.market-reference-home .home-featured-link h3{margin:0;font:600 18px/1.35 Inter,system-ui,sans-serif}
+body.market-reference-home .home-featured-link span{color:#1d6a43;font-size:13px;font-weight:700}
+body.market-reference-home .ref-preview-more{display:flex;justify-content:center;margin-top:24px}
+body.market-reference-home .ref-preview-more a{display:inline-flex;align-items:center;gap:12px;min-height:50px;padding:0 26px;border:1px solid var(--ref-green);border-radius:26px;color:var(--ref-green);font-weight:700;text-decoration:none}
+@media(max-width:900px){body.market-reference-home .ref-carousel-slide{grid-template-columns:1fr;min-height:0;padding-bottom:84px}body.market-reference-home .ref-carousel-art{height:250px;max-width:360px}body.market-reference-home #homeFeaturedCards{grid-template-columns:repeat(2,minmax(0,1fr))}body.market-reference-home .ref-carousel-controls{left:20px;right:20px;justify-content:flex-end}}
+@media(max-width:600px){body.market-reference-home .market-reference-hero{width:calc(100% - 20px);margin-top:12px;border-radius:18px}body.market-reference-home .ref-carousel-slide{padding:34px 20px 82px;gap:12px}body.market-reference-home .ref-carousel-title{font-size:2.5rem}body.market-reference-home .ref-carousel-title em{font-size:2.45rem}body.market-reference-home .ref-carousel-art{height:210px}body.market-reference-home .ref-ring{width:210px;height:210px}body.market-reference-home .ref-ring-b{width:270px;height:270px}body.market-reference-home #homeFeaturedCards{grid-template-columns:1fr}body.market-reference-home .ref-preview-heading{align-items:flex-start;flex-direction:column}body.market-reference-home .ref-carousel-controls{gap:8px}body.market-reference-home .ref-carousel-counter{display:none}}
 </style>
-<section class="market-reference-hero" id="inicio" aria-labelledby="refHeroTitle">
-  <div class="ref-hero-inner">
-    <div>
-      <p class="ref-eyebrow">Universidad Nacional de Cañete · Posgrado</p>
-      <h1 class="ref-hero-title" id="refHeroTitle">Tus trámites,<em>en un solo lugar.</em></h1>
-      <p class="ref-hero-copy">Encuentra tus conceptos de Posgrado, revisa la información y organiza tu carrito de forma sencilla.</p>
-      <form class="ref-search" action="/tienda/catalogo" method="GET" role="search">
-        <input type="search" name="q" placeholder="¿Qué trámite necesitas?" aria-label="Buscar trámite">
-        <button type="submit" aria-label="Buscar">→</button>
-      </form>
-      <nav class="ref-quick-links" aria-label="Búsquedas rápidas">
-        <a href="/tienda/catalogo?q=matrícula">Matrícula</a>
-        <a href="/tienda/catalogo?q=pensiones">Pensiones</a>
-        <a href="/tienda/catalogo?q=constancias">Constancias</a>
-      </nav>
+<section class="market-reference-hero" id="inicio" aria-roledescription="carousel" aria-label="Trámites destacados">
+  <div class="ref-carousel" data-ref-carousel>
+    <div class="ref-carousel-track" data-carousel-track aria-live="off">
+      <article class="ref-carousel-slide is-active" data-carousel-slide aria-roledescription="slide" aria-label="1 de 5">
+        <div class="ref-carousel-copy">
+          <p class="ref-eyebrow">Posgrado / UNDC</p>
+          <h1 class="ref-carousel-title"><span>Tus metas avanzan.</span><em>Tus trámites también.</em></h1>
+          <p class="ref-hero-copy">Encuentra y paga tus trámites de posgrado en un solo lugar.</p>
+          <form class="ref-search" action="/tienda/catalogo" method="GET" role="search">
+            <input type="search" name="q" placeholder="Buscar trámite" aria-label="Buscar trámite">
+            <button type="submit" aria-label="Buscar trámite">→</button>
+          </form>
+          <nav class="ref-quick-links" aria-label="Búsquedas rápidas">
+            <a href="/tienda/catalogo?q=matrícula">Matrícula</a>
+            <a href="/tienda/catalogo?q=pensiones">Pensiones</a>
+            <a href="/tienda/catalogo?q=constancias">Constancias</a>
+          </nav>
+        </div>
+        <div class="ref-carousel-art" aria-hidden="true"><span class="ref-ring"></span><span class="ref-ring ref-ring-b"></span><div class="ref-ticket"><span class="ref-ticket-icon">▤</span><span><strong>UNDC<br>MARKET</strong><small>POSGRADO · TRÁMITES</small></span></div><span class="ref-carousel-note">SERVICIOS UNIVERSITARIOS</span></div>
+      </article>
+      <article class="ref-carousel-slide" data-carousel-slide aria-roledescription="slide" aria-label="2 de 5" aria-hidden="true">
+        <div class="ref-carousel-copy"><p class="ref-eyebrow">Concepto / Matrícula</p><h2 class="ref-carousel-title"><span>Matrícula.</span><em>Empieza tu ciclo.</em></h2><p class="ref-hero-copy">Paga tu matrícula en línea y sigue el estado de tu pedido.</p><a class="ref-carousel-cta" href="/tienda/catalogo?q=matrícula">Pagar matrícula <span>→</span></a></div>
+        <div class="ref-carousel-art" aria-hidden="true"><span class="ref-ring"></span><span class="ref-ring ref-ring-b"></span><div class="ref-ticket ref-ticket-lime"><span class="ref-ticket-icon">✦</span><span><strong>MATRÍCULA</strong><small>INICIA TU CICLO</small></span></div><span class="ref-carousel-note">POSGRADO UNDC</span></div>
+      </article>
+      <article class="ref-carousel-slide" data-carousel-slide aria-roledescription="slide" aria-label="3 de 5" aria-hidden="true">
+        <div class="ref-carousel-copy"><p class="ref-eyebrow">Concepto / Pensiones</p><h2 class="ref-carousel-title"><span>Pensiones.</span><em>Al día, sin filas.</em></h2><p class="ref-hero-copy">Cancela tus pensiones desde cualquier dispositivo.</p><a class="ref-carousel-cta" href="/tienda/catalogo?q=pensiones">Pagar pensión <span>→</span></a></div>
+        <div class="ref-carousel-art" aria-hidden="true"><span class="ref-ring"></span><span class="ref-ring ref-ring-b"></span><div class="ref-ticket ref-ticket-mint"><span class="ref-ticket-icon">▣</span><span><strong>PENSIONES</strong><small>CONTINÚA TU CAMINO</small></span></div><span class="ref-carousel-note">PAGOS ACADÉMICOS</span></div>
+      </article>
+      <article class="ref-carousel-slide" data-carousel-slide aria-roledescription="slide" aria-label="4 de 5" aria-hidden="true">
+        <div class="ref-carousel-copy"><p class="ref-eyebrow">Concepto / Constancias</p><h2 class="ref-carousel-title"><span>Constancias.</span><em>Cuando las necesites.</em></h2><p class="ref-hero-copy">Solicita y paga tus constancias sin ir a ventanilla.</p><a class="ref-carousel-cta" href="/tienda/catalogo?q=constancias">Pedir constancia <span>→</span></a></div>
+        <div class="ref-carousel-art" aria-hidden="true"><span class="ref-ring"></span><span class="ref-ring ref-ring-b"></span><div class="ref-ticket ref-ticket-cream"><span class="ref-ticket-icon">▤</span><span><strong>CONSTANCIAS</strong><small>DOCUMENTOS EN UN LUGAR</small></span></div><span class="ref-carousel-note">TRÁMITES DIGITALES</span></div>
+      </article>
+      <article class="ref-carousel-slide" data-carousel-slide aria-roledescription="slide" aria-label="5 de 5" aria-hidden="true">
+        <div class="ref-carousel-copy"><p class="ref-eyebrow">Cómo funciona</p><h2 class="ref-carousel-title"><span>Cinco pasos.</span><em>Un solo camino.</em></h2><p class="ref-hero-copy">Sigue el recorrido de tu trámite, desde elegirlo hasta recibir tu constancia.</p><a class="ref-carousel-cta" href="#como-funciona">Ver cómo funciona <span>→</span></a></div>
+        <div class="ref-carousel-art ref-steps-art" aria-hidden="true"><span class="ref-ring"></span><span class="ref-ring ref-ring-b"></span><div class="ref-steps-ticket"><b>01</b><b>02</b><b>03</b><b>04</b><b>05</b></div><span class="ref-carousel-note">TU POSGRADO, MÁS CERCA</span></div>
+      </article>
     </div>
-    <div class="ref-art" aria-hidden="true">
-      <div class="ref-ticket-back"></div>
-      <div class="ref-ticket"><span class="ref-ticket-icon">▤</span><span><strong>UNDC<br>MARKET</strong><small>POSGRADO · TRÁMITES</small></span></div>
-      <span class="ref-hero-note">SERVICIOS UNIVERSITARIOS</span>
+    <div class="ref-carousel-controls" aria-label="Controles del carrusel">
+      <button type="button" data-carousel-prev aria-label="Anterior diapositiva">←</button>
+      <div class="ref-carousel-dots" role="group" aria-label="Elegir diapositiva">
+        <button type="button" data-carousel-dot="0" aria-label="Ir a la diapositiva 1" aria-current="true"></button>
+        <button type="button" data-carousel-dot="1" aria-label="Ir a la diapositiva 2"></button>
+        <button type="button" data-carousel-dot="2" aria-label="Ir a la diapositiva 3"></button>
+        <button type="button" data-carousel-dot="3" aria-label="Ir a la diapositiva 4"></button>
+        <button type="button" data-carousel-dot="4" aria-label="Ir a la diapositiva 5"></button>
+      </div>
+      <span class="ref-carousel-counter" data-carousel-counter>01 / 05</span>
+      <button type="button" data-carousel-toggle aria-label="Pausar carrusel">Ⅱ</button>
+      <button type="button" data-carousel-next aria-label="Siguiente diapositiva">→</button>
     </div>
   </div>
 </section>
+<script>
+(()=> {
+  const root=document.querySelector('[data-ref-carousel]');
+  if(!root)return;
+  const slides=[...root.querySelectorAll('[data-carousel-slide]')];
+  const track=root.querySelector('[data-carousel-track]');
+  const dots=[...root.querySelectorAll('[data-carousel-dot]')];
+  const counter=root.querySelector('[data-carousel-counter]');
+  const toggle=root.querySelector('[data-carousel-toggle]');
+  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let index=0,paused=reduced,timer=null,hover=false,focused=false;
+  const paint=()=>{
+    if(track)track.style.transform='translateX(-'+(index*100)+'%)';
+    slides.forEach((slide,i)=>{const active=i===index;slide.classList.toggle('is-active',active);slide.setAttribute('aria-hidden',String(!active));slide.setAttribute('aria-label',(i+1)+' de '+slides.length);});
+    dots.forEach((dot,i)=>{if(i===index)dot.setAttribute('aria-current','true');else dot.removeAttribute('aria-current');});
+    if(counter)counter.textContent=String(index+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0');
+  };
+  const stop=()=>{if(timer)window.clearTimeout(timer);timer=null;};
+  const schedule=()=>{stop();if(paused||hover||focused||reduced)return;timer=window.setTimeout(()=>{index=(index+1)%slides.length;paint();schedule();},7000);};
+  const go=next=>{index=(next+slides.length)%slides.length;paint();schedule();};
+  root.querySelector('[data-carousel-prev]')?.addEventListener('click',()=>go(index-1));
+  root.querySelector('[data-carousel-next]')?.addEventListener('click',()=>go(index+1));
+  dots.forEach((dot,i)=>dot.addEventListener('click',()=>go(i)));
+  toggle?.addEventListener('click',()=>{paused=!paused;toggle.textContent=paused?'▶':'Ⅱ';toggle.setAttribute('aria-label',paused?'Reanudar carrusel':'Pausar carrusel');schedule();});
+  root.addEventListener('pointerenter',event=>{if(event.pointerType==='touch')return;hover=true;stop();});
+  root.addEventListener('pointerleave',event=>{if(event.pointerType==='touch')return;hover=false;schedule();});
+  root.addEventListener('focusin',()=>{focused=true;stop();});
+  root.addEventListener('focusout',event=>{if(!root.contains(event.relatedTarget)){focused=false;schedule();}});
+  let touchX=null;
+  root.addEventListener('touchstart',event=>{touchX=event.touches[0]?.clientX??null;},{passive:true});
+  root.addEventListener('touchend',event=>{if(touchX===null)return;const delta=event.changedTouches[0].clientX-touchX;touchX=null;if(Math.abs(delta)>50)go(index+(delta<0?1:-1));},{passive:true});
+  paint();schedule();
+})();
+</script>
 @endsection
 
 @section('content')
-<section class="ref-catalog-shell" aria-label="Catálogo institucional de trámites">
-  @include('modules.tienda.partials.catalog')
+<section class="ref-catalog-shell" id="marketHome" aria-label="Trámites destacados de Posgrado">
+  <div class="ref-catalog-preview">
+    <div class="ref-preview-heading"><div><p class="ref-catalog-kicker">Catálogo institucional</p><h2>Trámites destacados</h2></div><p>Una vista rápida de los conceptos disponibles.</p></div>
+    <div id="homeFeaturedCards" aria-live="polite"><p>Cargando trámites disponibles…</p></div>
+    <div class="ref-preview-more"><a href="/tienda/catalogo">Ver los otros trámites <span aria-hidden="true">→</span></a></div>
+  </div>
+  <div class="sr-only" aria-hidden="true">
+    <div class="catalog-office" id="catalogOfficeControls"><label for="catalogOffice">Oficina responsable</label><select id="catalogOffice" disabled><option value="">Cargando oficinas…</option></select></div>
+    <button class="detail-button" id="catalogRetry" type="button" hidden>Reintentar</button>
+    <p id="catalogStatus" role="status" aria-live="polite">Cargando catálogo…</p>
+    <nav id="storeCategoryChips"></nav>
+  </div>
   <aside class="store-cart" aria-label="Carrito" hidden>
     <div class="store-cart-heading"><h2>Tu carrito</h2><span id="storeCartCount">0</span></div>
     <p id="storeCartEmpty">Aún no agregaste conceptos.</p><div id="storeCartLines"></div>
