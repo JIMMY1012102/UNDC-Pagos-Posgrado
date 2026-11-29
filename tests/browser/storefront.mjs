@@ -208,7 +208,7 @@ async function responsiveHome(viewport) {
     await page.locator('[data-export-track]').waitFor();
     await page.locator('.hero').waitFor();
     await page.locator('.export-header').waitFor();
-    await page.locator('[data-export-slide].on .slide-title').waitFor();
+    await page.locator('[data-export-slide].on .slide-title').first().waitFor();
     await page.locator('#search').waitFor();
     await page.locator('.hero-ticket').first().waitFor();
     const bounds = await page.evaluate(() => {
