@@ -21,6 +21,8 @@ body.market-reference-home .export-actions{display:flex;align-items:center;gap:1
 body.market-reference-home .export-lang{min-width:44px;height:44px;box-sizing:border-box;border:1px solid #6f8f77;border-radius:10px;background:#fff;color:#0b3d27;font:inherit;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;cursor:pointer}
 body.market-reference-home .export-cart{display:flex;align-items:center;gap:10px;height:44px;padding:0 20px 0 8px;border-radius:22px;background:#0b3d27;color:#fff;text-decoration:none;font-weight:700}
 body.market-reference-home .export-cart-count{min-width:28px;height:28px;border-radius:14px;background:#1d5a3b;display:flex;align-items:center;justify-content:center;font-size:13px}
+/* El ID #cartBadge tiene una regla global absoluta; en la portada debe permanecer dentro del enlace Mi carrito. */
+body.market-reference-home .export-cart #cartBadge{position:static;inset:auto;transform:none;flex:0 0 auto;min-width:28px;height:28px;padding:0 6px;border:0;border-radius:14px;background:#1d5a3b;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:750;line-height:1}
 body.market-reference-home .export-login{display:flex;align-items:center;gap:8px;height:44px;text-decoration:none;font-weight:600}
 body.market-reference-home .track{display:flex;transition:transform .9s cubic-bezier(.77,0,.18,1)}
 body.market-reference-home .slide{flex:0 0 100%;min-width:0;visibility:hidden;transition:visibility 0s .9s}
