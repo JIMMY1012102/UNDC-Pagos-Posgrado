@@ -356,7 +356,16 @@ async function responsiveWelcome(viewport) {
     assert.ok(geometry.header <= viewport.width && geometry.hero <= viewport.width
       && geometry.catalog <= viewport.width, 'El diseño debe caber en el viewport');
     assert.ok(geometry.scrollWidth <= viewport.width + 2, 'La portada raíz no debe desbordarse horizontalmente');
-    console.log('PASS root storefront ' + viewport.width + 'px: diseño UNDC Market');
+    assert.equal(await page.locator('.foot-links a[href="#ayuda"]').count(), 0,
+      'El pie no debe conservar enlaces legales que regresen al mismo ancla');
+    assert.equal(await page.locator('.foot-links a[href*="terminos-y-condiciones"]').count(), 1);
+    assert.equal(await page.locator('.foot-links a[href*="pdatospersonales"]').count(), 1);
+    assert.equal(await page.locator('.foot-links a[href="/tienda/accesibilidad"]').count(), 1);
+    assert.equal(await page.locator('.foot-links a[href*="tramites-y-servicios"]').count(), 1);
+    const accessibility = await page.goto(origin + '/tienda/accesibilidad', { waitUntil: 'domcontentloaded' });
+    assert.equal(accessibility?.status(), 200, 'La declaración de accesibilidad debe responder HTTP 200');
+    await page.locator('#accessibilityStatementTitle').waitFor();
+    console.log('PASS root storefront ' + viewport.width + 'px: diseño, accesibilidad y enlaces institucionales');
   } finally {
     await page.close();
   }
