@@ -188,7 +188,7 @@ test('category filters and labels are built from the API category code and name'
  assert.match(app.ids.get('tusneResults').innerHTML,/Matrícula de Maestría/);
  assert.doesNotMatch(app.ids.get('tusneResults').innerHTML,/Prospecto de admisión/);
  api.selectCatalogCategory('all');
- assert.equal(app.ids.get('visibleConceptCount').textContent,'Mostrando 2 de 2 conceptos');
+ assert.equal(app.ids.get('visibleConceptCount').textContent,'Mostrando 2 de 2 trámites');
 });
 
 test('product cards contain only image, name and formatted reference price',async()=>{
@@ -226,7 +226,7 @@ test('the top navigation is the only category menu and filtering still renders p
  assert.doesNotMatch(app.ids.get('tusneResults').innerHTML,/Prospecto de admisión/);
  assert.equal(app.ids.get('catalogResultsTitle').textContent,'Matrícula y pensiones');
  app.context.marketTest.selectCatalogCategory('all');
- assert.equal(app.ids.get('visibleConceptCount').textContent,'Mostrando 2 de 2 conceptos');
+ assert.equal(app.ids.get('visibleConceptCount').textContent,'Mostrando 2 de 2 trámites');
 });
 
 
@@ -255,7 +255,7 @@ test('cart displays API names and reference totals without loading the catalog p
  assert.equal(rows[0].children[1].children[0].textContent,'Matrícula de Doctorado');
  assert.equal(rows[0].children[0].textContent,'01');
  assert.equal(rows[0].children[1].children[1].textContent,'Posgrado · Cantidad 2');
- assert.equal(app.ids.get('cartTotalCount').textContent,'2 conceptos');
+ assert.equal(app.ids.get('cartTotalCount').textContent,'2 trámites');
  assert.match(rows[0].children[2].children[0].textContent,/250[,.]20/);
  assert.match(app.ids.get('cartSummaryEstimate').textContent,/260[,.]45/);
  assert.ok(!app.calls.some(call=>call.url.includes('/catalogo?')));
@@ -288,7 +288,7 @@ test('payment review retains cart reference amounts and quantities before the ap
  assert.equal(cart.total_amount,null);assert.equal(cart.checkout_enabled,false);
  assert.equal(app.ids.get('paymentBuyerInitials').textContent,'AT');
  assert.equal(app.ids.get('paymentBuyerDocument').textContent,'DNI •••• 5678');
- assert.equal(app.ids.get('paymentSelectionCount').textContent,'2 conceptos');
+ assert.equal(app.ids.get('paymentSelectionCount').textContent,'2 trámites');
 });
 test('payment review keeps unknown totals pending instead of showing a partial sum',async()=>{
  for(const amount of [null,undefined,'-1.00','<script>','',true]){

@@ -13,8 +13,8 @@
     // Evita errores cuando una vista incluye el contenedor parcial del asistente.
     if (!launcher || !panel || !closeButton || !messages || !form || !input || !sendButton) return;
 
-    // En la portada, evita que la mascota flotante tape el texto del catálogo.
-    // Solo se oculta el lanzador mientras su caja visual se cruza con la descripción.
+    // En la portada, desplaza la mascota hacia arriba cuando coincida con el texto del catálogo.
+    // El lanzador permanece visible y disponible para teclado y tecnologías de asistencia.
     if (document.body.classList.contains('market-reference-home')) {
         const protectedCopy = document.querySelector('.catalog-intro');
         if (protectedCopy) {
@@ -25,18 +25,12 @@
                     && launcherBox.left < copyBox.right
                     && launcherBox.bottom > copyBox.top
                     && launcherBox.top < copyBox.bottom;
-
-                root.classList.toggle('is-overlapping-home-copy', overlaps);
-                launcher.setAttribute('aria-hidden', String(overlaps));
-                launcher.inert = overlaps;
-                if (overlaps && launcher.contains(document.activeElement)) launcher.blur();
+                const lift = overlaps ? Math.max(0, launcherBox.bottom - copyBox.top + 16) : 0;
+                root.style.transform = lift ? 'translateY(-' + lift + 'px)' : '';
             };
-
             window.addEventListener('scroll', syncLauncherWithCopy, { passive: true });
             window.addEventListener('resize', syncLauncherWithCopy);
-            if ('ResizeObserver' in window) {
-                new ResizeObserver(syncLauncherWithCopy).observe(protectedCopy);
-            }
+            if ('ResizeObserver' in window) new ResizeObserver(syncLauncherWithCopy).observe(protectedCopy);
             syncLauncherWithCopy();
         }
     }

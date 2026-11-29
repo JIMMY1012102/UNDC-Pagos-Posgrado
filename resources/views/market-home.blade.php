@@ -8,7 +8,7 @@
 body.market-reference-home{margin:0!important;padding:0!important;background:#f3f7ef!important;color:#0b3d27;font-family:'Inter',system-ui,sans-serif}
 body.market-reference-home .site-header,body.market-reference-home .footer,body.market-reference-home .market-with-social-rail>.social-rail{display:none!important}
 body.market-reference-home a{color:inherit}
-body.market-reference-home .disp{font-family:'Inter Tight','Inter',system-ui,sans-serif;font-weight:800;letter-spacing:-.035em;text-transform:uppercase;line-height:.92}
+body.market-reference-home .disp{font-family:'Inter',system-ui,sans-serif;font-weight:800;letter-spacing:-.035em;text-transform:uppercase;line-height:.92}
 body.market-reference-home .serif{font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-weight:400;letter-spacing:-.01em}
 body.market-reference-home .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 body.market-reference-home .export-market{--accent:#d9f43c;background:#f3f7ef;color:#0b3d27;min-width:0;overflow:hidden;position:relative}
@@ -49,7 +49,7 @@ body.market-reference-home .dot .bar{display:block;width:100%;height:6px;border-
 body.market-reference-home .fill{display:block;height:100%;background:#0b3d27;transform-origin:left;transform:scaleX(0)}
 body.market-reference-home .fill.run{animation:fill linear forwards}
 body.market-reference-home .fill.static{transform:scaleX(1)}
-body.market-reference-home .hero.paused .fill{animation-play-state:paused}
+body.market-reference-home .hero.paused .fill,body.market-reference-home .hero.paused .ring,body.market-reference-home .hero.paused .float,body.market-reference-home .hero.paused .step,body.market-reference-home .hero.paused .rise{animation-play-state:paused!important}
 @keyframes fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 body.market-reference-home .ctl{width:48px;height:48px;border-radius:50%;border:2px solid #f4f7ec;background:transparent;color:#f4f7ec;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:background .2s,color .2s,transform .2s}
 body.market-reference-home .ctl:hover{background:var(--accent);color:#0b3d27;border-color:var(--accent);transform:scale(1.06)}
@@ -128,6 +128,13 @@ body.market-reference-home .catalog-heading h2 .disp{font-size:clamp(2.4rem,5vw,
 body.market-reference-home .catalog-heading h2 .serif{font-size:clamp(2rem,4vw,3.6rem);line-height:1;color:#1d6a43}
 body.market-reference-home .catalog-intro{margin:0;max-width:380px;font-size:17px;line-height:1.5;color:#3c5646}
 body.market-reference-home .catalog-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;margin-bottom:28px}
+body.market-reference-home .catalog-office-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+body.market-reference-home .catalog-office-controls label{font-size:14px;font-weight:700}
+body.market-reference-home .catalog-office-controls select{min-height:44px;max-width:100%;padding:0 34px 0 14px;border:1px solid #6f8f77;border-radius:12px;background:#fff;color:#0b3d27;font:inherit}
+body.market-reference-home .catalog-retry{min-height:44px;padding:0 18px;border:1px solid #0b3d27;border-radius:22px;background:#fff;color:#0b3d27;font:inherit;font-weight:700;cursor:pointer}
+body.market-reference-home .catalog-retry:focus-visible,body.market-reference-home .catalog-office-controls select:focus-visible{outline:3px solid #0b3d27;outline-offset:3px}
+body.market-reference-home .catalog-office-controls[hidden],body.market-reference-home .catalog-retry[hidden],body.market-reference-home .catalog-status[hidden]{display:none!important}
+
 body.market-reference-home .catalog-filters{display:flex;flex-wrap:wrap;gap:10px}
 body.market-reference-home .home-persistent-search{max-width:1320px;margin:0 auto;padding:14px 24px 18px;}
 body.market-reference-home .home-persistent-search .hero-search{display:flex;max-width:720px;margin:0 auto;}
@@ -161,17 +168,12 @@ body.market-reference-home .foot-brand .disp{font-size:24px}
 body.market-reference-home .foot-brand .foot-copy{font-size:15px;line-height:1.5;color:#d4e2d4}
 body.market-reference-home .foot-links{display:flex;flex-wrap:wrap;gap:0 32px;font-weight:600;font-size:15px;align-content:flex-start}
 body.market-reference-home .foot-links a{min-height:44px;display:flex;align-items:center}
-body.market-reference-home .catalog-support{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-body.market-reference-home .undc-assistant.is-overlapping-home-copy .undc-assistant-launcher{visibility:hidden;pointer-events:none}
 @media(max-width:900px){body.market-reference-home .export-header-inner{gap:12px 20px}body.market-reference-home .export-nav{order:4;flex-basis:100%;justify-content:flex-start}body.market-reference-home .slide-grid{grid-template-columns:1fr}body.market-reference-home .slide-inner{min-height:0;padding-bottom:84px}body.market-reference-home .hero-art{height:300px}body.market-reference-home .featured-grid{grid-template-columns:repeat(2,minmax(0,1fr))}body.market-reference-home .catalog-heading{align-items:flex-start;flex-direction:column}}
 @media(max-width:600px){body.market-reference-home .export-header-inner{padding:12px 16px}body.market-reference-home .export-nav{gap:0 16px;font-size:13px}body.market-reference-home .export-actions{gap:8px}body.market-reference-home .export-login{font-size:13px}body.market-reference-home .market-hero{padding:12px 10px 0}body.market-reference-home .hero{border-radius:18px}body.market-reference-home .slide-inner{padding:34px 20px 82px}body.market-reference-home .slide-title .disp{font-size:2.5rem}body.market-reference-home .slide-title .serif{font-size:2.45rem}body.market-reference-home .hero-art{height:250px}body.market-reference-home .hero-art .ring{width:240px;height:240px}body.market-reference-home .hero-controls{gap:8px}body.market-reference-home .hero-counter{display:none}body.market-reference-home .catalog-section{padding:48px 16px 56px}body.market-reference-home .catalog-heading h2 .disp{font-size:2.4rem}body.market-reference-home .catalog-heading h2 .serif{font-size:2rem}body.market-reference-home .featured-grid{grid-template-columns:1fr}body.market-reference-home .featured-grid .card-content{padding:22px 20px 24px}}
 @media(prefers-reduced-motion:reduce){body.market-reference-home *{animation:none!important;transition-duration:.01s!important;transition-delay:0s!important}body.market-reference-home .fill.run{transform:scaleX(1)}}
 </style>
 
 <div class="export-market" style="--accent:#d9f43c">
-  <a class="skip" href="#contenido">Saltar al contenido principal</a>
-  <a class="skip" href="#pagos">Saltar al catálogo de trámites</a>
-
   <header class="export-header">
     <div class="export-header-inner">
       <a class="export-brand" href="/tienda" aria-label="UNDC Market, inicio">
@@ -180,13 +182,13 @@ body.market-reference-home .undc-assistant.is-overlapping-home-copy .undc-assist
       </a>
       <nav class="export-nav" aria-label="Principal">
         <a href="#pagos">Explorar trámites</a>
-        <a href="#inicio">Cómo funciona</a>
+        <a href="#cinco-pasos">Cómo funciona</a>
         <a href="/tienda/mis-pedidos">Mis pedidos</a>
         <a href="#ayuda">Ayuda</a>
       </nav>
       <div class="export-actions">
-        <button class="export-lang" type="button" data-language="es" aria-label="Idioma español">ES</button>
-        <a class="export-cart" href="/tienda/carrito" aria-label="Mi carrito, 0 conceptos">
+        <button class="export-lang" type="button" aria-label="Cambiar idioma a inglés">ES</button>
+        <a class="export-cart" href="/tienda/carrito" aria-label="Mi carrito, 0 trámites">
           <span class="export-cart-count" id="cartBadge">0</span>
           Mi carrito
         </a>
@@ -198,7 +200,7 @@ body.market-reference-home .undc-assistant.is-overlapping-home-copy .undc-assist
     </div>
   </header>
 
-  <div id="homePersistentSearch" class="home-persistent-search" aria-label="Buscar trámites"></div>
+  <div id="homePersistentSearch" class="home-persistent-search" role="region" aria-label="Búsqueda de trámites"></div>
 
   <main id="contenido" tabindex="-1">
     <h1 class="sr">UNDC Market, tienda virtual de pagos de posgrado</h1>
@@ -278,7 +280,7 @@ body.market-reference-home .undc-assistant.is-overlapping-home-copy .undc-assist
             </div></div>
           </article>
 
-          <article class="slide" data-export-slide role="group" aria-roledescription="slide" aria-label="5 de 5" aria-hidden="true">
+          <article id="cinco-pasos" class="slide" data-export-slide role="group" aria-roledescription="slide" aria-label="5 de 5" aria-hidden="true">
             <div class="slide-inner"><div class="slide-grid">
               <div class="slide-copy">
                 <p class="slide-kicker rise r1"><i aria-hidden="true"></i>Cómo funciona</p>
@@ -331,10 +333,16 @@ body.market-reference-home .undc-assistant.is-overlapping-home-copy .undc-assist
 
       <div class="catalog-toolbar">
         <nav id="homeCatalogCategories" class="catalog-filters" aria-label="Categorías de trámites"></nav>
+        <div class="catalog-office-controls" id="catalogOfficeControls" hidden>
+          <label for="catalogOffice">Oficina responsable</label>
+          <select id="catalogOffice" disabled><option value="">Cargando oficinas…</option></select>
+        </div>
         <p class="catalog-count" id="homeFeaturedCount" role="status" aria-live="polite">Cargando trámites disponibles…</p>
+        <p class="catalog-count catalog-status" id="catalogStatus" role="status" aria-live="polite">Cargando catálogo…</p>
+        <button class="catalog-retry" id="catalogRetry" type="button" hidden>Reintentar</button>
       </div>
 
-      <ul id="homeFeaturedCards" class="featured-grid" aria-live="polite">
+      <ul id="homeFeaturedCards" class="featured-grid">
         <li><p class="catalog-loading">Cargando trámites disponibles…</p></li>
       </ul>
 
@@ -355,19 +363,12 @@ body.market-reference-home .undc-assistant.is-overlapping-home-copy .undc-assist
         <a href="https://portal.undc.edu.pe/terminos-y-condiciones/" target="_blank" rel="noopener noreferrer">Términos y condiciones <span class="sr"> (abre en una pestaña nueva)</span></a>
         <a href="https://portal.undc.edu.pe/pdatospersonales/" target="_blank" rel="noopener noreferrer">Política de privacidad <span class="sr"> (abre en una pestaña nueva)</span></a>
         <a href="/tienda/accesibilidad">Declaración de accesibilidad</a>
-        <a href="https://www.gob.pe/institucion/unicanete/tramites-y-servicios" target="_blank" rel="noopener noreferrer">Libro de Reclamaciones <span class="sr"> (abre en una pestaña nueva)</span></a>
+        <a href="https://reclamos.servicios.gob.pe/?institution_id=234" target="_blank" rel="noopener noreferrer">Libro de Reclamaciones <span class="sr"> (abre en una pestaña nueva)</span></a>
       </nav>
     </div>
   </footer>
 </div>
 
-<div class="catalog-support" aria-hidden="true">
-  <label for="catalogOffice">Oficina responsable</label>
-  <select id="catalogOffice" disabled><option value="">Cargando oficinas…</option></select>
-  <button class="detail-button" id="catalogRetry" type="button" hidden>Reintentar</button>
-  <p id="catalogStatus" role="status" aria-live="polite">Cargando catálogo…</p>
-  <nav id="storeCategoryChips"></nav>
-</div>
 
 <script>
 (()=> {
@@ -386,7 +387,7 @@ body.market-reference-home .undc-assistant.is-overlapping-home-copy .undc-assist
   const stop=()=>{if(timer)window.clearTimeout(timer);timer=null;};
   const schedule=()=>{stop();if(paused||hover||focused||reduced)return;timer=window.setTimeout(()=>{index=(index+1)%slides.length;paint();schedule();},duration);};
   const paint=()=>{
-    if(track){track.style.transform='translateX(-'+(index*100)+'%)';track.setAttribute('aria-live',(paused||hover||focused||reduced)?'polite':'off');}
+    if(track){track.style.transform='translateX(-'+(index*100/slides.length)+'%)';track.setAttribute('aria-live',(paused||hover||focused||reduced)?'polite':'off');}
     slides.forEach((slide,i)=>{const active=i===index;slide.classList.toggle('on',active);slide.setAttribute('aria-hidden',String(!active));slide.setAttribute('aria-label',(i+1)+' de '+slides.length);});
     dots.forEach((dot,i)=>{const fill=dot.querySelector('.fill');if(i===index){dot.setAttribute('aria-current','true');if(fill){fill.className='fill '+(paused?'static':'run');fill.style.animationDuration=duration+'ms';}}else{dot.removeAttribute('aria-current');if(fill)fill.className='fill';}});
     if(counter)counter.textContent=String(index+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0');
@@ -394,6 +395,7 @@ body.market-reference-home .undc-assistant.is-overlapping-home-copy .undc-assist
     root.classList.toggle('paused',paused||hover||focused);
   };
   const go=next=>{index=(next+slides.length)%slides.length;paint();schedule();};
+  document.querySelectorAll('a[href="#cinco-pasos"]').forEach(link=>link.addEventListener("click",()=>go(4)));
   root.querySelector('[data-export-prev]')?.addEventListener('click',()=>go(index-1));
   root.querySelector('[data-export-next]')?.addEventListener('click',()=>go(index+1));
   dots.forEach((dot,i)=>dot.addEventListener('click',()=>go(i)));

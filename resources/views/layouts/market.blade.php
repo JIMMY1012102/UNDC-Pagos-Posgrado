@@ -9,23 +9,27 @@
 <link rel="icon" type="image/png" sizes="64x64" href="{{ asset('logo-undc-64.png') }}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 @if($isJourneyHome)
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{{ asset('css/undc-scroll-journey.css') }}?v={{ filemtime(public_path('css/undc-scroll-journey.css')) }}">
 <link rel="stylesheet" href="{{ asset('css/undc-assistant.css') }}?v={{ filemtime(public_path('css/undc-assistant.css')) }}">
 @else
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
 <link rel="stylesheet" href="{{ asset('css/undc-tienda.css') }}?v={{ filemtime(public_path('css/undc-tienda.css')) }}">
 <link rel="stylesheet" href="{{ asset('css/undc-orders.css') }}?v={{ filemtime(public_path('css/undc-orders.css')) }}">
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{{ asset('css/undc-hero-claro.css') }}?v={{ filemtime(public_path('css/undc-hero-claro.css')) }}">
 <link rel="stylesheet" href="{{ asset('css/undc-assistant.css') }}?v={{ filemtime(public_path('css/undc-assistant.css')) }}">
 @endif
 </head>
 @php($showSocialRail = !$isJourneyHome && !$isReferenceMarketHome && trim($__env->yieldContent('marketPage', 'catalog')) === 'catalog')
 <body class="{{ $showSocialRail ? 'market-with-social-rail' : '' }} @yield('bodyClass')" data-market-page="@yield('marketPage', 'catalog')">
+@if($isReferenceMarketHome)
+<a class="skip" href="#contenido">Saltar al contenido principal</a>
+<a class="skip" href="#pagos">Saltar al catálogo de trámites</a>
+@elseif(!$isJourneyHome)
+<a class="skip-link" href="#catalogo">Saltar al contenido principal</a>
+@endif
 @if($showSocialRail)
 @include('modules.tienda.partials.social-rail')
 @endif

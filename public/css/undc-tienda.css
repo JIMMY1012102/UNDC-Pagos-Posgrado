@@ -1,7 +1,7 @@
 :root {
   --market-social-rail-width: 40px;
   color-scheme: dark;
-  font-family: Poppins, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   font-synthesis: none;
   --undc-bg: #003424;
   --undc-bg-secondary: #013425;
@@ -1792,3 +1792,8 @@ html[data-accessibility-text] .cart-modern .cart-review-panel #cartRows .cart-se
 @media (min-width:2560px){.hero h1{font-size:calc(74px*var(--a11y-text-scale,1))}.hero p{max-width:760px}.concept-grid{gap:22px}.tusne-concept{padding:22px}}
 
 .market-login-layout{width:min(calc(100% - 48px),var(--container-max,1440px));max-width:var(--container-max,1440px);margin-inline:auto}
+
+
+/* Skip links: disponibles antes de los controles flotantes. */
+.skip-link{position:absolute;top:-80px;left:16px;z-index:1400;padding:12px 18px;border-radius:10px;background:#0b3d27;color:#fff;font-weight:700;text-decoration:none}
+.skip-link:focus{top:12px;outline:3px solid #d9f43c;outline-offset:3px}
