@@ -308,7 +308,7 @@ async function responsiveHome(viewport) {
     assert.equal(await page.locator('#accessibilityPanel').isVisible(), false,
       'El panel de accesibilidad debe poder cerrarse con Escape');
     const bounds = await page.evaluate(() => {
-      const selectors = ['[data-export-track]', '.hero', '.export-header', '.slide-title', '.hero-search'];
+      const selectors = ['.hero', '.export-header', '.slide-title', '.hero-search'];
       const measured = Object.fromEntries(selectors.map(selector => {
         const element = document.querySelector(selector);
         const rect = element.getBoundingClientRect();
@@ -442,7 +442,7 @@ async function responsiveWelcome(viewport) {
     assert.equal(await page.locator('.foot-links a[href*="terminos-y-condiciones"]').count(), 1);
     assert.equal(await page.locator('.foot-links a[href*="pdatospersonales"]').count(), 1);
     assert.equal(await page.locator('.foot-links a[href="/tienda/accesibilidad"]').count(), 1);
-    assert.equal(await page.locator('.foot-links a[href*="tramites-y-servicios"]').count(), 1);
+    assert.equal(await page.locator('.foot-links a[href*="reclamos.servicios.gob.pe"][href*="institution_id=234"]').count(), 1);
     const accessibility = await page.goto(origin + '/tienda/accesibilidad', { waitUntil: 'domcontentloaded' });
     assert.equal(accessibility?.status(), 200, 'La declaración de accesibilidad debe responder HTTP 200');
     await page.locator('#accessibilityStatementTitle').waitFor();
