@@ -1,4 +1,5 @@
 @php($isJourneyHome = str_contains(trim($__env->yieldContent('bodyClass')), 'market-journey-page'))
+@php($isReferenceMarketHome = str_contains(trim($__env->yieldContent('bodyClass')), 'market-reference-home'))
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="csrf-token" content="{{ csrf_token() }}">
@@ -23,24 +24,27 @@
 <link rel="stylesheet" href="{{ asset('css/undc-assistant.css') }}?v={{ filemtime(public_path('css/undc-assistant.css')) }}">
 @endif
 </head>
-@php($showSocialRail = !$isJourneyHome && trim($__env->yieldContent('marketPage', 'catalog')) === 'catalog')
+@php($showSocialRail = !$isJourneyHome && !$isReferenceMarketHome && trim($__env->yieldContent('marketPage', 'catalog')) === 'catalog')
 <body class="{{ $showSocialRail ? 'market-with-social-rail' : '' }} @yield('bodyClass')" data-market-page="@yield('marketPage', 'catalog')">
 @if($showSocialRail)
 @include('modules.tienda.partials.social-rail')
 @endif
-@unless($isJourneyHome)
+@unless($isJourneyHome || $isReferenceMarketHome)
 @include('modules.tienda.partials.header')
 @include('modules.tienda.partials.accessibility')
 @endunless
 @include('modules.tienda.partials.assistant')
 @yield('heroes')
-@unless($isJourneyHome)
+@unless($isJourneyHome || $isReferenceMarketHome)
 <main class="wrap" id="catalogo">@yield('content')</main>
 <footer class="footer">Universidad Nacional de Cañete · Oficina de Tecnologías de la Información · Versión de desarrollo de la tienda de Posgrado</footer>
 @endunless
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 @if($isJourneyHome)
 <script src="{{ asset('js/undc-scroll-journey.js') }}?v={{ filemtime(public_path('js/undc-scroll-journey.js')) }}" defer></script>
+<script src="{{ asset('js/undc-assistant.js') }}?v={{ filemtime(public_path('js/undc-assistant.js')) }}" defer></script>
+@elseif($isReferenceMarketHome)
+<script src="{{ asset('js/undc-tienda.js') }}?v={{ filemtime(public_path('js/undc-tienda.js')) }}" defer></script>
 <script src="{{ asset('js/undc-assistant.js') }}?v={{ filemtime(public_path('js/undc-assistant.js')) }}" defer></script>
 @else
 <script src="{{ asset('js/undc-tienda.js') }}?v={{ filemtime(public_path('js/undc-tienda.js')) }}" defer></script>

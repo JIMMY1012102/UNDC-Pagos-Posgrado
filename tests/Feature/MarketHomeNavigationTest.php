@@ -9,9 +9,9 @@ class MarketHomeNavigationTest extends TestCase
     public function test_store_home_contains_discovery_sections(): void
     {
         $this->get('/tienda')->assertOk()
-            ->assertSee('id="undc-track"', false)
+            ->assertSee('data-export-track', false)
             ->assertSee('Tus metas avanzan.')
-            ->assertSee('id="q"', false)
+            ->assertSee('id="search"', false)
             ->assertSee('href="/tienda/catalogo"', false);
     }
 
