@@ -245,6 +245,14 @@ async function responsiveHome(viewport) {
     } catch (_) {}
   });
   try {
+    await page.route('**/api/v1/tienda/catalogo/oficinas', route => route.fulfill({ json: {
+      success: true, data: [{ id: 7, name: 'Posgrado de prueba' }, { id: 8, name: 'Tesorería de prueba' }],
+    } }));
+    await page.route('**/api/v1/tienda/catalogo?*', route => route.fulfill({ json: {
+      success: true, data: [
+        { id: 12, name: 'Trámite de prueba', category: 'admision', category_name: 'Admisión', reference_amount: '300.00' },
+      ],
+    } }));
     await page.goto(origin + '/tienda', { waitUntil: 'networkidle' });
     await page.locator('[data-export-track]').waitFor();
     await page.locator('.hero').waitFor();
@@ -252,6 +260,12 @@ async function responsiveHome(viewport) {
     await page.locator('[data-export-slide].on .slide-title').first().waitFor();
     await page.locator('#search').waitFor();
     await page.locator('.hero-ticket').first().waitFor();
+    await page.locator('#catalogOfficeControls').waitFor();
+    assert.equal(await page.locator('#catalogOfficeControls').isVisible(), true,
+      'El selector de oficina debe mostrarse cuando hay más de una oficina');
+    assert.equal(await page.locator('label[for="catalogOffice"]').innerText(), 'Oficina responsable');
+    await page.locator('#catalogOffice').selectOption('7');
+    await page.waitForFunction(() => document.querySelector('#homeFeaturedCards').textContent.includes('Trámite de prueba'));
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(300);
     const lcp = await page.evaluate(() => window.__largestContentfulPaint);
