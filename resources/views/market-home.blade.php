@@ -198,7 +198,7 @@ body.market-reference-home .undc-assistant.is-overlapping-home-copy .undc-assist
     </div>
   </header>
 
-  <div id="homePersistentSearch" class="home-persistent-search" role="search" aria-label="Buscar trámites"></div>
+  <div id="homePersistentSearch" class="home-persistent-search" aria-label="Buscar trámites"></div>
 
   <main id="contenido" tabindex="-1">
     <h1 class="sr">UNDC Market, tienda virtual de pagos de posgrado</h1>
@@ -213,7 +213,7 @@ body.market-reference-home .undc-assistant.is-overlapping-home-copy .undc-assist
                 <h2 class="slide-title rise r2"><span class="disp">Tus metas avanzan.</span><span class="serif">Tus trámites también.</span></h2>
                 <p class="slide-description rise r3">Encuentra y paga tus trámites de posgrado en un solo lugar.</p>
                 <div class="rise r4" style="display:flex;flex-direction:column;gap:16px;max-width:520px">
-                  <form class="hero-search" action="/tienda/catalogo" method="GET" role="search">
+                  <form id="headerSearch" class="hero-search" action="/tienda/catalogo" method="GET" role="search">
                     <label for="search" class="sr">Buscar trámite</label>
                     <input id="search" type="search" name="q" placeholder="Buscar trámite" autocomplete="off">
                     <button type="submit" aria-label="Buscar trámite"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
