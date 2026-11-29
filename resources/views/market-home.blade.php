@@ -387,7 +387,7 @@ body.market-reference-home .foot-links a{min-height:44px;display:flex;align-item
   const stop=()=>{if(timer)window.clearTimeout(timer);timer=null;};
   const schedule=()=>{stop();if(paused||hover||focused||reduced)return;timer=window.setTimeout(()=>{index=(index+1)%slides.length;paint();schedule();},duration);};
   const paint=()=>{
-    if(track){track.style.transform='translateX(-'+(index*100)+'%)';track.setAttribute('aria-live',(paused||hover||focused||reduced)?'polite':'off');}
+    if(track){track.style.transform='translateX(-'+(index*100/slides.length)+'%)';track.setAttribute('aria-live',(paused||hover||focused||reduced)?'polite':'off');}
     slides.forEach((slide,i)=>{const active=i===index;slide.classList.toggle('on',active);slide.setAttribute('aria-hidden',String(!active));slide.setAttribute('aria-label',(i+1)+' de '+slides.length);});
     dots.forEach((dot,i)=>{const fill=dot.querySelector('.fill');if(i===index){dot.setAttribute('aria-current','true');if(fill){fill.className='fill '+(paused?'static':'run');fill.style.animationDuration=duration+'ms';}}else{dot.removeAttribute('aria-current');if(fill)fill.className='fill';}});
     if(counter)counter.textContent=String(index+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0');
