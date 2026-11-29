@@ -45,8 +45,8 @@ body.market-reference-home .t-cream .tkicon{background:#e6e0c6}
 body.market-reference-home .step{animation:glow 5s infinite}
 @keyframes glow{0%,16%{background:var(--accent);color:#0b3d27}22%,100%{background:rgba(244,247,236,.09);color:#f4f7ec}}
 body.market-reference-home .dot{flex:1 1 0;max-width:80px;min-width:44px;min-height:44px;height:44px;border:0;background:none;padding:0;cursor:pointer;display:flex;align-items:center}
-body.market-reference-home .dot .bar{display:block;width:100%;height:6px;border-radius:6px;background:#062b1b;overflow:hidden}
-body.market-reference-home .fill{display:block;height:100%;background:var(--accent);transform-origin:left;transform:scaleX(0)}
+body.market-reference-home .dot .bar{display:block;width:100%;height:6px;border-radius:6px;background:#f4f7ec;overflow:hidden}
+body.market-reference-home .fill{display:block;height:100%;background:#0b3d27;transform-origin:left;transform:scaleX(0)}
 body.market-reference-home .fill.run{animation:fill linear forwards}
 body.market-reference-home .fill.static{transform:scaleX(1)}
 body.market-reference-home .hero.paused .fill{animation-play-state:paused}
