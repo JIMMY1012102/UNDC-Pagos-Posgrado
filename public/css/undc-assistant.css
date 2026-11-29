@@ -1,5 +1,5 @@
 :root{--undc-assistant-green:#0b6b45;--undc-assistant-navy:#082b43;--undc-assistant-cyan:#37d9ef}
-.undc-assistant{position:fixed;right:24px;bottom:8px;z-index:1200;font-family:Inter,Poppins,system-ui,sans-serif}
+.undc-assistant{position:fixed;right:24px;bottom:8px;z-index:1200;font-family:Inter,system-ui,sans-serif}
 .undc-assistant-launcher{display:flex;flex-direction:column;align-items:center;gap:0;width:auto;min-height:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;color:#fff;text-align:left;cursor:pointer;transition:transform .2s ease}
 .undc-assistant-launcher:hover{transform:translateY(-4px);background:transparent;box-shadow:none}
 .undc-assistant-launcher:focus-visible,.undc-assistant-close:focus-visible,.undc-assistant-form button:focus-visible{outline:3px solid #37d9ef;outline-offset:4px;border-radius:12px}
