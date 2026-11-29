@@ -40,6 +40,15 @@ async function scenario(viewport, name) {
     assert.equal(await page.locator('link[href*="css/undc-tienda.css"]').count(), 1);
     assert.equal(await page.locator('script[src*="js/undc-tienda.js"]').count(), 1);
 
+    const skipLink = page.locator('body > .skip-link');
+    assert.equal(await skipLink.count(), 1, 'El enlace para saltar al contenido debe preceder a los controles flotantes');
+    const firstFocusable = await page.locator('body').evaluate(el => {
+      const candidates = [...el.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')];
+      return candidates.find(node => node.getClientRects().length && getComputedStyle(node).visibility !== 'hidden')?.className || '';
+    });
+    assert.match(String(firstFocusable), /skip-link/, 'El primer control por teclado debe ser Saltar al contenido');
+    assert.equal(await page.locator('.catalog-support[aria-hidden="true"]').count(), 0,
+      'Los controles auxiliares no pueden quedar enfocados dentro de aria-hidden');
     const floatingA11y = page.locator('#accessibilityFloatingButton');
     await floatingA11y.waitFor();
     const a11yBox = await floatingA11y.boundingBox();
