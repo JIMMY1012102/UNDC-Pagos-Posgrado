@@ -205,21 +205,22 @@ async function responsiveHome(viewport) {
   page.on('pageerror', error => exceptions.push(error.message));
   try {
     await page.goto(origin + '/tienda', { waitUntil: 'networkidle' });
-    await page.locator('#undc-track').waitFor();
-    await page.locator('.stage').waitFor();
-    await page.locator('.h1').waitFor();
-    await page.locator('#q').waitFor();
-    await page.locator('.bg img').first().evaluate(img => img.decode());
+    await page.locator('[data-export-track]').waitFor();
+    await page.locator('.hero').waitFor();
+    await page.locator('.export-header').waitFor();
+    await page.locator('.slide-title').waitFor();
+    await page.locator('#search').waitFor();
+    await page.locator('.hero-ticket').first().waitFor();
     const bounds = await page.evaluate(() => {
-      const selectors = ['#undc-track', '.stage', '.hdr', '.h1', '.search'];
+      const selectors = ['[data-export-track]', '.hero', '.export-header', '.slide-title', '.hero-search'];
       const measured = Object.fromEntries(selectors.map(selector => {
         const element = document.querySelector(selector);
         const rect = element.getBoundingClientRect();
         return [selector, { x: rect.x, right: rect.right, y: rect.y, bottom: rect.bottom, width: rect.width, height: rect.height }];
       }));
-      const title = document.querySelector('.s1 .h1').getBoundingClientRect();
-      const search = document.querySelector('.s1 .search').getBoundingClientRect();
-      const stage = document.querySelector('.stage').getBoundingClientRect();
+      const title = document.querySelector('[data-export-slide] .slide-title').getBoundingClientRect();
+      const search = document.querySelector('[data-export-slide] .hero-search').getBoundingClientRect();
+      const stage = document.querySelector('.hero').getBoundingClientRect();
       measured.copySearch = {
         titleBottom: title.bottom, searchTop: search.top,
         stageTop: stage.top, stageBottom: stage.bottom,
