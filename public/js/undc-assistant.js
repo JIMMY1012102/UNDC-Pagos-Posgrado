@@ -10,6 +10,34 @@
     const input = root.querySelector('#undcAssistantInput');
     const sendButton = root.querySelector('[data-assistant-send]');
 
+    // En la portada, evita que la mascota flotante tape el texto del catálogo.
+    // Solo se oculta el lanzador mientras su caja visual se cruza con la descripción.
+    if (document.body.classList.contains('market-reference-home')) {
+        const protectedCopy = document.querySelector('.catalog-intro');
+        if (protectedCopy) {
+            const syncLauncherWithCopy = () => {
+                const launcherBox = launcher.getBoundingClientRect();
+                const copyBox = protectedCopy.getBoundingClientRect();
+                const overlaps = launcherBox.right > copyBox.left
+                    && launcherBox.left < copyBox.right
+                    && launcherBox.bottom > copyBox.top
+                    && launcherBox.top < copyBox.bottom;
+
+                root.classList.toggle('is-overlapping-home-copy', overlaps);
+                launcher.setAttribute('aria-hidden', String(overlaps));
+                launcher.inert = overlaps;
+                if (overlaps && launcher.contains(document.activeElement)) launcher.blur();
+            };
+
+            window.addEventListener('scroll', syncLauncherWithCopy, { passive: true });
+            window.addEventListener('resize', syncLauncherWithCopy);
+            if ('ResizeObserver' in window) {
+                new ResizeObserver(syncLauncherWithCopy).observe(protectedCopy);
+            }
+            syncLauncherWithCopy();
+        }
+    }
+
     const setOpen = (open) => {
         panel.hidden = !open;
         launcher.setAttribute('aria-expanded', String(open));
