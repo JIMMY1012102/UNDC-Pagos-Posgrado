@@ -870,7 +870,13 @@ document.querySelectorAll('[data-login-trigger]').forEach(link=>link.addEventLis
  event.preventDefault();closeHeaderMenu();screen('login');$('marketLoginTitle')?.focus({preventScroll:true});
 }));
 $('marketLoginGoogle')?.addEventListener('click',()=>{if(cartHasConcepts())sessionStorage.setItem('undc_resume_purchase','1')});
-document.querySelectorAll('[data-category-nav]').forEach(link=>link.addEventListener('click',event=>{event.preventDefault();closeHeaderMenu();selectCatalogCategory(link.dataset.categoryNav)}));
+document.addEventListener('click',event=>{
+ const link=event.target.closest('[data-category-nav]');
+ if(!link)return;
+ event.preventDefault();
+ closeHeaderMenu();
+ selectCatalogCategory(link.dataset.categoryNav);
+});
 const requestedCategory=new URLSearchParams(window.location.search).get('category');
 if(requestedCategory)selectCatalogCategory(requestedCategory,false);
 const requestedView=new URLSearchParams(window.location.search).get('view');

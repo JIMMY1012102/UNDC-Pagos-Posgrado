@@ -28,8 +28,8 @@ async function scenario(viewport, name) {
     } }));
     await page.route('**/api/v1/tienda/catalogo?*', route => route.fulfill({ json: {
       success: true, data: [
-        { id: 12, name: 'Examen de prueba', category: 'admision', reference_amount: '300.00' },
-        { id: 13, name: 'Biblioteca de prueba', category: 'servicios_administrativos', reference_amount: '10.00' },
+        { id: 12, name: 'Examen de prueba', category: 'admision', category_name: 'Admisión', reference_amount: '300.00' },
+        { id: 13, name: 'Biblioteca de prueba', category: 'servicios_administrativos', category_name: 'Servicios administrativos', reference_amount: '10.00' },
       ],
     } }));
     const catalog = await page.goto(origin + '/tienda/catalogo', { waitUntil: 'domcontentloaded' });
@@ -53,6 +53,13 @@ async function scenario(viewport, name) {
 
     assert.equal(await page.locator('#marketHome, #hero').count(), 0, 'Inicio y catálogo son pantallas separadas');
     await page.waitForFunction(() => document.querySelector('#tusneResults').textContent.includes('Examen de prueba'));
+    await page.waitForFunction(() => document.querySelectorAll('.store-posgrado-menu [data-category-nav]').length >= 3,
+      'La navegación debe construirse con las categorías devueltas por el API');
+    assert.deepEqual(
+      await page.locator('.store-posgrado-menu [data-category-nav]').evaluateAll(links => links.map(link => link.dataset.categoryNav)),
+      ['all', 'admision', 'servicios_administrativos'],
+      'La navegación debe exponer únicamente las categorías reales del catálogo de prueba'
+    );
     await selectCategory('servicios_administrativos');
     assert.match(await page.locator('#tusneResults').innerText(), /Biblioteca de prueba/);
     await page.waitForFunction(() => {
@@ -62,8 +69,8 @@ async function scenario(viewport, name) {
     });
 
     assert.doesNotMatch(await page.locator('#tusneResults').innerText(), /Examen de prueba/);
-    await selectCategory('tesis_grados');
-    assert.equal(await page.locator('#tusneEmpty').isVisible(), true);
+    assert.equal(await page.locator('.store-posgrado-menu [data-category-nav="tesis_grados"]').count(), 0,
+      'No se deben inventar categorías ausentes del catálogo');
     await selectCategory('all');
     assert.match(await page.locator('#tusneResults').innerText(), /Examen de prueba/);
     assert.equal(await page.locator('#catalogFilters, [data-category-filter]').count(), 0, 'Solo debe existir el menú superior de categorías');
@@ -211,6 +218,14 @@ async function responsiveHome(viewport) {
     await page.locator('[data-export-slide].on .slide-title').first().waitFor();
     await page.locator('#search').waitFor();
     await page.locator('.hero-ticket').first().waitFor();
+    const floatingA11y = page.locator('#accessibilityFloatingButton');
+    await floatingA11y.waitFor();
+    await floatingA11y.click();
+    assert.equal(await page.locator('#accessibilityPanel').isVisible(), true,
+      'La portada debe ofrecer el panel de accesibilidad');
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('#accessibilityPanel').isVisible(), false,
+      'El panel de accesibilidad debe poder cerrarse con Escape');
     const bounds = await page.evaluate(() => {
       const selectors = ['[data-export-track]', '.hero', '.export-header', '.slide-title', '.hero-search'];
       const measured = Object.fromEntries(selectors.map(selector => {
@@ -264,8 +279,8 @@ async function responsiveThemeCatalog(viewport) {
     } }));
     await page.route('**/api/v1/tienda/catalogo?*', route => route.fulfill({ json: {
       success: true, data: [
-        { id: 12, name: 'Examen de prueba', category: 'admision', reference_amount: '300.00' },
-        { id: 13, name: 'Biblioteca de prueba', category: 'servicios_administrativos', reference_amount: '10.00' },
+        { id: 12, name: 'Examen de prueba', category: 'admision', category_name: 'Admisión', reference_amount: '300.00' },
+        { id: 13, name: 'Biblioteca de prueba', category: 'servicios_administrativos', category_name: 'Servicios administrativos', reference_amount: '10.00' },
       ],
     } }));
     await page.goto(origin + '/tienda/catalogo', { waitUntil: 'networkidle' });
@@ -341,7 +356,16 @@ async function responsiveWelcome(viewport) {
     assert.ok(geometry.header <= viewport.width && geometry.hero <= viewport.width
       && geometry.catalog <= viewport.width, 'El diseño debe caber en el viewport');
     assert.ok(geometry.scrollWidth <= viewport.width + 2, 'La portada raíz no debe desbordarse horizontalmente');
-    console.log('PASS root storefront ' + viewport.width + 'px: diseño UNDC Market');
+    assert.equal(await page.locator('.foot-links a[href="#ayuda"]').count(), 0,
+      'El pie no debe conservar enlaces legales que regresen al mismo ancla');
+    assert.equal(await page.locator('.foot-links a[href*="terminos-y-condiciones"]').count(), 1);
+    assert.equal(await page.locator('.foot-links a[href*="pdatospersonales"]').count(), 1);
+    assert.equal(await page.locator('.foot-links a[href="/tienda/accesibilidad"]').count(), 1);
+    assert.equal(await page.locator('.foot-links a[href*="tramites-y-servicios"]').count(), 1);
+    const accessibility = await page.goto(origin + '/tienda/accesibilidad', { waitUntil: 'domcontentloaded' });
+    assert.equal(accessibility?.status(), 200, 'La declaración de accesibilidad debe responder HTTP 200');
+    await page.locator('#accessibilityStatementTitle').waitFor();
+    console.log('PASS root storefront ' + viewport.width + 'px: diseño, accesibilidad y enlaces institucionales');
   } finally {
     await page.close();
   }
@@ -374,7 +398,7 @@ async function responsiveAccountPage(viewport, kind) {
           const footer=document.querySelector('[data-register-step]:not([hidden]) .register-step-actions');
           const heading=rect(document.querySelector('.market-login-heading'));
           const progress=rect(document.querySelector('.register-progress'));
-          const first=rect(document.querySelector('[data-register-step]:not([hidden]) .form-grid input:not([type=hidden]),[data-register-step]:not([hidden]) .form-grid select'));
+          const first=rect(document.querySelector('[data-register-step]:not([hidden]) .form-grid .field'));
           const bodyRect=rect(body), footerRect=rect(footer);
           const back=document.querySelector('[data-register-step]:not([hidden]) [data-register-back]');
           const next=document.querySelector('[data-register-step]:not([hidden]) [data-register-next],[data-register-step]:not([hidden]) button[type=submit]');
@@ -466,8 +490,13 @@ async function responsiveAccountPage(viewport, kind) {
         if (mobileGrid.scrollHeight > mobileGrid.clientHeight + 1) {
           assert.equal(mobileGrid.gradientOpacity, '1',
             '[data-register-step="2"] .form-grid::after opacity calculada=' + mobileGrid.gradientOpacity + '; esperado=1 con scroll pendiente; geometría=' + JSON.stringify(mobileGrid));
-          await mobileGridLocator.evaluate(el => { el.scrollTop = el.scrollHeight; });
-          await page.waitForFunction(() => getComputedStyle(document.querySelector('[data-register-step="2"] .form-grid'),'::after').opacity === '0');
+          await mobileGridLocator.evaluate(el => {
+            el.scrollTop = el.scrollHeight;
+            el.dispatchEvent(new Event('scroll'));
+          });
+          await page.waitForFunction(() =>
+            !document.querySelector('[data-register-step="2"] .form-grid').classList.contains('has-scroll-gradient')
+          );
         }
       }
       assert.equal(await page.locator('#account_phone_country_code').inputValue(),'+51','El código de país debe iniciar en +51');

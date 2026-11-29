@@ -469,8 +469,8 @@ body.light-mode .emerald-register .password-help{color:#537e68}
 .emerald-register .market-login-register{margin:14px 0 0!important;color:#526f60!important;font-size:13px!important;gap:6px}
 .emerald-register .market-login-register a{color:#087b53!important;text-decoration:underline;text-underline-offset:3px}
 .emerald-register .market-login-register a:hover{color:#055c3d!important}
-.emerald-register .register-step .form-grid{align-content:center!important;row-gap:14px!important}
-@media (min-width:768px){.emerald-register .account-data-card{padding:28px 30px!important}.emerald-register .register-step .form-grid{flex:1;align-content:center!important;row-gap:18px!important}.emerald-register .register-step-actions{margin-top:auto!important;padding-top:18px!important}.emerald-register .register-progress{margin-bottom:18px!important}.emerald-register .register-step-help{margin-top:12px}}
+.emerald-register .register-step .form-grid{align-content:start!important;row-gap:14px!important}
+@media (min-width:768px){.emerald-register .account-data-card{padding:28px 30px!important}.emerald-register .register-step .form-grid{flex:1;align-content:start!important;row-gap:18px!important}.emerald-register .register-step-actions{margin-top:auto!important;padding-top:18px!important}.emerald-register .register-progress{margin-bottom:18px!important}.emerald-register .register-step-help{margin-top:12px}}
 @media (max-height:700px) and (min-width:768px){.emerald-register .account-data-card{padding:24px 28px!important}.emerald-register .market-login-heading{margin-bottom:12px!important}.emerald-register .register-progress{margin-bottom:12px!important}.emerald-register .register-step .form-grid{row-gap:12px!important}.emerald-register .register-step-actions{padding-top:12px!important}}
 @media (max-width:767px){.emerald-register .account-data-card{padding:26px 22px!important}.emerald-register .register-progress{margin-bottom:16px!important}.emerald-register .register-step .form-grid{align-content:start!important;row-gap:13px!important}.emerald-register .register-step-actions{margin-top:18px!important;padding-top:8px!important}.emerald-register .register-step-help{margin-top:12px}}
 @media (max-width:480px){.emerald-register .register-progress-name{font-size:12px}.emerald-register .field input,.emerald-register .field select,.emerald-register .register-password-control{height:46px!important}}
@@ -486,7 +486,7 @@ body.light-mode .emerald-register .password-help{color:#537e68}
 .emerald-register .market-login-heading{flex:0 0 34px;min-height:34px;margin:0 0 6px!important;gap:9px!important}
 .emerald-register .market-login-symbol{width:32px!important;height:32px!important;flex-basis:32px}
 .emerald-register .market-login-heading h1{font-size:19px!important;line-height:1.1!important}
-.emerald-register .register-progress{flex:0 0 auto;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px;margin:0 0 10px!important;font-size:11px!important;line-height:1.1}
+.emerald-register .register-progress{flex:0 0 auto;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px;margin:0!important;font-size:11px!important;line-height:1.1}
 .emerald-register .register-progress-segments{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .emerald-register .register-progress-segments li{display:flex;flex-direction:row;align-items:center;gap:5px;font-size:11px;white-space:nowrap}
 .emerald-register .register-progress-track{height:4px;flex:1;min-width:8px}

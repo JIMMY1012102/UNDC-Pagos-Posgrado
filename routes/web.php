@@ -6,6 +6,9 @@ use Illuminate\Support\Facades\Route;
 Route::view('/', 'market-home')->name('inicio');
 
 // Interfaz de precompra: no crea pedidos ni procesa pagos.
+Route::view('/tienda/accesibilidad', 'modules.tienda.accessibility-statement')
+    ->name('tienda.accesibilidad');
+
 Route::get('/tienda', function (\Illuminate\Http\Request $request) {
     if ($request->query('login') === '1') {
         return redirect()->route('tienda.login');
