@@ -129,6 +129,12 @@ body.market-reference-home .catalog-heading h2 .serif{font-size:clamp(2rem,4vw,3
 body.market-reference-home .catalog-intro{margin:0;max-width:380px;font-size:17px;line-height:1.5;color:#3c5646}
 body.market-reference-home .catalog-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;margin-bottom:28px}
 body.market-reference-home .catalog-filters{display:flex;flex-wrap:wrap;gap:10px}
+body.market-reference-home .home-persistent-search{max-width:1320px;margin:0 auto;padding:14px 24px 18px;}
+body.market-reference-home .home-persistent-search .hero-search{display:flex;max-width:720px;margin:0 auto;}
+body.market-reference-home .home-persistent-search .hero-search input{min-width:0;flex:1;}
+body.market-reference-home .home-persistent-search .hero-search button{flex:0 0 52px;}
+body.market-reference-home .catalog-filters a{min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border:1px solid #6f8f77;border-radius:22px;background:#fff;color:#0b3d27;text-decoration:none;font-weight:600;}
+body.market-reference-home .catalog-filters a.active{background:#0b3d27;color:#fff;border-color:#0b3d27;}
 body.market-reference-home .catalog-count{margin:0;font-size:15px;font-weight:600;color:#3c5646}
 body.market-reference-home .featured-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:20px}
 body.market-reference-home .featured-grid>li{display:flex;min-width:0}
@@ -192,6 +198,8 @@ body.market-reference-home .undc-assistant.is-overlapping-home-copy .undc-assist
     </div>
   </header>
 
+  <div id="homePersistentSearch" class="home-persistent-search" role="search" aria-label="Buscar trámites"></div>
+
   <main id="contenido" tabindex="-1">
     <h1 class="sr">UNDC Market, tienda virtual de pagos de posgrado</h1>
 
@@ -210,11 +218,7 @@ body.market-reference-home .undc-assistant.is-overlapping-home-copy .undc-assist
                     <input id="search" type="search" name="q" placeholder="Buscar trámite" autocomplete="off">
                     <button type="submit" aria-label="Buscar trámite"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
                   </form>
-                  <div class="hero-quick">
-                    <a href="/tienda/catalogo?q=matrícula">Matrícula</a>
-                    <a href="/tienda/catalogo?q=pensiones">Pensiones</a>
-                    <a href="/tienda/catalogo?q=constancias">Constancias</a>
-                  </div>
+                  
                 </div>
               </div>
               <div class="hero-art rise r2" aria-hidden="true">
@@ -316,15 +320,6 @@ body.market-reference-home .undc-assistant.is-overlapping-home-copy .undc-assist
       </div>
     </section>
 
-    <div class="band" aria-hidden="true">
-      <div class="marq">
-        <span style="display:flex;align-items:center;gap:clamp(12px,4vw,28px);padding-right:clamp(12px,4vw,28px)"><span class="disp" style="font-size:clamp(18px,5vw,28px)">Matrícula</span><span style="width:10px;height:10px;border-radius:50%;background:#0b3d27"></span></span>
-        <span style="display:flex;align-items:center;gap:clamp(12px,4vw,28px);padding-right:clamp(12px,4vw,28px)"><span class="disp" style="font-size:clamp(18px,5vw,28px)">Pensiones</span><span style="width:10px;height:10px;border-radius:50%;background:#0b3d27"></span></span>
-        <span style="display:flex;align-items:center;gap:clamp(12px,4vw,28px);padding-right:clamp(12px,4vw,28px)"><span class="disp" style="font-size:clamp(18px,5vw,28px)">Constancias</span><span style="width:10px;height:10px;border-radius:50%;background:#0b3d27"></span></span>
-        <span style="display:flex;align-items:center;gap:clamp(12px,4vw,28px);padding-right:clamp(12px,4vw,28px)"><span class="disp" style="font-size:clamp(18px,5vw,28px)">Búsqueda de trámites</span><span style="width:10px;height:10px;border-radius:50%;background:#0b3d27"></span></span>
-      </div>
-    </div>
-
     <section id="pagos" class="catalog-section" aria-labelledby="pagos-titulo">
       <div class="catalog-heading">
         <div class="catalog-heading-copy">
@@ -335,12 +330,7 @@ body.market-reference-home .undc-assistant.is-overlapping-home-copy .undc-assist
       </div>
 
       <div class="catalog-toolbar">
-        <div class="catalog-filters" role="group" aria-label="Categorías de trámites">
-          <a class="chip on" href="/tienda/catalogo">Todos</a>
-          <a class="chip" href="/tienda/catalogo?category=matricula_pensiones">Matrícula y pensiones</a>
-          <a class="chip" href="/tienda/catalogo?category=certificados_constancias">Constancias</a>
-          <a class="chip" href="/tienda/catalogo?category=tramites">Trámites académicos</a>
-        </div>
+        <nav id="homeCatalogCategories" class="catalog-filters" aria-label="Categorías de trámites"></nav>
         <p class="catalog-count" id="homeFeaturedCount" role="status" aria-live="polite">Cargando trámites disponibles…</p>
       </div>
 
