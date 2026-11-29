@@ -355,7 +355,7 @@ body.market-reference-home .undc-assistant.is-overlapping-home-copy .undc-assist
         <a href="https://portal.undc.edu.pe/terminos-y-condiciones/" target="_blank" rel="noopener noreferrer">Términos y condiciones <span class="sr"> (abre en una pestaña nueva)</span></a>
         <a href="https://portal.undc.edu.pe/pdatospersonales/" target="_blank" rel="noopener noreferrer">Política de privacidad <span class="sr"> (abre en una pestaña nueva)</span></a>
         <a href="/tienda/accesibilidad">Declaración de accesibilidad</a>
-        <a href="https://www.gob.pe/unicanete" target="_blank" rel="noopener noreferrer">Libro de Reclamaciones <span class="sr"> (abre en una pestaña nueva)</span></a>
+        <a href="https://www.gob.pe/institucion/unicanete/tramites-y-servicios" target="_blank" rel="noopener noreferrer">Libro de Reclamaciones <span class="sr"> (abre en una pestaña nueva)</span></a>
       </nav>
     </div>
   </footer>
