@@ -147,7 +147,7 @@ test('search suggestions rank exact names first, limit results and select a prod
 });
 
 
-test('six top categories filter API concepts, survive reload and reset with Para ti',async()=>{
+test('database categories filter API concepts, survive reload and reject unknown categories',async()=>{
  const app=await boot('catalog',{catalog:[...fixture,{...fixture[0],id:14,name:'Carné de biblioteca',category:'servicios_administrativos',category_name:'Servicios administrativos'}]});
  const api=app.context.marketTest;
  api.selectCatalogCategory('servicios_administrativos');
@@ -157,12 +157,13 @@ test('six top categories filter API concepts, survive reload and reset with Para
  await api.loadCatalog();
  assert.equal(app.ids.get('catalogResultsTitle').textContent,'Servicios administrativos');
  api.selectCatalogCategory('tesis_grados');
- assert.equal(app.ids.get('tusneEmpty').hidden,false);
+ assert.equal(api.tusneCategories.some(category=>category.id==='tesis_grados'),false);
+ assert.equal(app.ids.get('catalogResultsTitle').textContent,'Servicios administrativos');
  api.selectCatalogCategory('all');
  assert.match(app.ids.get('tusneResults').innerHTML,/Prospecto de admisión/);
  const login=await boot('login');login.context.marketTest.selectCatalogCategory('tramites');
  assert.deepEqual(login.assigned,['/tienda/catalogo?category=tramites']);
- assert.deepEqual(api.tusneCategories.map(category=>category.name),['Admisión','Matrícula y pensiones','Servicios administrativos']);
+ assert.deepEqual(Array.from(api.tusneCategories,category=>category.name),['Admisión','Matrícula y pensiones','Servicios administrativos']);
 });
 
 test('catalog search remains visible and Escape dismisses suggestions',async()=>{
@@ -181,7 +182,7 @@ test('catalog search remains visible and Escape dismisses suggestions',async()=>
 test('category filters and labels are built from the API category code and name',async()=>{
  const app=await boot('catalog',{catalog:[{...fixture[0],category:'codigo_real_a',category_name:'Nombre oficial A'},{...fixture[1],category:'codigo_real_b',category_name:'Nombre oficial B'}]});
  const api=app.context.marketTest;
- assert.deepEqual(api.tusneCategories.map(category=>category.name),['Nombre oficial A','Nombre oficial B']);
+ assert.deepEqual(Array.from(api.tusneCategories,category=>category.name),['Nombre oficial A','Nombre oficial B']);
  api.selectCatalogCategory('codigo_real_b');
  assert.equal(app.ids.get('catalogResultsTitle').textContent,'Nombre oficial B');
  assert.match(app.ids.get('tusneResults').innerHTML,/Matrícula de Maestría/);
