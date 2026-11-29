@@ -5,7 +5,7 @@
 
 @section('heroes')
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@700;800&display=swap');
 body.market-reference-home{--ref-green:#0b3d27;--ref-green-2:#15583a;--ref-gold:#e6c36f;--ref-cream:#faf9f5;--ref-ink:#17251c;--ref-muted:#647268;background:var(--ref-cream);color:var(--ref-ink);font-family:Inter,system-ui,sans-serif}
 body.market-reference-home .site-header{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid #e8e7df;box-shadow:none}
 body.market-reference-home .site-header .top{height:auto;background:#fff}
@@ -218,12 +218,14 @@ body.market-reference-home .ref-preview-more a{display:inline-flex;align-items:c
   const root=document.querySelector('[data-ref-carousel]');
   if(!root)return;
   const slides=[...root.querySelectorAll('[data-carousel-slide]')];
+  const track=root.querySelector('[data-carousel-track]');
   const dots=[...root.querySelectorAll('[data-carousel-dot]')];
   const counter=root.querySelector('[data-carousel-counter]');
   const toggle=root.querySelector('[data-carousel-toggle]');
   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let index=0,paused=reduced,timer=null,hover=false,focused=false;
   const paint=()=>{
+    if(track)track.style.transform='translateX(-'+(index*100)+'%)';
     slides.forEach((slide,i)=>{const active=i===index;slide.classList.toggle('is-active',active);slide.setAttribute('aria-hidden',String(!active));slide.setAttribute('aria-label',(i+1)+' de '+slides.length);});
     dots.forEach((dot,i)=>{if(i===index)dot.setAttribute('aria-current','true');else dot.removeAttribute('aria-current');});
     if(counter)counter.textContent=String(index+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0');
