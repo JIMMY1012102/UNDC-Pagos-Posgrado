@@ -136,8 +136,7 @@ body.market-reference-home :is(a,button,input):focus-visible{outline:3px solid #
 @endsection
 
 @section('content')
-<section aria-labelledby="refCatalogTitle">
-  <div class="catalog-results-heading"><div><p class="ref-eyebrow" style="color:#9a6b19;margin-bottom:8px">Catálogo institucional</p><h3 id="refCatalogTitle">Elige tu trámite.</h3></div><strong id="refCatalogIntro">Conceptos oficiales de Posgrado</strong></div>
+<section class="ref-catalog-shell" aria-label="Catálogo institucional de trámites">
   @include('modules.tienda.partials.catalog')
   <aside class="store-cart" aria-label="Carrito" hidden>
     <div class="store-cart-heading"><h2>Tu carrito</h2><span id="storeCartCount">0</span></div>
