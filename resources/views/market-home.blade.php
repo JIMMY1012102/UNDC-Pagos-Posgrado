@@ -133,7 +133,7 @@ body.market-reference-home .featured-grid .pv-label{position:absolute;top:16px;l
 body.market-reference-home .featured-grid .pvi{display:flex}
 body.market-reference-home .featured-grid .card-content{display:flex;flex-direction:column;gap:14px;padding:22px 24px 24px;flex:1}
 body.market-reference-home .featured-grid .card-copy{display:flex;flex-direction:column;gap:6px}
-body.market-reference-home .featured-grid .card-copy h3{margin:0;font-size:26px;line-height:1;text-transform:none;letter-spacing:0}
+body.market-reference-home .featured-grid .card-copy h3{margin:0;font-size:26px;line-height:1}
 body.market-reference-home .featured-grid .card-office{font-size:14px;color:#3c5646}
 body.market-reference-home .featured-grid .card-facts{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-top:14px;border-top:2px dashed #dbe7d8;margin-top:auto}
 body.market-reference-home .featured-grid .card-price{font-size:22px;font-weight:800}
