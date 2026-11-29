@@ -240,6 +240,27 @@ async function responsiveHome(viewport) {
     await page.goto(origin + '/tienda', { waitUntil: 'networkidle' });
     await page.locator('[data-export-track]').waitFor();
     await page.locator('.hero').waitFor();
+    const assertCarouselSlideAlignment = async expectedIndex => {
+      const geometry = await page.evaluate(() => {
+        const hero = document.querySelector('[data-export-carousel]').getBoundingClientRect();
+        const active = document.querySelector('[data-export-slide].on').getBoundingClientRect();
+        return { heroLeft:hero.left, heroWidth:hero.width, slideLeft:active.left, slideWidth:active.width,
+          viewport:innerWidth, scrollWidth:document.documentElement.scrollWidth };
+      });
+      assert.ok(Math.abs(geometry.slideLeft - geometry.heroLeft) <= 2,
+        'La diapositiva activa debe iniciar alineada con el carrusel ('+expectedIndex+'): '+JSON.stringify(geometry));
+      assert.ok(Math.abs(geometry.slideWidth - geometry.heroWidth) <= 2,
+        'La diapositiva activa debe ocupar todo el ancho del carrusel ('+expectedIndex+'): '+JSON.stringify(geometry));
+      assert.ok(geometry.scrollWidth <= geometry.viewport + 2,
+        'El carrusel no debe provocar desbordamiento horizontal: '+JSON.stringify(geometry));
+    };
+    await assertCarouselSlideAlignment(1);
+    await page.locator('[data-export-next]').click();
+    await page.waitForFunction(() => document.querySelector('[data-export-slide].on')?.getAttribute('aria-label') === '2 de 5');
+    await assertCarouselSlideAlignment(2);
+    await page.locator('[data-export-prev]').click();
+    await page.waitForFunction(() => document.querySelector('[data-export-slide].on')?.getAttribute('aria-label') === '1 de 5');
+    await assertCarouselSlideAlignment(1);
     await page.locator('.export-header').waitFor();
     await page.locator('[data-export-slide].on .slide-title').first().waitFor();
     await page.locator('#search').waitFor();
