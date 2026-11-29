@@ -21,6 +21,7 @@ body.market-reference-home .export-actions{display:flex;align-items:center;gap:1
 body.market-reference-home .export-lang{min-width:44px;height:44px;box-sizing:border-box;border:1px solid #6f8f77;border-radius:10px;background:#fff;color:#0b3d27;font:inherit;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;cursor:pointer}
 body.market-reference-home .export-cart{display:flex;align-items:center;gap:10px;height:44px;padding:0 20px 0 8px;border-radius:22px;background:#0b3d27;color:#fff;text-decoration:none;font-weight:700}
 body.market-reference-home .export-cart-count{min-width:28px;height:28px;border-radius:14px;background:#1d5a3b;display:flex;align-items:center;justify-content:center;font-size:13px}
+body.market-reference-home .export-cart #cartBadge{position:static;inset:auto;display:flex;flex:0 0 28px;align-items:center;justify-content:center;width:28px;min-width:28px;height:28px;padding:0;border:0;border-radius:50%;background:#1d5a3b;color:#fff;font-size:13px;line-height:1;}
 body.market-reference-home .export-login{display:flex;align-items:center;gap:8px;height:44px;text-decoration:none;font-weight:600}
 body.market-reference-home .track{display:flex;transition:transform .9s cubic-bezier(.77,0,.18,1)}
 body.market-reference-home .slide{flex:0 0 100%;min-width:0;visibility:hidden;transition:visibility 0s .9s}
@@ -179,7 +180,7 @@ body.market-reference-home .undc-assistant.is-overlapping-home-copy .undc-assist
       </nav>
       <div class="export-actions">
         <button class="export-lang" type="button" data-language="es" aria-label="Idioma español">ES</button>
-        <a class="export-cart" href="/tienda/carrito">
+        <a class="export-cart" href="/tienda/carrito" aria-label="Mi carrito, 0 conceptos">
           <span class="export-cart-count" id="cartBadge">0</span>
           Mi carrito
         </a>

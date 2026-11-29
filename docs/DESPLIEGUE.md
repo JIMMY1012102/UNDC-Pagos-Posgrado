@@ -19,6 +19,10 @@ Antes de ejecutar `git pull` en Oracle, inspeccionar la carpeta exclusiva `/var/
 ## Seguridad y alcance
 La demo es HTTP con **datos ficticios exclusivamente**. Sin Google OAuth real, datos estudiantiles personales, pasarela real, webhooks ni base institucional. No modificar Wachihualito, RSU-CNI o PerúCompras.
 
+### Pendiente obligatorio antes de producción: datos de demostración
+
+La interfaz puede mostrar actualmente los textos **«Posgrado DEMO OTI»**, **«CONCEPTO FICTICIO - NO OFICIAL»** y el código **«DEMO-OTI-001»**. Se conservan únicamente como datos de demostración y no deben presentarse como información institucional vigente. Antes de publicar para usuarios reales, OTI y Tesorería deben proporcionar y validar el nombre oficial de la oficina, la denominación y el código de cada concepto, así como sus importes aprobados. Sustituir los registros de demostración en el origen institucional autorizado y comprobar el catálogo, carrito y revisión de precompra. No inventar tarifas ni reemplazar estos valores con datos supuestos.
+
 Eliminar los secretos de Actions `ORACLE_DEPLOY_KEY` y `ORACLE_KNOWN_HOSTS` y revocar en Oracle la clave pública de despliegue `undc-github-actions` si aún permanecen. Conservar las claves normales de administración.
 
 
