@@ -486,7 +486,7 @@ body.light-mode .emerald-register .password-help{color:#537e68}
 .emerald-register .market-login-heading{flex:0 0 34px;min-height:34px;margin:0 0 6px!important;gap:9px!important}
 .emerald-register .market-login-symbol{width:32px!important;height:32px!important;flex-basis:32px}
 .emerald-register .market-login-heading h1{font-size:19px!important;line-height:1.1!important}
-.emerald-register .register-progress{flex:0 0 auto;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px;margin:0 0 10px!important;font-size:11px!important;line-height:1.1}
+.emerald-register .register-progress{flex:0 0 auto;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px;margin:0!important;font-size:11px!important;line-height:1.1}
 .emerald-register .register-progress-segments{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .emerald-register .register-progress-segments li{display:flex;flex-direction:row;align-items:center;gap:5px;font-size:11px;white-space:nowrap}
 .emerald-register .register-progress-track{height:4px;flex:1;min-width:8px}
