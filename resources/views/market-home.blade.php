@@ -45,13 +45,13 @@ body.market-reference-home .t-cream .tkicon{background:#e6e0c6}
 body.market-reference-home .step{animation:glow 5s infinite}
 @keyframes glow{0%,16%{background:var(--accent);color:#0b3d27}22%,100%{background:rgba(244,247,236,.09);color:#f4f7ec}}
 body.market-reference-home .dot{flex:1 1 0;max-width:80px;min-width:44px;min-height:44px;height:44px;border:0;background:none;padding:0;cursor:pointer;display:flex;align-items:center}
-body.market-reference-home .dot .bar{display:block;width:100%;height:6px;border-radius:6px;background:rgba(244,247,236,.82);overflow:hidden}
-body.market-reference-home .fill{display:block;height:100%;background:var(--accent);transform-origin:left;transform:scaleX(0)}
+body.market-reference-home .dot .bar{display:block;width:100%;height:6px;border-radius:6px;background:#f4f7ec;overflow:hidden}
+body.market-reference-home .fill{display:block;height:100%;background:#0b3d27;transform-origin:left;transform:scaleX(0)}
 body.market-reference-home .fill.run{animation:fill linear forwards}
 body.market-reference-home .fill.static{transform:scaleX(1)}
 body.market-reference-home .hero.paused .fill{animation-play-state:paused}
 @keyframes fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-body.market-reference-home .ctl{width:48px;height:48px;border-radius:50%;border:1px solid rgba(244,247,236,.88);background:transparent;color:#f4f7ec;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:background .2s,color .2s,transform .2s}
+body.market-reference-home .ctl{width:48px;height:48px;border-radius:50%;border:2px solid #f4f7ec;background:transparent;color:#f4f7ec;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:background .2s,color .2s,transform .2s}
 body.market-reference-home .ctl:hover{background:var(--accent);color:#0b3d27;border-color:var(--accent);transform:scale(1.06)}
 body.market-reference-home :focus-visible{outline:3px solid #0b3d27;outline-offset:3px}
 body.market-reference-home .hero :focus-visible{outline-color:var(--accent)}
@@ -83,7 +83,7 @@ body.market-reference-home input::placeholder{color:#4a6455;opacity:1}
 body.market-reference-home .foot a{text-underline-offset:4px}
 body.market-reference-home .market-hero{max-width:1366px;margin:0 auto;padding:24px 24px 0}
 body.market-reference-home .hero{position:relative;overflow:hidden;border-radius:32px;background:#0b3d27;color:#f4f7ec}
-body.market-reference-home .slide-inner{box-sizing:border-box;padding:clamp(40px,6vw,64px) clamp(20px,4vw,56px) 32px;min-height:560px;display:flex;align-items:center}
+body.market-reference-home .slide-inner{box-sizing:border-box;padding:clamp(40px,6vw,64px) clamp(20px,4vw,56px) 32px;min-height:460px;display:flex;align-items:center}
 body.market-reference-home .slide-grid{width:100%;max-width:1240px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:40px;align-items:center}
 body.market-reference-home .slide-copy{display:flex;flex-direction:column;gap:22px;min-width:0}
 body.market-reference-home .slide-kicker{margin:0;display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
@@ -129,6 +129,12 @@ body.market-reference-home .catalog-heading h2 .serif{font-size:clamp(2rem,4vw,3
 body.market-reference-home .catalog-intro{margin:0;max-width:380px;font-size:17px;line-height:1.5;color:#3c5646}
 body.market-reference-home .catalog-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;margin-bottom:28px}
 body.market-reference-home .catalog-filters{display:flex;flex-wrap:wrap;gap:10px}
+body.market-reference-home .home-persistent-search{max-width:1320px;margin:0 auto;padding:14px 24px 18px;}
+body.market-reference-home .home-persistent-search .hero-search{display:flex;max-width:720px;margin:0 auto;}
+body.market-reference-home .home-persistent-search .hero-search input{min-width:0;flex:1;}
+body.market-reference-home .home-persistent-search .hero-search button{flex:0 0 52px;}
+body.market-reference-home .catalog-filters a{min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border:1px solid #6f8f77;border-radius:22px;background:#fff;color:#0b3d27;text-decoration:none;font-weight:600;}
+body.market-reference-home .catalog-filters a.active{background:#0b3d27;color:#fff;border-color:#0b3d27;}
 body.market-reference-home .catalog-count{margin:0;font-size:15px;font-weight:600;color:#3c5646}
 body.market-reference-home .featured-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:20px}
 body.market-reference-home .featured-grid>li{display:flex;min-width:0}
@@ -169,7 +175,7 @@ body.market-reference-home .undc-assistant.is-overlapping-home-copy .undc-assist
   <header class="export-header">
     <div class="export-header-inner">
       <a class="export-brand" href="/tienda" aria-label="UNDC Market, inicio">
-        <span class="disp" aria-hidden="true" style="width:40px;height:40px;border-radius:12px;background:#0b3d27;color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:22px">U</span>
+        <img src="{{ asset('logo-undc-128.png') }}" srcset="{{ asset('logo-undc-128.png') }} 1x, {{ asset('logo-undc-256.png') }} 2x" alt="Escudo de la Universidad Nacional de Cañete" width="40" height="40" style="object-fit:contain">
         <span class="disp" style="font-size:24px">UNDC Market</span>
       </a>
       <nav class="export-nav" aria-label="Principal">
@@ -192,6 +198,8 @@ body.market-reference-home .undc-assistant.is-overlapping-home-copy .undc-assist
     </div>
   </header>
 
+  <div id="homePersistentSearch" class="home-persistent-search" aria-label="Buscar trámites"></div>
+
   <main id="contenido" tabindex="-1">
     <h1 class="sr">UNDC Market, tienda virtual de pagos de posgrado</h1>
 
@@ -205,16 +213,12 @@ body.market-reference-home .undc-assistant.is-overlapping-home-copy .undc-assist
                 <h2 class="slide-title rise r2"><span class="disp">Tus metas avanzan.</span><span class="serif">Tus trámites también.</span></h2>
                 <p class="slide-description rise r3">Encuentra y paga tus trámites de posgrado en un solo lugar.</p>
                 <div class="rise r4" style="display:flex;flex-direction:column;gap:16px;max-width:520px">
-                  <form class="hero-search" action="/tienda/catalogo" method="GET" role="search">
+                  <form id="headerSearch" class="hero-search" action="/tienda/catalogo" method="GET" role="search">
                     <label for="search" class="sr">Buscar trámite</label>
                     <input id="search" type="search" name="q" placeholder="Buscar trámite" autocomplete="off">
                     <button type="submit" aria-label="Buscar trámite"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
                   </form>
-                  <div class="hero-quick">
-                    <a href="/tienda/catalogo?q=matrícula">Matrícula</a>
-                    <a href="/tienda/catalogo?q=pensiones">Pensiones</a>
-                    <a href="/tienda/catalogo?q=constancias">Constancias</a>
-                  </div>
+                  
                 </div>
               </div>
               <div class="hero-art rise r2" aria-hidden="true">
@@ -232,7 +236,7 @@ body.market-reference-home .undc-assistant.is-overlapping-home-copy .undc-assist
           <article class="slide" data-export-slide role="group" aria-roledescription="slide" aria-label="2 de 5" aria-hidden="true">
             <div class="slide-inner"><div class="slide-grid">
               <div class="slide-copy">
-                <p class="slide-kicker rise r1"><i aria-hidden="true"></i>Concepto / Matrícula</p>
+                <p class="slide-kicker rise r1"><i aria-hidden="true"></i>Matrícula</p>
                 <h2 class="slide-title rise r2"><span class="disp">Matrícula.</span><span class="serif">Empieza tu ciclo.</span></h2>
                 <p class="slide-description rise r3">Paga tu matrícula en línea y sigue el estado de tu pedido.</p>
                 <div class="rise r4"><a class="btn" href="/tienda/catalogo?q=matrícula" style="display:inline-flex;align-items:center;gap:12px;height:56px;padding:0 28px;border-radius:28px;background:var(--accent);color:#0b3d27;font-weight:700;font-size:16px;text-decoration:none">Pagar matrícula <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a></div>
@@ -247,7 +251,7 @@ body.market-reference-home .undc-assistant.is-overlapping-home-copy .undc-assist
           <article class="slide" data-export-slide role="group" aria-roledescription="slide" aria-label="3 de 5" aria-hidden="true">
             <div class="slide-inner"><div class="slide-grid">
               <div class="slide-copy">
-                <p class="slide-kicker rise r1"><i aria-hidden="true"></i>Concepto / Pensiones</p>
+                <p class="slide-kicker rise r1"><i aria-hidden="true"></i>Pensiones</p>
                 <h2 class="slide-title rise r2"><span class="disp">Pensiones.</span><span class="serif">Al día, sin filas.</span></h2>
                 <p class="slide-description rise r3">Cancela tus pensiones desde cualquier dispositivo.</p>
                 <div class="rise r4"><a class="btn" href="/tienda/catalogo?q=pensiones" style="display:inline-flex;align-items:center;gap:12px;height:56px;padding:0 28px;border-radius:28px;background:var(--accent);color:#0b3d27;font-weight:700;font-size:16px;text-decoration:none">Pagar pensión <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a></div>
@@ -262,7 +266,7 @@ body.market-reference-home .undc-assistant.is-overlapping-home-copy .undc-assist
           <article class="slide" data-export-slide role="group" aria-roledescription="slide" aria-label="4 de 5" aria-hidden="true">
             <div class="slide-inner"><div class="slide-grid">
               <div class="slide-copy">
-                <p class="slide-kicker rise r1"><i aria-hidden="true"></i>Concepto / Constancias</p>
+                <p class="slide-kicker rise r1"><i aria-hidden="true"></i>Constancias</p>
                 <h2 class="slide-title rise r2"><span class="disp">Constancias.</span><span class="serif">Cuando las necesites.</span></h2>
                 <p class="slide-description rise r3">Solicita y paga tus constancias sin ir a ventanilla.</p>
                 <div class="rise r4"><a class="btn" href="/tienda/catalogo?q=constancias" style="display:inline-flex;align-items:center;gap:12px;height:56px;padding:0 28px;border-radius:28px;background:var(--accent);color:#0b3d27;font-weight:700;font-size:16px;text-decoration:none">Pedir constancia <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a></div>
@@ -316,31 +320,17 @@ body.market-reference-home .undc-assistant.is-overlapping-home-copy .undc-assist
       </div>
     </section>
 
-    <div class="band" aria-hidden="true">
-      <div class="marq">
-        <span style="display:flex;align-items:center;gap:clamp(12px,4vw,28px);padding-right:clamp(12px,4vw,28px)"><span class="disp" style="font-size:clamp(18px,5vw,28px)">Matrícula</span><span style="width:10px;height:10px;border-radius:50%;background:#0b3d27"></span></span>
-        <span style="display:flex;align-items:center;gap:clamp(12px,4vw,28px);padding-right:clamp(12px,4vw,28px)"><span class="disp" style="font-size:clamp(18px,5vw,28px)">Pensiones</span><span style="width:10px;height:10px;border-radius:50%;background:#0b3d27"></span></span>
-        <span style="display:flex;align-items:center;gap:clamp(12px,4vw,28px);padding-right:clamp(12px,4vw,28px)"><span class="disp" style="font-size:clamp(18px,5vw,28px)">Constancias</span><span style="width:10px;height:10px;border-radius:50%;background:#0b3d27"></span></span>
-        <span style="display:flex;align-items:center;gap:clamp(12px,4vw,28px);padding-right:clamp(12px,4vw,28px)"><span class="disp" style="font-size:clamp(18px,5vw,28px)">Búsqueda de trámites</span><span style="width:10px;height:10px;border-radius:50%;background:#0b3d27"></span></span>
-      </div>
-    </div>
-
     <section id="pagos" class="catalog-section" aria-labelledby="pagos-titulo">
       <div class="catalog-heading">
         <div class="catalog-heading-copy">
           <p class="catalog-kicker"><i aria-hidden="true"></i>Catálogo de trámites</p>
           <h2 id="pagos-titulo" tabindex="-1"><span class="disp">Elige tu trámite.</span><span class="serif">Y págalo aquí.</span></h2>
         </div>
-        <p class="catalog-intro">Cada concepto trae su descripción y la oficina responsable. Los conceptos y montos se consultan desde el catálogo institucional SISPAGOS.</p>
+        <p class="catalog-intro">Cada trámite muestra la información disponible y la oficina responsable. Los datos se consultan en el catálogo institucional.</p>
       </div>
 
       <div class="catalog-toolbar">
-        <div class="catalog-filters" role="group" aria-label="Categorías de trámites">
-          <a class="chip on" href="/tienda/catalogo">Todos</a>
-          <a class="chip" href="/tienda/catalogo?category=matricula_pensiones">Matrícula y pensiones</a>
-          <a class="chip" href="/tienda/catalogo?category=certificados_constancias">Constancias</a>
-          <a class="chip" href="/tienda/catalogo?category=tramites">Trámites académicos</a>
-        </div>
+        <nav id="homeCatalogCategories" class="catalog-filters" aria-label="Categorías de trámites"></nav>
         <p class="catalog-count" id="homeFeaturedCount" role="status" aria-live="polite">Cargando trámites disponibles…</p>
       </div>
 
@@ -358,7 +348,7 @@ body.market-reference-home .undc-assistant.is-overlapping-home-copy .undc-assist
     <div class="foot-inner">
       <div class="foot-brand">
         <p class="disp">UNDC Market</p>
-        <p class="foot-copy">Tienda virtual de trámites de posgrado. Los conceptos y montos provienen de SISPAGOS.</p>
+        <p class="foot-copy">Tienda virtual de trámites de posgrado. La información de los trámites se consulta en el catálogo institucional.</p>
       </div>
       <nav class="foot-links" aria-label="Ayuda y normas">
         <a href="#ayuda">Centro de ayuda</a>

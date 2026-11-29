@@ -11,8 +11,8 @@ class Element {
  addEventListener(k,f){this.listeners[k]=f} setAttribute(k,v){this.attrs[k]=v} removeAttribute(k){delete this.attrs[k]} showModal(){this.open=true} close(){this.open=false} toggleAttribute(){} append(...els){this.children.push(...els)} replaceChildren(){this.children=[]} scrollIntoView(){} focus(){} contains(){return false}
 }
 const fixture=[
- {id:12,code:'6.15',name:'Prospecto de admisión',category:'admision',office:{id:7,name:'Oficina de prueba'},description:'Concepto de prueba'},
- {id:13,code:'MAT',name:'Matrícula de Maestría',category:'matricula_pensiones',office:{id:7,name:'Oficina de prueba'},description:'Concepto de prueba'}
+ {id:12,code:'6.15',name:'Prospecto de admisión',category:'admision',category_name:'Admisión',office:{id:7,name:'Oficina de prueba'},description:'Concepto de prueba'},
+ {id:13,code:'MAT',name:'Matrícula de Maestría',category:'matricula_pensiones',category_name:'Matrícula y pensiones',office:{id:7,name:'Oficina de prueba'},description:'Concepto de prueba'}
 ];
 async function boot(page,{owned=false,authenticated=false,complete=true,resume=false,local=new Map(),catalog=fixture,failCatalog=false,officeList=[{id:7,name:'Oficina de prueba'}],cart={items:[],items_count:0},search='',profile={first_names:'Ana',last_names:'Torres',document_type:'DNI',document_number:'12345678',contact_email:'ana@example.test'}}={}){
  const file={catalog:'tienda',cart:'modules/tienda/cart',login:'modules/acceso/login'}[page];
@@ -43,7 +43,7 @@ async function boot(page,{owned=false,authenticated=false,complete=true,resume=f
   return {status:200,ok:true,json:async()=>({success:true,data})};
  };
  const context=vm.createContext({document,window:{addEventListener(){},location:{search,assign:u=>assigned.push(u)},scrollTo(){},getSelection(){return null}},localStorage:store(local),sessionStorage:store(storage),CustomEvent:class{constructor(type,options){this.type=type;this.detail=options.detail}},URLSearchParams,Intl,MutationObserver:class{observe(){}},setTimeout:()=>0,clearTimeout(){},fetch});
- const source=read('public/js/undc-tienda.js').replace(/\}\)\(\);\s*$/, 'globalThis.marketTest={openConceptDetail,selectCatalogCategory,screen,renderCart,renderTusneCatalog,addItem,removeItem,loadCatalog,loadOffices,showPaymentPreview,get tusneConcepts(){return tusneConcepts},catalogSuggestions,chooseSearchSuggestion};})();');
+ const source=read('public/js/undc-tienda.js').replace(/\}\)\(\);\s*$/, 'globalThis.marketTest={openConceptDetail,selectCatalogCategory,screen,renderCart,renderTusneCatalog,addItem,removeItem,loadCatalog,loadOffices,showPaymentPreview,get tusneConcepts(){return tusneConcepts},get tusneCategories(){return tusneCategories},catalogSuggestions,chooseSearchSuggestion};})();');
  vm.runInContext(source,context);await new Promise(resolve=>setImmediate(resolve));
  return {ids,assigned,storage,context,html,calls};
 }
@@ -147,8 +147,8 @@ test('search suggestions rank exact names first, limit results and select a prod
 });
 
 
-test('six top categories filter API concepts, survive reload and reset with Para ti',async()=>{
- const app=await boot('catalog',{catalog:[...fixture,{...fixture[0],id:14,name:'Carné de biblioteca',category:'servicios_administrativos'}]});
+test('database categories filter API concepts, survive reload and reject unknown categories',async()=>{
+ const app=await boot('catalog',{catalog:[...fixture,{...fixture[0],id:14,name:'Carné de biblioteca',category:'servicios_administrativos',category_name:'Servicios administrativos'}]});
  const api=app.context.marketTest;
  api.selectCatalogCategory('servicios_administrativos');
  assert.match(app.ids.get('tusneResults').innerHTML,/Carné de biblioteca/);
@@ -157,12 +157,13 @@ test('six top categories filter API concepts, survive reload and reset with Para
  await api.loadCatalog();
  assert.equal(app.ids.get('catalogResultsTitle').textContent,'Servicios administrativos');
  api.selectCatalogCategory('tesis_grados');
- assert.equal(app.ids.get('tusneEmpty').hidden,false);
+ assert.equal(api.tusneCategories.some(category=>category.id==='tesis_grados'),false);
+ assert.equal(app.ids.get('catalogResultsTitle').textContent,'Servicios administrativos');
  api.selectCatalogCategory('all');
  assert.match(app.ids.get('tusneResults').innerHTML,/Prospecto de admisión/);
  const login=await boot('login');login.context.marketTest.selectCatalogCategory('tramites');
  assert.deepEqual(login.assigned,['/tienda/catalogo?category=tramites']);
- for(const label of ['Para ti','Admisión','Matrícula y pensiones','Trámites académicos','Certificados y constancias','Tesis y grados','Servicios administrativos'])assert.ok(app.html.includes(label));
+ assert.deepEqual(Array.from(api.tusneCategories,category=>category.name),['Admisión','Matrícula y pensiones','Servicios administrativos']);
 });
 
 test('catalog search remains visible and Escape dismisses suggestions',async()=>{
@@ -178,27 +179,17 @@ test('catalog search remains visible and Escape dismisses suggestions',async()=>
 
 
 
-const categoriasEspanol={admission:'admision',tuition:'matricula_pensiones',transfers:'tramites',certificates:'certificados_constancias',degrees:'tesis_grados',administrative:'servicios_administrativos'};
-for(const [anterior,actual] of Object.entries(categoriasEspanol))test('categoría '+actual+' filtra y conserva enlaces anteriores',async()=>{
- const catalog=[{...fixture[0],category:actual},{...fixture[1],category:'categoria_personalizada'}];
- const app=await boot('catalog',{catalog,search:'?category='+actual});
- assert.equal(app.ids.get('visibleConceptCount').textContent,'Mostrando 1 de 2 conceptos');
- assert.match(app.ids.get('tusneResults').innerHTML,/Prospecto de admisión/);
- assert.doesNotMatch(app.ids.get('tusneResults').innerHTML,/Matrícula de Maestría/);
- const legacy=await boot('catalog',{catalog:[{...fixture[0],category:anterior}],search:'?category='+anterior});
- assert.equal(legacy.context.marketTest.tusneConcepts[0].category,actual);
- assert.equal(legacy.ids.get('visibleConceptCount').textContent,'Mostrando 1 de 1 conceptos');
- const login=await boot('login');login.context.marketTest.selectCatalogCategory(anterior);
- assert.deepEqual(login.assigned,['/tienda/catalogo?category='+actual]);
- assert.ok(app.html.includes('data-category-nav="'+actual+'"'));
- assert.ok(!app.html.includes('category='+anterior+'#'));
-});
-test('categorías personalizadas y vacías permanecen visibles en Otros conceptos',async()=>{
- const app=await boot('catalog',{catalog:[{...fixture[0],category:'personalizada'},{...fixture[1],category:null}]});
- assert.ok(app.context.marketTest.tusneConcepts.every(item=>item.category==='general'));
+test('category filters and labels are built from the API category code and name',async()=>{
+ const app=await boot('catalog',{catalog:[{...fixture[0],category:'codigo_real_a',category_name:'Nombre oficial A'},{...fixture[1],category:'codigo_real_b',category_name:'Nombre oficial B'}]});
+ const api=app.context.marketTest;
+ assert.deepEqual(Array.from(api.tusneCategories,category=>category.name),['Nombre oficial A','Nombre oficial B']);
+ api.selectCatalogCategory('codigo_real_b');
+ assert.equal(app.ids.get('catalogResultsTitle').textContent,'Nombre oficial B');
+ assert.match(app.ids.get('tusneResults').innerHTML,/Matrícula de Maestría/);
+ assert.doesNotMatch(app.ids.get('tusneResults').innerHTML,/Prospecto de admisión/);
+ api.selectCatalogCategory('all');
  assert.equal(app.ids.get('visibleConceptCount').textContent,'Mostrando 2 de 2 conceptos');
 });
-
 
 test('product cards contain only image, name and formatted reference price',async()=>{
  const app=await boot('catalog',{catalog:[{...fixture[0],reference_amount:'300.00'}]});
@@ -229,7 +220,7 @@ test('the top navigation is the only category menu and filtering still renders p
  const app=await boot('catalog');
  assert.equal(app.ids.has('catalogFilters'),false);
  assert.ok(!app.html.includes('data-category-filter='));
- assert.ok(app.html.includes('data-category-nav="matricula_pensiones"'));
+ assert.ok(app.context.marketTest.tusneCategories.some(category=>category.id==='matricula_pensiones'));
  app.context.marketTest.selectCatalogCategory('matricula_pensiones');
  assert.match(app.ids.get('tusneResults').innerHTML,/Matrícula de Maestría/);
  assert.doesNotMatch(app.ids.get('tusneResults').innerHTML,/Prospecto de admisión/);
