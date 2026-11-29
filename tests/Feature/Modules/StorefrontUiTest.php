@@ -11,8 +11,9 @@ class StorefrontUiTest extends TestCase
         $response = $this->get('/tienda/catalogo');
         $response->assertOk()
             ->assertSee('Universidad Nacional de Cañete')
-            ->assertSee('Admisión')
-            ->assertSee('Servicios administrativos')
+            ->assertSee('data-category-nav="all"', false)
+            ->assertDontSee('data-category-nav="admision"', false)
+            ->assertDontSee('data-category-nav="servicios_administrativos"', false)
             ->assertSee('Carrito')
             ->assertDontSee('data-main-view="catalogs"', false)
             ->assertDontSee('data-main-view="categories"', false)
