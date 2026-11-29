@@ -33,6 +33,9 @@
 @include('modules.tienda.partials.header')
 @include('modules.tienda.partials.accessibility')
 @endunless
+@if($isReferenceMarketHome)
+@include('modules.tienda.partials.accessibility')
+@endif
 @include('modules.tienda.partials.assistant')
 @yield('heroes')
 @unless($isJourneyHome || $isReferenceMarketHome)
