@@ -437,6 +437,16 @@ body[data-market-page="catalog"] .institutional-hero .market-hero-slides,body[da
 @media(min-width:1920px){body[data-market-page="catalog"] .site-header .top-inner,body[data-market-page="catalog"] main.wrap,body[data-market-page="catalog"] .store-footer-inner,body[data-market-page="catalog"] .store-tiles-wrap{max-width:var(--container-max,1680px)}body[data-market-page="catalog"] .tusne-results{grid-template-columns:repeat(4,minmax(0,1fr));gap:26px}body[data-market-page="catalog"] .institutional-hero .market-hero-slides,body[data-market-page="catalog"] .immersive-hero .market-hero-slides{max-width:900px;width:58%}}
 @media(min-width:2560px){body[data-market-page="catalog"] .tusne-results{gap:30px}}
 
+
+/* Tablet landscape: prevent the immersive header and two-column cart layout from forcing horizontal overflow. */
+@media(max-width:900px){
+ body[data-market-page="catalog"] .site-header .top-inner{width:calc(100% - 24px);flex-wrap:wrap;gap:8px;}
+ body[data-market-page="catalog"] .site-header .store-posgrado-menu{order:5;flex:0 0 100%;margin:0;}
+ body[data-market-page="catalog"] .site-header .immersive-orders-link{display:none;}
+ body[data-market-page="catalog"] .site-header .nav-actions{margin-left:auto;}
+ body[data-market-page="catalog"] .store-layout{grid-template-columns:minmax(0,1fr);}
+ body[data-market-page="catalog"] .store-cart{position:static;order:2;}
+}
 </style>
 <link rel="stylesheet" href="{{ asset('css/undc-market-home.css') }}?v={{ filemtime(public_path('css/undc-market-home.css')) }}">
 @if($isMarketHome ?? true)
