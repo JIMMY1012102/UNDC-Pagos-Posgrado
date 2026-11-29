@@ -308,14 +308,14 @@ async function responsiveHome(viewport) {
     assert.equal(await page.locator('#accessibilityPanel').isVisible(), false,
       'El panel de accesibilidad debe poder cerrarse con Escape');
     const bounds = await page.evaluate(() => {
-      const selectors = ['.hero', '.export-header', '.slide-title', '.hero-search'];
+      const selectors = ['.hero', '.export-header', '.slide.on .slide-title', '.slide.on .hero-search'];
       const measured = Object.fromEntries(selectors.map(selector => {
         const element = document.querySelector(selector);
         const rect = element.getBoundingClientRect();
         return [selector, { x: rect.x, right: rect.right, y: rect.y, bottom: rect.bottom, width: rect.width, height: rect.height }];
       }));
-      const title = document.querySelector('[data-export-slide] .slide-title').getBoundingClientRect();
-      const search = document.querySelector('[data-export-slide] .hero-search').getBoundingClientRect();
+      const title = document.querySelector('.slide.on .slide-title').getBoundingClientRect();
+      const search = document.querySelector('.slide.on .hero-search').getBoundingClientRect();
       const stage = document.querySelector('.hero').getBoundingClientRect();
       measured.copySearch = {
         titleBottom: title.bottom, searchTop: search.top,
