@@ -427,8 +427,8 @@ function scrollCatalogBelowHeader(){
 function selectCatalogCategory(category,reveal=true){
  if(isMarketHome){window.location.assign('/tienda/catalogo?category='+encodeURIComponent(category));return;}
  category=String(category||'');
+ if(marketPage!=='catalog'){window.location.assign('/tienda/catalogo?category='+encodeURIComponent(category));return;}
  if(category!=='all'&&!tusneCategories.some(item=>item.id===category))return;
- if(marketPage!=='catalog'){window.location.assign('/tienda/catalogo?category='+encodeURIComponent(category));return}
  tusneCategory=category;if($('search'))$('search').value='';closeSearchSuggestions();
  setMainView(category==='all'?'procedures':'catalogs');renderTusneCatalog();
  if(reveal){
