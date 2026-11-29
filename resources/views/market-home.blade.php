@@ -17,6 +17,10 @@ body.market-reference-home .brand-title em{color:#9a6b19}
 body.market-reference-home .payment-header-context{display:none}
 body.market-reference-home .utility-controls{margin-left:auto}
 body.market-reference-home .nav-actions{gap:10px}
+body.market-reference-home .market-reference-nav{display:flex;align-items:center;justify-content:center;gap:clamp(12px,2vw,28px);flex:1;min-width:0}
+body.market-reference-home .market-reference-nav a{color:#294333;font-size:13px;font-weight:600;text-decoration:none;white-space:nowrap}
+body.market-reference-home .immersive-orders-link,body.market-reference-home .market-home-link,body.market-reference-home .store-posgrado-menu{display:none!important}
+
 body.market-reference-home .payment-orders-link{display:none}
 body.market-reference-home .immersive-orders-link,body.market-reference-home .market-home-link{color:#294333;font-size:13px;font-weight:600;text-decoration:none;white-space:nowrap}
 body.market-reference-home .store-posgrado-menu>summary{min-height:40px;display:flex;align-items:center;cursor:pointer;color:#294333;font-size:13px;font-weight:600;white-space:nowrap}
