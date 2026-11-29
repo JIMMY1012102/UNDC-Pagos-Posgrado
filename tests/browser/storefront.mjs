@@ -398,7 +398,7 @@ async function responsiveAccountPage(viewport, kind) {
           const footer=document.querySelector('[data-register-step]:not([hidden]) .register-step-actions');
           const heading=rect(document.querySelector('.market-login-heading'));
           const progress=rect(document.querySelector('.register-progress'));
-          const first=rect(document.querySelector('[data-register-step]:not([hidden]) .form-grid input:not([type=hidden]),[data-register-step]:not([hidden]) .form-grid select'));
+          const first=rect(document.querySelector('[data-register-step]:not([hidden]) .form-grid .field'));
           const bodyRect=rect(body), footerRect=rect(footer);
           const back=document.querySelector('[data-register-step]:not([hidden]) [data-register-back]');
           const next=document.querySelector('[data-register-step]:not([hidden]) [data-register-next],[data-register-step]:not([hidden]) button[type=submit]');
