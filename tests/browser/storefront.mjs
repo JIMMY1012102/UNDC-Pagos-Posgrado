@@ -49,6 +49,22 @@ async function scenario(viewport, name) {
     assert.match(String(firstFocusable), /skip-link/, 'El primer control por teclado debe ser Saltar al contenido');
     assert.equal(await page.locator('.catalog-support[aria-hidden="true"]').count(), 0,
       'Los controles auxiliares no pueden quedar enfocados dentro de aria-hidden');
+    const mascot = page.locator('.undc-assistant-launcher');
+    await mascot.waitFor();
+    await page.locator('.catalog-intro').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(80);
+    const mascotState = await page.evaluate(() => {
+      const launcher = document.querySelector('.undc-assistant-launcher');
+      const copy = document.querySelector('.catalog-intro');
+      const a = launcher.getBoundingClientRect(), b = copy.getBoundingClientRect();
+      return {
+        visible: getComputedStyle(launcher).visibility !== 'hidden' && !launcher.closest('[aria-hidden="true"]'),
+        overlaps: a.right > b.left && a.left < b.right && a.bottom > b.top && a.top < b.bottom,
+      };
+    });
+    assert.equal(mascotState.visible, true, 'La mascota debe permanecer disponible');
+    assert.equal(mascotState.overlaps, false, 'La mascota debe desplazarse para no tapar el texto del catálogo');
+    await page.evaluate(() => scrollTo(0, 0));
     const floatingA11y = page.locator('#accessibilityFloatingButton');
     await floatingA11y.waitFor();
     const a11yBox = await floatingA11y.boundingBox();
