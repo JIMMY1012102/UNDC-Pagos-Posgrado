@@ -10,6 +10,9 @@
     const input = root.querySelector('#undcAssistantInput');
     const sendButton = root.querySelector('[data-assistant-send]');
 
+    // Evita errores cuando una vista incluye el contenedor parcial del asistente.
+    if (!launcher || !panel || !closeButton || !messages || !form || !input || !sendButton) return;
+
     // En la portada, evita que la mascota flotante tape el texto del catálogo.
     // Solo se oculta el lanzador mientras su caja visual se cruza con la descripción.
     if (document.body.classList.contains('market-reference-home')) {
