@@ -48,6 +48,10 @@ Ejemplo exclusivamente ficticio:
 
 El frontend consume este JSON. `orderable=false` informa `eligibility_required` o `invalid_or_ambiguous_price`; el carrito rechaza estos conceptos. `PricingPolicy` separa `pricing_status=official` de `checkout_enabled`, controlado por `PAYME_ENABLED` (falso por defecto). Una tarifa oficial no implica una pasarela funcional. Ver [pedidos](PEDIDOS_Y_PAGO_POSGRADO.md).
 
+## Datos demostrativos pendientes de reemplazo
+
+El registro de ejemplo `pago-demo-oti` (incluidos textos como “Posgrado DEMO OTI”, “CONCEPTO FICTICIO - NO OFICIAL” y el código `DEMO-OTI-001`) es exclusivamente demostrativo y no representa una oferta institucional confirmada. Se conserva para pruebas y demostración; **antes de producción** debe reemplazarse por el nombre oficial de la oficina, conceptos, códigos, requisitos y tarifas aprobados por Posgrado, y el área responsable debe validar su publicación. No presentar estos datos como trámites disponibles reales.
+
 ## Antes de uso institucional
 
 Confirmar esquema vigente y qué contenidos están autorizados para difusión pública; obtener tarifas de Posgrado y reglas aprobadas; desplegar solo en entorno autorizado y seguro. No ejecutar migraciones de la tienda ni de SISPAGOS sin autorización. No publicar datos bancarios ni información personal.
