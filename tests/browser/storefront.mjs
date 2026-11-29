@@ -208,7 +208,7 @@ async function responsiveHome(viewport) {
     await page.locator('[data-export-track]').waitFor();
     await page.locator('.hero').waitFor();
     await page.locator('.export-header').waitFor();
-    await page.locator('.slide-title').waitFor();
+    await page.locator('[data-export-slide].on .slide-title').waitFor();
     await page.locator('#search').waitFor();
     await page.locator('.hero-ticket').first().waitFor();
     const bounds = await page.evaluate(() => {
@@ -322,20 +322,26 @@ async function responsiveThemeCatalog(viewport) {
 async function responsiveWelcome(viewport) {
   const page = await browser.newPage({ viewport, reducedMotion: 'reduce' });
   try {
-    const response = await page.goto(origin + '/', { waitUntil: 'domcontentloaded' });
+    const response = await page.goto(origin + '/', { waitUntil: 'networkidle' });
     assert.equal(response?.status(), 200, 'La página raíz debe responder HTTP 200');
-    const geometry = await page.evaluate(() => ({
-      max: getComputedStyle(document.documentElement).getPropertyValue('--container-max').trim(),
-      header: document.querySelector('header.welcome-container').getBoundingClientRect().width,
-      content: document.querySelector('div.welcome-container').getBoundingClientRect().width,
-      scrollWidth: document.documentElement.scrollWidth,
-    }));
-    assert.equal(geometry.max, viewport.width >= 1920 ? '1680px' : '1440px',
-      'welcome.blade.php debe declarar el mismo --container-max que el layout Market');
-    assert.ok(geometry.header <= viewport.width && geometry.content <= viewport.width,
-      'El contenedor de bienvenida debe caber en el viewport');
-    assert.ok(geometry.scrollWidth <= viewport.width + 2, 'La bienvenida no debe desbordarse horizontalmente');
-    console.log('PASS welcome container ' + viewport.width + 'px: ' + geometry.max);
+    await page.locator('[data-export-carousel]').waitFor();
+    const geometry = await page.evaluate(() => {
+      const header = document.querySelector('.export-header');
+      const hero = document.querySelector('.hero');
+      const catalog = document.querySelector('.catalog-section');
+      return {
+        header: header?.getBoundingClientRect().width ?? 0,
+        hero: hero?.getBoundingClientRect().width ?? 0,
+        catalog: catalog?.getBoundingClientRect().width ?? 0,
+        scrollWidth: document.documentElement.scrollWidth,
+      };
+    });
+    assert.ok(geometry.header > 0 && geometry.hero > 0 && geometry.catalog > 0,
+      'La raíz debe mostrar el encabezado, carrusel y catálogo del diseño UNDC Market');
+    assert.ok(geometry.header <= viewport.width && geometry.hero <= viewport.width
+      && geometry.catalog <= viewport.width, 'El diseño debe caber en el viewport');
+    assert.ok(geometry.scrollWidth <= viewport.width + 2, 'La portada raíz no debe desbordarse horizontalmente');
+    console.log('PASS root storefront ' + viewport.width + 'px: diseño UNDC Market');
   } finally {
     await page.close();
   }
