@@ -102,6 +102,8 @@ body.market-reference-home .hero-ticket-back{position:absolute;left:6%;top:34px;
 body.market-reference-home .hero-ticket-back.second{right:2%;left:auto;top:auto;bottom:34px;background:rgba(244,247,236,.1)}
 body.market-reference-home .hero-ticket-wrap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
 body.market-reference-home .hero-ticket{display:flex;width:min(320px,100%);box-sizing:border-box;border-radius:20px;overflow:hidden;background:#f6f4e8;color:#0b3d27;box-shadow:0 30px 60px rgba(0,0,0,.35)}
+body.market-reference-home .hero-ticket{display:flex;width:min(320px,100%);box-sizing:border-box;border-radius:20px;overflow:hidden;background:#f6f4e8;color:#0b3d27;box-shadow:0 30px 60px rgba(0,0,0,.35)}
+body.market-reference-home .hero-ticket .tkicon{width:clamp(56px,20vw,88px);flex:none;display:flex;align-items:center;justify-content:center;border-right:2px dashed rgba(11,61,39,.35)}
 body.market-reference-home .hero-ticket .tkicon{width:clamp(56px,20vw,88px);flex:none;display:flex;align-items:center;justify-content:center;border-right:2px dashed rgba(11,61,39,.35)}
 body.market-reference-home .hero-ticket-copy{padding:clamp(12px,4vw,22px);display:flex;flex-direction:column;gap:6px;min-width:0;overflow-wrap:anywhere}
 body.market-reference-home .hero-ticket-copy strong{font-size:clamp(18px,5.5vw,24px);font-weight:800;letter-spacing:-.02em}
@@ -179,7 +181,7 @@ body.market-reference-home .catalog-support{position:absolute!important;width:1p
           <span class="export-cart-count" id="cartBadge">0</span>
           Mi carrito
         </a>
-        <a class="export-login" href="/tienda/login" data-login-trigger>
+        <a class="export-login" href="/tienda/login">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4 4-6 8-6s8 2 8 6"></path></svg>
           Inicia sesión
         </a>
@@ -216,7 +218,7 @@ body.market-reference-home .catalog-support{position:absolute!important;width:1p
                 <span class="ring"></span><span class="ring b"></span><span class="ring c"></span>
                 <div class="float slow hero-ticket-back" style="--r:-9deg"></div>
                 <div class="float slow hero-ticket-back second" style="--r:7deg"></div>
-                <div class="hero-ticket-wrap"><div class="float tk t-lime" style="--r:0deg">
+                <div class="hero-ticket-wrap"><div class="float tk hero-ticket t-lime" style="--r:0deg">
                   <div class="tkicon"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#0b3d27" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5z"></path><path d="M6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5"></path></svg></div>
                   <div class="hero-ticket-copy"><strong>UNDC MARKET</strong><small>POSGRADO · TRÁMITES</small></div>
                 </div></div>
@@ -249,7 +251,7 @@ body.market-reference-home .catalog-support{position:absolute!important;width:1p
               </div>
               <div class="hero-art rise r2" aria-hidden="true"><span class="ring"></span><span class="ring b"></span><span class="ring c"></span>
                 <div class="float slow hero-ticket-back" style="--r:-9deg"></div><div class="float slow hero-ticket-back second" style="--r:7deg"></div>
-                <div class="hero-ticket-wrap"><div class="float tk t-mint" style="--r:5deg"><div class="tkicon"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#0b3d27" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"></rect><path d="M2 10h20M6 15h4"></path></svg></div><div class="hero-ticket-copy"><strong>PENSIONES</strong><small>CONTINÚA TU CAMINO</small></div></div></div>
+                <div class="hero-ticket-wrap"><div class="float tk hero-ticket t-mint" style="--r:5deg"><div class="tkicon"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#0b3d27" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"></rect><path d="M2 10h20M6 15h4"></path></svg></div><div class="hero-ticket-copy"><strong>PENSIONES</strong><small>CONTINÚA TU CAMINO</small></div></div></div>
               </div>
             </div></div>
           </article>
@@ -264,7 +266,7 @@ body.market-reference-home .catalog-support{position:absolute!important;width:1p
               </div>
               <div class="hero-art rise r2" aria-hidden="true"><span class="ring"></span><span class="ring b"></span><span class="ring c"></span>
                 <div class="float slow hero-ticket-back" style="--r:-9deg"></div><div class="float slow hero-ticket-back second" style="--r:7deg"></div>
-                <div class="hero-ticket-wrap"><div class="float tk t-cream" style="--r:-4deg"><div class="tkicon"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#0b3d27" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h8l5 5v15H6z"></path><path d="M14 2v5h5M9 13h7M9 17h7"></path></svg></div><div class="hero-ticket-copy"><strong>CONSTANCIAS</strong><small>DOCUMENTOS EN UN LUGAR</small></div></div></div>
+                <div class="hero-ticket-wrap"><div class="float tk hero-ticket t-cream" style="--r:-4deg"><div class="tkicon"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#0b3d27" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h8l5 5v15H6z"></path><path d="M14 2v5h5M9 13h7M9 17h7"></path></svg></div><div class="hero-ticket-copy"><strong>CONSTANCIAS</strong><small>DOCUMENTOS EN UN LUGAR</small></div></div></div>
               </div>
             </div></div>
           </article>
