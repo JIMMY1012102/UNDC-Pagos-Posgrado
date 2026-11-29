@@ -639,6 +639,7 @@ body.light-mode .emerald-register .password-help{color:#537e68}
     overflow-y: auto;
     overflow-x: hidden;
   }
+  .emerald-register .register-step .form-grid::after { pointer-events: none !important; }
   .emerald-register .register-step > h2 { display: none !important; }
   .emerald-register .register-step-actions { flex-direction: row !important; }
   .emerald-register .register-step-actions .back {
@@ -668,7 +669,7 @@ body.light-mode .emerald-register .password-help{color:#537e68}
 .emerald-register [data-register-step="3"] .register-password-control>input:autofill,
 .emerald-register [data-register-step="3"] .register-password-control>input:-webkit-autofill{
   display:block;flex:1 1 auto;width:100%;min-width:0;height:100%!important;
-  margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
+  margin:0!important;padding:0 44px 0 13px!important;border:0!important;border-radius:0!important;
   outline:0!important;background:transparent!important;box-shadow:none!important;
   color:#173f30!important;appearance:none;-webkit-appearance:none;
   -webkit-text-fill-color:#173f30!important

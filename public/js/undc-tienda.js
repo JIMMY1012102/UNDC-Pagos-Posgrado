@@ -739,6 +739,7 @@ renderTusneCatalog();loadOffices();restore();
 /* Accessibility panel: browser-native speech, local preferences, keyboard access. */
 const accessibilityPanel=$('accessibilityPanel');
 const accessibilityTriggers=[...document.querySelectorAll('[data-accessibility-toggle]')];
+if(accessibilityPanel){
 let accessibilityOpener=null, accessibilitySelection='', accessibilityTheme='dark';
 const preference=(key,fallback)=>{try{return localStorage.getItem(key)||fallback}catch{return fallback}};
 const savePreference=(key,value)=>{try{localStorage.setItem(key,String(value))}catch{}};
@@ -869,6 +870,7 @@ if(speechAvailable){
  speechStatus('La lectura en voz alta no está disponible en este navegador.','Read aloud is not available in this browser.');
 }
 document.querySelectorAll('[data-language]').forEach(button=>button.addEventListener('click',()=>{stopReading(false);populateVoices();if(speechAvailable)$('accessibilityStatus').textContent=''}));
+}
 
 
 document.querySelectorAll('[data-login-trigger]').forEach(link=>link.addEventListener('click',event=>{
