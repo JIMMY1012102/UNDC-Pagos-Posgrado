@@ -327,7 +327,13 @@ body.market-reference-home .catalog-support{position:absolute!important;width:1p
 
       <div class="catalog-toolbar">
         <nav id="homeCatalogCategories" class="catalog-filters" aria-label="Categorías de trámites"></nav>
+        <div class="catalog-office-controls" id="catalogOfficeControls" hidden>
+          <label for="catalogOffice">Oficina responsable</label>
+          <select id="catalogOffice" disabled><option value="">Cargando oficinas…</option></select>
+        </div>
         <p class="catalog-count" id="homeFeaturedCount" role="status" aria-live="polite">Cargando trámites disponibles…</p>
+        <p class="catalog-count catalog-status" id="catalogStatus" role="status" aria-live="polite">Cargando catálogo…</p>
+        <button class="catalog-retry" id="catalogRetry" type="button" hidden>Reintentar</button>
       </div>
 
       <ul id="homeFeaturedCards" class="featured-grid">
@@ -357,13 +363,6 @@ body.market-reference-home .catalog-support{position:absolute!important;width:1p
   </footer>
 </div>
 
-<div class="catalog-support" aria-label="Controles auxiliares del catálogo">
-  <label for="catalogOffice">Oficina responsable</label>
-  <select id="catalogOffice" disabled><option value="">Cargando oficinas…</option></select>
-  <button class="detail-button" id="catalogRetry" type="button" hidden>Reintentar</button>
-  <p id="catalogStatus" role="status" aria-live="polite">Cargando catálogo…</p>
-  <nav id="storeCategoryChips"></nav>
-</div>
 
 <script>
 (()=> {
