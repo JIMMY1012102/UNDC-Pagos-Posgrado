@@ -426,7 +426,7 @@ function scrollCatalogBelowHeader(){
 }
 function selectCatalogCategory(category,reveal=true){
  if(isMarketHome){window.location.assign('/tienda/catalogo?category='+encodeURIComponent(category));return;}
- category=normalizarCategoria(category);
+ category=String(category||'');
  if(category!=='all'&&!tusneCategories.some(item=>item.id===category))return;
  if(marketPage!=='catalog'){window.location.assign('/tienda/catalogo?category='+encodeURIComponent(category));return}
  tusneCategory=category;if($('search'))$('search').value='';closeSearchSuggestions();
@@ -665,7 +665,7 @@ function renderSearchSuggestions(){
  searchInput.removeAttribute('aria-activedescendant');
  if(!searchInput.value.trim()){closeSearchSuggestions();return}
  if(catalogLoading||catalogFailed){searchSuggestions.textContent=localized(catalogFailed?'No se pudo cargar el catálogo. Reintenta.':'Cargando conceptos…',catalogFailed?'Could not load the catalogue. Retry.':'Loading services…');searchSuggestions.hidden=false;searchInput.setAttribute('aria-expanded','true');positionHomeSuggestions();return;}
- searchSuggestions.innerHTML=suggestedProducts.length?suggestedProducts.map((item,index)=>'<div class="search-suggestion" id="searchSuggestion'+index+'" role="option" aria-selected="false" data-search-suggestion="'+index+'"><strong>'+esc(localized(item.name,item.en))+'</strong><small>'+esc(localized(categoryById(item.category).name,categoryById(item.category).en))+' · '+esc(item.price)+'</small></div>').join(''):'<div class="search-no-results">'+esc(localized('No encontramos productos. Prueba otro nombre.','No products found. Try another name.'))+'</div>';
+ searchSuggestions.innerHTML=suggestedProducts.length?suggestedProducts.map((item,index)=>'<div class="search-suggestion" id="searchSuggestion'+index+'" role="option" aria-selected="false" data-search-suggestion="'+index+'"><strong>'+esc(localized(item.name,item.en))+'</strong><small>'+esc(categoryForItem(item).name)+' · '+esc(item.price)+'</small></div>').join(''):'<div class="search-no-results">'+esc(localized('No encontramos productos. Prueba otro nombre.','No products found. Try another name.'))+'</div>';
  searchSuggestions.hidden=false;searchInput.setAttribute('aria-expanded','true');positionHomeSuggestions();
 }
 function chooseSearchSuggestion(index){
