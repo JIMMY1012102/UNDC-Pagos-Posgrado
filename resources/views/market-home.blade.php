@@ -49,7 +49,7 @@ body.market-reference-home .dot .bar{display:block;width:100%;height:6px;border-
 body.market-reference-home .fill{display:block;height:100%;background:#0b3d27;transform-origin:left;transform:scaleX(0)}
 body.market-reference-home .fill.run{animation:fill linear forwards}
 body.market-reference-home .fill.static{transform:scaleX(1)}
-body.market-reference-home .hero.paused .fill{animation-play-state:paused}
+body.market-reference-home .hero.paused .fill,body.market-reference-home .hero.paused .ring,body.market-reference-home .hero.paused .float,body.market-reference-home .hero.paused .step,body.market-reference-home .hero.paused .rise{animation-play-state:paused!important}
 @keyframes fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 body.market-reference-home .ctl{width:48px;height:48px;border-radius:50%;border:2px solid #f4f7ec;background:transparent;color:#f4f7ec;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:background .2s,color .2s,transform .2s}
 body.market-reference-home .ctl:hover{background:var(--accent);color:#0b3d27;border-color:var(--accent);transform:scale(1.06)}
@@ -162,16 +162,12 @@ body.market-reference-home .foot-brand .foot-copy{font-size:15px;line-height:1.5
 body.market-reference-home .foot-links{display:flex;flex-wrap:wrap;gap:0 32px;font-weight:600;font-size:15px;align-content:flex-start}
 body.market-reference-home .foot-links a{min-height:44px;display:flex;align-items:center}
 body.market-reference-home .catalog-support{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-body.market-reference-home .undc-assistant.is-overlapping-home-copy .undc-assistant-launcher{visibility:hidden;pointer-events:none}
 @media(max-width:900px){body.market-reference-home .export-header-inner{gap:12px 20px}body.market-reference-home .export-nav{order:4;flex-basis:100%;justify-content:flex-start}body.market-reference-home .slide-grid{grid-template-columns:1fr}body.market-reference-home .slide-inner{min-height:0;padding-bottom:84px}body.market-reference-home .hero-art{height:300px}body.market-reference-home .featured-grid{grid-template-columns:repeat(2,minmax(0,1fr))}body.market-reference-home .catalog-heading{align-items:flex-start;flex-direction:column}}
 @media(max-width:600px){body.market-reference-home .export-header-inner{padding:12px 16px}body.market-reference-home .export-nav{gap:0 16px;font-size:13px}body.market-reference-home .export-actions{gap:8px}body.market-reference-home .export-login{font-size:13px}body.market-reference-home .market-hero{padding:12px 10px 0}body.market-reference-home .hero{border-radius:18px}body.market-reference-home .slide-inner{padding:34px 20px 82px}body.market-reference-home .slide-title .disp{font-size:2.5rem}body.market-reference-home .slide-title .serif{font-size:2.45rem}body.market-reference-home .hero-art{height:250px}body.market-reference-home .hero-art .ring{width:240px;height:240px}body.market-reference-home .hero-controls{gap:8px}body.market-reference-home .hero-counter{display:none}body.market-reference-home .catalog-section{padding:48px 16px 56px}body.market-reference-home .catalog-heading h2 .disp{font-size:2.4rem}body.market-reference-home .catalog-heading h2 .serif{font-size:2rem}body.market-reference-home .featured-grid{grid-template-columns:1fr}body.market-reference-home .featured-grid .card-content{padding:22px 20px 24px}}
 @media(prefers-reduced-motion:reduce){body.market-reference-home *{animation:none!important;transition-duration:.01s!important;transition-delay:0s!important}body.market-reference-home .fill.run{transform:scaleX(1)}}
 </style>
 
 <div class="export-market" style="--accent:#d9f43c">
-  <a class="skip" href="#contenido">Saltar al contenido principal</a>
-  <a class="skip" href="#pagos">Saltar al catálogo de trámites</a>
-
   <header class="export-header">
     <div class="export-header-inner">
       <a class="export-brand" href="/tienda" aria-label="UNDC Market, inicio">
@@ -180,13 +176,13 @@ body.market-reference-home .undc-assistant.is-overlapping-home-copy .undc-assist
       </a>
       <nav class="export-nav" aria-label="Principal">
         <a href="#pagos">Explorar trámites</a>
-        <a href="#inicio">Cómo funciona</a>
+        <a href="#cinco-pasos">Cómo funciona</a>
         <a href="/tienda/mis-pedidos">Mis pedidos</a>
         <a href="#ayuda">Ayuda</a>
       </nav>
       <div class="export-actions">
-        <button class="export-lang" type="button" data-language="es" aria-label="Idioma español">ES</button>
-        <a class="export-cart" href="/tienda/carrito" aria-label="Mi carrito, 0 conceptos">
+        <button class="export-lang" type="button" aria-label="Cambiar idioma a inglés">ES</button>
+        <a class="export-cart" href="/tienda/carrito" aria-label="Mi carrito, 0 trámites">
           <span class="export-cart-count" id="cartBadge">0</span>
           Mi carrito
         </a>
@@ -198,7 +194,7 @@ body.market-reference-home .undc-assistant.is-overlapping-home-copy .undc-assist
     </div>
   </header>
 
-  <div id="homePersistentSearch" class="home-persistent-search" aria-label="Buscar trámites"></div>
+  <div id="homePersistentSearch" class="home-persistent-search" role="region" aria-label="Búsqueda de trámites"></div>
 
   <main id="contenido" tabindex="-1">
     <h1 class="sr">UNDC Market, tienda virtual de pagos de posgrado</h1>
@@ -278,7 +274,7 @@ body.market-reference-home .undc-assistant.is-overlapping-home-copy .undc-assist
             </div></div>
           </article>
 
-          <article class="slide" data-export-slide role="group" aria-roledescription="slide" aria-label="5 de 5" aria-hidden="true">
+          <article id="cinco-pasos" class="slide" data-export-slide role="group" aria-roledescription="slide" aria-label="5 de 5" aria-hidden="true">
             <div class="slide-inner"><div class="slide-grid">
               <div class="slide-copy">
                 <p class="slide-kicker rise r1"><i aria-hidden="true"></i>Cómo funciona</p>
@@ -334,7 +330,7 @@ body.market-reference-home .undc-assistant.is-overlapping-home-copy .undc-assist
         <p class="catalog-count" id="homeFeaturedCount" role="status" aria-live="polite">Cargando trámites disponibles…</p>
       </div>
 
-      <ul id="homeFeaturedCards" class="featured-grid" aria-live="polite">
+      <ul id="homeFeaturedCards" class="featured-grid">
         <li><p class="catalog-loading">Cargando trámites disponibles…</p></li>
       </ul>
 
@@ -355,13 +351,13 @@ body.market-reference-home .undc-assistant.is-overlapping-home-copy .undc-assist
         <a href="https://portal.undc.edu.pe/terminos-y-condiciones/" target="_blank" rel="noopener noreferrer">Términos y condiciones <span class="sr"> (abre en una pestaña nueva)</span></a>
         <a href="https://portal.undc.edu.pe/pdatospersonales/" target="_blank" rel="noopener noreferrer">Política de privacidad <span class="sr"> (abre en una pestaña nueva)</span></a>
         <a href="/tienda/accesibilidad">Declaración de accesibilidad</a>
-        <a href="https://www.gob.pe/institucion/unicanete/tramites-y-servicios" target="_blank" rel="noopener noreferrer">Libro de Reclamaciones <span class="sr"> (abre en una pestaña nueva)</span></a>
+        <a href="https://reclamos.servicios.gob.pe/?institution_id=234" target="_blank" rel="noopener noreferrer">Libro de Reclamaciones <span class="sr"> (abre en una pestaña nueva)</span></a>
       </nav>
     </div>
   </footer>
 </div>
 
-<div class="catalog-support" aria-hidden="true">
+<div class="catalog-support" aria-label="Controles auxiliares del catálogo">
   <label for="catalogOffice">Oficina responsable</label>
   <select id="catalogOffice" disabled><option value="">Cargando oficinas…</option></select>
   <button class="detail-button" id="catalogRetry" type="button" hidden>Reintentar</button>
