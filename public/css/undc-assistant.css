@@ -53,3 +53,7 @@ body{padding-bottom:88px}
 @media(prefers-reduced-motion:reduce){
  .undc-assistant-launcher,.undc-assistant-window{scroll-behavior:auto;animation:none!important;transition:none!important}
 }
+
+/* Permite que el navegador desplace los controles enfocados fuera de la zona flotante. */
+:where(a,button,input,select,textarea,[tabindex]):focus{scroll-margin-block:88px}
+@media(max-width:520px){:where(a,button,input,select,textarea,[tabindex]):focus{scroll-margin-block:72px}}
