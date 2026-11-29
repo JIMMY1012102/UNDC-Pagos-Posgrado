@@ -257,7 +257,7 @@ async function responsiveHome(viewport) {
     console.log('METRIC home LCP ' + viewport.width + 'px: ' + Math.round(lcp) + 'ms');
     const mascot = page.locator('.undc-assistant-launcher');
     await mascot.waitFor();
-    await page.locator('.catalog-intro').scrollIntoViewIfNeeded();
+    await page.locator('.catalog-intro').evaluate(el => el.scrollIntoView({ block: 'end' }));
     await page.waitForTimeout(80);
     const mascotState = await page.evaluate(() => {
       const launcher = document.querySelector('.undc-assistant-launcher');
