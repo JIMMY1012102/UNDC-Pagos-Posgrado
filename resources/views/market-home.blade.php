@@ -55,24 +55,49 @@ body.market-reference-home .ref-hero-note{position:absolute;right:0;bottom:0;pad
 body.market-reference-home main.wrap{width:min(1320px,calc(100% - 48px));max-width:1320px;margin:0 auto;padding:48px 0 64px}
 body.market-reference-home .store-layout{display:block}
 body.market-reference-home .tusne-catalog{width:100%}
-body.market-reference-home .catalog-results-heading{display:flex;align-items:end;justify-content:space-between;gap:18px;margin:0 0 12px}
-body.market-reference-home .catalog-results-heading h3{font:400 clamp(30px,3vw,42px)/1.1 'Instrument Serif',Georgia,serif;color:var(--ref-green)}
-body.market-reference-home #visibleConceptCount{color:#647268;font-size:13px}
+.ref-catalog{padding:22px 0 8px}
+body.market-reference-home .ref-catalog-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:24px 48px;margin:0 0 30px}
+body.market-reference-home .ref-catalog-kicker{display:flex;align-items:center;gap:10px;margin:0 0 16px;color:#1d6a43;font-size:13px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+body.market-reference-home .ref-catalog-kicker:before{content:"";width:8px;height:8px;border-radius:50%;background:#1d6a43}
+body.market-reference-home .ref-catalog-heading h2{display:flex;flex-direction:column;gap:5px;margin:0;color:var(--ref-ink);font:700 clamp(38px,5vw,66px)/.98 Inter,system-ui,sans-serif;letter-spacing:-.055em}
+body.market-reference-home .ref-catalog-heading h2 em{color:#1d6a43;font:italic clamp(34px,4.2vw,56px)/1 'Instrument Serif',Georgia,serif;letter-spacing:-.02em}
+body.market-reference-home .ref-catalog-intro{max-width:380px;margin:0;color:#3c5646;font-size:16px;line-height:1.55}
+body.market-reference-home .ref-catalog-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 24px;margin:0 0 26px}
+body.market-reference-home #catalogResultsTitle{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+body.market-reference-home #visibleConceptCount{color:#3c5646;font-size:14px;font-weight:600}
 body.market-reference-home .catalog-office{margin:0 0 16px}
-body.market-reference-home .store-category-chips .nav-links,body.market-reference-home #storeCategoryChips{display:flex;flex-wrap:wrap;gap:9px;margin:16px 0 24px}
-body.market-reference-home #storeCategoryChips a,body.market-reference-home .store-category-chips a{min-height:42px;padding:0 17px;border:1px solid #d9dfd8;border-radius:999px;background:#fff;color:#294333;font-size:13px;font-weight:600}
-body.market-reference-home #storeCategoryChips a.active,body.market-reference-home .store-category-chips a.active{background:var(--ref-green);border-color:var(--ref-green);color:#fff}
-body.market-reference-home .tusne-results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
-body.market-reference-home .catalog-product{overflow:hidden;border:1px solid #e4e5dc;border-radius:16px;background:#fff;box-shadow:0 5px 20px rgb(28 55 38 / 5%)}
-body.market-reference-home .catalog-product-image{aspect-ratio:5/2;border-radius:10px}
-body.market-reference-home .catalog-product-copy{padding:15px 16px}
-body.market-reference-home .catalog-product-name{color:#1c3023;font-size:15px;font-weight:600;line-height:1.45}
-body.market-reference-home .catalog-product-price{color:var(--ref-green);font-size:22px;font-weight:800}
-body.market-reference-home .store-card-add{min-height:44px;border-radius:10px;background:var(--ref-green);color:#fff;font-weight:700}
+body.market-reference-home #storeCategoryChips{display:flex;flex-wrap:wrap;gap:10px;margin:0}
+body.market-reference-home #storeCategoryChips a{display:inline-flex;align-items:center;min-height:42px;padding:0 18px;border:1px solid #d9dfd8;border-radius:999px;background:#fff;color:#294333;font-size:13px;font-weight:600;text-decoration:none;transition:background .18s,border-color .18s,color .18s}
+body.market-reference-home #storeCategoryChips a.active{background:var(--ref-green);border-color:var(--ref-green);color:#fff}
+body.market-reference-home .tusne-results{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:20px}
+body.market-reference-home .category-result-group,body.market-reference-home .category-result-group>.concept-grid{display:contents}
+body.market-reference-home .catalog-product{display:flex;flex-direction:column;min-width:0;overflow:hidden;border:1px solid #dbe7d8;border-radius:24px;background:#fff;box-shadow:0 5px 22px rgb(28 55 38 / 6%);transition:transform .18s,box-shadow .18s}
+body.market-reference-home .catalog-product:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgb(28 55 38 / 11%)}
+body.market-reference-home .catalog-product-band{position:relative;min-height:142px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:var(--category-wash,#e9f1e9);color:var(--category-ink,#0b3d27)}
+body.market-reference-home .catalog-product-band:after{content:"";position:absolute;width:190px;height:190px;right:-65px;top:-95px;border:1px solid currentColor;border-radius:50%;opacity:.12}
+body.market-reference-home .catalog-product-category{position:absolute;top:16px;left:16px;z-index:1;display:inline-flex;align-items:center;min-height:28px;padding:0 12px;border-radius:14px;background:rgb(255 255 255 / 88%);color:#294333;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+body.market-reference-home .catalog-product-icon{position:relative;z-index:1;width:64px;height:64px;display:grid;place-items:center;border:1px solid currentColor;border-radius:20px;background:rgb(255 255 255 / 34%);color:inherit}
+body.market-reference-home .catalog-product-icon svg{width:42px;height:42px;fill:none;stroke:currentColor;stroke-width:1.45;stroke-linecap:round;stroke-linejoin:round}
+body.market-reference-home .catalog-product-content{display:flex;flex:1;flex-direction:column;gap:12px;padding:22px 24px 24px}
+body.market-reference-home .catalog-product-link{display:block;width:100%;padding:0;border:0;background:transparent;color:inherit;text-align:left}
+body.market-reference-home .catalog-product-name{display:block;min-height:54px;color:#17251c;font:700 22px/1.12 'Instrument Serif',Georgia,serif}
+body.market-reference-home .catalog-product-office{display:block;color:#647268;font-size:13px;line-height:1.45}
+body.market-reference-home .store-card-bottom{display:flex;flex-direction:column;gap:14px;margin-top:auto;padding-top:14px;border-top:2px dashed #dbe7d8}
+body.market-reference-home .catalog-product-facts{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+body.market-reference-home .catalog-product-price{color:var(--ref-green);font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+body.market-reference-home .catalog-product-code{color:#647268;font-size:11px;font-weight:700;letter-spacing:.06em;text-align:right}
+body.market-reference-home .store-card-add{width:100%;min-height:50px;margin:0;border:0;border-radius:25px;background:var(--ref-green);color:#fff;font-size:14px;font-weight:700}
+body.market-reference-home .store-card-add[aria-pressed="true"]{background:#e9f1e9;color:var(--ref-green);border:1px solid var(--ref-green)}
 body.market-reference-home .store-cart{display:none}
-body.market-reference-home .store-show-all{margin-top:24px}
-body.market-reference-home #storeShowAll{min-height:46px;padding:0 24px;border:1px solid var(--ref-green);border-radius:10px;background:transparent;color:var(--ref-green);font-weight:700}
-body.market-reference-home .catalog-empty{padding:36px;border:1px dashed #cdd8ce;border-radius:16px;background:#fff;text-align:center}
+body.market-reference-home .store-show-all{margin-top:30px}
+body.market-reference-home #storeShowAll{min-height:52px;padding:0 28px;border:2px solid var(--ref-green);border-radius:26px;background:#fff;color:var(--ref-green);font-weight:700}
+body.market-reference-home .catalog-empty{padding:40px 32px;border:1px dashed #6f8f77;border-radius:24px;background:#fff;text-align:left}
+body.market-reference-home #catalogStatus{margin:0 0 12px;color:#647268;font-size:13px}
+body.market-reference-home #catalogRetry{margin:0 0 12px}
+body.market-reference-home .concept-dialog{max-width:min(620px,calc(100% - 28px));border:1px solid #dbe7d8;border-radius:22px;padding:28px;background:#fff;color:#17251c}
+body.market-reference-home .concept-dialog::backdrop{background:rgb(8 30 18 / 55%)}
+@media(max-width:900px){body.market-reference-home .tusne-results{grid-template-columns:repeat(2,minmax(0,1fr))}body.market-reference-home .ref-catalog-heading{align-items:flex-start;flex-direction:column}}
+@media(max-width:600px){body.market-reference-home .tusne-results{grid-template-columns:1fr}body.market-reference-home .ref-catalog{padding-top:8px}body.market-reference-home .ref-catalog-heading h2{font-size:42px}body.market-reference-home .ref-catalog-heading h2 em{font-size:39px}body.market-reference-home .catalog-product-content{padding:20px}body.market-reference-home .catalog-product-band{min-height:126px}body.market-reference-home .catalog-product-name{min-height:0}}
 body.market-reference-home .ref-steps{margin:56px 0 0;padding:34px;border-radius:22px;background:#f0efe7}
 body.market-reference-home .ref-steps h2{margin:0 0 22px;color:var(--ref-green);font:400 34px 'Instrument Serif',Georgia,serif}
 body.market-reference-home .ref-step-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
