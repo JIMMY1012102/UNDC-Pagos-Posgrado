@@ -16,7 +16,13 @@ body.market-reference-home .brand-title,body.market-reference-home .brand-title 
 body.market-reference-home .brand-title em{color:#9a6b19}
 body.market-reference-home .payment-header-context{display:none}
 body.market-reference-home .utility-controls{margin-left:auto}
-body.market-reference-home .nav-actions{gap:10px}\nbody.market-reference-home .payment-orders-link{display:none}\nbody.market-reference-home .immersive-orders-link,body.market-reference-home .market-home-link{color:#294333;font-size:13px;font-weight:600;text-decoration:none;white-space:nowrap}\nbody.market-reference-home .store-posgrado-menu>summary{min-height:40px;display:flex;align-items:center;cursor:pointer;color:#294333;font-size:13px;font-weight:600;white-space:nowrap}\nbody.market-reference-home .store-posgrado-menu[open]{position:relative}\nbody.market-reference-home #storeHeaderCategories{position:absolute;top:calc(100% + 10px);left:0;z-index:70;min-width:220px;padding:14px;border:1px solid #e2e5dc;border-radius:12px;background:#fff;box-shadow:0 16px 40px rgb(0 0 0 / 12%)}\nbody.market-reference-home #storeHeaderCategories a{display:block;padding:9px 8px;color:#294333;font-size:13px;text-decoration:none}
+body.market-reference-home .nav-actions{gap:10px}
+body.market-reference-home .payment-orders-link{display:none}
+body.market-reference-home .immersive-orders-link,body.market-reference-home .market-home-link{color:#294333;font-size:13px;font-weight:600;text-decoration:none;white-space:nowrap}
+body.market-reference-home .store-posgrado-menu>summary{min-height:40px;display:flex;align-items:center;cursor:pointer;color:#294333;font-size:13px;font-weight:600;white-space:nowrap}
+body.market-reference-home .store-posgrado-menu[open]{position:relative}
+body.market-reference-home #storeHeaderCategories{position:absolute;top:calc(100% + 10px);left:0;z-index:70;min-width:220px;padding:14px;border:1px solid #e2e5dc;border-radius:12px;background:#fff;box-shadow:0 16px 40px rgb(0 0 0 / 12%)}
+body.market-reference-home #storeHeaderCategories a{display:block;padding:9px 8px;color:#294333;font-size:13px;text-decoration:none}
 body.market-reference-home .login-button{min-height:42px;border-radius:10px;background:var(--ref-green);color:#fff;padding:0 15px}
 body.market-reference-home .subheader{display:none}
 body.market-reference-home .header-search{display:none!important}
