@@ -340,24 +340,10 @@ function catalogReferencePrice(item){
  return Number.isFinite(value)?'S/ '+value.toLocaleString(currentLanguage==='en'?'en-US':'es-PE',{minimumFractionDigits:2,maximumFractionDigits:2}):localized('Por confirmar','To be confirmed');
 }
 function renderConceptCard(item,category){
- const name=localized(item.name,item.en);
+ const name=localized(item.name,item.en),visual=getCatalogVisual({...item,category:category.id});
  const added=(state.cart?.items||[]).some(line=>String(line.catalog_item_id)===String(item.id));
- const hasPrice=String(item.price||'').startsWith('S/ '),price=hasPrice?String(item.price).slice(3):(item.price||localized('Por confirmar','To be confirmed'));
- const office=item.office?.name||localized('Por confirmar','To be confirmed');
- const code=item.code||item.id;
- const iconPaths={
-  admision:'M2 9l10-5 10 5-10 5z M6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5',
-  matricula_pensiones:'M3 5h18v14H3z M3 10h18 M7 15h4',
-  servicios_administrativos:'M6 2h8l5 5v15H6z M14 2v5h5 M9 13h7 M9 17h7',
-  certificados_constancias:'M6 2h8l5 5v15H6z M14 2v5h5 M9 13h7 M9 17h7',
-  tramites:'M4 7h15l-3-3 M20 17H5l3 3',
-  tesis_grados:'M2 9l10-5 10 5-10 5z M6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5',
-  general:'M6 2h8l5 5v15H6z M14 2v5h5 M9 13h7 M9 17h7'
- };
- const icon=iconPaths[category.id]||iconPaths.general;
- const colors={admision:['#e8f4ef','#0b6544'],matricula_pensiones:['#eaf2fa','#245a85'],servicios_administrativos:['#edf2f2','#45666b'],certificados_constancias:['#f2edf8','#70518e'],tramites:['#f8f1e5','#8a641f'],tesis_grados:['#f8ecee','#8b4650'],general:['#edf2f2','#45666b']};
- const [wash,ink]=colors[category.id]||colors.general;
- return '<article class="tusne-concept catalog-product'+(added?' is-in-cart':'')+'" style="--category-wash:'+wash+';--category-ink:'+ink+'"><div class="catalog-product-band"><span class="catalog-product-category">'+esc(localized(category.name,category.en))+'</span><span class="catalog-product-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+icon+'"/></svg></span></div><div class="catalog-product-content"><button class="catalog-product-link" type="button" data-concept-detail="'+esc(item.id)+'" aria-haspopup="dialog" aria-label="'+esc(localized('Ver detalles de ','View details for ')+name)+'"><span class="catalog-product-name">'+esc(name)+'</span></button><span class="catalog-product-office">'+esc(localized('Oficina responsable: ','Responsible office: ')+office)+'</span><div class="store-card-bottom"><div class="catalog-product-facts"><span class="catalog-product-price">'+(hasPrice?'<small>S/</small> ':'')+esc(price)+'</span><span class="catalog-product-code">'+esc(localized('N.º ','No. ')+code)+'</span></div><button class="store-card-add" type="button" data-store-cart="'+esc(item.id)+'" aria-label="'+esc(localized(added?'Quitar ':'Agregar ',added?'Remove ':'Add ')+name)+'" aria-pressed="'+String(added)+'">'+esc(localized(added?'Agregado':'Agregar al carrito',added?'Added':'Add to cart'))+'</button></div></div></article>';
+ const hasPrice=item.price.startsWith('S/ '),price=hasPrice?item.price.slice(3):item.price;
+ return '<article class="tusne-concept catalog-product'+(added?' is-in-cart':'')+'"><button class="catalog-product-link" type="button" data-concept-detail="'+esc(item.id)+'" aria-haspopup="dialog" aria-label="'+esc(localized('Ver detalles de ','View details for ')+name)+'"><span class="catalog-product-image'+(visual.photo?' catalog-product-photo':'')+'"><img src="'+esc(visual.src)+'" alt="" loading="lazy" decoding="async"></span><span class="catalog-product-copy"><span class="store-card-category">'+esc(localized(category.name,category.en))+'</span><span class="catalog-product-name">'+esc(name)+'</span></span></button><div class="store-card-bottom"><span class="catalog-product-price">'+(hasPrice?'<small>S/</small> ':'')+esc(price)+'</span><button class="store-card-add" type="button" data-store-cart="'+esc(item.id)+'" aria-label="'+esc(localized(added?'Quitar ':'Agregar ',added?'Remove ':'Add ')+name)+'" aria-pressed="'+String(added)+'">'+esc(localized(added?'Quitar':'Agregar',added?'Remove':'Add'))+'</button></div></article>';
 }
 const normalizeCatalogSearch=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase().trim();
 function matchesCatalogSearch(item,query){const category=categoryById(item.category);const searchable=normalizeCatalogSearch([item.name,item.en,item.code||item.id,item.description,item.descriptionEn,category?.name,category?.en].join(' '));return normalizeCatalogSearch(query).split(/\s+/).filter(Boolean).every(word=>searchable.includes(word))}
@@ -369,7 +355,7 @@ function searchCatalog(reveal=false){
 }
 function renderTusneCatalog(){
  const featured=$('homeFeaturedCards');
- if(featured){featured.replaceChildren();tusneConcepts.slice(0,3).forEach(item=>{const link=document.createElement('a');link.className='home-featured-link';link.href='/tienda/catalogo?q='+encodeURIComponent(item.name);const name=document.createElement('h3'),cta=document.createElement('span');name.textContent=item.name;cta.textContent=localized('Ver trámite ↗','View service ↗');link.append(name,cta);featured.append(link);});if(!tusneConcepts.length)featured.textContent=localized('Consulta los conceptos disponibles en el catálogo.','Browse available services in the catalogue.');}
+ if(featured){featured.replaceChildren();tusneConcepts.slice(0,4).forEach(item=>{const link=document.createElement('a');link.className='home-featured-link';link.href='/tienda/catalogo?q='+encodeURIComponent(item.name);const name=document.createElement('h3'),cta=document.createElement('span');name.textContent=item.name;cta.textContent=localized('Ver trámite ↗','View service ↗');link.append(name,cta);featured.append(link);});if(!tusneConcepts.length)featured.textContent=localized('Consulta los conceptos disponibles en el catálogo.','Browse available services in the catalogue.');}
 
 updateCategoryNavigation();
 if(!$('tusneResults'))return;
