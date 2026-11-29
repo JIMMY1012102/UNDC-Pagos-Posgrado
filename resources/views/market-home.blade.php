@@ -104,8 +104,9 @@ body.market-reference-home .hero-ticket-wrap{position:absolute;inset:0;display:f
 body.market-reference-home .hero-ticket{display:flex;width:min(320px,100%);box-sizing:border-box;border-radius:20px;overflow:hidden;background:#f6f4e8;color:#0b3d27;box-shadow:0 30px 60px rgba(0,0,0,.35)}
 body.market-reference-home .hero-ticket{display:flex;width:min(320px,100%);box-sizing:border-box;border-radius:20px;overflow:hidden;background:#f6f4e8;color:#0b3d27;box-shadow:0 30px 60px rgba(0,0,0,.35)}
 body.market-reference-home .hero-ticket .tkicon{width:clamp(56px,20vw,88px);flex:none;display:flex;align-items:center;justify-content:center;border-right:2px dashed rgba(11,61,39,.35)}
-body.market-reference-home .hero-ticket .tkicon{width:clamp(56px,20vw,88px);flex:none;display:flex;align-items:center;justify-content:center;border-right:2px dashed rgba(11,61,39,.35)}
 body.market-reference-home .hero-ticket-copy{padding:clamp(12px,4vw,22px);display:flex;flex-direction:column;gap:6px;min-width:0;overflow-wrap:anywhere}
+body.market-reference-home .hero-ticket-copy strong{font-size:clamp(18px,5.5vw,24px);font-weight:800;letter-spacing:-.02em}
+body.market-reference-home .hero-ticket-copy small{font-size:13px;font-weight:700;letter-spacing:.08em;color:#4a6455}
 body.market-reference-home .hero-ticket-copy strong{font-size:clamp(18px,5.5vw,24px);font-weight:800;letter-spacing:-.02em}
 body.market-reference-home .hero-ticket-copy small{font-size:13px;font-weight:700;letter-spacing:.08em;color:#4a6455}
 body.market-reference-home .hero-steps{list-style:none;margin:0;padding:0;height:100%;display:flex;flex-direction:column;justify-content:center;gap:10px}
@@ -236,7 +237,7 @@ body.market-reference-home .catalog-support{position:absolute!important;width:1p
               </div>
               <div class="hero-art rise r2" aria-hidden="true"><span class="ring"></span><span class="ring b"></span><span class="ring c"></span>
                 <div class="float slow hero-ticket-back" style="--r:-9deg"></div><div class="float slow hero-ticket-back second" style="--r:7deg"></div>
-                <div class="hero-ticket-wrap"><div class="float tk t-lime" style="--r:-5deg"><div class="tkicon"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#0b3d27" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5z"></path><path d="M6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5"></path></svg></div><div class="hero-ticket-copy"><strong>MATRÍCULA</strong><small>INICIA TU CICLO</small></div></div></div>
+                <div class="hero-ticket-wrap"><div class="float tk hero-ticket t-lime" style="--r:-5deg"><div class="tkicon"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#0b3d27" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5z"></path><path d="M6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5"></path></svg></div><div class="hero-ticket-copy"><strong>MATRÍCULA</strong><small>INICIA TU CICLO</small></div></div></div>
               </div>
             </div></div>
           </article>
