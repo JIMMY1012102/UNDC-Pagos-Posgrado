@@ -351,7 +351,7 @@ function searchCatalog(reveal=false){
 function renderHomeFeaturedCard(item,index){
  const category=categoryForItem(item);
  const normalized=String(item.name||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase();
- const band=category.id==='matricula_pensiones'?(normalized.includes('pension')?'p':'m'):(category.id==='certificados_constancias'||category.id==='tesis_grados'||category.id==='servicios_administrativos'?'c':'m');
+ const band=!category.id?'c':(category.id==='matricula_pensiones'?(normalized.includes('pension')?'p':'m'):(category.id==='certificados_constancias'||category.id==='tesis_grados'||category.id==='servicios_administrativos'?'c':'m'));
  const label=category.name;
  const added=(state.cart?.items||[]).some(line=>String(line.catalog_item_id)===String(item.id));
  const li=document.createElement('li');li.style.animationDelay=(index*.06)+'s';
