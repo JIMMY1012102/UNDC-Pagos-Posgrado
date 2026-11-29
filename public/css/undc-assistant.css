@@ -30,3 +30,30 @@
 .undc-assistant-disclaimer{margin:0;padding:0 12px 12px;background:#fff;color:#6c757d;text-align:center;font-size:11px}
 @media(max-width:520px){.undc-assistant{right:10px;bottom:4px}.undc-assistant-launcher{gap:0}.undc-assistant-launcher-art{flex-basis:108px;width:108px;height:108px}.undc-assistant-launcher-art img{width:128px;height:128px;transform:translate(-6px,2px)}.undc-assistant-window{bottom:118px;right:0;height:min(440px,calc(100dvh - 170px));border-radius:18px}}
 @media(prefers-reduced-motion:reduce){.undc-assistant-launcher{transition:none}}
+
+
+/* Accesibilidad y ubicación consistente de la mascota flotante. */
+body{padding-bottom:88px}
+.undc-assistant{right:16px;bottom:16px;z-index:1200}
+.undc-assistant-launcher{display:grid;place-items:center;width:60px;height:60px;min-width:60px;min-height:60px;padding:4px;border:2px solid #fff;border-radius:50%;background:#0b6b45;box-shadow:0 3px 14px rgba(3,27,42,.28);overflow:hidden}
+.undc-assistant-launcher:hover{background:#09583a;box-shadow:0 4px 16px rgba(3,27,42,.32)}
+.undc-assistant-launcher-art{display:grid;place-items:center;width:100%;height:100%;min-width:0;min-height:0;flex:auto;overflow:hidden;border-radius:50%}
+.undc-assistant-launcher-art img{width:100%;height:100%;max-width:100%;max-height:100%;transform:none;object-fit:contain;object-position:center}
+.undc-assistant-window{bottom:76px}
+.undc-assistant-header>img{object-fit:contain}
+.undc-assistant-launcher:focus-visible,.undc-assistant-close:focus-visible,.undc-assistant-form button:focus-visible,.undc-assistant-form textarea:focus-visible{outline:3px solid #087fce;outline-offset:4px}
+.undc-assistant-close{flex:0 0 40px;width:40px;height:40px}
+.undc-assistant-window [hidden]{display:none!important}
+@media(max-width:520px){
+ body{padding-bottom:72px}
+ .undc-assistant{right:16px;bottom:16px}
+ .undc-assistant-launcher{width:48px;height:48px;min-width:48px;min-height:48px;padding:3px}
+ .undc-assistant-window{right:0;bottom:60px;width:min(370px,calc(100vw - 32px));height:min(440px,calc(100dvh - 100px))}
+}
+@media(prefers-reduced-motion:reduce){
+ .undc-assistant-launcher,.undc-assistant-window{scroll-behavior:auto;animation:none!important;transition:none!important}
+}
+
+/* Permite que el navegador desplace los controles enfocados fuera de la zona flotante. */
+:where(a,button,input,select,textarea,[tabindex]):focus{scroll-margin-block:88px}
+@media(max-width:520px){:where(a,button,input,select,textarea,[tabindex]):focus{scroll-margin-block:72px}}

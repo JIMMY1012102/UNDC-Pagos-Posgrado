@@ -1,14 +1,14 @@
 <aside class="undc-assistant" data-undc-assistant>
-    <button class="undc-assistant-launcher" type="button" aria-label="Abrir OTIA" aria-expanded="false" aria-controls="undcAssistantWindow">
+    <button class="undc-assistant-launcher" type="button" aria-label="Abrir asistente de ayuda" title="Abrir asistente de ayuda" aria-expanded="false" aria-controls="undcAssistantWindow">
         <span class="undc-assistant-launcher-art" aria-hidden="true">
             <img src="{{ asset('assets/asistente/mascota-undc.webp') }}" alt="" loading="lazy">
         </span>
     </button>
 
-    <section class="undc-assistant-window" id="undcAssistantWindow" aria-label="Chat con OTIA" hidden>
+    <section class="undc-assistant-window" id="undcAssistantWindow" role="dialog" aria-labelledby="undcAssistantTitle" aria-describedby="undcAssistantDescription" hidden>
         <header class="undc-assistant-header">
             <img src="{{ asset('assets/asistente/mascota-undc.webp') }}" alt="" aria-hidden="true">
-            <span><strong>OTIA</strong><small><i></i> En línea</small></span>
+            <span><strong id="undcAssistantTitle">OTIA · Ayuda</strong><small><i></i> En línea</small></span>
             <button type="button" class="undc-assistant-close" data-assistant-close aria-label="Cerrar OTIA">×</button>
         </header>
         <div class="undc-assistant-messages" data-assistant-messages role="log" aria-live="polite" aria-relevant="additions">
@@ -22,6 +22,6 @@
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12 20 4l-5 16-3-6-8-2Zm8 2 8-10"/></svg>
             </button>
         </form>
-        <p class="undc-assistant-disclaimer">Información de orientación basada en el catálogo UNDC.</p>
+        <p class="undc-assistant-disclaimer" id="undcAssistantDescription">Información de orientación basada en el catálogo UNDC.</p>
     </section>
 </aside>

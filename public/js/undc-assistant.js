@@ -44,7 +44,7 @@
     const setOpen = (open) => {
         panel.hidden = !open;
         launcher.setAttribute('aria-expanded', String(open));
-        if (open) window.setTimeout(() => input.focus(), 30);
+        if (open) window.setTimeout(() => closeButton.focus(), 0);
     };
 
     const addMessage = (text, role, extraClass = '') => {
@@ -59,9 +59,20 @@
     };
 
     launcher.addEventListener('click', () => setOpen(panel.hidden));
-    closeButton.addEventListener('click', () => {
+    const closeAssistant = () => {
         setOpen(false);
         launcher.focus();
+    };
+
+    closeButton.addEventListener('click', () => {
+        closeAssistant();
+    });
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && !panel.hidden) {
+            event.preventDefault();
+            closeAssistant();
+        }
     });
 
     form.addEventListener('submit', async (event) => {
