@@ -390,6 +390,7 @@ body.market-reference-home .catalog-support{position:absolute!important;width:1p
     root.classList.toggle('paused',paused||hover||focused);
   };
   const go=next=>{index=(next+slides.length)%slides.length;paint();schedule();};
+  document.querySelectorAll('a[href="#cinco-pasos"]').forEach(link=>link.addEventListener("click",()=>go(4)));
   root.querySelector('[data-export-prev]')?.addEventListener('click',()=>go(index-1));
   root.querySelector('[data-export-next]')?.addEventListener('click',()=>go(index+1));
   dots.forEach((dot,i)=>dot.addEventListener('click',()=>go(i)));
