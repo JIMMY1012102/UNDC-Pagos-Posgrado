@@ -75,7 +75,7 @@ const languagePairs={
 "o":"or",
 
 "Resumen de tu selección":"Selection summary",
-"Conceptos seleccionados":"Selected services",
+"Trámites seleccionados":"Selected services",
 "Total referencial":"Reference total",
 "Total referencial:":"Reference total:",
 
@@ -165,7 +165,7 @@ const languagePairs={
 'Revisa tu información':'Review your information',
 'Estos datos y trámites se usarían para el futuro pedido cuando se habilite el pago.':'This information and these services will be used for the future order when payments are enabled.',
 '👤 Datos del comprador':'👤 Buyer information',
-'🧾 Conceptos seleccionados':'🧾 Selected services',
+'🧾 Trámites seleccionados':'🧾 Selected services',
 'Los precios aún no están aprobados. Por seguridad, el sistema no genera órdenes ni procesa pagos.':'Prices have not yet been approved. For security, the system does not create orders or process payments.',
 'Confirmar y pagar · Próximamente':'Confirm and pay · Coming soon',
 '🛍️ Tu selección':'🛍️ Your selection',
@@ -182,12 +182,12 @@ const languagePairs={
 '🛒 Tu carrito está vacío. Selecciona un trámite para empezar.':'🛒 Your cart is empty. Select a service to get started.',
 'Quitar':'Remove',
 'No encontramos trámites publicados para esta búsqueda.':'We could not find published services for this search.',
-'Concepto institucional publicado.':'Published institutional service.',
+'Trámite institucional publicado.':'Published institutional service.',
 '＋ Agregar al carrito':'＋ Add to cart',
 'Indica un ID de oficina habilitado por Tesorería.':'Enter an office ID enabled by Treasury.',
 'Todavía no hay trámites publicados para esa oficina.':'There are no published services for that office yet.',
-'¡Concepto agregado al carrito!':'Service added to cart!',
-'Concepto retirado.':'Service removed.',
+'¡Trámite agregado al carrito!':'Service added to cart!',
+'Trámite retirado.':'Service removed.',
 'No se pudo verificar la sesión.':'The session could not be verified.',
 'Agrega al menos un trámite para continuar.':'Add at least one service to continue.',
 'No hay trámites pendientes en tu carrito.':'There are no pending services in your cart.',
@@ -218,9 +218,9 @@ const match=String(value).match(/^(\s*)([\s\S]*?)(\s*)$/);if(!match)return value
 const [,before,core,after]=match,table=language==='en'?languagePairs:englishPairs;
 let translated=table[core]||core;
 if(translated===core&&language==='en'){
-translated=core.replace(/^(\d+) trámites publicados$/, '$1 published services').replace(/^(\d+) trámites$/, '$1 services').replace(/^Código (.+)$/, 'Code $1').replace(/^Cantidad: (.+)$/, 'Quantity: $1').replace(/^Concepto (.+)$/, 'Service $1');
+translated=core.replace(/^(\d+) trámites publicados$/, '$1 published services').replace(/^(\d+) trámites$/, '$1 services').replace(/^Código (.+)$/, 'Code $1').replace(/^Cantidad: (.+)$/, 'Quantity: $1').replace(/^Trámite (.+)$/, 'Service $1');
 }else if(translated===core){
-translated=core.replace(/^(\d+) published services$/, '$1 trámites publicados').replace(/^(\d+) services$/, '$1 trámites').replace(/^Code (.+)$/, 'Código $1').replace(/^Quantity: (.+)$/, 'Cantidad: $1').replace(/^Service (.+)$/, 'Concepto $1');
+translated=core.replace(/^(\d+) published services$/, '$1 trámites publicados').replace(/^(\d+) services$/, '$1 trámites').replace(/^Code (.+)$/, 'Código $1').replace(/^Quantity: (.+)$/, 'Cantidad: $1').replace(/^Service (.+)$/, 'Trámite $1');
 }
 return before+translated+after;
 }
@@ -478,7 +478,7 @@ function renderStoreCart(){
  for(const line of items){
   const row=document.createElement('div');row.className='store-cart-line';
   const copy=document.createElement('div'),title=document.createElement('strong'),amount=document.createElement('span');
-  title.textContent=line.name||tusneConcepts.find(item=>String(item.id)===String(line.catalog_item_id))?.name||line.slug||'Concepto';
+  title.textContent=line.name||tusneConcepts.find(item=>String(item.id)===String(line.catalog_item_id))?.name||line.slug||'Trámite';
   const cents=referenceCents(line);amount.textContent=cents===null?localized('Por confirmar','To be confirmed'):formatCents(cents);
   copy.append(title,amount);
   const remove=document.createElement('button');remove.type='button';remove.textContent='×';remove.setAttribute('aria-label',localized('Quitar ','Remove ')+title.textContent);
@@ -524,7 +524,7 @@ function renderCart(){
   if(remove){const button=document.createElement('button');button.type='button';button.className='mini cart-remove';button.innerHTML=trash;button.setAttribute('aria-label',localized('Quitar ','Remove ')+name);button.title=localized('Quitar','Remove');button.onclick=remove;row.append(button)}
   list.append(row);
  }
- for(const [index,line] of items.entries())appendRow({name:line.name||tusneConcepts.find(item=>item.id===String(line.catalog_item_id))?.name||line.slug||localized('Concepto ','Service ')+line.catalog_item_id,detail:localized('Posgrado · Cantidad ','Graduate School · Quantity ')+line.quantity,price:referenceCents(line)===null?localized('Por confirmar','To be confirmed'):formatCents(referenceCents(line)),icon:String(index+1).padStart(2,'0'),remove:()=>removeItem(line.id)});
+ for(const [index,line] of items.entries())appendRow({name:line.name||tusneConcepts.find(item=>item.id===String(line.catalog_item_id))?.name||line.slug||localized('Trámite ','Service ')+line.catalog_item_id,detail:localized('Posgrado · Cantidad ','Graduate School · Quantity ')+line.quantity,price:referenceCents(line)===null?localized('Por confirmar','To be confirmed'):formatCents(referenceCents(line)),icon:String(index+1).padStart(2,'0'),remove:()=>removeItem(line.id)});
  updateCartAction();
 }
 function catalogMessage(message,error=false){
@@ -589,10 +589,10 @@ async function addItem(id){
   if(!tusneConcepts.some(item=>item.id===String(id)))return;
   if(!state.owned)await ensureCart();
   state.cart=await api('/api/v1/tienda/carritos/actual/items','POST',{catalog_item_id:Number(id),quantity:1},!state.owned);
-  renderCart();renderTusneCatalog();toast('¡Concepto agregado al carrito!');
+  renderCart();renderTusneCatalog();toast('¡Trámite agregado al carrito!');
  }catch(e){toast(e.message,true)}finally{pendingItems.delete(id)}
 }
-async function removeItem(id){try{state.cart=await api('/api/v1/tienda/carritos/actual/items/'+id,'DELETE',null,!state.owned);renderCart();renderTusneCatalog();toast('Concepto retirado.')}catch(e){toast(e.message,true)}}
+async function removeItem(id){try{state.cart=await api('/api/v1/tienda/carritos/actual/items/'+id,'DELETE',null,!state.owned);renderCart();renderTusneCatalog();toast('Trámite retirado.')}catch(e){toast(e.message,true)}}
 function cartHasConcepts(){return (state.cart?.items?.length||0)>0}
 function updateCartAction(){
  const hasItems=cartHasConcepts();
@@ -619,7 +619,7 @@ async function showPaymentPreview(profile=null){
  $('paymentBuyerInitials').textContent=[profile?.first_names,profile?.last_names].filter(Boolean).map(name=>Array.from(name.trim())[0]||'').join('').toLocaleUpperCase();
  $('paymentBuyerEmail').textContent=profile?.contact_email||'';
  const box=$('paymentPreviewItems');box.replaceChildren();
- for(const item of institutional){const row=document.createElement('div');row.className='payment-preview-line';const name=document.createElement('strong');name.textContent=item.name||tusneConcepts.find(concept=>concept.id===String(item.catalog_item_id))?.name||item.slug||'Concepto';const meta=document.createElement('small');meta.textContent=localized('Posgrado · Cantidad ','Graduate School · Quantity ')+item.quantity;name.append(meta);const price=document.createElement('span');price.className=referenceCents(item)===null?'is-pending':'';price.textContent=referenceCents(item)===null?localized('Por confirmar','To be confirmed'):formatCents(referenceCents(item));row.append(name,price);box.append(row)}
+ for(const item of institutional){const row=document.createElement('div');row.className='payment-preview-line';const name=document.createElement('strong');name.textContent=item.name||tusneConcepts.find(concept=>concept.id===String(item.catalog_item_id))?.name||item.slug||'Trámite';const meta=document.createElement('small');meta.textContent=localized('Posgrado · Cantidad ','Graduate School · Quantity ')+item.quantity;name.append(meta);const price=document.createElement('span');price.className=referenceCents(item)===null?'is-pending':'';price.textContent=referenceCents(item)===null?localized('Por confirmar','To be confirmed'):formatCents(referenceCents(item));row.append(name,price);box.append(row)}
  $('paymentPreviewCount').textContent=String(institutional.length);
  $('paymentSelectionCount').textContent=localized(institutional.length===1?'1 trámite':institutional.length+' trámites',institutional.length===1?'1 service':institutional.length+' services');
  $('paymentTotalLabel').textContent=localized('Total del pedido','Order total');
