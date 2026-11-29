@@ -113,5 +113,4 @@ body.market-reference-home :is(a,button,input):focus-visible{outline:3px solid #
     <article class="ref-step"><b>Paso 03</b><strong>Continúa</strong><p>Identifícate para continuar con el proceso habilitado por la universidad.</p></article>
   </div>
 </section>
-<script src="{{ asset('js/undc-tienda.js') }}?v={{ filemtime(public_path('js/undc-tienda.js')) }}" defer></script>
 @endsection
