@@ -104,6 +104,12 @@ body.market-reference-home :is(a,button,input):focus-visible{outline:3px solid #
 <section aria-labelledby="refCatalogTitle">
   <div class="catalog-results-heading"><div><p class="ref-eyebrow" style="color:#9a6b19;margin-bottom:8px">Catálogo institucional</p><h3 id="refCatalogTitle">Elige tu trámite.</h3></div><strong id="refCatalogIntro">Conceptos oficiales de Posgrado</strong></div>
   @include('modules.tienda.partials.catalog')
+  <aside class="store-cart" aria-label="Carrito" hidden>
+    <div class="store-cart-heading"><h2>Tu carrito</h2><span id="storeCartCount">0</span></div>
+    <p id="storeCartEmpty">Aún no agregaste conceptos.</p><div id="storeCartLines"></div>
+    <div class="store-cart-total"><span>Total referencial</span><strong id="storeCartTotal">S/ 0.00</strong></div>
+    <button id="storeCartContinue" type="button" disabled>Revisar carrito</button>
+  </aside>
 </section>
 <section class="ref-steps" id="como-funciona" aria-labelledby="refStepsTitle">
   <h2 id="refStepsTitle">Cinco pasos. Un solo camino.</h2>
