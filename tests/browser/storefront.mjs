@@ -299,6 +299,9 @@ async function responsiveHome(viewport) {
     assert.equal(await page.locator('html').getAttribute('lang'), 'es');
     await page.locator('a[href="#cinco-pasos"]').click();
     await page.waitForFunction(() => document.querySelector('#cinco-pasos')?.classList.contains('on'));
+    // La quinta diapositiva no contiene buscador; volver a la primera para medir su geometría.
+    await page.locator('[data-export-dot="0"]').click();
+    await page.waitForFunction(() => document.querySelector('[data-export-slide].on')?.getAttribute('aria-label') === '1 de 5');
     const floatingA11y = page.locator('#accessibilityFloatingButton');
     await floatingA11y.waitFor();
     await floatingA11y.click();
