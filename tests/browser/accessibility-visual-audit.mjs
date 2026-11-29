@@ -24,14 +24,14 @@ async function checkLayout(page, label) {
 async function auditTargets(page, label) {
   const findings = await page.evaluate(() => [...document.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[role="button"],[role="link"]')]
     .filter(el => { const r=el.getBoundingClientRect(),s=getComputedStyle(el);return r.width>0&&r.height>0&&s.display!=='none'&&s.visibility!=='hidden'; })
-    .map(el => { const r=el.getBoundingClientRect();return {name:(el.getAttribute('aria-label')||el.innerText||el.tagName).trim().replace(/\\s+/g,' ').slice(0,60),selector:el.id?'#'+el.id:el.tagName.toLowerCase(),width:Math.round(r.width*10)/10,height:Math.round(r.height*10)/10}; }));
+    .map(el => { const r=el.getBoundingClientRect();return {name:(el.getAttribute('aria-label')||el.innerText||el.tagName).trim().replace(/\s+/g,' ').slice(0,60),selector:el.id?'#'+el.id:el.tagName.toLowerCase(),width:Math.round(r.width*10)/10,height:Math.round(r.height*10)/10}; }));
   const small = findings.filter(x => x.width < 24 || x.height < 24);
   if (small.length) targetFindings.push({page:label,controls:small});
   console.log('AUDIT target-size ' + label + ': ' + findings.length + ' targets; ' + small.length + ' below 24px (review spacing/exceptions)');
 }
 async function auditContrast(page, label) {
   const findings = await page.evaluate(() => {
-    const rgb = v => { const m=v.match(/rgba?\\(([^)]+)\\)/); if(!m)return null;return m[1].split(',').slice(0,3).map(x=>parseFloat(x.trim())/255); };
+    const rgb = v => { const m=v.match(/rgba?\(([^)]+)\\)/); if(!m)return null;return m[1].split(',').slice(0,3).map(x=>parseFloat(x.trim())/255); };
     const lum = c => c.map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((s,v,i)=>s+v*[.2126,.7152,.0722][i],0);
     const selectors=['body','.site-header','.nav-links a','.hero h1','.hero p','.catalog-results-heading','.catalog-product-name','.catalog-product-price','.market-login-heading h1','.footer'];
     return selectors.flatMap(selector => { const el=document.querySelector(selector);if(!el)return[];const s=getComputedStyle(el),fg=rgb(s.color);let bg=null,n=el;
@@ -64,7 +64,7 @@ try {
   const nav=[];
   for(const route of routes){
     const page=await openPage({width:1440,height:900},route);
-    const links=await page.locator('.site-header').evaluate(el=>[...el.querySelectorAll('a[href]')].filter(a=>{const r=a.getBoundingClientRect(),s=getComputedStyle(a);return r.width>0&&r.height>0&&s.display!=='none'&&s.visibility!=='hidden';}).map(a=>({href:a.getAttribute('href'),text:a.innerText.trim().replace(/\\s+/g,' ')}))).catch(()=>[]);
+    const links=await page.locator('.site-header').evaluate(el=>[...el.querySelectorAll('a[href]')].filter(a=>{const r=a.getBoundingClientRect(),s=getComputedStyle(a);return r.width>0&&r.height>0&&s.display!=='none'&&s.visibility!=='hidden';}).map(a=>({href:a.getAttribute('href'),text:a.innerText.trim().replace(/\s+/g,' ')}))).catch(()=>[]);
     nav.push({route,links});await auditTargets(page,'desktop '+route);await auditContrast(page,route);await page.close();
   }
   const populated=nav.filter(x=>x.links.length);if(populated.length>1){const expected=JSON.stringify(populated[0].links);for(const x of populated.slice(1))assert.equal(JSON.stringify(x.links),expected,'Navegación compartida inconsistente en '+x.route);}
