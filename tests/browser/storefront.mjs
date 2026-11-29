@@ -219,6 +219,15 @@ async function responsiveHome(viewport) {
   const page = await browser.newPage({ viewport, reducedMotion: 'reduce' });
   const exceptions = [];
   page.on('pageerror', error => exceptions.push(error.message));
+  await page.addInitScript(() => {
+    window.__largestContentfulPaint = 0;
+    try {
+      new PerformanceObserver(list => {
+        const entries = list.getEntries();
+        if (entries.length) window.__largestContentfulPaint = entries[entries.length - 1].startTime;
+      }).observe({ type: 'largest-contentful-paint', buffered: true });
+    } catch (_) {}
+  });
   try {
     await page.goto(origin + '/tienda', { waitUntil: 'networkidle' });
     await page.locator('[data-export-track]').waitFor();
@@ -227,6 +236,39 @@ async function responsiveHome(viewport) {
     await page.locator('[data-export-slide].on .slide-title').first().waitFor();
     await page.locator('#search').waitFor();
     await page.locator('.hero-ticket').first().waitFor();
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForTimeout(300);
+    const lcp = await page.evaluate(() => window.__largestContentfulPaint);
+    assert.ok(lcp > 0, 'La portada debe exponer una medición LCP en el navegador');
+    console.log('METRIC home LCP ' + viewport.width + 'px: ' + Math.round(lcp) + 'ms');
+    assert.equal(await page.locator('body > .skip').count(), 2, 'Los enlaces de salto deben preceder a los controles flotantes');
+    const firstFocusable = await page.locator('body').evaluate(el => {
+      const candidates = [...el.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')];
+      return candidates.find(node => node.getClientRects().length && getComputedStyle(node).visibility !== 'hidden')?.className || '';
+    });
+    assert.equal(firstFocusable, 'skip', 'El primer control de portada debe ser un enlace de salto');
+    assert.equal(await page.locator('#homePersistentSearch').getAttribute('role'), 'region',
+      'El buscador persistente debe tener semántica de región');
+    assert.equal(await page.locator('#homeFeaturedCards').getAttribute('aria-live'), null,
+      'La lista completa de tarjetas no debe anunciarse como una región viva');
+    assert.equal(await page.locator('.catalog-support[aria-hidden="true"]').count(), 0,
+      'Los controles auxiliares no deben quedar dentro de aria-hidden');
+    assert.equal(await page.locator('.foot-links a[href="https://reclamos.servicios.gob.pe/?institution_id=234"]').count(), 1,
+      'El enlace debe abrir el Libro de Reclamaciones de la UNDC');
+    const pause = page.locator('[data-export-toggle]');
+    await pause.click();
+    assert.equal(await page.locator('.hero').evaluate(el => el.classList.contains('paused')), true,
+      'Pausar debe detener también las animaciones decorativas');
+    assert.equal(await page.locator('.ring').first().evaluate(el => getComputedStyle(el).animationPlayState), 'paused');
+    assert.equal(await page.locator('.float').first().evaluate(el => getComputedStyle(el).animationPlayState), 'paused');
+    assert.equal(await page.locator('.step').first().evaluate(el => getComputedStyle(el).animationPlayState), 'paused');
+    await page.locator('.export-lang').click();
+    assert.equal(await page.locator('html').getAttribute('lang'), 'en', 'ES debe alternar el idioma de la portada');
+    assert.equal(await page.locator('.export-lang').innerText(), 'EN');
+    await page.locator('.export-lang').click();
+    assert.equal(await page.locator('html').getAttribute('lang'), 'es');
+    await page.locator('a[href="#cinco-pasos"]').click();
+    await page.waitForFunction(() => document.querySelector('#cinco-pasos')?.classList.contains('on'));
     const floatingA11y = page.locator('#accessibilityFloatingButton');
     await floatingA11y.waitFor();
     await floatingA11y.click();
