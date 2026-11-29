@@ -2,10 +2,8 @@
 
 use Illuminate\Support\Facades\Route;
 
-// Página inicial actual, antes del catálogo público real.
-Route::get('/', function () {
-    return view('welcome');
-})->name('inicio');
+// La portada pública adopta la nueva experiencia UNDC Market.
+Route::view('/', 'market-home')->name('inicio');
 
 // Interfaz de precompra: no crea pedidos ni procesa pagos.
 Route::get('/tienda', function (\Illuminate\Http\Request $request) {
@@ -17,7 +15,7 @@ Route::get('/tienda', function (\Illuminate\Http\Request $request) {
         return redirect('/tienda/catalogo'.($request->getQueryString() ? '?'.$request->getQueryString() : ''));
     }
 
-    return view('tienda', ['isMarketHome' => true]);
+    return view('market-home');
 })->name('tienda');
 
 // Siete módulos web; Asistente se registra en routes/api.php bajo middleware API.
