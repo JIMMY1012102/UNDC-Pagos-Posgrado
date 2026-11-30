@@ -199,7 +199,14 @@ body.market-reference-home .foot-links a{min-height:44px;display:flex;align-item
     </div>
   </header>
 
-  <div id="homePersistentSearch" class="home-persistent-search" role="region" aria-label="Búsqueda de trámites"></div>
+  <div id="homePersistentSearch" class="home-persistent-search" role="region" aria-label="Búsqueda de trámites">
+    <form class="header-search" id="headerSearch" role="search" method="get" action="/tienda/catalogo" hidden>
+      <svg class="search-icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
+      <input id="search" name="q" type="search" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="searchSuggestions" placeholder="¿Qué trámite necesitas?" aria-label="Buscar trámite">
+      <button type="submit" aria-label="Buscar trámite"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"></path></svg></button>
+      <div id="searchSuggestions" class="search-suggestions" role="listbox" aria-label="Productos sugeridos" hidden></div>
+    </form>
+  </div>
 
   <main id="contenido" tabindex="-1">
     <h1 class="sr">UNDC Market, tienda virtual de pagos de posgrado</h1>
