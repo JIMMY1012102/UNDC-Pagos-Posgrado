@@ -58,8 +58,6 @@ body{padding-bottom:88px}
 :where(a,button,input,select,textarea,[tabindex]):focus{scroll-margin-block:88px}
 @media(max-width:520px){:where(a,button,input,select,textarea,[tabindex]):focus{scroll-margin-block:72px}}
 
-/* Mantiene el asistente separado del acceso flotante de accesibilidad. */
-.undc-assistant{bottom:88px}
-@media(max-width:520px){
- .undc-assistant{bottom:84px}
-}
+/* Mantiene el asistente separado del acceso flotante y evita el texto protegido. */
+.undc-assistant{bottom:calc(84px + var(--undc-assistant-lift, 0px))}
+
