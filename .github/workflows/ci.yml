@@ -169,7 +169,6 @@ jobs:
             sleep 1
           done
           curl -fsS http://127.0.0.1:8000/tienda >/dev/null || { cat /tmp/undc-serve.log; exit 1; }
-          DEBUG=pw:api node tests/browser/carousel-diagnostic.mjs 2>&1 | grep -E "DIAG |intercepts|retrying|scrolling into view|element is" || true
           node tests/browser/storefront.mjs
           node tests/browser/accessibility-visual-audit.mjs
 
