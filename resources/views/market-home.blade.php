@@ -48,7 +48,7 @@ body.market-reference-home .dot .bar{display:block;width:100%;height:6px;border-
 body.market-reference-home .fill{display:block;height:100%;background:#0b3d27;transform-origin:left;transform:scaleX(0)}
 body.market-reference-home .fill.run{animation:fill linear forwards}
 body.market-reference-home .fill.static{transform:scaleX(1)}
-body.market-reference-home .hero.paused .fill,body.market-reference-home .hero.paused .ring,body.market-reference-home .hero.paused .float,body.market-reference-home .hero.paused .step,body.market-reference-home .hero.paused .rise{animation-play-state:paused!important}
+body.market-reference-home .hero.paused .fill,body.market-reference-home .hero.paused .ring,body.market-reference-home .hero.paused .float,body.market-reference-home .hero.paused .step{animation-play-state:paused!important}
 @keyframes fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 body.market-reference-home .ctl{width:48px;height:48px;border-radius:50%;border:2px solid #f4f7ec;background:transparent;color:#f4f7ec;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:background .2s,color .2s,transform .2s}
 body.market-reference-home .ctl:hover{background:var(--accent);color:#0b3d27;border-color:var(--accent);transform:scale(1.06)}
