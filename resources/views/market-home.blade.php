@@ -181,7 +181,7 @@ body.market-reference-home .foot-links a{min-height:44px;display:flex;align-item
       </a>
       <nav class="export-nav" aria-label="Principal">
         <a href="#pagos">Explorar trámites</a>
-        <a href="#cinco-pasos">Cómo funciona</a>
+        <a href="#pagos">Explorar categorías</a>
         <a href="/tienda/mis-pedidos">Mis pedidos</a>
         <a href="#ayuda">Ayuda</a>
       </nav>
@@ -427,7 +427,6 @@ body.market-reference-home .foot-links a{min-height:44px;display:flex;align-item
     root.classList.toggle('paused',paused||hover||focused);
   };
   const go=next=>{index=(next+slides.length)%slides.length;paint();schedule();};
-  document.querySelectorAll('a[href="#cinco-pasos"]').forEach(link=>link.addEventListener("click",()=>go(4)));
   root.querySelector('[data-export-prev]')?.addEventListener('click',()=>go(index-1));
   root.querySelector('[data-export-next]')?.addEventListener('click',()=>go(index+1));
   dots.forEach((dot,i)=>dot.addEventListener('click',()=>go(i)));
