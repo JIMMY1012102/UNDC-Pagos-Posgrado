@@ -254,12 +254,18 @@ async function responsiveHome(viewport) {
       assert.ok(geometry.scrollWidth <= geometry.viewport + 2,
         'El carrusel no debe provocar desbordamiento horizontal: '+JSON.stringify(geometry));
     };
+    const waitForCarouselTransition = async () => page.locator('[data-export-track]').evaluate(async track => {
+      await Promise.all(track.getAnimations().map(animation => animation.finished.catch(() => {})));
+    });
+    await waitForCarouselTransition();
     await assertCarouselSlideAlignment(1);
     await page.locator('[data-export-next]').click();
     await page.waitForFunction(() => document.querySelector('[data-export-slide].on')?.getAttribute('aria-label') === '2 de 5');
+    await waitForCarouselTransition();
     await assertCarouselSlideAlignment(2);
     await page.locator('[data-export-prev]').click();
     await page.waitForFunction(() => document.querySelector('[data-export-slide].on')?.getAttribute('aria-label') === '1 de 5');
+    await waitForCarouselTransition();
     await assertCarouselSlideAlignment(1);
     await page.locator('.export-header').waitFor();
     await page.locator('[data-export-slide].on .slide-title').first().waitFor();
