@@ -10,9 +10,14 @@ class MarketHomeNavigationTest extends TestCase
     {
         $this->get('/tienda')->assertOk()
             ->assertSee('data-export-track', false)
-            ->assertSee('Tus metas avanzan.')
+            ->assertSee('Admisión.')
+            ->assertSee('Matrícula y pensiones')
+            ->assertSee('Trámites académicos')
+            ->assertSee('Certificados y constancias')
+            ->assertSee('Tesis y grados')
+            ->assertSee('Servicios administrativos')
             ->assertSee('id="search"', false)
-            ->assertSee('href="/tienda/catalogo"', false);
+            ->assertSee('href="/tienda/catalogo?category=admision#catalogo"', false);
     }
 
     public function test_catalogue_is_a_separate_screen(): void
