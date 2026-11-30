@@ -266,11 +266,11 @@ async function responsiveHome(viewport) {
     await soft('carrusel', async () => {
       await assertCarouselSlideAlignment(1);
       await page.locator('[data-export-next]').click();
-      await page.waitForFunction(() => document.querySelector('[data-export-slide].on')?.getAttribute('aria-label') === '2 de 5');
+      await page.waitForFunction(() => document.querySelector('[data-export-slide].on')?.getAttribute('aria-label') === '2 de 6');
       await waitForCarouselTransition();
       await assertCarouselSlideAlignment(2);
       await page.locator('[data-export-dot="2"]').click();
-      await page.waitForFunction(() => document.querySelector('[data-export-slide].on')?.getAttribute('aria-label') === '3 de 5');
+      await page.waitForFunction(() => document.querySelector('[data-export-slide].on')?.getAttribute('aria-label') === '3 de 6');
       await waitForCarouselTransition();
       await assertCarouselSlideAlignment(3);
       const size = page.viewportSize();
@@ -281,11 +281,11 @@ async function responsiveHome(viewport) {
       await page.setViewportSize(size);
       await page.waitForTimeout(150);
       await page.locator('[data-export-prev]').click();
-      await page.waitForFunction(() => document.querySelector('[data-export-slide].on')?.getAttribute('aria-label') === '2 de 5');
+      await page.waitForFunction(() => document.querySelector('[data-export-slide].on')?.getAttribute('aria-label') === '2 de 6');
       await waitForCarouselTransition();
       await assertCarouselSlideAlignment('2 al retroceder');
       await page.locator('[data-export-dot="0"]').click();
-      await page.waitForFunction(() => document.querySelector('[data-export-slide].on')?.getAttribute('aria-label') === '1 de 5');
+      await page.waitForFunction(() => document.querySelector('[data-export-slide].on')?.getAttribute('aria-label') === '1 de 6');
       await waitForCarouselTransition();
       await assertCarouselSlideAlignment(1);
     });
@@ -358,7 +358,7 @@ async function responsiveHome(viewport) {
     });
     // La quinta diapositiva no contiene buscador; volver a la primera para medir su geometría.
     await page.locator('[data-export-dot="0"]').click();
-    await page.waitForFunction(() => document.querySelector('[data-export-slide].on')?.getAttribute('aria-label') === '1 de 5');
+    await page.waitForFunction(() => document.querySelector('[data-export-slide].on')?.getAttribute('aria-label') === '1 de 6');
     const floatingA11y = page.locator('#accessibilityFloatingButton');
     await floatingA11y.waitFor();
     await floatingA11y.click();
