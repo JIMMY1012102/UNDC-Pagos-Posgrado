@@ -13,27 +13,52 @@
     // Evita errores cuando una vista incluye el contenedor parcial del asistente.
     if (!launcher || !panel || !closeButton || !messages || !form || !input || !sendButton) return;
 
-    // En la portada, desplaza la mascota hacia arriba cuando coincida con el texto del catálogo.
-    // El lanzador permanece visible y disponible para teclado y tecnologías de asistencia.
+    // En la portada, calcula la elevación desde la posición natural del lanzador.
+    // Se restaura la elevación aplicada antes de medir para evitar realimentación entre scrolls.
     if (document.body.classList.contains('market-reference-home')) {
-        const protectedCopy = document.querySelector('.catalog-intro');
-        if (protectedCopy) {
-            const baseBottom = Number.parseFloat(window.getComputedStyle(root).bottom) || 0;
+        const protectedCopy = [...document.querySelectorAll('.catalog-intro')];
+        if (protectedCopy.length) {
+            const GAP = 16;
+            let appliedLift = 0;
+            let frame = 0;
+            const intersects = (a, b) => a.right > b.left && a.left < b.right
+                && a.bottom > b.top && a.top < b.bottom;
             const syncLauncherWithCopy = () => {
-                const launcherBox = launcher.getBoundingClientRect();
-                const copyBox = protectedCopy.getBoundingClientRect();
-                const overlaps = launcherBox.right > copyBox.left
-                    && launcherBox.left < copyBox.right
-                    && launcherBox.bottom > copyBox.top
-                    && launcherBox.top < copyBox.bottom;
-                const lift = overlaps ? Math.max(0, launcherBox.bottom - copyBox.top + 16) : 0;
-                // Ajusta la coordenada fija del contenedor; evita depender de transforms heredados.
-                root.style.bottom = (baseBottom + lift) + 'px';
+                frame = 0;
+                const current = launcher.getBoundingClientRect();
+                const natural = {
+                    left: current.left,
+                    right: current.right,
+                    top: current.top + appliedLift,
+                    bottom: current.bottom + appliedLift,
+                };
+                let requiredLift = 0;
+                for (const element of protectedCopy) {
+                    const copy = element.getBoundingClientRect();
+                    if (intersects(natural, copy)) {
+                        requiredLift = Math.max(requiredLift, natural.bottom - copy.top + GAP);
+                    }
+                }
+                // No elevar el control fuera del viewport ni modificar bottom en cada evento.
+                const maxLift = Math.max(0, natural.top - 8);
+                requiredLift = Math.min(requiredLift, maxLift);
+                if (Math.abs(requiredLift - appliedLift) > 0.5) {
+                    appliedLift = requiredLift;
+                    root.style.setProperty('--undc-assistant-lift', appliedLift + 'px');
+                }
             };
-            window.addEventListener('scroll', syncLauncherWithCopy, { passive: true });
-            window.addEventListener('resize', syncLauncherWithCopy);
-            if ('ResizeObserver' in window) new ResizeObserver(syncLauncherWithCopy).observe(protectedCopy);
-            syncLauncherWithCopy();
+            const scheduleSync = () => {
+                if (!frame) frame = window.requestAnimationFrame(syncLauncherWithCopy);
+            };
+            window.addEventListener('scroll', scheduleSync, { passive: true });
+            window.addEventListener('resize', scheduleSync, { passive: true });
+            if ('ResizeObserver' in window) {
+                const observer = new ResizeObserver(scheduleSync);
+                protectedCopy.forEach(element => observer.observe(element));
+                observer.observe(launcher);
+            }
+            launcher.querySelector('img')?.addEventListener('load', scheduleSync, { once: true });
+            scheduleSync();
         }
     }
 
