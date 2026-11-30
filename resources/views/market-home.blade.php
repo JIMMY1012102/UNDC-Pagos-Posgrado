@@ -387,7 +387,7 @@ body.market-reference-home .foot-links a{min-height:44px;display:flex;align-item
   const stop=()=>{if(timer)window.clearTimeout(timer);timer=null;};
   const schedule=()=>{stop();if(paused||hover||focused||reduced)return;timer=window.setTimeout(()=>{index=(index+1)%slides.length;paint();schedule();},duration);};
   const paint=()=>{
-    if(track){track.style.transform='translate3d(-'+slides[index].offsetLeft+'px,0,0)';track.setAttribute('aria-live',(paused||hover||focused||reduced)?'polite':'off');}
+    if(track){track.style.transform='translate3d(-'+Math.max(0,slides[index].getBoundingClientRect().left-track.getBoundingClientRect().left)+'px,0,0)';track.setAttribute('aria-live',(paused||hover||focused||reduced)?'polite':'off');}
     slides.forEach((slide,i)=>{const active=i===index;slide.classList.toggle('on',active);slide.setAttribute('aria-hidden',String(!active));slide.setAttribute('aria-label',(i+1)+' de '+slides.length);});
     dots.forEach((dot,i)=>{const fill=dot.querySelector('.fill');if(i===index){dot.setAttribute('aria-current','true');if(fill){fill.className='fill '+(paused?'static':'run');fill.style.animationDuration=duration+'ms';}}else{dot.removeAttribute('aria-current');if(fill)fill.className='fill';}});
     if(counter)counter.textContent=String(index+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0');
@@ -407,7 +407,7 @@ body.market-reference-home .foot-links a{min-height:44px;display:flex;align-item
   let touchX=null;
   root.addEventListener('touchstart',event=>{touchX=event.touches[0]?.clientX??null;},{passive:true});
   root.addEventListener('touchend',event=>{if(touchX===null)return;const delta=event.changedTouches[0].clientX-touchX;touchX=null;if(Math.abs(delta)>50)go(index+(delta<0?1:-1));},{passive:true});
-  window.addEventListener('resize',()=>{if(track)track.style.transform='translate3d(-'+slides[index].offsetLeft+'px,0,0)';},{passive:true});
+  window.addEventListener('resize',()=>{if(track)track.style.transform='translate3d(-'+Math.max(0,slides[index].getBoundingClientRect().left-track.getBoundingClientRect().left)+'px,0,0)';},{passive:true});
   paint();schedule();
 })();
 </script>
