@@ -350,13 +350,17 @@ async function responsiveHome(viewport) {
     assert.equal(await page.locator('.export-lang').innerText(), 'EN');
     await page.locator('.export-lang').click();
     assert.equal(await page.locator('html').getAttribute('lang'), 'es');
-    await page.locator('a[href="#cinco-pasos"]').click();
-    await page.waitForFunction(() => document.querySelector('#cinco-pasos')?.classList.contains('on'));
-    await soft('carrusel (enlace #cinco-pasos)', async () => {
+    assert.equal(await page.locator('[data-export-slide]').count(), 6, 'El carrusel debe mostrar una diapositiva por cada categoría real');
+    assert.deepEqual(await page.locator('[data-export-slide] .slide-kicker').allTextContents(), [
+      'Admisión', 'Matrícula y pensiones', 'Trámites académicos',
+      'Certificados y constancias', 'Tesis y grados', 'Servicios administrativos'
+    ]);
+    await page.locator('[data-export-dot="5"]').click();
+    await page.waitForFunction(() => document.querySelector('[data-export-slide].on')?.getAttribute('aria-label') === '6 de 6');
+    await soft('carrusel (sexta categoría)', async () => {
       await waitForCarouselTransition();
-      await assertCarouselSlideAlignment('5 por enlace');
+      await assertCarouselSlideAlignment('6 categorías');
     });
-    // La quinta diapositiva no contiene buscador; volver a la primera para medir su geometría.
     await page.locator('[data-export-dot="0"]').click();
     await page.waitForFunction(() => document.querySelector('[data-export-slide].on')?.getAttribute('aria-label') === '1 de 6');
     const floatingA11y = page.locator('#accessibilityFloatingButton');
