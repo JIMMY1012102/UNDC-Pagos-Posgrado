@@ -16,7 +16,7 @@ class MarketHomeNavigationTest extends TestCase
             ->assertSee('Certificados y constancias')
             ->assertSee('Tesis y grados')
             ->assertSee('Servicios administrativos')
-            ->assertSee('id="search"', false)
+            ->assertSee('id="homePersistentSearch"', false)
             ->assertSee('href="/tienda/catalogo?category=admision#catalogo"', false);
     }
 
