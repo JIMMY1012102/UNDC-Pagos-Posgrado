@@ -67,7 +67,20 @@ try {
     const links=await page.locator('.site-header').evaluate(el=>[...el.querySelectorAll('a[href]')].filter(a=>{const r=a.getBoundingClientRect(),s=getComputedStyle(a);return r.width>0&&r.height>0&&s.display!=='none'&&s.visibility!=='hidden';}).map(a=>({href:a.getAttribute('href'),text:a.innerText.trim().replace(/\s+/g,' ')}))).catch(()=>[]);
     nav.push({route,links});await auditTargets(page,'desktop '+route);await auditContrast(page,route);await page.close();
   }
-  const populated=nav.filter(x=>x.links.length);if(populated.length>1){const expected=JSON.stringify(populated[0].links);for(const x of populated.slice(1))assert.equal(JSON.stringify(x.links),expected,'Navegación compartida inconsistente en '+x.route);}
+  // WCAG 2.2 SC 3.2.3 exige conservar el orden relativo de los enlaces
+  // que se repiten; no exige que todas las páginas muestren el mismo conjunto.
+  const populated=nav.filter(x=>x.links.length);
+  if(populated.length>1){
+    const hrefSets=populated.map(x=>new Set(x.links.map(link=>link.href)));
+    const shared=[...hrefSets[0]].filter(href=>hrefSets.every(set=>set.has(href)));
+    const ordered=populated.map(x=>x.links.filter(link=>shared.includes(link.href)).map(link=>link.href));
+    const expected=JSON.stringify(ordered[0]);
+    for(let i=1;i<ordered.length;i++){
+      assert.equal(JSON.stringify(ordered[i]),expected,
+        'El orden relativo de navegación compartida cambia en '+populated[i].route+
+        ': '+JSON.stringify({shared,expected:ordered[0],actual:ordered[i]}));
+    }
+  }
   console.log('AUDIT SUMMARY contrast='+JSON.stringify(contrastFindings));
   console.log('AUDIT SUMMARY target-size='+JSON.stringify(targetFindings));
   console.log('NOTE 1.4.4: 640 CSS px es una aproximación reproducible al zoom 200%; confirmar el zoom real manualmente.');
