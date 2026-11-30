@@ -82,7 +82,7 @@ body.market-reference-home .prod{animation:rise .6s cubic-bezier(.2,.7,.2,1) bot
 body.market-reference-home input::placeholder{color:#4a6455;opacity:1}
 body.market-reference-home .foot a{text-underline-offset:4px}
 body.market-reference-home .market-hero{max-width:1366px;margin:0 auto;padding:24px 24px 0}
-body.market-reference-home .hero{position:relative;overflow:hidden;border-radius:32px;background:#0b3d27;color:#f4f7ec}
+body.market-reference-home .hero{position:relative;overflow:hidden;overflow:clip;border-radius:32px;background:#0b3d27;color:#f4f7ec}
 body.market-reference-home .slide-inner{box-sizing:border-box;padding:clamp(40px,6vw,64px) clamp(20px,4vw,56px) 32px;min-height:460px;display:flex;align-items:center}
 body.market-reference-home .slide-grid{width:100%;max-width:1240px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:40px;align-items:center}
 body.market-reference-home .slide-copy{display:flex;flex-direction:column;gap:22px;min-width:0}
@@ -410,6 +410,9 @@ body.market-reference-home .foot-links a{min-height:44px;display:flex;align-item
   let touchX=null;
   root.addEventListener('touchstart',event=>{touchX=event.touches[0]?.clientX??null;},{passive:true});
   root.addEventListener('touchend',event=>{if(touchX===null)return;const delta=event.changedTouches[0].clientX-touchX;touchX=null;if(Math.abs(delta)>50)go(index+(delta<0?1:-1));},{passive:true});
+  // El encuadre lo gobierna solo el transform de la pista: ningún foco, scrollIntoView,
+  // ancla ni herramienta externa debe poder desplazar el contenedor (respaldo para navegadores sin overflow:clip).
+  root.addEventListener('scroll',()=>{if(root.scrollLeft!==0)root.scrollLeft=0;},{passive:true});
   window.addEventListener('resize',()=>{paint();},{passive:true});
   paint();schedule();
 })();
