@@ -23,14 +23,14 @@ body.market-reference-home .export-cart{display:flex;align-items:center;gap:10px
 body.market-reference-home .export-cart-count{min-width:28px;height:28px;border-radius:14px;background:#1d5a3b;display:flex;align-items:center;justify-content:center;font-size:13px}
 body.market-reference-home .export-cart #cartBadge{position:static;inset:auto;display:flex;flex:0 0 28px;align-items:center;justify-content:center;width:28px;min-width:28px;height:28px;padding:0;border:0;border-radius:50%;background:#1d5a3b;color:#fff;font-size:13px;line-height:1;}
 body.market-reference-home .export-login{display:flex;align-items:center;gap:8px;height:44px;text-decoration:none;font-weight:600}
-body.market-reference-home .track{display:flex;width:100%;transition:transform .9s cubic-bezier(.77,0,.18,1);will-change:transform}
-body.market-reference-home .slide{flex:0 0 100%;min-width:0;visibility:hidden;transition:visibility 0s .9s}
+body.market-reference-home .track{display:flex;width:100%;transition:transform .45s cubic-bezier(.22,.61,.36,1);will-change:transform}
+body.market-reference-home .slide{flex:0 0 100%;min-width:0;visibility:hidden;transition:visibility 0s .45s}
 body.market-reference-home .slide.on{visibility:visible;transition-delay:0s}
-body.market-reference-home .slide.on .rise{animation:rise .9s cubic-bezier(.2,.7,.2,1) both}
-body.market-reference-home .slide.on .r1{animation-delay:.3s}
-body.market-reference-home .slide.on .r2{animation-delay:.45s}
-body.market-reference-home .slide.on .r3{animation-delay:.6s}
-body.market-reference-home .slide.on .r4{animation-delay:.75s}
+body.market-reference-home .slide.on .rise{animation:rise .45s cubic-bezier(.2,.7,.2,1) both}
+body.market-reference-home .slide.on .r1{animation-delay:.06s}
+body.market-reference-home .slide.on .r2{animation-delay:.12s}
+body.market-reference-home .slide.on .r3{animation-delay:.18s}
+body.market-reference-home .slide.on .r4{animation-delay:.24s}
 @keyframes rise{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
 body.market-reference-home .ring{position:absolute;inset:0;margin:auto;width:340px;height:340px;border:1px solid var(--accent);border-radius:50%;opacity:0;animation:ring 4.5s ease-out infinite}
 body.market-reference-home .ring.b{animation-delay:1.5s}
