@@ -285,7 +285,9 @@ async function responsiveHome(viewport) {
     const mascot = page.locator('.undc-assistant-launcher');
     await mascot.waitFor();
     await page.locator('.catalog-intro').evaluate(el => el.scrollIntoView({ block: 'end' }));
-    await page.waitForTimeout(80);
+    await page.evaluate(() => new Promise(resolve =>
+      requestAnimationFrame(() => requestAnimationFrame(resolve))
+    ));
     const mascotState = await page.evaluate(() => {
       const launcher = document.querySelector('.undc-assistant-launcher');
       const copy = document.querySelector('.catalog-intro');
