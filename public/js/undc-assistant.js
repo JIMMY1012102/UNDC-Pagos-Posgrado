@@ -18,6 +18,7 @@
     if (document.body.classList.contains('market-reference-home')) {
         const protectedCopy = document.querySelector('.catalog-intro');
         if (protectedCopy) {
+            const baseBottom = Number.parseFloat(window.getComputedStyle(root).bottom) || 0;
             const syncLauncherWithCopy = () => {
                 const launcherBox = launcher.getBoundingClientRect();
                 const copyBox = protectedCopy.getBoundingClientRect();
@@ -26,7 +27,8 @@
                     && launcherBox.bottom > copyBox.top
                     && launcherBox.top < copyBox.bottom;
                 const lift = overlaps ? Math.max(0, launcherBox.bottom - copyBox.top + 16) : 0;
-                root.style.transform = lift ? 'translateY(-' + lift + 'px)' : '';
+                // Ajusta la coordenada fija del contenedor; evita depender de transforms heredados.
+                root.style.bottom = (baseBottom + lift) + 'px';
             };
             window.addEventListener('scroll', syncLauncherWithCopy, { passive: true });
             window.addEventListener('resize', syncLauncherWithCopy);
