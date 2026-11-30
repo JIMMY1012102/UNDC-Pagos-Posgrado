@@ -388,8 +388,7 @@ body.market-reference-home .foot-links a{min-height:44px;display:flex;align-item
   const schedule=()=>{stop();if(paused||hover||focused||reduced)return;timer=window.setTimeout(()=>{index=(index+1)%slides.length;paint();schedule();},duration);};
   const paint=()=>{
     if(track){
-      const offset=Math.max(0,slides[index].offsetLeft-slides[0].offsetLeft);
-      track.style.transform='translate3d(-'+offset+'px,0,0)';
+      track.style.transform='translate3d(-'+(index*100)+'%,0,0)';
       track.setAttribute('aria-live',(paused||hover||focused||reduced)?'polite':'off');
     }
     slides.forEach((slide,i)=>{const active=i===index;slide.classList.toggle('on',active);slide.setAttribute('aria-hidden',String(!active));slide.setAttribute('aria-label',(i+1)+' de '+slides.length);});
