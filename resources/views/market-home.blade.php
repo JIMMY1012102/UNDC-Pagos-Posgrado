@@ -204,97 +204,126 @@ body.market-reference-home .foot-links a{min-height:44px;display:flex;align-item
   <main id="contenido" tabindex="-1">
     <h1 class="sr">UNDC Market, tienda virtual de pagos de posgrado</h1>
 
-    <section id="inicio" class="market-hero" aria-roledescription="carousel" aria-label="Trámites destacados">
+    <section id="inicio" class="market-hero" aria-roledescription="carousel" aria-label="Categorías de Posgrado">
       <div class="hero" data-export-carousel>
         <div class="track" data-export-track aria-live="off">
-          <article class="slide on" data-export-slide role="group" aria-roledescription="slide" aria-label="1 de 5">
+
+          <article class="slide on" data-export-slide role="group" aria-roledescription="slide" aria-label="1 de 6">
             <div class="slide-inner"><div class="slide-grid">
               <div class="slide-copy">
-                <p class="slide-kicker rise r1"><i aria-hidden="true"></i>Posgrado / UNDC</p>
-                <h2 class="slide-title rise r2"><span class="disp">Tus metas avanzan.</span><span class="serif">Tus trámites también.</span></h2>
-                <p class="slide-description rise r3">Encuentra y paga tus trámites de posgrado en un solo lugar.</p>
-                <div class="rise r4" style="display:flex;flex-direction:column;gap:16px;max-width:520px">
-                  <form id="headerSearch" class="hero-search" action="/tienda/catalogo" method="GET" role="search">
-                    <label for="search" class="sr">Buscar trámite</label>
-                    <input id="search" type="search" name="q" placeholder="Buscar trámite" autocomplete="off">
-                    <button type="submit" aria-label="Buscar trámite"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
-                  </form>
-                  
-                </div>
+                <p class="slide-kicker rise r1"><i aria-hidden="true"></i>Admisión</p>
+                <h2 class="slide-title rise r2"><span class="disp">Admisión.</span><span class="serif">Da el siguiente paso.</span></h2>
+                <p class="slide-description rise r3">Explora los conceptos publicados para los procesos de admisión de Posgrado.</p>
+                <div class="rise r4"><a class="btn" href="/tienda/catalogo?category=admision#catalogo" style="display:inline-flex;align-items:center;gap:12px;height:56px;padding:0 28px;border-radius:28px;background:var(--accent);color:#0b3d27;font-weight:700;font-size:16px;text-decoration:none">Explorar Admisión <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a></div>
               </div>
               <div class="hero-art rise r2" aria-hidden="true">
                 <span class="ring"></span><span class="ring b"></span><span class="ring c"></span>
                 <div class="float slow hero-ticket-back" style="--r:-9deg"></div>
                 <div class="float slow hero-ticket-back second" style="--r:7deg"></div>
-                <div class="hero-ticket-wrap"><div class="float tk hero-ticket t-lime" style="--r:0deg">
-                  <div class="tkicon"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#0b3d27" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5z"></path><path d="M6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5"></path></svg></div>
-                  <div class="hero-ticket-copy"><strong>UNDC MARKET</strong><small>POSGRADO · TRÁMITES</small></div>
+                <div class="hero-ticket-wrap"><div class="float tk hero-ticket t-lime" style="--r:-3deg">
+                  <div class="tkicon"><span style="font-size:28px;font-weight:800;color:#0b3d27">1</span></div>
+                  <div class="hero-ticket-copy"><strong>ADMISIÓN</strong><small>POSGRADO · UNDC</small></div>
                 </div></div>
               </div>
             </div></div>
           </article>
 
-          <article class="slide" data-export-slide role="group" aria-roledescription="slide" aria-label="2 de 5" aria-hidden="true">
+          <article class="slide" data-export-slide role="group" aria-roledescription="slide" aria-label="2 de 6" aria-hidden="true">
             <div class="slide-inner"><div class="slide-grid">
               <div class="slide-copy">
-                <p class="slide-kicker rise r1"><i aria-hidden="true"></i>Matrícula</p>
-                <h2 class="slide-title rise r2"><span class="disp">Matrícula.</span><span class="serif">Empieza tu ciclo.</span></h2>
-                <p class="slide-description rise r3">Paga tu matrícula en línea y sigue el estado de tu pedido.</p>
-                <div class="rise r4"><a class="btn" href="/tienda/catalogo?q=matrícula" style="display:inline-flex;align-items:center;gap:12px;height:56px;padding:0 28px;border-radius:28px;background:var(--accent);color:#0b3d27;font-weight:700;font-size:16px;text-decoration:none">Pagar matrícula <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a></div>
+                <p class="slide-kicker rise r1"><i aria-hidden="true"></i>Matrícula y pensiones</p>
+                <h2 class="slide-title rise r2"><span class="disp">Matrícula y pensiones.</span><span class="serif">Continúa tu ciclo.</span></h2>
+                <p class="slide-description rise r3">Consulta los conceptos de matrícula y pensiones disponibles en el catálogo.</p>
+                <div class="rise r4"><a class="btn" href="/tienda/catalogo?category=matricula_pensiones#catalogo" style="display:inline-flex;align-items:center;gap:12px;height:56px;padding:0 28px;border-radius:28px;background:var(--accent);color:#0b3d27;font-weight:700;font-size:16px;text-decoration:none">Ver matrícula y pensiones <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a></div>
               </div>
-              <div class="hero-art rise r2" aria-hidden="true"><span class="ring"></span><span class="ring b"></span><span class="ring c"></span>
-                <div class="float slow hero-ticket-back" style="--r:-9deg"></div><div class="float slow hero-ticket-back second" style="--r:7deg"></div>
-                <div class="hero-ticket-wrap"><div class="float tk hero-ticket t-lime" style="--r:-5deg"><div class="tkicon"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#0b3d27" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5z"></path><path d="M6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5"></path></svg></div><div class="hero-ticket-copy"><strong>MATRÍCULA</strong><small>INICIA TU CICLO</small></div></div></div>
+              <div class="hero-art rise r2" aria-hidden="true">
+                <span class="ring"></span><span class="ring b"></span><span class="ring c"></span>
+                <div class="float slow hero-ticket-back" style="--r:-9deg"></div>
+                <div class="float slow hero-ticket-back second" style="--r:7deg"></div>
+                <div class="hero-ticket-wrap"><div class="float tk hero-ticket t-mint" style="--r:4deg">
+                  <div class="tkicon"><span style="font-size:28px;font-weight:800;color:#0b3d27">2</span></div>
+                  <div class="hero-ticket-copy"><strong>MATRÍCULA Y PENSIONES</strong><small>POSGRADO · UNDC</small></div>
+                </div></div>
               </div>
             </div></div>
           </article>
 
-          <article class="slide" data-export-slide role="group" aria-roledescription="slide" aria-label="3 de 5" aria-hidden="true">
+          <article class="slide" data-export-slide role="group" aria-roledescription="slide" aria-label="3 de 6" aria-hidden="true">
             <div class="slide-inner"><div class="slide-grid">
               <div class="slide-copy">
-                <p class="slide-kicker rise r1"><i aria-hidden="true"></i>Pensiones</p>
-                <h2 class="slide-title rise r2"><span class="disp">Pensiones.</span><span class="serif">Al día, sin filas.</span></h2>
-                <p class="slide-description rise r3">Cancela tus pensiones desde cualquier dispositivo.</p>
-                <div class="rise r4"><a class="btn" href="/tienda/catalogo?q=pensiones" style="display:inline-flex;align-items:center;gap:12px;height:56px;padding:0 28px;border-radius:28px;background:var(--accent);color:#0b3d27;font-weight:700;font-size:16px;text-decoration:none">Pagar pensión <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a></div>
+                <p class="slide-kicker rise r1"><i aria-hidden="true"></i>Trámites académicos</p>
+                <h2 class="slide-title rise r2"><span class="disp">Trámites académicos.</span><span class="serif">Gestiona tu recorrido.</span></h2>
+                <p class="slide-description rise r3">Encuentra los trámites académicos publicados para Posgrado.</p>
+                <div class="rise r4"><a class="btn" href="/tienda/catalogo?category=tramites#catalogo" style="display:inline-flex;align-items:center;gap:12px;height:56px;padding:0 28px;border-radius:28px;background:var(--accent);color:#0b3d27;font-weight:700;font-size:16px;text-decoration:none">Ver trámites académicos <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a></div>
               </div>
-              <div class="hero-art rise r2" aria-hidden="true"><span class="ring"></span><span class="ring b"></span><span class="ring c"></span>
-                <div class="float slow hero-ticket-back" style="--r:-9deg"></div><div class="float slow hero-ticket-back second" style="--r:7deg"></div>
-                <div class="hero-ticket-wrap"><div class="float tk hero-ticket t-mint" style="--r:5deg"><div class="tkicon"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#0b3d27" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"></rect><path d="M2 10h20M6 15h4"></path></svg></div><div class="hero-ticket-copy"><strong>PENSIONES</strong><small>CONTINÚA TU CAMINO</small></div></div></div>
+              <div class="hero-art rise r2" aria-hidden="true">
+                <span class="ring"></span><span class="ring b"></span><span class="ring c"></span>
+                <div class="float slow hero-ticket-back" style="--r:-9deg"></div>
+                <div class="float slow hero-ticket-back second" style="--r:7deg"></div>
+                <div class="hero-ticket-wrap"><div class="float tk hero-ticket t-lime" style="--r:-5deg">
+                  <div class="tkicon"><span style="font-size:28px;font-weight:800;color:#0b3d27">3</span></div>
+                  <div class="hero-ticket-copy"><strong>TRÁMITES ACADÉMICOS</strong><small>POSGRADO · UNDC</small></div>
+                </div></div>
               </div>
             </div></div>
           </article>
 
-          <article class="slide" data-export-slide role="group" aria-roledescription="slide" aria-label="4 de 5" aria-hidden="true">
+          <article class="slide" data-export-slide role="group" aria-roledescription="slide" aria-label="4 de 6" aria-hidden="true">
             <div class="slide-inner"><div class="slide-grid">
               <div class="slide-copy">
-                <p class="slide-kicker rise r1"><i aria-hidden="true"></i>Constancias</p>
-                <h2 class="slide-title rise r2"><span class="disp">Constancias.</span><span class="serif">Cuando las necesites.</span></h2>
-                <p class="slide-description rise r3">Solicita y paga tus constancias sin ir a ventanilla.</p>
-                <div class="rise r4"><a class="btn" href="/tienda/catalogo?q=constancias" style="display:inline-flex;align-items:center;gap:12px;height:56px;padding:0 28px;border-radius:28px;background:var(--accent);color:#0b3d27;font-weight:700;font-size:16px;text-decoration:none">Pedir constancia <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a></div>
+                <p class="slide-kicker rise r1"><i aria-hidden="true"></i>Certificados y constancias</p>
+                <h2 class="slide-title rise r2"><span class="disp">Certificados y constancias.</span><span class="serif">Solicita tus documentos.</span></h2>
+                <p class="slide-description rise r3">Revisa los certificados y constancias disponibles en el catálogo de Posgrado.</p>
+                <div class="rise r4"><a class="btn" href="/tienda/catalogo?category=certificados_constancias#catalogo" style="display:inline-flex;align-items:center;gap:12px;height:56px;padding:0 28px;border-radius:28px;background:var(--accent);color:#0b3d27;font-weight:700;font-size:16px;text-decoration:none">Ver certificados y constancias <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a></div>
               </div>
-              <div class="hero-art rise r2" aria-hidden="true"><span class="ring"></span><span class="ring b"></span><span class="ring c"></span>
-                <div class="float slow hero-ticket-back" style="--r:-9deg"></div><div class="float slow hero-ticket-back second" style="--r:7deg"></div>
-                <div class="hero-ticket-wrap"><div class="float tk hero-ticket t-cream" style="--r:-4deg"><div class="tkicon"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#0b3d27" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h8l5 5v15H6z"></path><path d="M14 2v5h5M9 13h7M9 17h7"></path></svg></div><div class="hero-ticket-copy"><strong>CONSTANCIAS</strong><small>DOCUMENTOS EN UN LUGAR</small></div></div></div>
+              <div class="hero-art rise r2" aria-hidden="true">
+                <span class="ring"></span><span class="ring b"></span><span class="ring c"></span>
+                <div class="float slow hero-ticket-back" style="--r:-9deg"></div>
+                <div class="float slow hero-ticket-back second" style="--r:7deg"></div>
+                <div class="hero-ticket-wrap"><div class="float tk hero-ticket t-mint" style="--r:3deg">
+                  <div class="tkicon"><span style="font-size:28px;font-weight:800;color:#0b3d27">4</span></div>
+                  <div class="hero-ticket-copy"><strong>CERTIFICADOS Y CONSTANCIAS</strong><small>POSGRADO · UNDC</small></div>
+                </div></div>
               </div>
             </div></div>
           </article>
 
-          <article id="cinco-pasos" class="slide" data-export-slide role="group" aria-roledescription="slide" aria-label="5 de 5" aria-hidden="true">
+          <article class="slide" data-export-slide role="group" aria-roledescription="slide" aria-label="5 de 6" aria-hidden="true">
             <div class="slide-inner"><div class="slide-grid">
               <div class="slide-copy">
-                <p class="slide-kicker rise r1"><i aria-hidden="true"></i>Cómo funciona</p>
-                <h2 class="slide-title rise r2"><span class="disp">Cinco pasos.</span><span class="serif">Un solo camino.</span></h2>
-                <p class="slide-description rise r3">Sigue el recorrido de tu trámite, desde elegirlo hasta recibir tu constancia.</p>
-                <div class="rise r4"><a class="btn" href="#pagos" style="display:inline-flex;align-items:center;gap:12px;height:56px;padding:0 28px;border-radius:28px;background:var(--accent);color:#0b3d27;font-weight:700;font-size:16px;text-decoration:none">Ver opciones de trámite <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a></div>
+                <p class="slide-kicker rise r1"><i aria-hidden="true"></i>Tesis y grados</p>
+                <h2 class="slide-title rise r2"><span class="disp">Tesis y grados.</span><span class="serif">Avanza hacia tu grado.</span></h2>
+                <p class="slide-description rise r3">Consulta los conceptos publicados relacionados con tesis y grados.</p>
+                <div class="rise r4"><a class="btn" href="/tienda/catalogo?category=tesis_grados#catalogo" style="display:inline-flex;align-items:center;gap:12px;height:56px;padding:0 28px;border-radius:28px;background:var(--accent);color:#0b3d27;font-weight:700;font-size:16px;text-decoration:none">Ver tesis y grados <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a></div>
               </div>
-              <div class="hero-art rise r2" aria-hidden="true"><span class="ring"></span><span class="ring b"></span><span class="ring c"></span>
-                <ol class="hero-steps">
-                  <li class="step" style="animation-delay:0s"><span>1</span><span>Elige</span></li>
-                  <li class="step" style="animation-delay:1s"><span>2</span><span>Cuenta</span></li>
-                  <li class="step" style="animation-delay:2s"><span>3</span><span>Carrito</span></li>
-                  <li class="step" style="animation-delay:3s"><span>4</span><span>Paga</span></li>
-                  <li class="step" style="animation-delay:4s"><span>5</span><span>Valida</span></li>
-                </ol>
+              <div class="hero-art rise r2" aria-hidden="true">
+                <span class="ring"></span><span class="ring b"></span><span class="ring c"></span>
+                <div class="float slow hero-ticket-back" style="--r:-9deg"></div>
+                <div class="float slow hero-ticket-back second" style="--r:7deg"></div>
+                <div class="hero-ticket-wrap"><div class="float tk hero-ticket t-lime" style="--r:-2deg">
+                  <div class="tkicon"><span style="font-size:28px;font-weight:800;color:#0b3d27">5</span></div>
+                  <div class="hero-ticket-copy"><strong>TESIS Y GRADOS</strong><small>POSGRADO · UNDC</small></div>
+                </div></div>
+              </div>
+            </div></div>
+          </article>
+
+          <article class="slide" data-export-slide role="group" aria-roledescription="slide" aria-label="6 de 6" aria-hidden="true">
+            <div class="slide-inner"><div class="slide-grid">
+              <div class="slide-copy">
+                <p class="slide-kicker rise r1"><i aria-hidden="true"></i>Servicios administrativos</p>
+                <h2 class="slide-title rise r2"><span class="disp">Servicios administrativos.</span><span class="serif">Resuelve tus gestiones.</span></h2>
+                <p class="slide-description rise r3">Explora los servicios administrativos disponibles para Posgrado.</p>
+                <div class="rise r4"><a class="btn" href="/tienda/catalogo?category=servicios_administrativos#catalogo" style="display:inline-flex;align-items:center;gap:12px;height:56px;padding:0 28px;border-radius:28px;background:var(--accent);color:#0b3d27;font-weight:700;font-size:16px;text-decoration:none">Ver servicios administrativos <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a></div>
+              </div>
+              <div class="hero-art rise r2" aria-hidden="true">
+                <span class="ring"></span><span class="ring b"></span><span class="ring c"></span>
+                <div class="float slow hero-ticket-back" style="--r:-9deg"></div>
+                <div class="float slow hero-ticket-back second" style="--r:7deg"></div>
+                <div class="hero-ticket-wrap"><div class="float tk hero-ticket t-mint" style="--r:5deg">
+                  <div class="tkicon"><span style="font-size:28px;font-weight:800;color:#0b3d27">6</span></div>
+                  <div class="hero-ticket-copy"><strong>SERVICIOS ADMINISTRATIVOS</strong><small>POSGRADO · UNDC</small></div>
+                </div></div>
               </div>
             </div></div>
           </article>
@@ -311,8 +340,9 @@ body.market-reference-home .foot-links a{min-height:44px;display:flex;align-item
             <button class="dot" type="button" data-export-dot="2" aria-label="Ir a la diapositiva 3"><span class="bar"><span class="fill"></span></span></button>
             <button class="dot" type="button" data-export-dot="3" aria-label="Ir a la diapositiva 4"><span class="bar"><span class="fill"></span></span></button>
             <button class="dot" type="button" data-export-dot="4" aria-label="Ir a la diapositiva 5"><span class="bar"><span class="fill"></span></span></button>
-          </div>
-          <span class="hero-counter" data-export-counter aria-hidden="true">01 / 05</span>
+            <button class="dot" type="button" data-export-dot="5" aria-label="Ir a la diapositiva 6"><span class="bar"><span class="fill"></span></span></button>
+          </div>>
+          <span class="hero-counter" data-export-counter aria-hidden="true">01 / 06</span>
           <div style="display:flex;gap:10px">
             <button class="ctl" type="button" data-export-prev aria-label="Diapositiva anterior"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button>
             <button class="ctl" type="button" data-export-next aria-label="Diapositiva siguiente"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
