@@ -240,6 +240,55 @@ async function responsiveHome(viewport) {
     await page.goto(origin + '/tienda', { waitUntil: 'networkidle' });
     await page.locator('[data-export-track]').waitFor();
     await page.locator('.hero').waitFor();
+    // Carrusel y OTIA se comprueban de forma independiente: un fallo no impide ejecutar el otro.
+    const deferred = [];
+    const soft = async (label, check) => { try { await check(); } catch (error) { deferred.push(label + ': ' + error.message); } };
+    const assertCarouselSlideAlignment = async expectedIndex => {
+      const geometry = await page.evaluate(() => {
+        const heroEl = document.querySelector('[data-export-carousel]'); const hero = heroEl.getBoundingClientRect();
+        const active = document.querySelector('[data-export-slide].on').getBoundingClientRect();
+        return { heroLeft:hero.left, heroWidth:hero.width, slideLeft:active.left, slideWidth:active.width,
+          viewport:innerWidth, scrollWidth:document.documentElement.scrollWidth, heroScrollLeft:heroEl.scrollLeft };
+      });
+      assert.ok(Math.abs(geometry.slideLeft - geometry.heroLeft) <= 2,
+        'La diapositiva activa debe iniciar alineada con el carrusel ('+expectedIndex+'): '+JSON.stringify(geometry));
+      assert.ok(Math.abs(geometry.slideWidth - geometry.heroWidth) <= 2,
+        'La diapositiva activa debe ocupar todo el ancho del carrusel ('+expectedIndex+'): '+JSON.stringify(geometry));
+      assert.ok(geometry.scrollWidth <= geometry.viewport + 2,
+        'El carrusel no debe provocar desbordamiento horizontal: '+JSON.stringify(geometry));
+      assert.equal(geometry.heroScrollLeft, 0,
+        'El contenedor del carrusel no debe desplazarse por scroll ('+expectedIndex+'): '+JSON.stringify(geometry));
+    };
+    const waitForCarouselTransition = async () => page.locator('[data-export-track]').evaluate(async track => {
+      await Promise.all(track.getAnimations().map(animation => animation.finished.catch(() => {})));
+    });
+    await waitForCarouselTransition();
+    await soft('carrusel', async () => {
+      await assertCarouselSlideAlignment(1);
+      await page.locator('[data-export-next]').click();
+      await page.waitForFunction(() => document.querySelector('[data-export-slide].on')?.getAttribute('aria-label') === '2 de 5');
+      await waitForCarouselTransition();
+      await assertCarouselSlideAlignment(2);
+      await page.locator('[data-export-dot="2"]').click();
+      await page.waitForFunction(() => document.querySelector('[data-export-slide].on')?.getAttribute('aria-label') === '3 de 5');
+      await waitForCarouselTransition();
+      await assertCarouselSlideAlignment(3);
+      const size = page.viewportSize();
+      await page.setViewportSize({ width: Math.max(320, size.width - 60), height: size.height });
+      await page.waitForTimeout(150);
+      await waitForCarouselTransition();
+      await assertCarouselSlideAlignment('3 tras redimensionar');
+      await page.setViewportSize(size);
+      await page.waitForTimeout(150);
+      await page.locator('[data-export-prev]').click();
+      await page.waitForFunction(() => document.querySelector('[data-export-slide].on')?.getAttribute('aria-label') === '2 de 5');
+      await waitForCarouselTransition();
+      await assertCarouselSlideAlignment('2 al retroceder');
+      await page.locator('[data-export-dot="0"]').click();
+      await page.waitForFunction(() => document.querySelector('[data-export-slide].on')?.getAttribute('aria-label') === '1 de 5');
+      await waitForCarouselTransition();
+      await assertCarouselSlideAlignment(1);
+    });
     await page.locator('.export-header').waitFor();
     await page.locator('[data-export-slide].on .slide-title').first().waitFor();
     await page.locator('#search').waitFor();
@@ -255,21 +304,25 @@ async function responsiveHome(viewport) {
     const lcp = await page.evaluate(() => window.__largestContentfulPaint);
     assert.ok(lcp > 0, 'La portada debe exponer una medición LCP en el navegador');
     console.log('METRIC home LCP ' + viewport.width + 'px: ' + Math.round(lcp) + 'ms');
-    const mascot = page.locator('.undc-assistant-launcher');
-    await mascot.waitFor();
-    await page.locator('.catalog-intro').evaluate(el => el.scrollIntoView({ block: 'end' }));
-    await page.waitForTimeout(80);
-    const mascotState = await page.evaluate(() => {
-      const launcher = document.querySelector('.undc-assistant-launcher');
-      const copy = document.querySelector('.catalog-intro');
-      const a = launcher.getBoundingClientRect(), b = copy.getBoundingClientRect();
-      return {
-        visible: getComputedStyle(launcher).visibility !== 'hidden' && !launcher.closest('[aria-hidden="true"]'),
-        overlaps: a.right > b.left && a.left < b.right && a.bottom > b.top && a.top < b.bottom,
-      };
+    await soft('OTIA', async () => {
+      const mascot = page.locator('.undc-assistant-launcher');
+      await mascot.waitFor();
+      await page.locator('.catalog-intro').evaluate(el => el.scrollIntoView({ block: 'end' }));
+      await page.evaluate(() => new Promise(resolve =>
+        requestAnimationFrame(() => requestAnimationFrame(resolve))
+      ));
+      const mascotState = await page.evaluate(() => {
+        const launcher = document.querySelector('.undc-assistant-launcher');
+        const copy = document.querySelector('.catalog-intro');
+        const a = launcher.getBoundingClientRect(), b = copy.getBoundingClientRect();
+        return {
+          visible: getComputedStyle(launcher).visibility !== 'hidden' && !launcher.closest('[aria-hidden="true"]'),
+          overlaps: a.right > b.left && a.left < b.right && a.bottom > b.top && a.top < b.bottom,
+        };
+      });
+      assert.equal(mascotState.visible, true, 'La mascota debe permanecer disponible');
+      assert.equal(mascotState.overlaps, false, 'La mascota debe desplazarse para no tapar el texto del catálogo');
     });
-    assert.equal(mascotState.visible, true, 'La mascota debe permanecer disponible');
-    assert.equal(mascotState.overlaps, false, 'La mascota debe desplazarse para no tapar el texto del catálogo');
     await page.evaluate(() => scrollTo(0, 0));
     assert.equal(await page.locator('body > .skip').count(), 2, 'Los enlaces de salto deben preceder a los controles flotantes');
     const firstFocusable = await page.locator('body').evaluate(el => {
@@ -299,6 +352,10 @@ async function responsiveHome(viewport) {
     assert.equal(await page.locator('html').getAttribute('lang'), 'es');
     await page.locator('a[href="#cinco-pasos"]').click();
     await page.waitForFunction(() => document.querySelector('#cinco-pasos')?.classList.contains('on'));
+    await soft('carrusel (enlace #cinco-pasos)', async () => {
+      await waitForCarouselTransition();
+      await assertCarouselSlideAlignment('5 por enlace');
+    });
     // La quinta diapositiva no contiene buscador; volver a la primera para medir su geometría.
     await page.locator('[data-export-dot="0"]').click();
     await page.waitForFunction(() => document.querySelector('[data-export-slide].on')?.getAttribute('aria-label') === '1 de 5');
@@ -343,6 +400,8 @@ async function responsiveHome(viewport) {
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 2), false,
       'La portada no debe desbordarse horizontalmente');
     assert.deepEqual(exceptions, [], 'La portada no debe lanzar errores JavaScript');
+    // Se informan todos los fallos independientes (carrusel y OTIA) y recién entonces se falla la escena.
+    if (deferred.length) throw new Error('Fallos independientes en portada ' + viewport.width + 'px:\n - ' + deferred.join('\n - '));
     console.log('PASS home responsive ' + viewport.width + 'px: hero, búsqueda, navegación y sin overflow');
   } catch (error) {
     failures++;
