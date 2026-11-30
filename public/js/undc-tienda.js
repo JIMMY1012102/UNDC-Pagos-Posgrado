@@ -17,7 +17,7 @@ headerTop?.insertBefore(categoryMenu,headerTop.querySelector('.utility-controls'
  document.addEventListener('click',event=>{if(!categoryMenu.contains(event.target))categoryMenu.open=false;});
  menuPanel.addEventListener('click',event=>{if(event.target.closest('[data-category-nav]'))categoryMenu.open=false;});
  const searchForm=$('headerSearch'),top=document.querySelector('.top-inner'),categories=document.querySelector('.nav-links'),chipSlot=$('storeHeaderCategories')||$('storeCategoryTiles')||$('storeCategoryChips');
- if(searchForm&&top){const queryInput=$('search');if(queryInput)queryInput.placeholder='¿Qué trámite necesitas?';searchForm.hidden=false;const slot=isMarketHome?$('homePersistentSearch'):($('storeHeroSearch')||null);if(slot)slot.append(searchForm);else top.insertBefore(searchForm,top.querySelector('.utility-controls'));}
+ if(searchForm){const queryInput=$('search');if(queryInput)queryInput.placeholder='¿Qué trámite necesitas?';searchForm.hidden=false;const slot=isMarketHome?$('homePersistentSearch'):($('storeHeroSearch')||null);if(slot&&searchForm.parentElement!==slot)slot.append(searchForm);else if(!slot&&top&&searchForm.parentElement!==top)top.insertBefore(searchForm,top.querySelector('.utility-controls'));}
  if(categories&&chipSlot)chipSlot.append(categories);
  if(chipSlot?.id==='storeCategoryTiles'||chipSlot?.id==='storeHeaderCategories'){
   const allLink=chipSlot.querySelector('[data-category-nav="all"]');if(allLink)allLink.querySelector('span').textContent='Todos los trámites';
