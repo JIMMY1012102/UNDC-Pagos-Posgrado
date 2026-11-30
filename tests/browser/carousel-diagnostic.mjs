@@ -33,6 +33,19 @@ const snapshot = () => {
     trackParentTransform: cs(track.parentElement).transform,
     activeElement: desc(document.activeElement),
     ancestors: chain.filter(c => c.scrollLeft || c.transform !== 'none' || c.translate !== 'none' || c.filter !== 'none' || c.contain !== 'none' || c.overflowX !== 'visible'),
+    heroScrollWidth: hero.scrollWidth,
+    nextButton: (() => {
+      const b = document.querySelector('[data-export-next]'); const r = b.getBoundingClientRect();
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      const hit = document.elementFromPoint(cx, cy);
+      const wrap = b.parentElement, ws = cs(wrap);
+      return { rect: { left: +r.left.toFixed(1), top: +r.top.toFixed(1), w: +r.width.toFixed(1), h: +r.height.toFixed(1) },
+        inViewport: r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight,
+        insideHero: r.left >= hero.getBoundingClientRect().left && r.right <= hero.getBoundingClientRect().right,
+        hitAtCenter: desc(hit), hitIsButton: !!hit && (hit === b || b.contains(hit)),
+        wrap: desc(wrap), wrapPosition: ws.position, wrapZ: ws.zIndex, wrapPointerEvents: ws.pointerEvents,
+        pointerEvents: cs(b).pointerEvents };
+    })(),
     scrollLog: (window.__scrollLog || []).slice(-8),
   };
 };
@@ -64,8 +77,9 @@ async function run(width, variant) {
   const out = (stage, data) => console.log('DIAG ' + JSON.stringify({ width, variant, stage, ...data }));
   out('1-inicial', await page.evaluate(snapshot));
   if (variant === 'playwright-click') await page.locator('[data-export-next]').click();
+  else if (variant === 'pw-scroll-only') await page.locator('[data-export-next]').scrollIntoViewIfNeeded();
   else await page.evaluate(() => document.querySelector('[data-export-next]').click());
-  await page.waitForFunction(() => document.querySelector('[data-export-slide].on')?.getAttribute('aria-label') === '2 de 5');
+  if (variant !== 'pw-scroll-only') await page.waitForFunction(() => document.querySelector('[data-export-slide].on')?.getAttribute('aria-label') === '2 de 5');
   out('2-tras-siguiente-inmediato', await page.evaluate(snapshot));
   await settle(page);
   out('3-transicion-terminada', await page.evaluate(snapshot));
@@ -74,7 +88,7 @@ async function run(width, variant) {
 }
 
 for (const width of [1024, 1366, 1600, 1920]) {
-  for (const variant of ['playwright-click', 'dom-click']) {
+  for (const variant of ['playwright-click', 'pw-scroll-only', 'dom-click']) {
     try { await run(width, variant); } catch (error) { console.log('DIAG ' + JSON.stringify({ width, variant, stage: 'excepcion', message: String(error.message).slice(0, 300) })); }
   }
 }
