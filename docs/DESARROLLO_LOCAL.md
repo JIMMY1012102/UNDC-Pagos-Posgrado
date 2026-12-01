@@ -20,11 +20,13 @@ composer install
 cp .env.example .env
 php artisan key:generate
 npm ci
+touch database/database.sqlite
+php artisan migrate
 php artisan test
 php artisan serve
 ```
 
-Usar solo DB local con datos ficticios. No ejecutar migraciones de producción ni importar dumps institucionales. Para estilos/scripts, ejecutar `npm run dev` en otra terminal.
+Usar solo DB local con datos ficticios. Las migraciones Laravel no crean las tablas maestras `tm_*`; para ver conceptos existentes hace falta una base de desarrollo autorizada que ya las contenga. No importar dumps institucionales ni ejecutar migraciones de producción. Para estilos/scripts, ejecutar `npm run dev` en otra terminal.
 
 ## Trabajo por ramas
 
