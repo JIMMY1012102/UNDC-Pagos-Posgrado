@@ -8,7 +8,7 @@ Se han diseñado **23 tablas `tienda_*` nuevas**, mediante las migraciones origi
 - **Preflight solo lectura:** `php artisan treasury:schema-check` verifica existencia de seis tablas y columnas críticas en la conexión de base de datos.
 - **Pruebas SQLite:** `php artisan test` cubre migraciones, mapeo, snapshots y restricciones de duplicidad.
 - **MariaDB:** el CI ensaya migraciones y **12 claves foráneas reales** con la estructura histórica ficticia, sin registros institucionales; en cualquier servidor UNDC se requiere autorización previa.
-- **Catálogo ya enlazado en código:** `app/Modules/Tienda/Queries/PublishedCatalogQuery.php` consulta los maestros `tm_oficina` y `tm_conceptos` mediante JOIN; todavía no es una pantalla pública.
+- **Catálogo publicado:** `app/Modules/Sispagos/Queries/PublishedCatalogQuery.php` consulta los maestros `tm_oficina` y `tm_conceptos` mediante JOIN; `app/Modules/Catalogo` sirve el catálogo en la API y en `/tienda/catalogo` (ver [API del catálogo](../docs/API_CATALOGO.md)).
 - **No se versiona** el respaldo `tesoreria.sql` original con sus datos personales.
 
 Las migraciones no agregan, alteran ni eliminan tablas `tm_*`; tampoco se ejecutan en Oracle ni en Tesorería automáticamente. El backend aún debe verificar claves lógicas, reglas de precios, autenticación/roles, validación bancaria, control de concurrencia, constancias y conciliación.

@@ -1,6 +1,6 @@
 # UNDC Market — arquitectura modular basada en DDD ligero
 
-**Estado: implementación integrada en main; pendiente de despliegue en los entornos.** Un Laravel, una MariaDB y ocho módulos; los siete módulos de negocio existentes conservan sus **44 tablas** y Asistente no agrega tablas.
+**Estado: implementación integrada en main; pendiente de despliegue en los entornos.** Un Laravel, una MariaDB y ocho módulos; los siete módulos con persistencia conservan sus **44 tablas** y Asistente no agrega tablas.
 
 | Módulo real (`app/Modules/`) | Tablas | Alcance |
 |---|---:|---|
@@ -49,4 +49,4 @@ La CI de GitHub Actions usa PHP/Laravel, SQLite para pruebas unitarias, **MariaD
 
 **No hacer merge ni despliegue automático**: revisar pruebas, documentos, aprobación OTI/Tesorería y el estado real de la rama desplegada. No declarar pagos ni validaciones operativas.
 
-[Mapa general de 44 tablas y 8 módulos](./modelo-datos/00_MAPA_GENERAL_43_TABLAS.md) · [Diagramas específicos](./modelo-datos/README.md).
+[Mapa general de 44 tablas y 8 módulos](./modelo-datos/00_MAPA_GENERAL_44_TABLAS.md) · [Diagramas específicos](./modelo-datos/README.md).

@@ -149,7 +149,7 @@ La migración `database/migrations/2026_10_25_000005_add_store_legacy_foreign_ke
 | `tienda_constancias_validacion` | `legacy_issuer_id`, `legacy_revoker_id` | `tm_usuario.usu_id` |
 | `tienda_eventos_auditoria` | `legacy_staff_id` | `tm_usuario.usu_id` |
 
-**Lectura conectada:** `app/Modules/Tienda/Queries/PublishedCatalogQuery.php` realiza JOIN desde `tienda_conceptos_catalogo` a `tm_conceptos`, `tm_oficina` y `tienda_configuracion_oficinas` (solo oficinas activas/publicadas), retornando el **costo original** como importe de referencia. No publica endpoint HTTP hasta aprobar tarifas, reglas académicas y protección de datos. `database/queries/sispagos_store_payments_readonly.sql` muestra en sentido inverso los pedidos de tienda para SISPAGOS.
+**Lectura conectada:** `app/Modules/Sispagos/Queries/PublishedCatalogQuery.php` realiza JOIN desde `tienda_conceptos_catalogo` a `tm_conceptos`, `tm_oficina` y `tienda_configuracion_oficinas` (solo oficinas activas/publicadas), retornando el **costo original** como importe de referencia. El módulo `app/Modules/Catalogo` publica el catálogo mediante la API y la ruta `/tienda/catalogo` (ver [API del catálogo](./API_CATALOGO.md)). `database/queries/sispagos_store_payments_readonly.sql` muestra en sentido inverso los pedidos de tienda para SISPAGOS.
 
 **Pruebas reales:** `.github/workflows/ci.yml` incorpora un trabajo MariaDB 10.11 con esquema original **ficticio/sin estudiantes**, ejecuta las migraciones originales y la de renombrado y verifica las 12 claves foráneas y el rechazo de referencias inexistentes. El job SQLite mantiene pruebas de estructura y regresión sin almacenar `tesoreria.sql`.
 

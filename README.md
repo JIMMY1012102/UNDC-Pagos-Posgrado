@@ -17,7 +17,7 @@ Tienda virtual de pagos para Posgrado de la Universidad Nacional de Cañete (UND
 | Seguridad | `app/Modules/Seguridad` | Agrupación de responsabilidades de permisos Spatie y soporte Laravel; sin endpoints administrativos implementados en el módulo. |
 | Asistente | `app/Modules/Asistente` | Endpoint API y agente Python FastAPI/Gemini/MCP de solo lectura del catálogo; sin tablas ni cobros. |
 
-Las siete carpetas web se registran desde [`routes/web.php`](routes/web.php); Asistente se registra desde `routes/api.php`. El reparto de tablas y las relaciones están documentados en el [mapa del modelo de datos](docs/modelo-datos/00_MAPA_GENERAL_43_TABLAS.md).
+Las siete carpetas web se registran desde [`routes/web.php`](routes/web.php); Asistente se registra desde `routes/api.php`. El reparto de tablas y las relaciones están documentados en el [mapa del modelo de datos](docs/modelo-datos/00_MAPA_GENERAL_44_TABLAS.md).
 
 Los nombres `acceso` y `tienda` que permanecen en `resources/views/modules/` corresponden a vistas conservadas por compatibilidad; no son módulos adicionales de backend.
 

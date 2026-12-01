@@ -1,6 +1,6 @@
 # Ocho módulos de UNDC Market
 
-Los módulos **reales** están en `app/Modules/`, con nombres alineados al [mapa de 44 tablas](./modelo-datos/00_MAPA_GENERAL_43_TABLAS.md). La aplicación mantiene una sola base de datos; no todos los módulos necesitan tablas propias.
+Los módulos **reales** están en `app/Modules/`, con nombres alineados al [mapa de 44 tablas](./modelo-datos/00_MAPA_GENERAL_44_TABLAS.md). La aplicación mantiene una sola base de datos; no todos los módulos necesitan tablas propias.
 
 | Módulo | Tablas | Estado |
 |---|---:|---|

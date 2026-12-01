@@ -1,6 +1,6 @@
 # Nombres en español de las tablas de negocio
 
-Las **23 tablas propias de UNDC Market** usan el prefijo `tienda_` y nombres en español, sin tildes. Es una sola base de datos con siete módulos; no se crean bases independientes.
+Las **23 tablas propias de UNDC Market** usan el prefijo `tienda_` y nombres en español, sin tildes. Es una sola base de datos con siete módulos con persistencia; Asistente es el octavo módulo y no agrega tablas.
 
 El nombre describe lo que almacena cada tabla según las migraciones existentes. No acredita que el flujo esté implementado o aprobado institucionalmente.
 

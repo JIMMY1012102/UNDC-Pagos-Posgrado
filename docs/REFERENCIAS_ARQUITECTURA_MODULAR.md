@@ -22,18 +22,18 @@
 
 ## Decisión de diseño para UNDC Market
 
-**Monolito modular con DDD ligero: una aplicación Laravel, una MariaDB, siete módulos.**
-`Sispagos` (6 tablas heredadas, sin alteraciones), `Catalogo` (3), `Usuarios` (4), `Pedidos` (5), `Pagos` (6), `Tesoreria` (6), `Seguridad` (13). Total **43 tablas**.
+**Monolito modular con DDD ligero: una aplicación Laravel, una MariaDB, ocho módulos.**
+Siete módulos con persistencia: `Sispagos` (6 tablas heredadas, sin alteraciones), `Catalogo` (4), `Usuarios` (4), `Pedidos` (5), `Pagos` (6), `Tesoreria` (6) y `Seguridad` (13). Total **44 tablas**. `Asistente` es el octavo módulo y no agrega tablas.
 
 - `Pedidos` solicita disponibilidad por `Catalogo\\Contracts\\CatalogItemLookup`, implementado por `CatalogItemLookupService`.
 - `Catalogo` obtiene conceptos históricos desde el adaptador de lectura `Sispagos\\Queries\\PublishedCatalogQuery`.
 - SISPAGOS es **legado externo al nuevo dominio**, con seis tablas `tm_*` preservadas; **ninguna migración nueva altera estas tablas**.
-- No se reparte la misma MariaDB en siete bases ni se comunica SQL con JSON entre tablas.
+- No se reparte la misma MariaDB en ocho bases ni se comunica SQL con JSON entre tablas.
 - No se declaran cobros reales hasta contar con pasarela autorizada y confirmación verificable.
 
 ## Comprobaciones de integración
 
-- Mantener las 43 tablas, las FK existentes, las rutas y los nombres públicos.
+- Mantener las 44 tablas, las FK existentes, las rutas y los nombres públicos.
 - Probar `Catalogo -> Sispagos` con lecturas y `Pedidos -> Catalogo` por contrato.
 - Ejecutar Laravel PHPUnit, un MariaDB temporal con esquemas ficticios de SISPAGOS y una prueba Chromium de las **pantallas actuales**.
 - Las pruebas deben usar datos **ficticios**, nunca la instancia `tesoreria_dev` ni acceso a Oracle.

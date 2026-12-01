@@ -27,7 +27,7 @@ class MermaidDiagramsTest extends TestCase
 
     public function test_general_diagram_has_seven_colored_modules(): void
     {
-        $text = file_get_contents(base_path('docs/modelo-datos/00_MAPA_GENERAL_43_TABLAS.md'));
+        $text = file_get_contents(base_path('docs/modelo-datos/00_MAPA_GENERAL_44_TABLAS.md'));
         $this->assertIsString($text);
         $this->assertSame(7, preg_match_all('/^\s*subgraph\s+\w+\[/m', $text));
         $this->assertSame(7, preg_match_all('/^\s*style\s+\w+\s+fill:#/m', $text));
