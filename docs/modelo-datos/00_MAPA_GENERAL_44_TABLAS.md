@@ -1,6 +1,6 @@
-# Diagrama general por siete módulos — 44 tablas
+# Diagrama general por siete módulos con persistencia + Asistente sin tablas — 8 módulos, 44 tablas
 
-**Monolito modular + DDD ligero.** Un único esquema MariaDB y siete propietarios lógicos. Cada bloque representa un límite de responsabilidad; los colores no representan bases independientes. Las flechas representan claves foráneas documentadas, no mensajes JSON.
+**Monolito modular + DDD ligero.** Un único esquema MariaDB y siete módulos con persistencia; Asistente completa los ocho módulos y no agrega tablas. Cada bloque representa un límite de responsabilidad con tablas; los colores no representan bases independientes. Las flechas representan claves foráneas documentadas, no mensajes JSON.
 
 ```mermaid
 flowchart LR
@@ -135,5 +135,6 @@ flowchart LR
 | Pagos | 6 | Intentos, transacciones, cobro aplicado, webhooks e incidencias |
 | Conciliación y Tesorería | 6 | Conciliación, validación, certificados y auditoría |
 | Seguridad y Laravel | 13 | Roles y permisos Spatie, sesiones y soporte de Laravel |
+| Asistente | 0 | Endpoint API y agente Python de solo lectura del catálogo; sin persistencia |
 
 [Diagramas por módulo](./README.md) · [Arquitectura del backend](../ARQUITECTURA.md)

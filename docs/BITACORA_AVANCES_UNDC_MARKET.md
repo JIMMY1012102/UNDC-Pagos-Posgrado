@@ -1,15 +1,15 @@
 # Bitácora de avances - UNDC MARKET
 
-Fecha de documentación: **5 de noviembre de 2026**. Proyecto OTI - Universidad Nacional de Cañete.
+Registro acumulativo de avances; última entrada: **25 de noviembre de 2026**. Proyecto OTI - Universidad Nacional de Cañete.
 
-Rama documentada: `feat/undc-market-avance-local`. Este registro resume el trabajo de la conversación y lo relaciona con los commits de la rama, hasta `ee7260d`.
+Este registro reúne avances de distintas ramas y conversaciones; no representa una única rama ni un estado de despliegue.
 
 ## Cómo interpretar las fechas
 
 - La tabla usa la **fecha del committer registrada por GitHub**, convertida a **America/Lima (UTC-05:00)**. No representa necesariamente el inicio del trabajo, el momento de la conversación, una prueba exitosa ni el despliegue en Oracle.
 - Se conserva precisión de segundos porque está disponible en Git. Los cambios divididos en varios archivos pueden tener commits consecutivos.
 - Las actividades realizadas fuera del repositorio no tienen una hora verificable en Git; se documentan sin inventarla.
-- La fecha de este documento no implica que los cambios de noviembre 3 y 4 se hayan realizado nuevamente.
+- La fecha de una entrada no implica que el trabajo se haya realizado nuevamente.
 - No se incluyen credenciales, secretos OAuth, claves privadas ni datos de formularios personales.
 
 ## 1. Documentación y decisiones iniciales (sin hora de Git verificable)
