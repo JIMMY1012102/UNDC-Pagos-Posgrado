@@ -6,13 +6,17 @@ Trabajar en laptop, mediante Git y Pull Requests. No configurar Codespaces, desp
 **No instalar paquetes, ejecutar migraciones ni generar credenciales automáticamente.** Comprobar primero el entorno y solicitar autorización si se necesita modificar dependencias o esquema.
 
 ## Límites
-- `app/Modules/Usuarios`: cuenta y perfil; inicio de sesión no acredita identidad académica.
-- `app/Modules/Tienda`: catálogo, carrito, validación de precios en servidor y pedidos pendientes.
-- `app/Modules/Pagos`: intentos, verificación servidor-servidor, idempotencia, manejo de estados inciertos y trazabilidad.
-- `app/Modules/Tesoreria`: consultas internas solo con autenticación/autorización y datos permitidos.
+- `app/Modules/Sispagos`: adaptador de solo lectura de maestros históricos `tm_*`; nunca alterar esas tablas.
+- `app/Modules/Catalogo`: publicación del catálogo, cálculo y validación de precios en servidor; expone el contrato `CatalogItemLookup`.
+- `app/Modules/Usuarios`: cuenta, perfil del comprador y Google OAuth; iniciar sesión no acredita identidad académica.
+- `app/Modules/Pedidos`: carrito, precompra y pedidos (creación, consulta y modificación).
+- `app/Modules/Pagos`: intentos, verificación servidor-servidor, idempotencia, estados inciertos y trazabilidad; sin cobro real.
+- `app/Modules/Tesoreria`: consultas internas solo con autenticación/autorización y datos permitidos; aún sin endpoints.
+- `app/Modules/Seguridad`: roles/permisos Spatie y soporte transversal de Laravel.
+- `app/Modules/Asistente`: endpoint API y agente Python (FastAPI/Gemini/MCP) de solo lectura del catálogo; sin tablas.
 - `app/Integrations/`: adaptadores a terceros, independientes de la lógica del dominio.
 
-Usar `App\\Modules\\...` (PSR-4 ya configurado). Poner las rutas de cada módulo en su `routes.php`; registrar solo operaciones realmente implementadas y probadas. Mantener la portada actual mientras no exista catálogo.
+Usar `App\\Modules\\...` (PSR-4 ya configurado). Poner las rutas de cada módulo en su `routes.php`; registrar solo operaciones realmente implementadas y probadas. El catálogo disponible se sirve en `/tienda/catalogo`.
 
 ## Prohibiciones y cautelas
 - No usar datos personales reales ni pagos reales en la demo HTTP.
