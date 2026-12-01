@@ -47,6 +47,6 @@ Para la Fase 2, cualquier herramienta `consultar_tarifa` deberá reutilizar `Cat
 
 La CI de GitHub Actions usa PHP/Laravel, SQLite para pruebas unitarias, **MariaDB 10.11 efímera** con seis tablas SISPAGOS ficticias y migraciones reales, y pruebas de navegador. El test MariaDB comprueba **44 tablas**, 13 FK a maestros históricos y que la firma del DDL original `tm_*` no cambie. Nunca se conecta a Oracle Cloud ni a datos reales institucionales.
 
-**No hacer merge ni despliegue automático**: revisar pruebas, documentos, aprobación OTI/Tesorería y el estado real de la rama desplegada. No declarar pagos ni validaciones operativas.
+Antes del merge o de cualquier actualización manual de Oracle, revisar pruebas, documentos, aprobación OTI/Tesorería y el estado real de la rama. No declarar pagos ni validaciones operativas.
 
 [Mapa general de 44 tablas y 8 módulos](./modelo-datos/00_MAPA_GENERAL_44_TABLAS.md) · [Diagramas específicos](./modelo-datos/README.md).

@@ -51,6 +51,6 @@ Estas declaraciones describen las dependencias del proyecto; no certifican las v
 
 ## Flujo de trabajo y validación
 
-**Rama Git → Pull Request → pruebas → merge a `main` → actualización de Oracle cuando se autorice.** GitHub Actions comprueba Laravel, integración con MariaDB y navegación con Chromium, además de validar Composer y compilar el frontend. El workflow `deploy-oracle.yml` solo se ejecuta si la variable de repositorio `ORACLE_AUTO_DEPLOY` vale `true` y CI pasó en `main`; su existencia no implica que el despliegue esté habilitado. Los resultados de pruebas no sustituyen la aceptación del área usuaria.
+**Rama Git → Pull Request → pruebas → merge a `main` → actualización manual de Oracle cuando se autorice.** GitHub Actions ejecuta CI: comprueba Laravel, integración con MariaDB y navegación con Chromium, además de validar Composer y compilar el frontend. La actualización de Oracle es manual, según [la guía de despliegue](docs/DESPLIEGUE.md), cuando se autorice. Los resultados de pruebas no sustituyen la aceptación del área usuaria.
 
 Mantener los entornos de prueba con datos ficticios, las tablas históricas de SISPAGOS sin alteraciones y los pagos reales deshabilitados hasta contar con autorizaciones y validaciones institucionales. No versionar credenciales, llaves ni datos personales reales.

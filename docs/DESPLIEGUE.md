@@ -1,7 +1,7 @@
 # Actualización manual de Oracle — DEMO
 
 ## Decisión vigente
-Desarrollo en laptop con Codex; GitHub para ramas/PR y CI de pruebas; Oracle **solo se actualiza manualmente**, cuando el responsable decida publicar. No hay despliegue automático configurado.
+Desarrollo en laptop con Codex; GitHub para ramas/PR y CI de pruebas; Oracle **solo se actualiza manualmente**, cuando el responsable autorice la publicación.
 
 ## Preparación pendiente
 Los intentos anteriores de `rsync` fallaron por permisos en `/var/www/undc-pagos/bootstrap`. Es posible que el directorio contenga archivos copiados parcialmente y una página HTML provisional. **Todavía no se puede asumir que es un clon Git válido**.
@@ -23,12 +23,12 @@ La demo es HTTP con **datos ficticios exclusivamente**. Sin Google OAuth real, d
 
 La interfaz puede mostrar actualmente los textos **«Posgrado DEMO OTI»**, **«CONCEPTO FICTICIO - NO OFICIAL»** y el código **«DEMO-OTI-001»**. Se conservan únicamente como datos de demostración y no deben presentarse como información institucional vigente. Antes de publicar para usuarios reales, OTI y Tesorería deben proporcionar y validar el nombre oficial de la oficina, la denominación y el código de cada concepto, así como sus importes aprobados. Sustituir los registros de demostración en el origen institucional autorizado y comprobar el catálogo, carrito y revisión de precompra. No inventar tarifas ni reemplazar estos valores con datos supuestos.
 
-Eliminar los secretos de Actions `ORACLE_DEPLOY_KEY` y `ORACLE_KNOWN_HOSTS` y revocar en Oracle la clave pública de despliegue `undc-github-actions` si aún permanecen. Conservar las claves normales de administración.
+Retirar de GitHub Actions los secretos que se usaban para publicar y revocar en Oracle la clave pública de despliegue `undc-github-actions` si aún permanece. Conservar las claves normales de administración.
 
 
 ## Actualización de columnas de tienda (PR #138)
 
-La migración `2026_11_24_000001_rename_store_business_columns_to_spanish.php` solo renombra columnas propias de `tienda_*`. No se despliega mediante `deploy-oracle.yml`; la publicación Oracle continúa siendo manual y requiere autorización del responsable.
+La migración `2026_11_24_000001_rename_store_business_columns_to_spanish.php` solo renombra columnas propias de `tienda_*`. La actualización de Oracle se realiza únicamente de forma manual y requiere autorización del responsable.
 
 ### Comprobaciones previas
 

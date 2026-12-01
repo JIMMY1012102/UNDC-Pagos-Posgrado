@@ -1,7 +1,7 @@
 # Instrucciones a Codex — UNDC-Pagos-Posgrado
 
 ## Principios
-Trabajar en laptop, mediante Git y Pull Requests. No configurar Codespaces, despliegue automático ni servicios de Oracle por iniciativa propia. Seguir KISS: cambios pequeños y probados. Revisar `docs/ARQUITECTURA.md` y `docs/MODULOS.md` antes de generar código.
+Trabajar en laptop, mediante Git y Pull Requests. No configurar Codespaces, despliegues ni servicios de Oracle por iniciativa propia. Seguir KISS: cambios pequeños y probados. Revisar `docs/ARQUITECTURA.md` y `docs/MODULOS.md` antes de generar código.
 
 **No instalar paquetes, ejecutar migraciones ni generar credenciales automáticamente.** Comprobar primero el entorno y solicitar autorización si se necesita modificar dependencias o esquema.
 
