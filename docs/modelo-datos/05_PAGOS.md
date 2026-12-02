@@ -1,6 +1,6 @@
 # 5. Pagos
 
-Intentos, transacciones, cobro aplicado, webhooks e incidencias. Tablas del módulo en el esquema MariaDB compartido.
+Intentos, transacciones, cobro aplicado, registros de notificación e incidencias. La tabla de notificaciones no implica que haya un webhook de proveedor activo.
 
 ```mermaid
 erDiagram

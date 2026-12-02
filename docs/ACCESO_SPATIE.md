@@ -11,7 +11,7 @@ Alfonso planteó una tienda central extensible por oficinas y una base compartid
 - `GET /api/v1/acceso/perfil` — solo sesión autenticada; devuelve únicamente el perfil del propio comprador.
 - `PUT /api/v1/acceso/perfil` — solo sesión autenticada; recibe nombres, apellidos, tipo/número de documento y datos de contacto; no admite elevar privilegios ni indicar verificación.
 - Respuestas JSON con `success`, `data` y `message`; errores `422` con `errors`.
-- Sin endpoints de creación de cuentas, inicio de sesión por contraseña, tokens de acceso o OAuth todavía. Los tests simulan una sesión autenticada con `actingAs`.
+- También existen rutas web para registro, inicio de sesión con contraseña y Google OAuth. Las API de perfil siguen protegidas por sesión; sus pruebas pueden simularla con `actingAs`.
 - Sin API de personal Tesorería; nunca leer ni editar `tm_usuario` desde estas rutas.
 
 ## Spatie: diseño de integración (aprobación y bloqueo de cambios pendientes)

@@ -8,7 +8,7 @@
 | Catalogo | 4 | Oficinas publicadas, conceptos y versiones de tarifa |
 | Usuarios | 4 | Cuentas web, perfiles, identidades OAuth y beneficiarios |
 | Pedidos | 5 | Carrito, líneas, órdenes y sus estados |
-| Pagos | 6 | Intentos, transacciones, cobro aplicado, webhooks e incidencias |
+| Pagos | 6 | Intentos, transacciones, aplicación, registros de notificación e incidencias |
 | Tesoreria | 6 | Conciliación, validación, certificados y auditoría |
 | Seguridad | 13 | Roles y permisos Spatie, sesiones y soporte de Laravel |
 | Asistente | 0 | API conversacional Laravel + agente FastAPI/Gemini/MCP; sin persistencia |
@@ -25,7 +25,7 @@
 6. **Seguridad** soporta permisos, sesiones, caché y colas sin introducir endpoints administrativos.
 7. **Asistente** expone `POST /api/v1/asistente/mensajes` desde el grupo API de Laravel (sin CSRF de sesión). Laravel valida el mensaje y delega en FastAPI mediante un token interno; el agente Python usa Gemini y un cliente MCP para ejecutar herramientas de lectura. El servidor MCP consulta el catálogo exclusivamente mediante la API pública de Catalogo. Si el agente no está configurado, se conserva el adaptador HTTP Gemini anterior para compatibilidad. No se accede directamente a tablas de otros módulos.
 
-Las vistas existentes en `resources/views/modules/acceso` y `resources/views/modules/tienda` conservan su nombre por compatibilidad de presentación; **no** son módulos de backend aparte de los ocho.
+Las vistas de módulos están agrupadas en `resources/views/modules/asistente`, `catalogo`, `pedidos`, `pagos` y `usuarios`. Las antiguas carpetas `acceso` y `tienda` ya no existen; no son módulos de backend.
 
 ## Regla de datos
 
