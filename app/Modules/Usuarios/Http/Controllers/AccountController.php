@@ -25,7 +25,7 @@ final class AccountController extends Controller
         }
         $request->merge(BuyerProfileRules::normalize($request->all()));
         $request->merge(['email' => mb_strtolower(trim((string) $request->input('email')))]);
-        $data = $request->validate(array_merge(BuyerProfileRules::rules($request->all()), [
+        $data = $request->validate(BuyerProfileRules::rulesWith($request->all(), [
             'email' => ['required', 'email', 'max:254', Rule::unique('users', 'email')],
             'password' => ['required', 'string', 'max:128', 'confirmed', Password::min(12)],
         ]), BuyerProfileRules::messages());
@@ -67,7 +67,7 @@ final class AccountController extends Controller
             return redirect('/tienda/login');
         }
         $request->merge(BuyerProfileRules::normalize($request->all()));
-        $data = $request->validate(BuyerProfileRules::rules($request->all()), BuyerProfileRules::messages());
+        $data = $request->validate(BuyerProfileRules::rulesWith($request->all()), BuyerProfileRules::messages());
         $profiles->save((int) $request->user()->id, array_merge($data, ['contact_email' => $request->user()->email]));
         $request->session()->forget('market_google_profile');
         return redirect('/tienda/carrito');

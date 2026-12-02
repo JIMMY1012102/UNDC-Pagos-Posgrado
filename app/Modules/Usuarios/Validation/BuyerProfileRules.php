@@ -48,6 +48,12 @@ final class BuyerProfileRules
         ];
     }
 
+    /** Reglas del perfil más campos propios de cada punto de entrada. */
+    public static function rulesWith(array $input, array $extra = []): array
+    {
+        return array_merge(self::rules($input), $extra);
+    }
+
     public static function rules(array $input): array
     {
         $format = ($input['document_type'] ?? null) === 'DNI'
