@@ -71,6 +71,7 @@ async function detail(code){
   methods.append(methodGrid);summary.append(methods);
   const pay=node('button','Pago aún no disponible','btn block order-pay-button');pay.type='button';pay.disabled=true;summary.append(pay);
  }else summary.append(node('p',order.status==='payment_in_review'?'Estamos verificando tu pago; no inicies otro cobro':order.status==='expired'?'Este pedido venció. Puedes volver al catálogo para realizar una nueva selección.':'Consulta el seguimiento para conocer el estado de tu pedido.','payment-quote-message'));
+ if(order.status==='paid'){const receipt=node('a','Ver constancia de pago','btn block');receipt.href='/tienda/mis-pedidos/'+encodeURIComponent(code)+'/constancia';summary.append(receipt);}
  if(order.can_modify){
   const edit=node('button','Modificar pedido','payment-text-button payment-modify');edit.type='button';
   edit.addEventListener('click',async()=>{
