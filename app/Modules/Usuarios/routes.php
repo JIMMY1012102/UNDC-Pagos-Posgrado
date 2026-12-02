@@ -3,7 +3,7 @@
 use App\Modules\Usuarios\Http\Controllers\BuyerProfileController;
 use Illuminate\Support\Facades\Route;
 
-Route::view('/tienda/login', 'modules.acceso.login')->name('tienda.login');
+Route::view('/tienda/login', 'modules.usuarios.login')->name('tienda.login');
 
 // Authentication is provided by a trusted session, never by user_id in JSON.
 Route::middleware(['auth', 'throttle:market-access'])

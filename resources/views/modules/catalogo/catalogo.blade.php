@@ -1,10 +1,7 @@
 @extends('layouts.market')
 @section('marketPage', 'catalog')
-@section('bodyClass', ($isMarketHome ?? true) ? 'market-discovery-home market-journey-page' : '')
+@section('bodyClass', '')
 @section('heroes')
-@if($isMarketHome ?? true)
-@include('modules.tienda.partials.hero-claro')
-@endif
 @endsection
 @section('content')
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet">
@@ -449,11 +446,8 @@ body[data-market-page="catalog"] .institutional-hero .market-hero-slides,body[da
 }
 </style>
 <link rel="stylesheet" href="{{ asset('css/undc-market-home.css') }}?v={{ filemtime(public_path('css/undc-market-home.css')) }}">
-@if($isMarketHome ?? true)
-@include('modules.tienda.partials.home')
-@endif
-<div class="store-layout" @if($isMarketHome ?? true) hidden @endif>
-@include('modules.tienda.partials.catalog')
+<div class="store-layout">
+@include('modules.catalogo.partials.catalog')
 <aside class="store-cart" aria-labelledby="storeCartTitle">
 <div class="store-cart-heading"><h2 id="storeCartTitle">Tu carrito</h2><span id="storeCartCount" aria-live="polite">0</span></div>
 <p id="storeCartEmpty">Aún no agregaste conceptos. Elige uno de la lista para ver el total aquí.</p>

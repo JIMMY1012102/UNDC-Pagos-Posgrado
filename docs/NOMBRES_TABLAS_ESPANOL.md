@@ -20,7 +20,7 @@ El nombre describe lo que almacena cada tabla según las migraciones existentes.
 | `store_payment_attempts` | `tienda_intentos_pago` | Intentos de iniciar un pago con un proveedor o canal. |
 | `store_payment_transactions` | `tienda_transacciones_pago` | Cobros observados y su estado de verificación, incluso duplicados. |
 | `store_order_payment_claims` | `tienda_pagos_aplicados_pedidos` | Aplicación de una transacción a un pedido; máximo una por pedido. No son reclamos. |
-| `store_payment_webhook_events` | `tienda_eventos_notificacion_pago` | Eventos recibidos por webhook, validación de firma y procesamiento. |
+| `store_payment_webhook_events` | `tienda_eventos_notificacion_pago` | Eventos de notificación, validez de firma y procesamiento; no implica un webhook activo. |
 | `store_payment_incidents` | `tienda_incidencias_pago` | Incidencias de cobros, estados inciertos o diferencias. |
 | `store_refunds` | `tienda_reembolsos` | Solicitudes y resultados de devolución de un cobro. |
 | `store_reconciliation_batches` | `tienda_lotes_conciliacion` | Cabeceras de lotes de conciliación bancaria o de pasarela. |

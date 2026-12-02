@@ -3,6 +3,8 @@
 ## Decisión vigente
 Desarrollo en laptop con Codex; GitHub para ramas/PR y CI de pruebas; Oracle **solo se actualiza manualmente**, cuando el responsable autorice la publicación.
 
+El workflow actual `.github/workflows/ci.yml` ejecuta validaciones y no despliega en Oracle.
+
 ## Preparación pendiente
 Los intentos anteriores de `rsync` fallaron por permisos en `/var/www/undc-pagos/bootstrap`. Es posible que el directorio contenga archivos copiados parcialmente y una página HTML provisional. **Todavía no se puede asumir que es un clon Git válido**.
 

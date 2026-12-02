@@ -2,7 +2,7 @@
 
 ## Comportamiento
 
-La pantalla `/tienda` carga las oficinas disponibles mediante `GET /api/v1/tienda/catalogo/oficinas`. Solo se ofrecen oficinas habilitadas, activas y con publicaciones disponibles según la consulta de SISPAGOS de solo lectura.
+La pantalla `/tienda/catalogo` carga las oficinas disponibles mediante `GET /api/v1/tienda/catalogo/oficinas`. `/tienda` es la portada; solo se ofrecen oficinas habilitadas, activas y con publicaciones disponibles según la consulta de SISPAGOS de solo lectura.
 
 Con una sola oficina se selecciona automáticamente y se oculta el selector para la etapa de Posgrado. Con varias, el selector vuelve a mostrarse y el comprador elige. Al cargar conceptos se omite el mensaje de éxito; se mantienen los estados de carga, vacío y error, con Reintentar solo ante errores. `?office_id=N` permite seleccionar una oficina de la lista; una selección anterior se conserva en `sessionStorage`. No se supone que la oficina 1 sea Posgrado.
 
@@ -16,7 +16,7 @@ Se retiran los 29 productos referenciales escritos en JavaScript. Las seleccione
 
 | Archivo | Responsabilidad |
 |---|---|
-| `resources/views/modules/tienda/partials/catalog.blade.php` | Selector, estado accesible y contenedor de tarjetas. |
+| `resources/views/modules/catalogo/partials/catalog.blade.php` | Selector, estado accesible y contenedor de tarjetas. |
 | `public/js/undc-tienda.js` | Carga de oficinas y conceptos, búsqueda, tarjetas y llamadas al carrito real. |
 | `app/Modules/Catalogo/routes.php` | Direcciones públicas del catálogo. |
 | `app/Modules/Catalogo/Http/Controllers/CatalogController.php` | Respuestas JSON. |
@@ -25,13 +25,13 @@ Se retiran los 29 productos referenciales escritos en JavaScript. Las seleccione
 
 ## Límites
 
-Los importes muestran Por confirmar. No se publica el costo histórico como tarifa pagable ni se habilitan cobros. Las respuestas mantienen `checkout_enabled: false`. La edición de carritos ya vinculados sigue siendo una función futura y la interfaz lo indica. Esta conexión no crea pedidos definitivos ni procesa pagos.
+Los importes muestran Por confirmar. No se publica el costo histórico como tarifa pagable ni se habilitan cobros. Las respuestas mantienen `checkout_enabled: false`. El carrito vinculado permite agregar y quitar conceptos; el pago real y la integración de pasarela siguen pendientes. Esta conexión no acredita pagos.
 
 No requiere migraciones ni modifica tablas `tm_*`. El cambio debe revisarse y desplegarse en el servidor para que se vea; un commit en GitHub no actualiza la instancia automáticamente.
 
 ## Comprobación manual en desarrollo
 
-1. Abrir `/tienda` y seleccionar una oficina disponible.
+1. Abrir `/tienda/catalogo` y seleccionar una oficina disponible.
 2. Comparar los nombres de las tarjetas con `/api/v1/tienda/catalogo?office_id=N`.
 3. Si el único registro publicado es `pago-demo-oti`, debe aparecer el nombre que devuelve la API, no los tres conceptos de admisión anteriores.
 4. En una sesión con carrito anónimo, agregar un concepto y comprobar su fila en `tienda_detalles_carrito`, vinculada a `tienda_carritos` y a la publicación seleccionada.
@@ -40,9 +40,9 @@ No requiere migraciones ni modifica tablas `tm_*`. El cambio debe revisarse y de
 
 ## Validación del cambio
 
-Se ejecutaron `node --check public/js/undc-tienda.js` y las 12 pruebas de `node --test tests/frontend/market-pages.cjs`, incluyendo carga desde API, ID numérico y Bearer al agregar, eliminación, catálogo vacío, error/reintento visible, selección explícita de oficina, escape de HTML y regresiones de login/búsqueda.
+La suite actual `tests/frontend/market-pages.cjs` contiene 22 casos, incluyendo carga desde API, ID numérico y Bearer al agregar, eliminación, catálogo vacío, error/reintento visible, selección explícita de oficina, escape de HTML y regresiones de login/búsqueda.
 
-Se añadieron pruebas PHP de filtrado de oficinas y categoría de publicación en `tests/Feature/Modules/CatalogApiTest.php`. No se ejecutaron aquí porque el entorno no dispone de PHP ni Composer. La suite Laravel y la prueba de navegador contra el servidor quedan pendientes de ejecución antes de integrar/desplegar.
+`tests/Feature/Modules/CatalogApiTest.php` cubre filtrado de oficinas y categoría de publicación. La validación de Laravel y navegador corresponde a CI antes de integrar; no equivale a una prueba de pasarela o despliegue.
 
 ## Navegación de Posgrado
 

@@ -6,6 +6,35 @@ use Tests\TestCase;
 
 class StorefrontUiTest extends TestCase
 {
+    public function test_live_screens_do_not_promise_unavailable_services(): void
+    {
+        $this->get('/')->assertOk()
+            ->assertDontSee('Pagar matrícula')
+            ->assertDontSee('Pagar pensión')
+            ->assertDontSee('Yape')
+            ->assertDontSee('Interbank')
+            ->assertDontSee('Validado por Tesorería')
+            ->assertDontSee('Cinco pasos')
+            ->assertDontSee('autenticación real estará disponible');
+
+        $this->get('/tienda/catalogo')->assertOk()
+            ->assertDontSee('Pagar matrícula')
+            ->assertDontSee('Pagar pensión')
+            ->assertDontSee('Yape')
+            ->assertDontSee('Interbank')
+            ->assertDontSee('Validado por Tesorería')
+            ->assertDontSee('Cinco pasos')
+            ->assertDontSee('autenticación real estará disponible');
+
+        $this->get('/tienda/login')->assertOk()
+            ->assertDontSee('Olvidaste tu contraseña');
+
+        $ordersJs = file_get_contents(public_path('js/undc-orders.js'));
+        $this->assertIsString($ordersJs);
+        $this->assertStringNotContainsString('Interbank', $ordersJs);
+        $this->assertStringNotContainsString('Yape', $ordersJs);
+    }
+
     public function test_public_catalog_and_dedicated_cart_render_without_authentication(): void
     {
         $response = $this->get('/tienda/catalogo');

@@ -569,6 +569,12 @@ body.light-mode .side-cart-item { border-left-color: #06855f; color: #367764; }
 .checkline b { color: var(--undc-text); }
 
 .footer { border-top: 1px solid #078f66; background: #002e20; color: #9ad8c5; padding: 30px 24px; text-align: center; font-size: calc(12px * var(--a11y-text-scale, 1)); }
+.legal-footer{border-top:1px solid #078f66;background:#002e20;color:#d8efe7;padding:30px 24px;font-size:calc(12px * var(--a11y-text-scale,1))}
+.legal-footer-inner{width:min(calc(100% - 48px),var(--container-max,1440px));margin:auto;display:flex;flex-wrap:wrap;justify-content:space-between;gap:24px 48px}
+.legal-footer-links{display:flex;flex-wrap:wrap;gap:0 24px;max-width:760px}
+.legal-footer-links a{min-height:44px;display:flex;align-items:center;text-underline-offset:4px}
+.legal-footer-contact{display:grid;gap:6px;font-style:normal;max-width:420px}
+.legal-footer-contact a{text-decoration:underline;text-underline-offset:4px}
 .toast { display: none; position: fixed; right: 24px; bottom: 24px; z-index: 100; max-width: 390px; border: 1px solid #0d7e5c; border-radius: 13px; background: #066548; color: var(--undc-white); padding: 15px 20px; box-shadow: 0 10px 35px #001811a6; line-height: 1.5; }
 .toast.error { border-color: #be5a5a; background: #6e2e34; }
 .toast.show { display: block; }
@@ -1636,6 +1642,27 @@ body .accessibility-panel {
 
 
 /* Revisión de compra: composición clara y compacta, con altura natural. */
+.market-cart-stage .site-header,
+.market-orders-view .site-header{padding:0;background:transparent;border:0;box-shadow:var(--header-shadow)}
+.market-cart-stage .top,
+.market-orders-view .top{height:70px;background:linear-gradient(90deg,var(--header-bg-start),var(--header-bg-end));border-bottom:1px solid #0a684c}
+.market-cart-stage .top-inner,
+.market-orders-view .top-inner{width:min(calc(100% - 80px),var(--header-max));height:100%;max-width:none;margin:auto;padding:0;background:transparent;border:0;border-radius:0;box-shadow:none;gap:30px}
+.market-cart-stage .brand,
+.market-orders-view .brand{min-width:385px;gap:16px;margin-left:60px}
+.market-cart-stage .brand .crest,
+.market-orders-view .brand .crest{display:block}
+.market-cart-stage .brand-title,
+.market-cart-stage .brand-title b,
+.market-orders-view .brand-title,
+.market-orders-view .brand-title b{color:var(--header-text);font-size:calc(38px * var(--a11y-text-scale,1))}
+.market-cart-stage .brand-title em,
+.market-orders-view .brand-title em{color:var(--market-brand-blue)}
+.market-cart-stage .login-button,
+.market-orders-view .login-button{border:0;border-radius:24px;background:#edfffa;color:#173f33}
+@media (min-width:1366px){
+ .posgrado-links a{white-space:nowrap}
+}
 .payment-header-context,.payment-orders-link{display:none}
 body:is(.market-payment-view,.market-cart-stage,.market-orders-view){background:#f3f9f7;color:#103228}
 body:is(.market-payment-view,.market-cart-stage,.market-orders-view) .top{height:70px;background:#fff;border-bottom:1px solid #edf6f3}
@@ -1793,6 +1820,16 @@ html[data-accessibility-text] .cart-modern .cart-review-panel #cartRows .cart-se
 
 .market-login-layout{width:min(calc(100% - 48px),var(--container-max,1440px));max-width:var(--container-max,1440px);margin-inline:auto}
 
+/* Use the catalog header composition on cart and orders. */
+body:is(.market-cart-stage,.market-orders-view) .site-header{padding:0;background:transparent;border:0;box-shadow:var(--header-shadow)}
+body:is(.market-cart-stage,.market-orders-view) .top{height:70px;background:linear-gradient(90deg,var(--header-bg-start),var(--header-bg-end));border:0;border-bottom:1px solid #0a684c}
+body:is(.market-cart-stage,.market-orders-view) .top-inner{width:min(calc(100% - 80px),var(--header-max));height:100%;max-width:none;min-height:70px;margin:auto;padding:0;background:transparent;border:0;border-radius:0;box-shadow:none;gap:30px}
+body:is(.market-cart-stage,.market-orders-view) .brand{min-width:385px;gap:16px;margin-left:60px}
+body:is(.market-cart-stage,.market-orders-view) .brand .crest{display:block}
+body:is(.market-cart-stage,.market-orders-view) .brand-title,body:is(.market-cart-stage,.market-orders-view) .brand-title b{color:var(--header-text);font-size:calc(38px * var(--a11y-text-scale,1))}
+body:is(.market-cart-stage,.market-orders-view) .brand-title em{color:var(--market-brand-blue)}
+body:is(.market-cart-stage,.market-orders-view) .payment-header-context{display:block}
+body:is(.market-cart-stage,.market-orders-view) .payment-orders-link{display:block}
 
 /* Skip links: disponibles antes de los controles flotantes. */
 .skip-link{position:absolute;top:-80px;left:16px;z-index:1400;padding:12px 18px;border-radius:10px;background:#0b3d27;color:#fff;font-weight:700;text-decoration:none}

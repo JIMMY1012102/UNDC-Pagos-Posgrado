@@ -8,12 +8,6 @@
 
 body.market-cart-stage{--cart-surface:#073c2d;--cart-row:#0b4836;--cart-ink:#e9fff4;--cart-muted:#b8d8c9;--cart-line:#34735a;--cart-accent:#66e6ae;background:radial-gradient(ellipse at 0 0,#126b48,transparent 60%),#04291e}
 body.light-mode.market-cart-stage{--cart-surface:rgb(255 255 255 / 88%);--cart-row:#fff;--cart-ink:#062e22;--cart-muted:#3c524b;--cart-line:#d3e5dc;--cart-accent:#0a7a4f;background:radial-gradient(ellipse at 0 0,#d5eee1,transparent 60%),radial-gradient(ellipse at 100% 25%,#dceff1,transparent 55%),#eff7f3}
-.market-cart-stage .site-header{padding:16px 24px 0;background:transparent;border:0;box-shadow:none}
-.market-cart-stage .top{background:transparent;border:0;height:auto}
-.market-cart-stage .top-inner{width:100%;max-width:var(--container-max,1440px);min-height:72px;height:auto;margin:auto;padding:10px 22px;background:var(--cart-surface);border:1px solid var(--cart-line);border-radius:999px;box-shadow:0 10px 40px -20px rgb(6 46 34 / 25%);gap:16px}
-.market-cart-stage .brand-title,.market-cart-stage .payment-header-context,.market-cart-stage .payment-orders-link{color:var(--cart-ink)}
-.market-cart-stage .brand-title em{color:var(--cart-accent)}
-.market-cart-stage .login-button{border-radius:999px;background:var(--cart-row);color:var(--cart-ink)}
 .market-cart-stage main.wrap{max-width:var(--container-max,1440px);width:calc(100% - 48px);padding:30px 0 36px;margin:auto}
 .market-cart-stage .page-grid.cart-view{display:block;margin:0}
 .market-cart-stage .cart-modern{background:transparent;padding:0;border:0;box-shadow:none}
@@ -36,7 +30,7 @@ body.light-mode.market-cart-stage{--cart-surface:rgb(255 255 255 / 88%);--cart-r
 .market-cart-stage #cartTotalCount{color:var(--cart-accent)}
 .market-cart-stage .cart-service-row{display:grid;grid-template-columns:50px minmax(0,1fr) auto 40px;gap:16px;align-items:center;padding:18px;margin-bottom:12px;background:var(--cart-row);border:1px solid var(--cart-line);border-radius:22px}
 .market-cart-stage .cart-service-icon{width:50px;height:50px;border-radius:16px;background:#e1f2ea;color:#0a7a4f}
-.market-cart-stage .cart-service-info b{color:var(--cart-ink);font-size:15px;line-height:1.4}
+.market-cart-stage .cart-service-info b{color:var(--cart-ink);font-size:15px;line-height:1.4;text-transform:none}
 .market-cart-stage .cart-service-info small{color:var(--cart-muted);margin-top:6px}
 .market-cart-stage .cart-service-price{color:var(--cart-ink);font-size:17px;white-space:nowrap}
 .market-cart-stage .cart-remove{width:40px;height:40px;border-radius:50%;background:transparent;color:var(--cart-muted);border:1px solid var(--cart-line)}
@@ -60,7 +54,7 @@ body.light-mode.market-cart-stage{--cart-surface:rgb(255 255 255 / 88%);--cart-r
 .market-cart-stage>.footer{display:none}
 @keyframes cartPreviewFloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-10px) rotate(2deg)}}
 @media(max-width:1100px){.market-cart-stage .cart-modern-heading{align-items:flex-start;flex-direction:column}.market-cart-stage .cart-progress{align-self:flex-start}}
-@media(max-width:800px){.market-cart-stage .payment-preview-grid{grid-template-columns:minmax(0,1fr)}.market-cart-stage .site-header{padding:12px 12px 0}.market-cart-stage .top-inner{border-radius:24px;padding:12px}.market-cart-stage main.wrap{width:calc(100% - 24px);padding-top:24px}.market-cart-stage .cart-review-panel{padding:18px}.market-cart-stage .cart-progress{gap:14px;padding:12px}.market-cart-stage .cart-progress li{font-size:12px}.market-cart-stage .cart-service-row{grid-template-columns:42px minmax(0,1fr) 36px;gap:10px;padding:14px}.market-cart-stage .cart-service-icon{width:42px;height:42px}.market-cart-stage .cart-service-price{grid-column:2;grid-row:2}.market-cart-stage .cart-remove{grid-column:3;grid-row:1 / span 2}.market-cart-stage .cart-explore-button{white-space:normal;padding:12px 20px}.market-cart-stage .cart-modern-footer{flex-wrap:wrap;gap:10px}}
+@media(max-width:800px){.market-cart-stage .payment-preview-grid{grid-template-columns:minmax(0,1fr)}.market-cart-stage main.wrap{width:calc(100% - 24px);padding-top:24px}.market-cart-stage .cart-review-panel{padding:18px}.market-cart-stage .cart-progress{gap:14px;padding:12px}.market-cart-stage .cart-progress li{font-size:12px}.market-cart-stage .cart-service-row{grid-template-columns:42px minmax(0,1fr) 36px;gap:10px;padding:14px}.market-cart-stage .cart-service-icon{width:42px;height:42px}.market-cart-stage .cart-service-price{grid-column:2;grid-row:2}.market-cart-stage .cart-remove{grid-column:3;grid-row:1 / span 2}.market-cart-stage .cart-explore-button{white-space:normal;padding:12px 20px}.market-cart-stage .cart-modern-footer{flex-wrap:wrap;gap:10px}}
 @media(prefers-reduced-motion:reduce){.market-cart-stage .cart-empty-art{animation:none}}
 
 
@@ -197,12 +191,14 @@ body[data-accessibility-color] .cart-motion-glow{display:none}
 <div id="cartRows"></div>
 <a class="payment-add-concept" href="/tienda"><span aria-hidden="true">＋</span> Agregar otro concepto</a>
 </section>
-@include('modules.tienda.partials.sidebar')
+@include('modules.pedidos.partials.sidebar')
 </div>
-<div class="payment-review-footer cart-modern-footer"><span>Universidad Nacional de Cañete · Oficina de Tecnologías de la Información</span><span>Versión de desarrollo · Posgrado</span></div>
+<div class="payment-review-footer cart-modern-footer"><span>Universidad Nacional de Cañete · Oficina de Tecnologías de la Información</span>
+@unless(app()->environment('production'))<span>Versión de desarrollo · Posgrado</span>@endunless
+</div>
 </section>
-@include('modules.tienda.partials.checkout')
-@include('modules.tienda.partials.payment-preview')
+@include('modules.pedidos.partials.checkout')
+@include('modules.pedidos.partials.payment-preview')
 </div></div>
 
 <script>

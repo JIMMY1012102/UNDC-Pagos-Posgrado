@@ -2,7 +2,7 @@
 
 Tienda virtual de pagos para Posgrado de la Universidad Nacional de Cañete (UNDC), vinculada al trabajo de Tesorería/SISPAGOS.
 
-**Estado en `main`:** monolito modular con ocho módulos en una aplicación Laravel y un esquema MariaDB compartido. Hay implementación parcial del catálogo, cuentas y perfiles, carrito, precompra y pedidos. Los pedidos se crean pendientes; los cobros reales y el flujo completo de validación de Tesorería continúan pendientes. La fusión en GitHub no acredita despliegue en Oracle ni aprobación institucional.
+**Estado del proyecto:** monolito modular con ocho módulos en una aplicación Laravel y un esquema MariaDB compartido. Hay implementación parcial del catálogo, cuentas y perfiles, carrito, precompra y pedidos. Los pedidos se crean pendientes; los cobros reales y el flujo completo de validación de Tesorería continúan pendientes. La fusión en GitHub no acredita despliegue en Oracle ni aprobación institucional.
 
 ## Ocho módulos de backend
 
@@ -12,14 +12,14 @@ Tienda virtual de pagos para Posgrado de la Universidad Nacional de Cañete (UND
 | Catalogo | `app/Modules/Catalogo` | Publicación del catálogo, cálculo y validación de precios en servidor; contrato `CatalogItemLookup`. |
 | Usuarios | `app/Modules/Usuarios` | Registro e inicio de sesión, perfiles e identidades Google OAuth; iniciar sesión no acredita identidad académica. |
 | Pedidos | `app/Modules/Pedidos` | Carrito, precompra y pedidos; API para cotizar, crear, consultar y modificar pedidos, y vista `/tienda/mis-pedidos`. Se crean en estado pendiente. |
-| Pagos | `app/Modules/Pagos` | Estructura de datos para intentos, transacciones e incidencias; cobro real pendiente. |
+| Pagos | `app/Modules/Pagos` | Esquema y servicios de dominio iniciales; no hay rutas de proveedor ni cobro real. |
 | Tesoreria | `app/Modules/Tesoreria` | Estructura de datos para conciliación, validación, constancias y auditoría; flujo institucional completo pendiente. |
 | Seguridad | `app/Modules/Seguridad` | Agrupación de responsabilidades de permisos Spatie y soporte Laravel; sin endpoints administrativos implementados en el módulo. |
 | Asistente | `app/Modules/Asistente` | Endpoint API y agente Python FastAPI/Gemini/MCP de solo lectura del catálogo; sin tablas ni cobros. |
 
 Las siete carpetas web se registran desde [`routes/web.php`](routes/web.php); Asistente se registra desde `routes/api.php`. El reparto de tablas y las relaciones están documentados en el [mapa del modelo de datos](docs/modelo-datos/00_MAPA_GENERAL_44_TABLAS.md).
 
-Los nombres `acceso` y `tienda` que permanecen en `resources/views/modules/` corresponden a vistas conservadas por compatibilidad; no son módulos adicionales de backend.
+Las vistas actuales de módulos están en `resources/views/modules/asistente`, `catalogo`, `pedidos`, `pagos` y `usuarios`. `acceso` y `tienda` no son carpetas actuales ni módulos adicionales de backend.
 
 Los directorios `app/Integrations/Sispagos`, `app/Integrations/Payme` y `app/Integrations/Interbank` contienen documentación de integración. Su existencia no significa que haya una API institucional autorizada, una pasarela contratada o un canal de cobro operativo.
 

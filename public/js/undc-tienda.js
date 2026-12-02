@@ -42,51 +42,22 @@ let currentLanguage=localStorage.getItem('undc_language')==='en'?'en':'es';
 const languagePairs={
 "Tus metas avanzan.":"Your goals move forward.",
 "Tus trámites también.":"So do your procedures.",
-"Descubre novedades y realiza tus pagos académicos en un solo lugar.":"Discover updates and make your academic payments in one place.",
 "Explorar trámites":"Explore services",
-"Continúa tu camino.":"Continue your journey.",
-"Organiza tus trámites.":"Organize your procedures.",
-"Consulta los trámites de matrícula y pensiones de Posgrado.":"Browse postgraduate enrollment and tuition services.",
-"Cada logro cuenta.":"Every achievement matters.",
-"Da el siguiente paso.":"Take the next step.",
-"Encuentra los trámites de certificados y constancias en nuestro catálogo.":"Find certificates and attestations in our catalog.",
-"Anterior diapositiva":"Previous slide",
-"Siguiente diapositiva":"Next slide",
 "Pausar carrusel":"Pause carousel",
 "Reanudar carrusel":"Resume carousel",
 "Estándar":"Standard","Cálido":"Warm","Azul oscuro":"Dark blue","Alto contraste":"High contrast","Invertido":"Inverted","Pausar":"Pause","Reanudar":"Resume","Restablecer ajustes":"Reset settings",
-
-"Volver a la tienda":"Back to the store",
 "Tienda virtual de pagos de la UNDC":"UNDC virtual payment store",
 "Asistente universitario UNDC con birrete y computadora":"UNDC university assistant with graduation cap and laptop",
 "Organiza tus trámites":"Organize your services",
 "Acceso a tu perfil":"Access your profile",
 "Consulta en línea":"Browse online",
-"Inicia sesión en":"Sign in to",
-"Accede a la tienda virtual de pagos de la UNDC.":"Access the UNDC virtual payment store.",
-"Correo institucional o usuario":"Institutional email or username",
 "Contraseña":"Password",
 "¿Olvidaste tu contraseña?":"Forgot your password?",
 "Iniciar sesión":"Sign in",
-"El acceso con contraseña y su recuperación estarán disponibles próximamente.":"Password sign-in and recovery will be available soon.",
-"El acceso con Google estará disponible cuando OTI complete su configuración.":"Google sign-in will be available once OTI completes its configuration.",
 "¿Aún no tienes una cuenta?":"Don't have an account yet?",
-"Regístrate · Próximamente":"Register · Coming soon",
 "o":"or",
-
 "Resumen de tu selección":"Selection summary",
-"Trámites seleccionados":"Selected services",
-"Total referencial":"Reference total",
-"Total referencial:":"Reference total:",
-
 "Tu carrito está vacío":"Your cart is empty",
-"Selecciona un trámite de nuestros catálogos o trámites para comenzar tu compra.":"Select a service from our catalogs to start your purchase.",
-"Explorar trámites y agregar al carrito":"Explore services and add to cart",
-"Solo al continuar te pediremos iniciar sesión. No se realizará ningún cobro en esta etapa.":"We will only ask you to sign in when you continue. No charge will be made at this stage.",
-"Ingresa y gestiona tus pagos en cualquier momento.":"Access and manage your payments anytime.",
-"Agrega todos los trámites o servicios que necesites.":"Add all the procedures or services you need.",
-"Accede de forma segura y reutiliza tus datos.":"Sign in securely and reuse your details.",
-
 "Accesibilidad":"Accessibility",
 "Cerrar accesibilidad":"Close accessibility",
 "Tamaño del texto":"Text size",
@@ -104,12 +75,7 @@ const languagePairs={
 "Detener":"Stop",
 "Voz":"Voice",
 "Velocidad de lectura":"Speech rate",
-"Restablecer configuración":"Reset settings",
-
-'Tienda virtual de pagos · UNDC':'Virtual payment store · UNDC',
-'Tienda virtual de trámites de Posgrado — Universidad Nacional de Cañete':'Virtual store for Graduate School services — National University of Cañete',
 'Escudo de la Universidad Nacional de Cañete':'National University of Cañete crest',
-'Servicios académicos y pagos de posgrado':'Graduate academic services and payments',
 'Configuraciones':'Settings',
 'Modo oscuro':'Dark mode',
 'Modo claro':'Light mode',
@@ -118,36 +84,15 @@ const languagePairs={
 'Abrir menú':'Open menu',
 'Navegación principal':'Main navigation',
 'Para ti':'For you',
-'Mis trámites':'My procedures',
-'Catalogos':'Catalogs',
 'Categorías':'Categories',
-'Buscar maestrías, trámites, servicios...':'Search graduate programs, procedures, services...',
 'Buscar trámites':'Search services',
 'Buscar':'Search',
 'Configuraciones secundarias':'Secondary settings',
-'Tus trámites, mucho más cerca de ti.':'Your procedures, much closer to you.',
-'Realiza tus pagos académicos de posgrado de manera rápida, sencilla y segura':'Make your graduate academic payments quickly, easily, and securely.',
-'Nuestros trámites':'Our procedures',
-'Versión de precompra · Sin pagos habilitados':'Pre-purchase version · Payments not enabled',
-'Servicios digitales de Posgrado UNDC':'UNDC Graduate digital services',
-'Explora nuestros trámites':'Explore our services',
-'Selecciona los servicios publicados para la oficina de Posgrado.':'Select the services published by the Graduate School.',
-'Catálogo institucional':'Institutional catalog',
-'Identificador de oficina autorizado':'Authorized office ID',
-'ID definido por Tesorería':'ID defined by Treasury',
 'Consultar':'Search',
-'Introduce el identificador oficial de la oficina para consultar el catálogo.':'Enter the official office ID to view the catalog.',
-'Aquí aparecerán tus trámites disponibles.':'Your available services will appear here.',
-'← Seguir explorando':'← Continue browsing',
 'Revisa tu carrito':'Review your cart',
-'Confirma los trámites que seleccionaste antes de identificarte.':'Confirm the services you selected before signing in.',
-'Continuar con mi compra →':'Continue with my purchase →',
-'Solo al continuar te pediremos iniciar sesión. No se realizará ningún cobro.':'We will only ask you to sign in when you continue. No charge will be made.',
 '← Volver al carrito':'← Back to cart',
 '¡Ya casi terminamos!':'Almost done!',
-'Identifícate de forma segura para continuar con tus trámites seleccionados.':'Sign in securely to continue with your selected services.',
 'Ingresar con tu cuenta Google':'Sign in with your Google account',
-'Puedes utilizar una cuenta Google personal o institucional. No necesitas registrarte antes de elegir trámites.':'You may use a personal or institutional Google account. You do not need to register before selecting services.',
 'Continuar con Google →':'Continue with Google →',
 'La autenticación real estará disponible cuando OTI configure las credenciales y HTTPS.':'Authentication will be available when OTI configures the credentials and HTTPS.',
 'Solo te solicitamos estos datos en tu primer ingreso. Se conservarán en tu perfil para próximos trámites.':'We only request this information on your first sign-in. It will be saved in your profile for future procedures.',
@@ -161,31 +106,10 @@ const languagePairs={
 'Correo de contacto':'Contact email',
 'Guardar y continuar →':'Save and continue →',
 '← Volver':'← Back',
-'Último paso de precompra':'Final pre-purchase step',
-'Revisa tu información':'Review your information',
-'Estos datos y trámites se usarían para el futuro pedido cuando se habilite el pago.':'This information and these services will be used for the future order when payments are enabled.',
-'👤 Datos del comprador':'👤 Buyer information',
-'🧾 Trámites seleccionados':'🧾 Selected services',
-'Los precios aún no están aprobados. Por seguridad, el sistema no genera órdenes ni procesa pagos.':'Prices have not yet been approved. For security, the system does not create orders or process payments.',
-'Confirmar y pagar · Próximamente':'Confirm and pay · Coming soon',
-'🛍️ Tu selección':'🛍️ Your selection',
-'Precompra':'Pre-purchase',
 'Organiza tus trámites antes de continuar.':'Organize your services before continuing.',
 'Aún no has agregado trámites':'You have not added any services yet',
-'Puedes consultar el detalle en tu carrito.':'You can review the details in your cart.',
-'Ir a comprar →':'Start shopping →',
-'¿Por qué usar la tienda?':'Why use the store?',
-'✓ Consulta desde tu celular':'✓ Access it from your phone',
-'✓ Selecciona varios trámites':'✓ Select multiple services',
-'✓ Conserva tu perfil para futuras visitas':'✓ Keep your profile for future visits',
 'Universidad Nacional de Cañete · Oficina de Tecnologías de la Información · Versión de desarrollo de la tienda de Posgrado':'National University of Cañete · Information Technology Office · Graduate Store development version',
-'🛒 Tu carrito está vacío. Selecciona un trámite para empezar.':'🛒 Your cart is empty. Select a service to get started.',
 'Quitar':'Remove',
-'No encontramos trámites publicados para esta búsqueda.':'We could not find published services for this search.',
-'Trámite institucional publicado.':'Published institutional service.',
-'＋ Agregar al carrito':'＋ Add to cart',
-'Indica un ID de oficina habilitado por Tesorería.':'Enter an office ID enabled by Treasury.',
-'Todavía no hay trámites publicados para esa oficina.':'There are no published services for that office yet.',
 '¡Trámite agregado al carrito!':'Service added to cart!',
 'Trámite retirado.':'Service removed.',
 'No se pudo verificar la sesión.':'The session could not be verified.',
@@ -193,24 +117,11 @@ const languagePairs={
 'No hay trámites pendientes en tu carrito.':'There are no pending services in your cart.',
 'Tus datos quedaron guardados para próximas compras.':'Your information was saved for future purchases.',
 'No se pudo completar la operación.':'The operation could not be completed.',
-'No registrado':'Not provided',
-'TUSNE UNDC · Escuela de Posgrado':'TUSNE UNDC · Graduate School',
-'Tarifas referenciales del apartado 6, páginas 12–14, asociado con la Resolución de Comisión Organizadora N.º 083-2026-UNDC/CO. La numeración TUSNE es documental y no corresponde a códigos confirmados de SISPAGOS.':'Reference fees from section 6, pages 12–14, associated with Organizing Committee Resolution No. 083-2026-UNDC/CO. TUSNE numbering is documentary and does not correspond to confirmed SISPAGOS codes.',
-'27 procedimientos TUSNE':'27 TUSNE procedures',
-'29 opciones tarifarias':'29 pricing options',
-'5 categorías':'5 categories',
-'Información referencial · Pagos no habilitados':'Reference information · Payments not enabled',
-'Filtrar trámites por categoría':'Filter procedures by category',
-'Catálogo TUSNE referencial':'Reference TUSNE catalog',
 'Todos los trámites':'All services',
-'29 opciones visibles':'29 visible options',
 'No encontramos trámites':'No procedures found',
 'Prueba otra búsqueda o vuelve a mostrar todas las categorías.':'Try another search or show all categories again.',
 'Limpiar filtros':'Clear filters',
 'Cerrar detalle':'Close details',
-'Catálogo oficial publicado':'Published official catalog',
-'Consulta únicamente trámites vinculados y autorizados mediante los servicios institucionales existentes.':'View only linked and authorized services through the existing institutional services.',
-'SISPAGOS · Catálogo institucional':'SISPAGOS · Institutional catalog'
 };
 const englishPairs=Object.fromEntries(Object.entries(languagePairs).map(([es,en])=>[en,es]));
 function translatedValue(value,language=currentLanguage){
@@ -284,64 +195,7 @@ function rebuildCatalogCategories(items){
  const palette=['#287a55','#276b91','#8060a8','#9a7130','#8b4f59','#527c80'];
  tusneCategories=Array.from(names,([id,name],index)=>({id,name,en:name,color:palette[index%palette.length]}));
 }
-function getCatalogVisual(item){
-// Fotografías por trámite; no dependen del orden ni de los IDs de la base.
-const name=String(item.name||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase().replace(/\s+/g,' ').trim();
-const photos=[
-{id:'matricula-doctorado',match:/^derecho de matricula (?:de )?doctorado$/,file:'matricula-doctorado.webp'},
-{id:'matricula-maestria',match:/^derecho de matricula (?:de )?maestria$/,file:'matricula-maestria.webp'},
-{id:'pension-mensual-doctorado',match:/^pension de ensenanza mensual (?:de )?doctorado$/,file:'pension-mensual-doctorado.webp'},
-{id:'pension-mensual-maestria',match:/^pension de ensenanza mensual (?:de )?maestria$/,file:'pension-mensual-maestria.webp'},
-{id:'recargo-matricula-doctorado',match:/^recargo por matricula extemporane[ao] (?:de )?doctorado$/,file:'recargo-matricula-doctorado.webp'},
-{id:'recargo-matricula-maestria',match:/^recargo por matricula extemporane[ao] (?:de )?maestria$/,file:'recargo-matricula-maestria.webp'},
-{id:'convalidacion-asignatura',match:/^convalidacion de asignatura(?:\s*\(por asignatura\))?$/,file:'convalidacion-asignatura.webp'},
-{id:'traslado-externo-posgrado',match:/^traslado externo de posgrado$/,file:'traslado-externo-posgrado.webp'},
-{id:'traslado-interno-posgrado',match:/^traslado interno de posgrado$/,file:'traslado-interno-posgrado.webp'},
-{id:'certificado-estudios-doctorado',match:/^certificado de estudios (?:de )?doctorado$/,file:'certificado-estudios-doctorado.webp'},
-{id:'certificado-estudios-maestria',match:/^certificado de estudios (?:de )?maestria$/,file:'certificado-estudios-maestria.webp'},
-{id:'constancia-egresado-posgrado',match:/^constancia de egresado de posgrado$/,file:'constancia-egresado-posgrado.webp'},
-{id:'constancia-estudios-posgrado',match:/^constancia de estudios de posgrado$/,file:'constancia-estudios-posgrado.webp'},
-{id:'constancia-ingreso-posgrado',match:/^constancia de ingreso de posgrado$/,file:'constancia-ingreso-posgrado.webp'},
-{id:'constancia-no-adeudo-posgrado',match:/^constancia de no adeudo de la escuela de posgrado$/,file:'constancia-no-adeudo-posgrado.webp'},
-{id:'constancia-similitud-posgrado',match:/^constancia de similitud de posgrado(?:\s*\(turnitin\))?$/,file:'constancia-similitud-posgrado.webp'},
-{id:'inscripcion-proyecto-tesis',match:/^inscripcion de proyecto de tesis para maestria o doctorado$/,file:'inscripcion-proyecto-tesis.webp'},
-{id:'nombramiento-jurado',match:/^nombramiento de jurado para maestria o doctorado$/,file:'nombramiento-jurado.webp'},
-{id:'grado-academico-doctor',match:/^otorgamiento de grado academico de doctor$/,file:'grado-academico-doctor.webp'},
-{id:'grado-academico-maestro',match:/^otorgamiento de grado academico de maestro$/,file:'grado-academico-maestro.webp'},
-{id:'carne-biblioteca-posgrado',match:/^carne de biblioteca de posgrado$/,file:'carne-biblioteca-posgrado.webp'},
-{id:'derecho-tramite-administrativo',match:/^derecho de tramite administrativo$/,file:'derecho-tramite-administrativo.webp'},
-{id:'inscripcion-examen-admision-posgrado',match:/^derecho de inscripcion al examen de admision de posgrado$/,file:'inscripcion-examen-admision-posgrado.webp'},
-{id:'prospecto-admision-posgrado',match:/^prospecto de admision de posgrado$/,file:'prospecto-admision-posgrado.webp'}
-];
-const photo=photos.find(visual=>visual.match.test(name));
-if(photo)return {id:photo.id,photo:true,src:'/assets/catalogo/fotografias/'+photo.file};
-const source=[item.name,item.en,item.category,item.code].filter(Boolean).join(' ').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase();
-const rules=[
-{id:'prospecto',match:/prospect/},
-{id:'examen-admision',match:/examen|admission exam/},
-{id:'constancia-ingreso',match:/(constancia|record|certificate).*(ingreso|admission)|(ingreso|admission).*(constancia|record|certificate)/},
-{id:'matricula-doctorado',match:/(matricula|enrollment).*(doctorado|doctoral)|(doctorado|doctoral).*(matricula|enrollment)/},
-{id:'matricula-maestria',match:/(matricula|enrollment).*(maestria|master)|(maestria|master).*(matricula|enrollment)/},
-{id:'pension-academica',match:/pension|tuition/},
-{id:'documento-academico',match:/constancia|certificado|certificate|record|grado academico|academic degree/},
-{id:'tramite-generico',match:/traslado|convalidacion|transfer|recognition|tesis|thesis|jurado|sustentacion/}
-];
-const id=rules.find(rule=>rule.match.test(source))?.id||'tramite-generico';
-const visuals={
-prospecto:{file:'prospecto.svg',wash:'#DFF2FF',icon:'📘'},
-'examen-admision':{file:'examen-admision.svg',wash:'#EEEAFE',icon:'☑️'},
-'constancia-ingreso':{file:'constancia-ingreso.svg',wash:'#F8F0D9',icon:'📜'},
-'matricula-maestria':{file:'matricula-maestria.svg',wash:'#DFF2FF',icon:'📂'},
-'matricula-doctorado':{file:'matricula-doctorado.svg',wash:'#EAE8FA',icon:'📖'},
-'pension-academica':{file:'pension-academica.svg',wash:'#DDF4EE',icon:'🗓️'},
-'documento-academico':{file:'documento-academico.svg',wash:'#E5F2FB',icon:'📄'},
-'tramite-generico':{file:'tramite-generico.svg',wash:'#E8F3F8',icon:'🗂️'}
-};
-const imageFile=item.category==='admision'?'tarjet.png':visuals[id].file;
-return {id,...visuals[id],src:'/assets/catalogo/ilustraciones/'+imageFile};
-}
 function conceptDescription(item,category=categoryById(item.category)){const description=currentLanguage==='en'?(item.descriptionEn||item.description):(item.description||item.descriptionEn);return description||''}
-function catalogIllustration(visual){return '<div class="concept-illustration" style="--illustration-wash:'+visual.wash+'" aria-hidden="true"><img src="'+visual.src+'" alt="" loading="lazy" decoding="async"></div>'}
 function cartGlyph(){return '<svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="19" cy="20" r="1.5"/><path d="M3 4h2l2.5 11h11l2-8H6"/></svg>'}
 function catalogReferencePrice(item){
  const amount=item.reference_amount;
@@ -350,10 +204,12 @@ function catalogReferencePrice(item){
  return Number.isFinite(value)?'S/ '+value.toLocaleString(currentLanguage==='en'?'en-US':'es-PE',{minimumFractionDigits:2,maximumFractionDigits:2}):localized('Por confirmar','To be confirmed');
 }
 function renderConceptCard(item,category=categoryForItem(item)){
- const name=localized(item.name,item.en),visual=getCatalogVisual({...item,category:category.id});
+ const name=localized(item.name,item.en);
+ const imageUrl=typeof item.image_url==='string'&&item.image_url.trim()?item.image_url.trim():null;
+ const fallbackSrc='/assets/catalogo/ilustraciones/tramite-generico.svg';
  const added=(state.cart?.items||[]).some(line=>String(line.catalog_item_id)===String(item.id));
  const hasPrice=item.price.startsWith('S/ '),price=hasPrice?item.price.slice(3):item.price;
- return '<article class="tusne-concept catalog-product'+(added?' is-in-cart':'')+'"><button class="catalog-product-link" type="button" data-concept-detail="'+esc(item.id)+'" aria-haspopup="dialog" aria-label="'+esc(localized('Ver detalles de ','View details for ')+name)+'"><span class="catalog-product-image'+(visual.photo?' catalog-product-photo':'')+'"><img src="'+esc(visual.src)+'" alt="" loading="lazy" decoding="async"></span><span class="catalog-product-copy">'+(category.name?'<span class="store-card-category">'+esc(category.name)+'</span>':'')+'<span class="catalog-product-name">'+esc(name)+'</span></span></button><div class="store-card-bottom"><span class="catalog-product-price">'+(hasPrice?'<small>S/</small> ':'')+esc(price)+'</span><button class="store-card-add" type="button" data-store-cart="'+esc(item.id)+'" aria-label="'+esc(localized(added?'Quitar ':'Agregar ',added?'Remove ':'Add ')+name)+'" aria-pressed="'+String(added)+'">'+esc(localized(added?'Quitar':'Agregar',added?'Remove':'Add'))+'</button></div></article>';
+ return '<article class="tusne-concept catalog-product'+(added?' is-in-cart':'')+'"><button class="catalog-product-link" type="button" data-concept-detail="'+esc(item.id)+'" aria-haspopup="dialog" aria-label="'+esc(localized('Ver detalles de ','View details for ')+name)+'"><span class="catalog-product-image'+(imageUrl?' catalog-product-photo':'')+'"><img src="'+esc(imageUrl||fallbackSrc)+'" alt="" loading="lazy" decoding="async"></span><span class="catalog-product-copy">'+(category.name?'<span class="store-card-category">'+esc(category.name)+'</span>':'')+'<span class="catalog-product-name">'+esc(name)+'</span></span></button><div class="store-card-bottom"><span class="catalog-product-price">'+(hasPrice?'<small>S/</small> ':'')+esc(price)+'</span><button class="store-card-add" type="button" data-store-cart="'+esc(item.id)+'" aria-label="'+esc(localized(added?'Quitar ':'Agregar ',added?'Remove ':'Add ')+name)+'" aria-pressed="'+String(added)+'">'+esc(localized(added?'Quitar':'Agregar',added?'Remove':'Add'))+'</button></div></article>';
 }
 const normalizeCatalogSearch=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase().trim();
 function matchesCatalogSearch(item,query){const category=categoryById(item.category);const searchable=normalizeCatalogSearch([item.name,item.en,item.code||item.id,item.description,item.descriptionEn,category?.name,category?.en].join(' '));return normalizeCatalogSearch(query).split(/\s+/).filter(Boolean).every(word=>searchable.includes(word))}
@@ -373,13 +229,17 @@ function renderHomeFeaturedCard(item,index){
  const article=document.createElement('article');article.className='pay prod';article.style.cssText='display:flex;flex-direction:column;width:100%;border-radius:24px;background:#fff;border:1px solid #dbe7d8;overflow:hidden';
  const panel=document.createElement('div');panel.className='pv '+band;
  if(label){const tag=document.createElement('span');tag.className='pv-label';tag.textContent=label;panel.append(tag);}
- const icon=document.createElement('span');icon.className='pvi';icon.setAttribute('aria-hidden','true');
- const icons={
-  m:'<svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5z"></path><path d="M6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5"></path></svg>',
-  p:'<svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"></rect><path d="M2 10h20M6 15h4"></path></svg>',
-  c:'<svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h8l5 5v15H6z"></path><path d="M14 2v5h5M9 13h7M9 17h7"></path></svg>'
- };
- icon.innerHTML=icons[band];panel.append(icon);
+ if(typeof item.image_url==='string'&&item.image_url.trim()){
+  const image=document.createElement('img');image.className='pv-image';image.src=item.image_url.trim();image.alt='';image.loading='lazy';panel.append(image);
+ }else{
+  const icon=document.createElement('span');icon.className='pvi';icon.setAttribute('aria-hidden','true');
+  const icons={
+   m:'<svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5z"></path><path d="M6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5"></path></svg>',
+   p:'<svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"></rect><path d="M2 10h20M6 15h4"></path></svg>',
+   c:'<svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h8l5 5v15H6z"></path><path d="M14 2v5h5M9 13h7M9 17h7"></path></svg>'
+  };
+  icon.innerHTML=icons[band];panel.append(icon);
+ }
  const content=document.createElement('div');content.className='card-content';
  const copy=document.createElement('div');copy.className='card-copy';
  const title=document.createElement('h3');title.className='disp';title.textContent=localized(item.name,item.en);
@@ -498,6 +358,8 @@ function renderCart(){
  const estimate=cartIsEmpty?formatCents(0):referenceEstimate(items);
  $('cartSummaryEstimate').textContent=estimate;
  $('cartSummaryCount').textContent=String(count);
+ const cartSummaryLabel=$('cartPurchaseSummary')?.querySelector('span');
+ if(cartSummaryLabel)cartSummaryLabel.textContent=localized(count===1?'1 concepto seleccionado':'{n} conceptos seleccionados',count===1?'1 concept selected':'{n} concepts selected').replace('{n}',count);
  $('cartTotalCount').textContent=localized(count===1?'1 trámite':count+' trámites',count===1?'1 service':count+' services');
  $('sideCartSummary').textContent=cartIsEmpty?localized('Organiza tus trámites antes de continuar.','Organize your services before continuing.'):localized('Importes del catálogo oficial.','Official catalog amounts.');
  const clearButton=$('cartClearAll');
@@ -621,6 +483,7 @@ async function showPaymentPreview(profile=null){
  const box=$('paymentPreviewItems');box.replaceChildren();
  for(const item of institutional){const row=document.createElement('div');row.className='payment-preview-line';const name=document.createElement('strong');name.textContent=item.name||tusneConcepts.find(concept=>concept.id===String(item.catalog_item_id))?.name||item.slug||'Trámite';const meta=document.createElement('small');meta.textContent=localized('Posgrado · Cantidad ','Graduate School · Quantity ')+item.quantity;name.append(meta);const price=document.createElement('span');price.className=referenceCents(item)===null?'is-pending':'';price.textContent=referenceCents(item)===null?localized('Por confirmar','To be confirmed'):formatCents(referenceCents(item));row.append(name,price);box.append(row)}
  $('paymentPreviewCount').textContent=String(institutional.length);
+ if($('paymentPreviewCountLabel'))$('paymentPreviewCountLabel').textContent=localized(institutional.length===1?'concepto seleccionado':'conceptos seleccionados',institutional.length===1?'concept selected':'concepts selected');
  $('paymentSelectionCount').textContent=localized(institutional.length===1?'1 trámite':institutional.length+' trámites',institutional.length===1?'1 service':institutional.length+' services');
  $('paymentTotalLabel').textContent=localized('Total del pedido','Order total');
  $('paymentPreviewTotal').textContent=referenceEstimate(institutional);

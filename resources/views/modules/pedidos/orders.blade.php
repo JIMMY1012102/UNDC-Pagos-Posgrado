@@ -8,12 +8,6 @@
 
 body.market-orders-view{--od-surface:#073c2d;--od-row:#0b4836;--od-ink:#e9fff4;--od-muted:#b8d8c9;--od-line:#34735a;--od-accent:#66e6ae;background:radial-gradient(ellipse at 0 0,#126b48,transparent 60%),#04291e}
 body.light-mode.market-orders-view{--od-surface:rgb(255 255 255 / 88%);--od-row:#fff;--od-ink:#062e22;--od-muted:#3c524b;--od-line:#d3e5dc;--od-accent:#0a7a4f;background:radial-gradient(ellipse at 0 0,#d5eee1,transparent 60%),radial-gradient(ellipse at 100% 25%,#dceff1,transparent 55%),#eff7f3}
-body.market-orders-view .site-header{padding:16px 24px 0;background:transparent;border:0;box-shadow:none}
-body.market-orders-view .site-header .top{height:auto;background:transparent;border:0}
-.market-orders-view .top-inner{width:100%;max-width:var(--container-max,1440px);min-height:72px;height:auto;margin:auto;padding:10px 22px;background:var(--od-surface);border:1px solid var(--od-line);border-radius:999px;gap:16px}
-.market-orders-view .brand-title,.market-orders-view .payment-header-context,.market-orders-view .payment-orders-link{color:var(--od-ink)}
-.market-orders-view .brand-title em{color:var(--od-accent)}
-.market-orders-view .login-button{border-radius:999px;background:var(--od-row);color:var(--od-ink)}
 .market-orders-view main.wrap{width:calc(100% - 48px);max-width:var(--container-max,1440px);padding:28px 0 36px;margin:auto}
 .market-orders-view .payment-preview-heading{gap:24px;align-items:center;margin-bottom:26px;animation:odRise .7s .05s both}
 .market-orders-view .payment-preview-heading h1{font:800 clamp(30px,3.3vw,46px)/1.08 Sora,system-ui,sans-serif;color:var(--od-ink);letter-spacing:-.035em}
@@ -79,7 +73,7 @@ body.market-orders-view .site-header .top{height:auto;background:transparent;bor
 @keyframes odSlide{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
 @media(hover:hover){.market-orders-view .order-selection:hover,.market-orders-view #orderDetail .payment-preview-summary:hover{translate:0 -4px}.market-orders-view .order-payment-method:hover,.market-orders-view .payment-preview-line:hover{translate:0 -2px}}
 @media(max-width:1100px){.market-orders-view #orderDetailPanel>.payment-preview-heading{flex-wrap:wrap;align-items:flex-start}}
-@media(max-width:800px){.market-orders-view .order-detail-grid{grid-template-columns:minmax(0,1fr)}.market-orders-view main.wrap{width:calc(100% - 24px)}.market-orders-view .site-header{padding:12px 12px 0}.market-orders-view .top-inner{padding:12px;border-radius:24px}.market-orders-view .order-selection,.market-orders-view #orderDetail .payment-preview-summary{padding:18px}.order-ready-heading{gap:14px}.order-ready-mark{width:48px;height:48px;flex-basis:48px}.market-orders-view .order-concepts .payment-preview-line{grid-template-columns:42px minmax(0,1fr);padding:14px;gap:12px}.market-orders-view .order-concepts .payment-preview-line::before{width:42px;height:42px}.market-orders-view .payment-preview-line>span{grid-column:2}.market-orders-view .payment-progress{padding:12px;gap:10px}.market-orders-view .orders-footer{flex-wrap:wrap;gap:12px}}
+@media(max-width:800px){.market-orders-view .order-detail-grid{grid-template-columns:minmax(0,1fr)}.market-orders-view main.wrap{width:calc(100% - 24px)}.market-orders-view .order-selection,.market-orders-view #orderDetail .payment-preview-summary{padding:18px}.order-ready-heading{gap:14px}.order-ready-mark{width:48px;height:48px;flex-basis:48px}.market-orders-view .order-concepts .payment-preview-line{grid-template-columns:42px minmax(0,1fr);padding:14px;gap:12px}.market-orders-view .order-concepts .payment-preview-line::before{width:42px;height:42px}.market-orders-view .payment-preview-line>span{grid-column:2}.market-orders-view .payment-progress{padding:12px;gap:10px}.market-orders-view .orders-footer{flex-wrap:wrap;gap:12px}}
 @media(max-width:380px){.market-orders-view .order-payment-grid{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){body.market-orders-view *,body.market-orders-view *::before,body.market-orders-view *::after{animation:none!important;transition:none!important}.order-ready-mark path{stroke-dashoffset:0}.order-ready-mark::before{display:none}}
 

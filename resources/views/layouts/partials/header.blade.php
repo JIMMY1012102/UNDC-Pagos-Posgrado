@@ -1,7 +1,7 @@
 <header class="site-header">
 <div class="top"><div class="top-inner">
 <a href="/tienda" class="brand" aria-label="UNDC MARKET — Inicio"><img class="crest" src="{{ asset('logo-undc-128.png') }}" srcset="{{ asset('logo-undc-128.png') }} 1x, {{ asset('logo-undc-256.png') }} 2x" alt="Escudo de la Universidad Nacional de Cañete" width="64" height="64"><span class="brand-copy"><span class="brand-title"><b>UNDC</b> <em>MARKET</em></span></span><span class="payment-header-context">Posgrado</span></a>
-@if(request()->routeIs('inicio') || request()->routeIs('tienda'))
+@if(request()->routeIs('inicio') || request()->routeIs('tienda.catalogo'))
 <nav class="market-reference-nav" aria-label="Navegación principal">
 <a href="/tienda/catalogo">Explorar trámites</a>
 <a href="#como-funciona">Cómo funciona</a>
@@ -26,9 +26,9 @@
 </div></div>
 @unless(request()->routeIs('tienda.carrito'))
 <div class="subheader" id="headerNavPanel"><nav class="nav posgrado-nav" aria-label="Navegación principal">
-<div class="nav-links posgrado-links">@include('modules.tienda.partials.category-navigation')</div>
+<div class="nav-links posgrado-links">@include('modules.catalogo.partials.category-navigation')</div>
 <button class="catalog-search-toggle" id="catalogSearchToggle" type="button" aria-label="Abrir buscador" aria-expanded="false" aria-controls="headerSearch"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
-<form class="header-search" id="headerSearch" role="search" method="get" action="/tienda/catalogo" hidden><svg class="search-icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="search" name="q" type="search" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="searchSuggestions" placeholder="Buscar conceptos..." aria-label="Buscar conceptos"><button type="submit" aria-label="Buscar"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button><div id="searchSuggestions" class="search-suggestions" role="listbox" aria-label="Productos sugeridos" hidden></div></form>
+<form class="header-search" id="headerSearch" role="search" method="get" action="/tienda/catalogo" hidden><svg class="search-icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="search" name="q" type="search" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="searchSuggestions" placeholder="Buscar trámite" aria-label="Buscar trámite"><button type="submit" aria-label="Buscar"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button><div id="searchSuggestions" class="search-suggestions" role="listbox" aria-label="Productos sugeridos" hidden></div></form>
 <div class="mobile-settings" aria-label="Configuraciones secundarias"><div class="language-picker" data-language-picker data-no-translate><button class="language-button" type="button" aria-haspopup="true" aria-expanded="false"><span class="language-flag peru-flag" aria-hidden="true"><i></i></span><span class="language-label">ESPAÑOL</span></button><div class="language-menu" hidden><button type="button" data-language="es"><span class="peru-flag" aria-hidden="true"><i></i></span>Español</button><button type="button" data-language="en"><span class="usa-flag" aria-hidden="true"><i></i></span>English</button></div></div></div>
 </nav></div>
 @endunless
@@ -40,7 +40,7 @@
 @if(request()->routeIs('tienda.carrito'))
 <a href="/tienda"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M19 12H5m6-6-6 6 6 6"/></svg><span>Seguir explorando</span><span class="drawer-arrow" aria-hidden="true">›</span></a>
 @else
-@include('modules.tienda.partials.category-navigation')
+@include('modules.catalogo.partials.category-navigation')
 @endif
 </nav>
 <div class="drawer-settings">

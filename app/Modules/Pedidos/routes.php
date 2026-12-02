@@ -6,7 +6,7 @@ use App\Modules\Pedidos\Http\Controllers\PrepurchaseController;
 use Illuminate\Support\Facades\Route;
 
 // Carrito y pedidos: los cobros reales siguen deshabilitados.
-Route::view('/tienda/carrito', 'modules.tienda.cart')->name('tienda.carrito');
+Route::view('/tienda/carrito', 'modules.pedidos.cart')->name('tienda.carrito');
 
 Route::middleware('throttle:60,1')
     ->prefix('api/v1/tienda')
@@ -27,7 +27,7 @@ Route::middleware(['auth', 'throttle:30,1'])
         Route::get('/precompra/resumen', [PrepurchaseController::class, 'summary'])->name('precompra.summary');
     });
 
-Route::middleware('auth')->get('/tienda/mis-pedidos', fn () => response()->view('modules.tienda.orders')->header('Cache-Control', 'no-store'))->name('tienda.pedidos');
+Route::middleware('auth')->get('/tienda/mis-pedidos', fn () => response()->view('modules.pedidos.orders')->header('Cache-Control', 'no-store'))->name('tienda.pedidos');
 Route::middleware(['auth', 'throttle:30,1'])->prefix('api/v1/tienda')->group(function (): void {
     Route::post('/pedidos/cotizar', [OrderController::class, 'quote']);
     Route::post('/pedidos', [OrderController::class, 'store']);

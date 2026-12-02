@@ -132,7 +132,7 @@ flowchart LR
 | Catálogo | 4 | Oficinas publicadas, conceptos y versiones de tarifa |
 | Usuarios | 4 | Cuentas web, perfiles, identidades OAuth y beneficiarios |
 | Pedidos | 5 | Carrito, líneas, órdenes y sus estados |
-| Pagos | 6 | Intentos, transacciones, cobro aplicado, webhooks e incidencias |
+| Pagos | 6 | Intentos, transacciones, aplicación, registros de notificación e incidencias |
 | Conciliación y Tesorería | 6 | Conciliación, validación, certificados y auditoría |
 | Seguridad y Laravel | 13 | Roles y permisos Spatie, sesiones y soporte de Laravel |
 | Asistente | 0 | Endpoint API y agente Python de solo lectura del catálogo; sin persistencia |

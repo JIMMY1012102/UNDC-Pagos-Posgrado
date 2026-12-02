@@ -804,7 +804,7 @@ body.light-mode .emerald-register .password-help{color:#537e68}
         <span class="market-login-symbol"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>
         <div><h1 id="marketLoginTitle" tabindex="-1">Crea tu cuenta</h1></div>
       </div>
-      @include('modules.acceso.partials.errors')
+      @include('modules.usuarios.partials.errors')
       <form method="post" action="{{ route('tienda.registro.store') }}" data-register-form data-error-fields='@json($errors->keys())' data-error-messages='@json($errors->messages())'>
         @csrf
         <div class="register-progress" data-register-progress role="group" aria-label="Progreso del registro" aria-live="polite">
@@ -819,7 +819,7 @@ body.light-mode .emerald-register .password-help{color:#537e68}
           <fieldset class="register-step" data-register-step="1">
             <h2>Identidad</h2>
             <div class="form-grid">
-              <div class="register-profile-fields" data-register-profile-fields>@include('modules.acceso.partials.profile-fields')</div>
+              <div class="register-profile-fields" data-register-profile-fields>@include('modules.usuarios.partials.profile-fields')</div>
               <div class="field"><label for="account_email">Correo electrónico</label><input id="account_email" name="email" type="email" value="{{ old('email') }}" autocomplete="email" maxlength="254" required></div>
             </div>
             <p class="register-step-help">Usa los datos tal como figuran en tu documento.</p>

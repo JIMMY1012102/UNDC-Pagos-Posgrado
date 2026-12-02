@@ -23,7 +23,7 @@ class MarketPagesTest extends TestCase
 
     public function test_catalog_does_not_render_cart_or_login_forms(): void
     {
-        $this->get('/tienda/catalogo')->assertOk()->assertViewIs('tienda')
+        $this->get('/tienda/catalogo')->assertOk()->assertViewIs('modules.catalogo.catalogo')
             ->assertSee('id="tusneCatalog"', false)
             ->assertDontSee('id="cartRows"', false)
             ->assertDontSee('id="marketLoginEmail"', false);
@@ -31,7 +31,7 @@ class MarketPagesTest extends TestCase
 
     public function test_cart_has_its_own_page_without_catalog_or_login(): void
     {
-        $this->get('/tienda/carrito')->assertOk()->assertViewIs('modules.tienda.cart')
+        $this->get('/tienda/carrito')->assertOk()->assertViewIs('modules.pedidos.cart')
             ->assertSee('id="cartRows"', false)
             ->assertDontSee('id="tusneCatalog"', false)
             ->assertDontSee('id="marketLoginEmail"', false);
@@ -39,7 +39,7 @@ class MarketPagesTest extends TestCase
 
     public function test_login_reuses_accessibility_without_cart_markup(): void
     {
-        $this->get('/tienda/login')->assertOk()->assertViewIs('modules.acceso.login')
+        $this->get('/tienda/login')->assertOk()->assertViewIs('modules.usuarios.login')
             ->assertSee('id="marketLoginEmail"', false)
             ->assertSee('id="accessibilityPanel"', false)
             ->assertDontSee('id="cartRows"', false)
@@ -49,5 +49,19 @@ class MarketPagesTest extends TestCase
     public function test_old_login_link_redirects_to_dedicated_page(): void
     {
         $this->get('/tienda?login=1')->assertRedirect('/tienda/login');
+    }
+
+    public function test_legal_footer_is_shared_across_public_pages(): void
+    {
+        foreach (['/', '/tienda/catalogo', '/tienda/login'] as $url) {
+            $response = $this->get($url)->assertOk();
+            $response->assertSee('Transparencia Estándar')
+                ->assertSee('Transparencia Universitaria')
+                ->assertSee('Términos y condiciones')
+                ->assertSee('Política de privacidad')
+                ->assertSee('Libro de Reclamaciones')
+                ->assertSee('20491363402')
+                ->assertSee('tramite@undc.edu.pe');
+        }
     }
 }

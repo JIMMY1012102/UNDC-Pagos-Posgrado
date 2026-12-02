@@ -11,14 +11,12 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 @if($isJourneyHome)
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{{ asset('css/undc-scroll-journey.css') }}?v={{ filemtime(public_path('css/undc-scroll-journey.css')) }}">
 <link rel="stylesheet" href="{{ asset('css/undc-assistant.css') }}?v={{ filemtime(public_path('css/undc-assistant.css')) }}">
 @else
 
 <link rel="stylesheet" href="{{ asset('css/undc-tienda.css') }}?v={{ filemtime(public_path('css/undc-tienda.css')) }}">
 <link rel="stylesheet" href="{{ asset('css/undc-orders.css') }}?v={{ filemtime(public_path('css/undc-orders.css')) }}">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{{ asset('css/undc-hero-claro.css') }}?v={{ filemtime(public_path('css/undc-hero-claro.css')) }}">
 <link rel="stylesheet" href="{{ asset('css/undc-assistant.css') }}?v={{ filemtime(public_path('css/undc-assistant.css')) }}">
 @endif
 </head>
@@ -31,21 +29,21 @@
 <a class="skip-link" href="#catalogo">Saltar al contenido principal</a>
 @endif
 @if($showSocialRail)
-@include('modules.tienda.partials.social-rail')
+@include('layouts.partials.social-rail')
 @endif
 @unless($isJourneyHome || $isReferenceMarketHome)
-@include('modules.tienda.partials.header')
-@include('modules.tienda.partials.accessibility')
+@include('layouts.partials.header')
+@include('layouts.partials.accessibility')
 @endunless
 @if($isReferenceMarketHome)
-@include('modules.tienda.partials.accessibility')
+@include('layouts.partials.accessibility')
 @endif
-@include('modules.tienda.partials.assistant')
+@include('modules.asistente.partials.assistant')
 @yield('heroes')
 @unless($isJourneyHome || $isReferenceMarketHome)
 <main class="wrap" id="catalogo">@yield('content')</main>
-<footer class="footer">Universidad Nacional de Cañete · Oficina de Tecnologías de la Información · Versión de desarrollo de la tienda de Posgrado</footer>
 @endunless
+@include('layouts.partials.legal-footer')
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 @if($isJourneyHome)
 <script src="{{ asset('js/undc-scroll-journey.js') }}?v={{ filemtime(public_path('js/undc-scroll-journey.js')) }}" defer></script>
@@ -56,7 +54,6 @@
 @else
 <script src="{{ asset('js/undc-tienda.js') }}?v={{ filemtime(public_path('js/undc-tienda.js')) }}" defer></script>
 <script src="{{ asset('js/undc-hero.js') }}?v={{ filemtime(public_path('js/undc-hero.js')) }}" defer></script>
-<script src="{{ asset('js/undc-hero-claro.js') }}?v={{ filemtime(public_path('js/undc-hero-claro.js')) }}" defer></script>
 <script src="{{ asset('js/undc-assistant.js') }}?v={{ filemtime(public_path('js/undc-assistant.js')) }}" defer></script>
 @endif
 </body></html>

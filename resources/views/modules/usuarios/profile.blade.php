@@ -18,11 +18,11 @@
 <button class="back" type="submit">← Regresar</button>
 </form>
 <div class="market-login-heading" style="padding-top:56px"><h1>PERFIL DEL COMPRADOR</h1></div>
-@include('modules.acceso.partials.errors')
+@include('modules.usuarios.partials.errors')
 <form method="post" action="{{ route('tienda.perfil.store') }}">
 @csrf
 <div class="form-grid">
-@include('modules.acceso.partials.profile-fields')
+@include('modules.usuarios.partials.profile-fields')
 <div class="field"><label for="account_email">Correo de tu cuenta</label><input id="account_email" type="email" value="{{ auth()->user()->email }}" readonly></div></div><button type="submit" class="btn block" style="margin-top:24px">Guardar perfil →</button>
 </form></div></div></section>
 @endsection
