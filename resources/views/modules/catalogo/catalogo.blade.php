@@ -447,7 +447,7 @@ body[data-market-page="catalog"] .institutional-hero .market-hero-slides,body[da
 </style>
 <link rel="stylesheet" href="{{ asset('css/undc-market-home.css') }}?v={{ filemtime(public_path('css/undc-market-home.css')) }}">
 <div class="store-layout">
-@include('modules.tienda.partials.catalog')
+@include('modules.catalogo.partials.catalog')
 <aside class="store-cart" aria-labelledby="storeCartTitle">
 <div class="store-cart-heading"><h2 id="storeCartTitle">Tu carrito</h2><span id="storeCartCount" aria-live="polite">0</span></div>
 <p id="storeCartEmpty">Aún no agregaste conceptos. Elige uno de la lista para ver el total aquí.</p>

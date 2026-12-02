@@ -29,16 +29,16 @@
 <a class="skip-link" href="#catalogo">Saltar al contenido principal</a>
 @endif
 @if($showSocialRail)
-@include('modules.tienda.partials.social-rail')
+@include('layouts.partials.social-rail')
 @endif
 @unless($isJourneyHome || $isReferenceMarketHome)
-@include('modules.tienda.partials.header')
-@include('modules.tienda.partials.accessibility')
+@include('layouts.partials.header')
+@include('layouts.partials.accessibility')
 @endunless
 @if($isReferenceMarketHome)
-@include('modules.tienda.partials.accessibility')
+@include('layouts.partials.accessibility')
 @endif
-@include('modules.tienda.partials.assistant')
+@include('modules.asistente.partials.assistant')
 @yield('heroes')
 @unless($isJourneyHome || $isReferenceMarketHome)
 <main class="wrap" id="catalogo">@yield('content')</main>
