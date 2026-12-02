@@ -43,7 +43,7 @@ async function boot(page,{owned=false,authenticated=false,complete=true,resume=f
   return {status:200,ok:true,json:async()=>({success:true,data})};
  };
  const context=vm.createContext({document,window:{addEventListener(){},location:{search,assign:u=>assigned.push(u)},scrollTo(){},getSelection(){return null}},localStorage:store(local),sessionStorage:store(storage),CustomEvent:class{constructor(type,options){this.type=type;this.detail=options.detail}},URLSearchParams,Intl,MutationObserver:class{observe(){}},setTimeout:()=>0,clearTimeout(){},fetch});
- const source=read('public/js/undc-tienda.js').replace(/\}\)\(\);\s*$/, 'globalThis.marketTest={openConceptDetail,selectCatalogCategory,screen,renderCart,renderTusneCatalog,addItem,removeItem,loadCatalog,loadOffices,showPaymentPreview,get tusneConcepts(){return tusneConcepts},get tusneCategories(){return tusneCategories},catalogSuggestions,chooseSearchSuggestion};})();');
+ const source=read('public/js/undc-tienda.js').replace(/\}\)\(\);\s*$/, 'globalThis.marketTest={openConceptDetail,selectCatalogCategory,screen,renderCart,renderTusneCatalog,addItem,removeItem,loadCatalog,loadOffices,showPaymentPreview,get tusneConcepts(){return tusneConcepts},get tusneCategories(){return tusneCategories},catalogSuggestions,chooseSearchSuggestion:index=>suggestBoxes[0].choose(index)};})();');
  vm.runInContext(source,context);await new Promise(resolve=>setImmediate(resolve));
  return {ids,assigned,storage,context,html,calls};
 }
@@ -321,4 +321,17 @@ test('empty linked cart is reused and its remove action stays available',async()
  const call=app.calls.find(call=>call.method==='DELETE');
  assert.equal(call.headers.Authorization,undefined);
  assert.equal(call.credentials,'same-origin');
+});
+
+test('home page has no duplicated ids and its hero search has its own suggestions box',()=>{
+ const {execFileSync}=require('node:child_process');
+ const code="require 'vendor/autoload.php';$app=require 'bootstrap/app.php';$app->make(Illuminate\\Contracts\\Console\\Kernel::class)->bootstrap();echo $app->handle(Illuminate\\Http\\Request::create('/'))->getContent();";
+ const html=execFileSync('php',['-r',code],{cwd:root,encoding:'utf8',maxBuffer:20*1024*1024});
+ const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
+ const duplicated=[...new Set(ids.filter((id,i)=>ids.indexOf(id)!==i))];
+ assert.deepEqual(duplicated,[],'ids repetidos en /: '+duplicated.join(', '));
+ for(const id of ['heroSearch','heroSearchInput','heroSearchSuggestions'])assert.ok(ids.includes(id),id);
+ assert.match(html,/id="heroSearchSuggestions"[^>]*role="listbox"/);
+ assert.match(html,/id="heroSearchInput"[^>]*aria-controls="heroSearchSuggestions"/);
+ assert.doesNotMatch(html,/Cada trámite muestra la información disponible/);
 });

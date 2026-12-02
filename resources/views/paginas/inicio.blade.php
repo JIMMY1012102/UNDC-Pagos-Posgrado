@@ -215,12 +215,12 @@ body.market-reference-home .foot-links a{min-height:44px;display:flex;align-item
                 <h2 class="slide-title rise r2"><span class="disp">Tus metas avanzan.</span><span class="serif">Tus trámites también.</span></h2>
                 <p class="slide-description rise r3">Encuentra y paga tus trámites de posgrado en un solo lugar.</p>
                 <div class="rise r4" style="display:flex;flex-direction:column;gap:16px;max-width:520px">
-                  <form id="headerSearch" class="hero-search" action="/tienda/catalogo" method="GET" role="search">
-                    <label for="search" class="sr">Buscar trámite</label>
-                    <input id="search" type="search" name="q" placeholder="Buscar trámite" autocomplete="off">
+                  <form id="heroSearch" class="hero-search" action="/tienda/catalogo" method="GET" role="search">
+                    <label for="heroSearchInput" class="sr">Buscar trámite</label>
+                    <input id="heroSearchInput" type="search" name="q" placeholder="Buscar trámite" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="heroSearchSuggestions">
                     <button type="submit" aria-label="Buscar trámite"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
+                    <div id="heroSearchSuggestions" class="search-suggestions" role="listbox" aria-label="Productos sugeridos" hidden></div>
                   </form>
-                  
                 </div>
               </div>
               <div class="hero-art rise r2" aria-hidden="true">
@@ -327,7 +327,6 @@ body.market-reference-home .foot-links a{min-height:44px;display:flex;align-item
           <p class="catalog-kicker"><i aria-hidden="true"></i>Catálogo de trámites</p>
           <h2 id="pagos-titulo" tabindex="-1"><span class="disp">Elige tu trámite.</span><span class="serif">Y págalo aquí.</span></h2>
         </div>
-        <p class="catalog-intro">Cada trámite muestra la información disponible y la oficina responsable. Los datos se consultan en el catálogo institucional.</p>
       </div>
 
       <div class="catalog-toolbar">
