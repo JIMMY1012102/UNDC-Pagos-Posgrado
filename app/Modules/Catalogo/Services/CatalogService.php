@@ -2,11 +2,12 @@
 
 namespace App\Modules\Catalogo\Services;
 
+use App\Modules\Catalogo\Contracts\CatalogReferences;
 use App\Modules\Sispagos\Queries\PublishedCatalogQuery;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 
-final class CatalogService
+final class CatalogService implements CatalogReferences
 {
     // Mantiene la lectura de datos antiguos hasta ejecutar la migración en cada entorno.
     private const CATEGORIAS_ANTERIORES = [
@@ -19,6 +20,11 @@ final class CatalogService
     ];
 
     public function __construct(private readonly PublishedCatalogQuery $catalog, private readonly OrderQuoteService $prices) {}
+
+    public function pricingStatus(): array
+    {
+        return PricingPolicy::status();
+    }
 
     /** Resolve all cart concepts in two queries, independently of catalog pagination. */
     public function referencesFor(array $ids): Collection

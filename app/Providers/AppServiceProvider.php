@@ -5,7 +5,13 @@ namespace App\Providers;
 use App\Modules\Asistente\Contracts\AssistantProvider;
 use App\Modules\Asistente\Services\AgentAssistantProvider;
 use App\Modules\Catalogo\Contracts\CatalogItemLookup;
+use App\Modules\Catalogo\Contracts\CatalogReferences;
+use App\Modules\Catalogo\Services\CatalogService;
 use App\Modules\Catalogo\Services\CatalogItemLookupService;
+use App\Modules\Catalogo\Contracts\OrderQuoter;
+use App\Modules\Catalogo\Services\OrderQuoteService;
+use App\Modules\Pagos\Contracts\OrderPaymentStatus;
+use App\Modules\Pagos\Services\OrderPaymentGuard;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -17,6 +23,9 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->bind(CatalogItemLookup::class, CatalogItemLookupService::class);
         $this->app->bind(AssistantProvider::class, AgentAssistantProvider::class);
+        $this->app->bind(CatalogReferences::class, CatalogService::class);
+        $this->app->bind(OrderQuoter::class, OrderQuoteService::class);
+        $this->app->bind(OrderPaymentStatus::class, OrderPaymentGuard::class);
     }
 
     public function boot(): void

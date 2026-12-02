@@ -39,7 +39,7 @@ final class BuyerProfileController extends Controller
     public function update(Request $request, BuyerProfileService $service): JsonResponse
     {
         $input = BuyerProfileRules::normalize($request->all());
-        $validator = Validator::make($input, array_merge(BuyerProfileRules::rules($input), [
+        $validator = Validator::make($input, BuyerProfileRules::rulesWith($input, [
             'contact_email' => ['nullable', 'email', 'max:254'],
         ]), BuyerProfileRules::messages());
         if ($validator->fails()) {

@@ -2,12 +2,13 @@
 
 namespace App\Modules\Pagos\Services;
 
+use App\Modules\Pagos\Contracts\OrderPaymentStatus;
 use App\Modules\Pagos\Enums\AttemptStatus;
 use App\Modules\Pagos\Enums\TransactionStatus;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
-final class OrderPaymentGuard
+final class OrderPaymentGuard implements OrderPaymentStatus
 {
     public function blockedOrderIds(array $ids): array
     {

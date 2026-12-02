@@ -48,6 +48,20 @@ class SevenModuleBoundariesTest extends TestCase
         $service->add($created['token'], 999, 1);
     }
 
+    public function test_pedidos_does_not_import_services_of_catalogo_or_pagos(): void
+    {
+        $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(app_path('Modules/Pedidos')));
+        foreach ($files as $file) {
+            if ($file->isFile() && $file->getExtension() === 'php') {
+                $this->assertDoesNotMatchRegularExpression(
+                    '/App\\\\Modules\\\\(Catalogo|Pagos)\\\\Services\\\\/',
+                    (string) file_get_contents($file->getPathname()),
+                    "Pedidos importa un Service ajeno en {$file->getPathname()}"
+                );
+            }
+        }
+    }
+
     public function test_no_laravel_migration_modifies_the_sispagos_schema(): void
     {
         foreach (glob(database_path('migrations/*.php')) as $file) {

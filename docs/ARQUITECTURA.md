@@ -50,3 +50,9 @@ La CI de GitHub Actions usa PHP/Laravel, SQLite para pruebas unitarias, **MariaD
 Antes del merge o de cualquier actualización manual de Oracle, revisar pruebas, documentos, aprobación OTI/Tesorería y el estado real de la rama. No declarar pagos ni validaciones operativas.
 
 [Mapa general de 44 tablas y 8 módulos](./modelo-datos/00_MAPA_GENERAL_44_TABLAS.md) · [Diagramas específicos](./modelo-datos/README.md).
+
+## Convención de idioma
+
+- Clases, métodos y variables: en inglés.
+- Tablas, columnas, rutas URL y textos de interfaz: en español.
+- No se renombra nada existente.

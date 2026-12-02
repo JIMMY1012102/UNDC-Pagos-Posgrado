@@ -3,8 +3,7 @@
 namespace App\Modules\Pedidos\Services;
 
 use App\Modules\Catalogo\Contracts\CatalogItemLookup;
-use App\Modules\Catalogo\Services\CatalogService;
-use App\Modules\Catalogo\Services\PricingPolicy;
+use App\Modules\Catalogo\Contracts\CatalogReferences;
 use App\Modules\Pedidos\Exceptions\CatalogItemUnavailable;
 use App\Modules\Pedidos\Exceptions\QuantityLimitExceeded;
 use App\Modules\Pedidos\Queries\ActiveCartQuery;
@@ -14,7 +13,7 @@ final class CartService
 {
     private const MAX_QUANTITY = 20;
 
-    public function __construct(private readonly CatalogItemLookup $catalog, private readonly CatalogService $references) {}
+    public function __construct(private readonly CatalogItemLookup $catalog, private readonly CatalogReferences $references) {}
 
 
     /**
@@ -221,7 +220,7 @@ final class CartService
             'currency' => 'PEN',
             'items' => $lines,
             'items_count' => array_sum(array_column($lines, 'quantity')),
-            ...PricingPolicy::status(),
+            ...$this->references->pricingStatus(),
             'total_amount' => null,
         ];
     }

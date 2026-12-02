@@ -2,9 +2,9 @@
 
 namespace App\Modules\Pedidos\Services;
 
-use App\Modules\Catalogo\Services\OrderQuoteService;
-use App\Modules\Catalogo\Services\PricingPolicy;
-use App\Modules\Pagos\Services\OrderPaymentGuard;
+use App\Modules\Catalogo\Contracts\OrderQuoter;
+use App\Modules\Catalogo\Contracts\CatalogReferences;
+use App\Modules\Pagos\Contracts\OrderPaymentStatus;
 use App\Modules\Pedidos\Queries\ActiveCartQuery;
 use App\Modules\Usuarios\Services\BuyerProfileService;
 use Illuminate\Support\Facades\DB;
@@ -13,7 +13,7 @@ use Illuminate\Validation\ValidationException;
 
 final class OrderService
 {
-    public function __construct(private readonly OrderQuoteService $prices, private readonly BuyerProfileService $profiles, private readonly OrderPaymentGuard $payments, private readonly CartService $carts) {}
+    public function __construct(private readonly OrderQuoter $prices, private readonly BuyerProfileService $profiles, private readonly OrderPaymentStatus $payments, private readonly CartService $carts, private readonly CatalogReferences $catalog) {}
 
     public function quote(int $userId, int $cartId): array
     {
@@ -53,7 +53,7 @@ final class OrderService
             if (! $this->profiles->isComplete($userId)) {
                 throw ValidationException::withMessages(['profile' => 'Completa tus datos antes de generar el pedido.']);
             }
-            $checkoutEnabled = PricingPolicy::status()['checkout_enabled'];
+            $checkoutEnabled = $this->catalog->pricingStatus()['checkout_enabled'];
             if ($checkoutEnabled && ! $this->profiles->isCheckoutReady($userId)) {
                 throw ValidationException::withMessages(['profile' => 'Para continuar con el pago, completa tu dirección y teléfono (incluido el código de país) en tu perfil.']);
             }
@@ -187,7 +187,7 @@ final class OrderService
             'code' => $order->codigo, 'status' => $status, 'currency' => $order->moneda,
             'total_amount' => $order->monto_total, 'created_at' => $order->created_at, 'expires_at' => $order->vence_en,
             'paid_at' => $order->pagado_en, 'buyer_name' => $order->comprador_nombres.' '.$order->comprador_apellidos,
-            'buyer_email' => $order->comprador_correo, 'payment_enabled' => PricingPolicy::status()['checkout_enabled'] && $status === 'pending' && $order->pagado_en === null && ($order->vence_en === null || now()->lt($order->vence_en)),
+            'buyer_email' => $order->comprador_correo, 'payment_enabled' => $this->catalog->pricingStatus()['checkout_enabled'] && $status === 'pending' && $order->pagado_en === null && ($order->vence_en === null || now()->lt($order->vence_en)),
             'can_modify' => $status === 'pending' && $order->pagado_en === null && $order->confirmado_en === null
                 && ($canModify ?? $this->payments->canModify((int) $order->id)),
             'items' => $items ?? DB::table('tienda_detalles_pedido')->where('pedido_id', $order->id)->orderBy('id')
