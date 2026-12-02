@@ -6,6 +6,7 @@ use App\Modules\Pagos\Data\ProviderStatusResult;
 use App\Modules\Pagos\Services\StartPaymentAttemptService;
 use App\Modules\Pagos\Services\VerifyPaymentService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
@@ -88,6 +89,38 @@ class VerifyPaymentTest extends TestCase
 
         $this->assertSame('uncertain', $result['result']);
         $this->assertSame('pending', DB::table('tienda_pedidos')->where('id', $orderId)->value('estado'));
+    }
+
+    public function test_concurrent_verification_returns_busy(): void
+    {
+        [, , , $attemptId] = $this->startPayment();
+        $lock = Cache::lock("pagos:verificar:{$attemptId}", 30);
+        $this->assertTrue($lock->get());
+
+        try {
+            $result = app(VerifyPaymentService::class)->verify($attemptId, 'test');
+        } finally {
+            $lock->release();
+        }
+
+        $this->assertSame(['result' => 'busy', 'transaction_id' => null], $result);
+    }
+
+    public function test_late_response_does_not_regress_final_attempt(): void
+    {
+        [, , , $attemptId, $gateway] = $this->startPayment();
+        $finalizedAt = now()->subMinute();
+        DB::table('tienda_intentos_pago')->where('id', $attemptId)->update([
+            'estado' => 'authorized',
+            'finalizado_en' => $finalizedAt,
+        ]);
+        $gateway->nextStatus = new ProviderStatusResult('PENDIENTE', 'TX-LATE-PENDING', 5020, 'PEN', str_repeat('f', 64));
+
+        app(VerifyPaymentService::class)->verify($attemptId, 'test');
+
+        $attempt = DB::table('tienda_intentos_pago')->where('id', $attemptId)->first();
+        $this->assertSame('authorized', $attempt->estado);
+        $this->assertSame($finalizedAt->toDateTimeString(), $attempt->finalizado_en);
     }
 
     private function startPayment(): array

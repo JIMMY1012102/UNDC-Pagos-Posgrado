@@ -4,6 +4,7 @@ namespace App\Modules\Pagos\Services;
 
 use App\Modules\Pagos\Contracts\PaymentGateway;
 use App\Modules\Pagos\Enums\TransactionStatus;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
@@ -15,6 +16,21 @@ final class VerifyPaymentService
     ) {}
 
     public function verify(int $attemptId, string $source): array
+    {
+        $lock = Cache::lock("pagos:verificar:{$attemptId}", 30);
+
+        if (! $lock->get()) {
+            return ['result' => 'busy', 'transaction_id' => null];
+        }
+
+        try {
+            return $this->verifyWithLock($attemptId, $source);
+        } finally {
+            $lock->release();
+        }
+    }
+
+    private function verifyWithLock(int $attemptId, string $source): array
     {
         $attempt = DB::table('tienda_intentos_pago')->where('id', $attemptId)->first();
 
@@ -56,7 +72,20 @@ final class VerifyPaymentService
             $attemptUpdate['finalizado_en'] = now();
         }
 
-        DB::table('tienda_intentos_pago')->where('id', $attemptId)->update($attemptUpdate);
+        DB::transaction(function () use ($attemptId, $attemptUpdate): void {
+            $currentAttempt = DB::table('tienda_intentos_pago')
+                ->where('id', $attemptId)
+                ->lockForUpdate()
+                ->first();
+
+            if (! $currentAttempt) {
+                throw new InvalidArgumentException('El intento de pago no existe.');
+            }
+
+            if (! in_array($currentAttempt->estado, ['authorized', 'declined', 'expired', 'cancelled'], true)) {
+                DB::table('tienda_intentos_pago')->where('id', $attemptId)->update($attemptUpdate);
+            }
+        });
 
         if ($r->transactionReference === null) {
             return ['result' => 'no_transaction', 'transaction_id' => null];
