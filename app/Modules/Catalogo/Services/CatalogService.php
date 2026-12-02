@@ -63,6 +63,7 @@ final class CatalogService
                     'slug' => (string) $item->slug,
                     'code' => (string) $item->codigo_concepto,
                     'name' => (string) $item->name,
+                    'image_url' => CatalogImages::urlFor((string) $item->name),
                     'description' => $item->description,
                     'requirements' => $item->requirements,
                     'category' => self::CATEGORIAS_ANTERIORES[$item->category] ?? $item->category,

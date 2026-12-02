@@ -70,6 +70,18 @@ class CatalogApiTest extends TestCase
             ->assertJsonMissingPath('data.0.legacy_base_amount');
     }
 
+    public function test_catalog_returns_image_url_by_concept_name(): void
+    {
+        $this->prepareFixture();
+        DB::table('tm_conceptos')->where('id_concepto', 12)->update(['concepto' => 'Derecho de matrícula doctorado']);
+        $url = $this->getJson('/api/v1/tienda/catalogo?office_id=7')->assertOk()->json('data.0.image_url');
+        $this->assertStringEndsWith('matricula-doctorado.webp', $url);
+
+        DB::table('tm_conceptos')->where('id_concepto', 12)->update(['concepto' => 'Concepto ficticio']);
+        Cache::flush();
+        $this->getJson('/api/v1/tienda/catalogo?office_id=7')->assertOk()->assertJsonPath('data.0.image_url', null);
+    }
+
     public function test_catalog_excludes_inactive_or_unknown_office(): void
     {
         $this->prepareFixture();
