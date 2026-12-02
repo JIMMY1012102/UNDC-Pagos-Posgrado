@@ -24,7 +24,7 @@ class MarketPagesTest extends TestCase
 
     public function test_login_reuses_accessibility_without_cart_markup(): void
     {
-        $this->get('/tienda/login')->assertOk()->assertViewIs('modules.acceso.login')
+        $this->get('/tienda/login')->assertOk()->assertViewIs('modules.usuarios.login')
             ->assertSee('id="marketLoginEmail"', false)
             ->assertSee('id="accessibilityPanel"', false)
             ->assertDontSee('id="cartRows"', false)

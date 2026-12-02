@@ -16,7 +16,7 @@ final class AccountController extends Controller
 {
     public function registerForm(Request $request)
     {
-        return $request->user() ? redirect('/tienda/perfil') : view('modules.acceso.register', ['profile' => []]);
+        return $request->user() ? redirect('/tienda/perfil') : view('modules.usuarios.register', ['profile' => []]);
     }
 
     public function register(Request $request, BuyerProfileService $profiles)
@@ -67,7 +67,7 @@ final class AccountController extends Controller
         // Only provider-verified server-side session data is used for prefilling.
         $profile = array_merge($request->session()->get('market_google_profile', []),
             array_filter($profiles->find((int) $request->user()->id) ?? [], fn ($value) => filled($value)));
-        return response()->view('modules.acceso.profile', ['profile' => $profile])->header('Cache-Control', 'no-store');
+        return response()->view('modules.usuarios.profile', ['profile' => $profile])->header('Cache-Control', 'no-store');
     }
 
     public function saveProfile(Request $request, BuyerProfileService $profiles)
