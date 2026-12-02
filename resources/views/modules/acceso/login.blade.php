@@ -390,12 +390,11 @@ body[data-accessibility-color] .emerald-login .market-login-divider::after{backg
 <section class="emerald-panel">
 <div class="emerald-toolbar"><a href="/tienda">← Regresar</a></div>
 <div class="gb in3"><div class="market-login-card">
-<div class="market-login-heading"><span class="market-login-symbol"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><div><h1 id="marketLoginTitle" tabindex="-1">Bienvenido</h1><p>Inicia sesión para continuar con tus pagos.</p></div></div>
+<div class="market-login-heading"><span class="market-login-symbol"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><div><h1 id="marketLoginTitle" tabindex="-1">Bienvenido</h1><p>Inicia sesión para continuar con tus pedidos.</p></div></div>
 @include('modules.acceso.partials.errors')
 <form class="market-login-password" method="post" action="{{ route('tienda.login.store') }}">
 @csrf<label for="marketLoginEmail">Correo electrónico</label><div class="market-login-input"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></svg><input id="marketLoginEmail" type="email" name="email" value="{{ old('email') }}" autocomplete="username" maxlength="254" required placeholder="Correo electrónico"></div>
 <label for="marketLoginPassword">Contraseña</label><div class="market-login-input"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><input id="marketLoginPassword" type="password" name="password" autocomplete="current-password" maxlength="128" required placeholder="Tu contraseña"><button class="eye" type="button" id="toggleLoginPassword" aria-controls="marketLoginPassword" aria-label="Mostrar contraseña" aria-pressed="false">◉</button></div>
-<button type="button" class="market-login-forgot" disabled>¿Olvidaste tu contraseña?</button>
 <button type="submit" class="btn market-login-submit">Iniciar sesión</button>
 </form>
 <div class="market-login-divider"><span>o continúa con</span></div>

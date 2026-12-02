@@ -47,29 +47,16 @@ async function detail(code){
  }
  const current=node('li');current.setAttribute('aria-current','step');current.style.setProperty('--order-history-index',Math.min(order.history.length,8));
  current.append(node('strong',labels[order.status]||order.status),node('small','Estado actual de tu pedido.'));history.append(current);
- if(order.status==='pending'){
+ if(order.status==='pending' && order.payment_enabled===true){
   const future=node('li',undefined,'is-future');future.style.setProperty('--order-history-index',Math.min(order.history.length+1,8));
-  future.append(node('strong','Pago confirmado'));history.append(future);
+  future.append(node('strong','Pago verificado'));history.append(future);
  }
  tracking.append(history);selection.append(tracking);
  const column=node('div',undefined,'payment-summary-column'),summary=node('aside',undefined,'payment-preview-summary');
  summary.append(node('h2','Resumen del pedido'),node('span',labels[order.status]||order.status,'order-status'));
  const total=node('div',undefined,'payment-total-block');total.append(node('p','Total del pedido'),node('strong',money(order.total_amount),'payment-preview-total'));summary.append(total);
  if(order.status==='pending'){
-  const methods=node('section',undefined,'order-payment-options');methods.setAttribute('aria-label','Opciones de pago');methods.append(node('h3','Opciones de pago'));
-  const methodGrid=node('div',undefined,'order-payment-grid');
-  for(const [provider,description,kind,shape] of [
-   ['Interbank','Pago bancario','bank','<path d="M3 10h18L12 3 3 10Zm2 10h14M7 10v7m5-7v7m5-7v7M3 21h18"/>'],
-   ['Pay-Me','Yape y Visa','gateway','<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18m-5 5h2"/>']
-  ]){
-   const method=node('button',undefined,'order-payment-method'),icon=node('span',undefined,'order-payment-icon order-payment-icon--'+kind),copy=node('div');
-   method.type='button';method.setAttribute('aria-pressed','false');
-   method.addEventListener('click',()=>{methodGrid.querySelectorAll('.order-payment-method').forEach(option=>option.setAttribute('aria-pressed',String(option===method)));});
-   icon.setAttribute('aria-hidden','true');icon.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+shape+'</svg>';
-   copy.append(node('strong',provider),node('span',description));method.append(icon,copy);methodGrid.append(method);
-  }
-  methods.append(methodGrid);summary.append(methods);
-  const pay=node('button','Pago aún no disponible','btn block order-pay-button');pay.type='button';pay.disabled=true;summary.append(pay);
+  summary.append(node('p','El pago en línea aún no está disponible. Tu pedido queda registrado hasta su fecha de vencimiento.','payment-quote-message'));
  }else summary.append(node('p',order.status==='payment_in_review'?'Estamos verificando tu pago; no inicies otro cobro':order.status==='expired'?'Este pedido venció. Puedes volver al catálogo para realizar una nueva selección.':'Consulta el seguimiento para conocer el estado de tu pedido.','payment-quote-message'));
  if(order.can_modify){
   const edit=node('button','Modificar pedido','payment-text-button payment-modify');edit.type='button';

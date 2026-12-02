@@ -11,14 +11,12 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 @if($isJourneyHome)
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{{ asset('css/undc-scroll-journey.css') }}?v={{ filemtime(public_path('css/undc-scroll-journey.css')) }}">
 <link rel="stylesheet" href="{{ asset('css/undc-assistant.css') }}?v={{ filemtime(public_path('css/undc-assistant.css')) }}">
 @else
 
 <link rel="stylesheet" href="{{ asset('css/undc-tienda.css') }}?v={{ filemtime(public_path('css/undc-tienda.css')) }}">
 <link rel="stylesheet" href="{{ asset('css/undc-orders.css') }}?v={{ filemtime(public_path('css/undc-orders.css')) }}">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{{ asset('css/undc-hero-claro.css') }}?v={{ filemtime(public_path('css/undc-hero-claro.css')) }}">
 <link rel="stylesheet" href="{{ asset('css/undc-assistant.css') }}?v={{ filemtime(public_path('css/undc-assistant.css')) }}">
 @endif
 </head>
@@ -44,7 +42,9 @@
 @yield('heroes')
 @unless($isJourneyHome || $isReferenceMarketHome)
 <main class="wrap" id="catalogo">@yield('content')</main>
-<footer class="footer">Universidad Nacional de Cañete · Oficina de Tecnologías de la Información · Versión de desarrollo de la tienda de Posgrado</footer>
+<footer class="footer">Universidad Nacional de Cañete · Oficina de Tecnologías de la Información
+@unless(app()->environment('production')) · Versión de desarrollo de la tienda de Posgrado @endunless
+</footer>
 @endunless
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 @if($isJourneyHome)
@@ -56,7 +56,6 @@
 @else
 <script src="{{ asset('js/undc-tienda.js') }}?v={{ filemtime(public_path('js/undc-tienda.js')) }}" defer></script>
 <script src="{{ asset('js/undc-hero.js') }}?v={{ filemtime(public_path('js/undc-hero.js')) }}" defer></script>
-<script src="{{ asset('js/undc-hero-claro.js') }}?v={{ filemtime(public_path('js/undc-hero-claro.js')) }}" defer></script>
 <script src="{{ asset('js/undc-assistant.js') }}?v={{ filemtime(public_path('js/undc-assistant.js')) }}" defer></script>
 @endif
 </body></html>

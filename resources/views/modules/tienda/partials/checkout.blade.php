@@ -1,7 +1,7 @@
 <section class="screen" data-screen="identity">
 <div class="panel"><button class="back" type="button" data-go="cart">← Volver al carrito</button><h2>¡Ya casi terminamos!</h2><p class="subtle">Identifícate de forma segura para continuar con tus conceptos seleccionados.</p>
 <div id="loginBox"><div class="login-note"><span class="google">G</span><div><b>Ingresar con tu cuenta Google</b><p class="smallprint" style="margin:4px 0">Puedes utilizar una cuenta Google personal o institucional. No necesitas registrarte antes de elegir conceptos.</p></div></div>
-<button id="googleButton" class="btn block" type="button">Continuar con Google →</button><p class="smallprint">La autenticación real estará disponible cuando OTI configure las credenciales y HTTPS.</p></div>
+<button id="googleButton" class="btn block" type="button">Continuar con Google →</button></div>
 <div id="profileBox" hidden><p class="info">Solo te solicitamos estos datos en tu primer ingreso. Se conservarán en tu perfil para próximos trámites.</p>
 <form id="profileForm"><div class="form-grid">
 <div class="field"><label for="firstNames">Nombres *</label><input id="firstNames" name="first_names" required maxlength="160" autocomplete="given-name"></div>

@@ -237,14 +237,14 @@ body.market-reference-home .foot-links a{min-height:44px;display:flex;align-item
           <article class="slide" data-export-slide role="group" aria-roledescription="slide" aria-label="2 de 5" aria-hidden="true">
             <div class="slide-inner"><div class="slide-grid">
               <div class="slide-copy">
-                <p class="slide-kicker rise r1"><i aria-hidden="true"></i>Matrícula</p>
-                <h2 class="slide-title rise r2"><span class="disp">Matrícula.</span><span class="serif">Empieza tu ciclo.</span></h2>
-                <p class="slide-description rise r3">Paga tu matrícula en línea y sigue el estado de tu pedido.</p>
-                <div class="rise r4"><a class="btn" href="/tienda/catalogo?q=matrícula" style="display:inline-flex;align-items:center;gap:12px;height:56px;padding:0 28px;border-radius:28px;background:var(--accent);color:#0b3d27;font-weight:700;font-size:16px;text-decoration:none">Pagar matrícula <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a></div>
+                <p class="slide-kicker rise r1"><i aria-hidden="true"></i>Catálogo</p>
+                <h2 class="slide-title rise r2"><span class="disp">Catálogo oficial.</span><span class="serif">Lo publicado por Posgrado.</span></h2>
+                <p class="slide-description rise r3">Consulta los conceptos que la Escuela de Posgrado tiene publicados, con su importe oficial.</p>
+                <div class="rise r4"><a class="btn" href="/tienda/catalogo" style="display:inline-flex;align-items:center;gap:12px;height:56px;padding:0 28px;border-radius:28px;background:var(--accent);color:#0b3d27;font-weight:700;font-size:16px;text-decoration:none">Ver catálogo <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a></div>
               </div>
               <div class="hero-art rise r2" aria-hidden="true"><span class="ring"></span><span class="ring b"></span><span class="ring c"></span>
                 <div class="float slow hero-ticket-back" style="--r:-9deg"></div><div class="float slow hero-ticket-back second" style="--r:7deg"></div>
-                <div class="hero-ticket-wrap"><div class="float tk hero-ticket t-lime" style="--r:-5deg"><div class="tkicon"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#0b3d27" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5z"></path><path d="M6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5"></path></svg></div><div class="hero-ticket-copy"><strong>MATRÍCULA</strong><small>INICIA TU CICLO</small></div></div></div>
+                <div class="hero-ticket-wrap"><div class="float tk hero-ticket t-lime" style="--r:-5deg"><div class="tkicon"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#0b3d27" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5z"></path><path d="M6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5"></path></svg></div><div class="hero-ticket-copy"><strong>CATÁLOGO</strong><small>LO PUBLICADO</small></div></div></div>
               </div>
             </div></div>
           </article>
@@ -252,14 +252,14 @@ body.market-reference-home .foot-links a{min-height:44px;display:flex;align-item
           <article class="slide" data-export-slide role="group" aria-roledescription="slide" aria-label="3 de 5" aria-hidden="true">
             <div class="slide-inner"><div class="slide-grid">
               <div class="slide-copy">
-                <p class="slide-kicker rise r1"><i aria-hidden="true"></i>Pensiones</p>
-                <h2 class="slide-title rise r2"><span class="disp">Pensiones.</span><span class="serif">Al día, sin filas.</span></h2>
-                <p class="slide-description rise r3">Cancela tus pensiones desde cualquier dispositivo.</p>
-                <div class="rise r4"><a class="btn" href="/tienda/catalogo?q=pensiones" style="display:inline-flex;align-items:center;gap:12px;height:56px;padding:0 28px;border-radius:28px;background:var(--accent);color:#0b3d27;font-weight:700;font-size:16px;text-decoration:none">Pagar pensión <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a></div>
+                <p class="slide-kicker rise r1"><i aria-hidden="true"></i>Tu cuenta</p>
+                <h2 class="slide-title rise r2"><span class="disp">Una cuenta.</span><span class="serif">Todos tus pedidos.</span></h2>
+                <p class="slide-description rise r3">Crea tu cuenta, arma tu carrito y genera tu pedido para seguirlo en Mis pedidos.</p>
+                <div class="rise r4"><a class="btn" href="/tienda/registro" style="display:inline-flex;align-items:center;gap:12px;height:56px;padding:0 28px;border-radius:28px;background:var(--accent);color:#0b3d27;font-weight:700;font-size:16px;text-decoration:none">Crear mi cuenta <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a></div>
               </div>
               <div class="hero-art rise r2" aria-hidden="true"><span class="ring"></span><span class="ring b"></span><span class="ring c"></span>
                 <div class="float slow hero-ticket-back" style="--r:-9deg"></div><div class="float slow hero-ticket-back second" style="--r:7deg"></div>
-                <div class="hero-ticket-wrap"><div class="float tk hero-ticket t-mint" style="--r:5deg"><div class="tkicon"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#0b3d27" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"></rect><path d="M2 10h20M6 15h4"></path></svg></div><div class="hero-ticket-copy"><strong>PENSIONES</strong><small>CONTINÚA TU CAMINO</small></div></div></div>
+                <div class="hero-ticket-wrap"><div class="float tk hero-ticket t-mint" style="--r:5deg"><div class="tkicon"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#0b3d27" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"></rect><path d="M2 10h20M6 15h4"></path></svg></div><div class="hero-ticket-copy"><strong>CUENTA</strong><small>TUS PEDIDOS</small></div></div></div>
               </div>
             </div></div>
           </article>
@@ -267,14 +267,14 @@ body.market-reference-home .foot-links a{min-height:44px;display:flex;align-item
           <article class="slide" data-export-slide role="group" aria-roledescription="slide" aria-label="4 de 5" aria-hidden="true">
             <div class="slide-inner"><div class="slide-grid">
               <div class="slide-copy">
-                <p class="slide-kicker rise r1"><i aria-hidden="true"></i>Constancias</p>
-                <h2 class="slide-title rise r2"><span class="disp">Constancias.</span><span class="serif">Cuando las necesites.</span></h2>
-                <p class="slide-description rise r3">Solicita y paga tus constancias sin ir a ventanilla.</p>
-                <div class="rise r4"><a class="btn" href="/tienda/catalogo?q=constancias" style="display:inline-flex;align-items:center;gap:12px;height:56px;padding:0 28px;border-radius:28px;background:var(--accent);color:#0b3d27;font-weight:700;font-size:16px;text-decoration:none">Pedir constancia <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a></div>
+                <p class="slide-kicker rise r1"><i aria-hidden="true"></i>Pago en línea</p>
+                <h2 class="slide-title rise r2"><span class="disp">Pago en línea.</span><span class="serif">En preparación.</span></h2>
+                <p class="slide-description rise r3">El pago en línea se habilitará cuando la pasarela autorizada esté disponible. Mientras tanto puedes generar y consultar tu pedido.</p>
+                <div class="rise r4"><a class="btn" href="/tienda/mis-pedidos" style="display:inline-flex;align-items:center;gap:12px;height:56px;padding:0 28px;border-radius:28px;background:var(--accent);color:#0b3d27;font-weight:700;font-size:16px;text-decoration:none">Consultar mis pedidos <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a></div>
               </div>
               <div class="hero-art rise r2" aria-hidden="true"><span class="ring"></span><span class="ring b"></span><span class="ring c"></span>
                 <div class="float slow hero-ticket-back" style="--r:-9deg"></div><div class="float slow hero-ticket-back second" style="--r:7deg"></div>
-                <div class="hero-ticket-wrap"><div class="float tk hero-ticket t-cream" style="--r:-4deg"><div class="tkicon"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#0b3d27" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h8l5 5v15H6z"></path><path d="M14 2v5h5M9 13h7M9 17h7"></path></svg></div><div class="hero-ticket-copy"><strong>CONSTANCIAS</strong><small>DOCUMENTOS EN UN LUGAR</small></div></div></div>
+                <div class="hero-ticket-wrap"><div class="float tk hero-ticket t-cream" style="--r:-4deg"><div class="tkicon"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#0b3d27" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h8l5 5v15H6z"></path><path d="M14 2v5h5M9 13h7M9 17h7"></path></svg></div><div class="hero-ticket-copy"><strong>PAGO EN LÍNEA</strong><small>EN PREPARACIÓN</small></div></div></div>
               </div>
             </div></div>
           </article>
@@ -283,17 +283,16 @@ body.market-reference-home .foot-links a{min-height:44px;display:flex;align-item
             <div class="slide-inner"><div class="slide-grid">
               <div class="slide-copy">
                 <p class="slide-kicker rise r1"><i aria-hidden="true"></i>Cómo funciona</p>
-                <h2 class="slide-title rise r2"><span class="disp">Cinco pasos.</span><span class="serif">Un solo camino.</span></h2>
-                <p class="slide-description rise r3">Sigue el recorrido de tu trámite, desde elegirlo hasta recibir tu constancia.</p>
+                <h2 class="slide-title rise r2"><span class="disp">Cuatro pasos.</span><span class="serif">Un solo camino.</span></h2>
+                <p class="slide-description rise r3">Elige tu trámite, entra con tu cuenta, genera tu pedido y págalo en línea. Con el pago verificado obtienes tu constancia de pago.</p>
                 <div class="rise r4"><a class="btn" href="#pagos" style="display:inline-flex;align-items:center;gap:12px;height:56px;padding:0 28px;border-radius:28px;background:var(--accent);color:#0b3d27;font-weight:700;font-size:16px;text-decoration:none">Ver opciones de trámite <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a></div>
               </div>
               <div class="hero-art rise r2" aria-hidden="true"><span class="ring"></span><span class="ring b"></span><span class="ring c"></span>
                 <ol class="hero-steps">
                   <li class="step" style="animation-delay:0s"><span>1</span><span>Elige</span></li>
                   <li class="step" style="animation-delay:1s"><span>2</span><span>Cuenta</span></li>
-                  <li class="step" style="animation-delay:2s"><span>3</span><span>Carrito</span></li>
+                  <li class="step" style="animation-delay:2s"><span>3</span><span>Pedido</span></li>
                   <li class="step" style="animation-delay:3s"><span>4</span><span>Paga</span></li>
-                  <li class="step" style="animation-delay:4s"><span>5</span><span>Valida</span></li>
                 </ol>
               </div>
             </div></div>

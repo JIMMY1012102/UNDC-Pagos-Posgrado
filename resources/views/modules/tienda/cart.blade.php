@@ -199,7 +199,9 @@ body[data-accessibility-color] .cart-motion-glow{display:none}
 </section>
 @include('modules.tienda.partials.sidebar')
 </div>
-<div class="payment-review-footer cart-modern-footer"><span>Universidad Nacional de Cañete · Oficina de Tecnologías de la Información</span><span>Versión de desarrollo · Posgrado</span></div>
+<div class="payment-review-footer cart-modern-footer"><span>Universidad Nacional de Cañete · Oficina de Tecnologías de la Información</span>
+@unless(app()->environment('production'))<span>Versión de desarrollo · Posgrado</span>@endunless
+</div>
 </section>
 @include('modules.tienda.partials.checkout')
 @include('modules.tienda.partials.payment-preview')
