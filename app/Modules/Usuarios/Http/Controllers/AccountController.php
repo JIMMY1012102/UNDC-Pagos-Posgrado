@@ -3,12 +3,11 @@
 namespace App\Modules\Usuarios\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-use App\Models\User;
+use App\Modules\Usuarios\Services\AccountService;
 use App\Modules\Usuarios\Services\BuyerProfileService;
 use App\Modules\Usuarios\Validation\BuyerProfileRules;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 
@@ -19,7 +18,7 @@ final class AccountController extends Controller
         return $request->user() ? redirect('/tienda/perfil') : view('modules.acceso.register', ['profile' => []]);
     }
 
-    public function register(Request $request, BuyerProfileService $profiles)
+    public function register(Request $request, AccountService $accounts)
     {
         if ($request->user()) {
             return redirect('/tienda/perfil');
@@ -30,15 +29,7 @@ final class AccountController extends Controller
             'email' => ['required', 'email', 'max:254', Rule::unique('users', 'email')],
             'password' => ['required', 'string', 'max:128', 'confirmed', Password::min(12)],
         ]), BuyerProfileRules::messages());
-        $user = DB::transaction(function () use ($data, $profiles) {
-            $user = User::query()->create([
-                'name' => mb_substr($data['first_names'].' '.$data['last_names'], 0, 255),
-                'email' => $data['email'],
-                'password' => $data['password'], // User casts this to a password hash.
-            ]);
-            $profiles->save((int) $user->id, array_merge($data, ['contact_email' => $data['email']]));
-            return $user;
-        });
+        $user = $accounts->register($data);
         Auth::guard('web')->login($user);
         $request->session()->regenerate();
         return redirect('/tienda/carrito');
