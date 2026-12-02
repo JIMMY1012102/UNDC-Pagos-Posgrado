@@ -75,6 +75,7 @@ body.market-reference-home .pv{height:150px;display:flex;align-items:center;just
 body.market-reference-home .pv.m{background:var(--accent)}
 body.market-reference-home .pv.p{background:#bfe3bb}
 body.market-reference-home .pv.c{background:#e6e0c6}
+body.market-reference-home .pv-image{width:100%;height:100%;display:block;object-fit:cover}
 body.market-reference-home .pay:hover .pvi{transform:scale(1.12) rotate(-4deg)}
 body.market-reference-home .pvi{transition:transform .4s cubic-bezier(.2,.7,.2,1)}
 body.market-reference-home .prod{animation:rise .6s cubic-bezier(.2,.7,.2,1) both}

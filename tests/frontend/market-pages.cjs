@@ -11,8 +11,8 @@ class Element {
  addEventListener(k,f){this.listeners[k]=f} setAttribute(k,v){this.attrs[k]=v} removeAttribute(k){delete this.attrs[k]} showModal(){this.open=true} close(){this.open=false} toggleAttribute(){} append(...els){this.children.push(...els)} replaceChildren(){this.children=[]} scrollIntoView(){} focus(){} contains(){return false}
 }
 const fixture=[
- {id:12,code:'6.15',name:'Prospecto de admisión',category:'admision',category_name:'Admisión',office:{id:7,name:'Oficina de prueba'},description:'Concepto de prueba'},
- {id:13,code:'MAT',name:'Matrícula de Maestría',category:'matricula_pensiones',category_name:'Matrícula y pensiones',office:{id:7,name:'Oficina de prueba'},description:'Concepto de prueba'}
+ {id:12,code:'6.15',name:'Prospecto de admisión',category:'admision',category_name:'Admisión',office:{id:7,name:'Oficina de prueba'},description:'Concepto de prueba',image_url:'/storage/catalogo/prospecto.webp'},
+ {id:13,code:'MAT',name:'Matrícula de Maestría',category:'matricula_pensiones',category_name:'Matrícula y pensiones',office:{id:7,name:'Oficina de prueba'},description:'Concepto de prueba',image_url:null}
 ];
 async function boot(page,{owned=false,authenticated=false,complete=true,resume=false,local=new Map(),catalog=fixture,failCatalog=false,officeList=[{id:7,name:'Oficina de prueba'}],cart={items:[],items_count:0},search='',profile={first_names:'Ana',last_names:'Torres',document_type:'DNI',document_number:'12345678',contact_email:'ana@example.test'}}={}){
  const file={catalog:'tienda',cart:'modules/tienda/cart',login:'modules/acceso/login'}[page];
@@ -65,6 +65,7 @@ test('published API concepts replace browser references and add uses numeric dat
  const local=new Map([['undc_tusne_reference_cart','["6.15"]']]);
  const app=await boot('catalog',{local});
  assert.match(app.ids.get('tusneResults').innerHTML,/Prospecto de admisión/);
+ assert.match(app.ids.get('tusneResults').innerHTML,/\/storage\/catalogo\/prospecto\.webp/);
  assert.equal(app.ids.get('catalogOfficeControls').hidden,true);
  assert.equal(app.ids.get('catalogStatus').hidden,true);
  assert.equal(app.ids.get('catalogRetry').hidden,true);

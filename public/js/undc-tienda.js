@@ -195,64 +195,7 @@ function rebuildCatalogCategories(items){
  const palette=['#287a55','#276b91','#8060a8','#9a7130','#8b4f59','#527c80'];
  tusneCategories=Array.from(names,([id,name],index)=>({id,name,en:name,color:palette[index%palette.length]}));
 }
-function getCatalogVisual(item){
-// Fotografías por trámite; no dependen del orden ni de los IDs de la base.
-const name=String(item.name||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase().replace(/\s+/g,' ').trim();
-const photos=[
-{id:'matricula-doctorado',match:/^derecho de matricula (?:de )?doctorado$/,file:'matricula-doctorado.webp'},
-{id:'matricula-maestria',match:/^derecho de matricula (?:de )?maestria$/,file:'matricula-maestria.webp'},
-{id:'pension-mensual-doctorado',match:/^pension de ensenanza mensual (?:de )?doctorado$/,file:'pension-mensual-doctorado.webp'},
-{id:'pension-mensual-maestria',match:/^pension de ensenanza mensual (?:de )?maestria$/,file:'pension-mensual-maestria.webp'},
-{id:'recargo-matricula-doctorado',match:/^recargo por matricula extemporane[ao] (?:de )?doctorado$/,file:'recargo-matricula-doctorado.webp'},
-{id:'recargo-matricula-maestria',match:/^recargo por matricula extemporane[ao] (?:de )?maestria$/,file:'recargo-matricula-maestria.webp'},
-{id:'convalidacion-asignatura',match:/^convalidacion de asignatura(?:\s*\(por asignatura\))?$/,file:'convalidacion-asignatura.webp'},
-{id:'traslado-externo-posgrado',match:/^traslado externo de posgrado$/,file:'traslado-externo-posgrado.webp'},
-{id:'traslado-interno-posgrado',match:/^traslado interno de posgrado$/,file:'traslado-interno-posgrado.webp'},
-{id:'certificado-estudios-doctorado',match:/^certificado de estudios (?:de )?doctorado$/,file:'certificado-estudios-doctorado.webp'},
-{id:'certificado-estudios-maestria',match:/^certificado de estudios (?:de )?maestria$/,file:'certificado-estudios-maestria.webp'},
-{id:'constancia-egresado-posgrado',match:/^constancia de egresado de posgrado$/,file:'constancia-egresado-posgrado.webp'},
-{id:'constancia-estudios-posgrado',match:/^constancia de estudios de posgrado$/,file:'constancia-estudios-posgrado.webp'},
-{id:'constancia-ingreso-posgrado',match:/^constancia de ingreso de posgrado$/,file:'constancia-ingreso-posgrado.webp'},
-{id:'constancia-no-adeudo-posgrado',match:/^constancia de no adeudo de la escuela de posgrado$/,file:'constancia-no-adeudo-posgrado.webp'},
-{id:'constancia-similitud-posgrado',match:/^constancia de similitud de posgrado(?:\s*\(turnitin\))?$/,file:'constancia-similitud-posgrado.webp'},
-{id:'inscripcion-proyecto-tesis',match:/^inscripcion de proyecto de tesis para maestria o doctorado$/,file:'inscripcion-proyecto-tesis.webp'},
-{id:'nombramiento-jurado',match:/^nombramiento de jurado para maestria o doctorado$/,file:'nombramiento-jurado.webp'},
-{id:'grado-academico-doctor',match:/^otorgamiento de grado academico de doctor$/,file:'grado-academico-doctor.webp'},
-{id:'grado-academico-maestro',match:/^otorgamiento de grado academico de maestro$/,file:'grado-academico-maestro.webp'},
-{id:'carne-biblioteca-posgrado',match:/^carne de biblioteca de posgrado$/,file:'carne-biblioteca-posgrado.webp'},
-{id:'derecho-tramite-administrativo',match:/^derecho de tramite administrativo$/,file:'derecho-tramite-administrativo.webp'},
-{id:'inscripcion-examen-admision-posgrado',match:/^derecho de inscripcion al examen de admision de posgrado$/,file:'inscripcion-examen-admision-posgrado.webp'},
-{id:'prospecto-admision-posgrado',match:/^prospecto de admision de posgrado$/,file:'prospecto-admision-posgrado.webp'}
-];
-const photo=photos.find(visual=>visual.match.test(name));
-if(photo)return {id:photo.id,photo:true,src:'/assets/catalogo/fotografias/'+photo.file};
-const source=[item.name,item.en,item.category,item.code].filter(Boolean).join(' ').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase();
-const rules=[
-{id:'prospecto',match:/prospect/},
-{id:'examen-admision',match:/examen|admission exam/},
-{id:'constancia-ingreso',match:/(constancia|record|certificate).*(ingreso|admission)|(ingreso|admission).*(constancia|record|certificate)/},
-{id:'matricula-doctorado',match:/(matricula|enrollment).*(doctorado|doctoral)|(doctorado|doctoral).*(matricula|enrollment)/},
-{id:'matricula-maestria',match:/(matricula|enrollment).*(maestria|master)|(maestria|master).*(matricula|enrollment)/},
-{id:'pension-academica',match:/pension|tuition/},
-{id:'documento-academico',match:/constancia|certificado|certificate|record|grado academico|academic degree/},
-{id:'tramite-generico',match:/traslado|convalidacion|transfer|recognition|tesis|thesis|jurado|sustentacion/}
-];
-const id=rules.find(rule=>rule.match.test(source))?.id||'tramite-generico';
-const visuals={
-prospecto:{file:'prospecto.svg',wash:'#DFF2FF',icon:'📘'},
-'examen-admision':{file:'examen-admision.svg',wash:'#EEEAFE',icon:'☑️'},
-'constancia-ingreso':{file:'constancia-ingreso.svg',wash:'#F8F0D9',icon:'📜'},
-'matricula-maestria':{file:'matricula-maestria.svg',wash:'#DFF2FF',icon:'📂'},
-'matricula-doctorado':{file:'matricula-doctorado.svg',wash:'#EAE8FA',icon:'📖'},
-'pension-academica':{file:'pension-academica.svg',wash:'#DDF4EE',icon:'🗓️'},
-'documento-academico':{file:'documento-academico.svg',wash:'#E5F2FB',icon:'📄'},
-'tramite-generico':{file:'tramite-generico.svg',wash:'#E8F3F8',icon:'🗂️'}
-};
-const imageFile=item.category==='admision'?'tarjet.png':visuals[id].file;
-return {id,...visuals[id],src:'/assets/catalogo/ilustraciones/'+imageFile};
-}
 function conceptDescription(item,category=categoryById(item.category)){const description=currentLanguage==='en'?(item.descriptionEn||item.description):(item.description||item.descriptionEn);return description||''}
-function catalogIllustration(visual){return '<div class="concept-illustration" style="--illustration-wash:'+visual.wash+'" aria-hidden="true"><img src="'+visual.src+'" alt="" loading="lazy" decoding="async"></div>'}
 function cartGlyph(){return '<svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="19" cy="20" r="1.5"/><path d="M3 4h2l2.5 11h11l2-8H6"/></svg>'}
 function catalogReferencePrice(item){
  const amount=item.reference_amount;
@@ -261,10 +204,12 @@ function catalogReferencePrice(item){
  return Number.isFinite(value)?'S/ '+value.toLocaleString(currentLanguage==='en'?'en-US':'es-PE',{minimumFractionDigits:2,maximumFractionDigits:2}):localized('Por confirmar','To be confirmed');
 }
 function renderConceptCard(item,category=categoryForItem(item)){
- const name=localized(item.name,item.en),visual=getCatalogVisual({...item,category:category.id});
+ const name=localized(item.name,item.en);
+ const imageUrl=typeof item.image_url==='string'&&item.image_url.trim()?item.image_url.trim():null;
+ const fallbackSrc='/assets/catalogo/ilustraciones/tramite-generico.svg';
  const added=(state.cart?.items||[]).some(line=>String(line.catalog_item_id)===String(item.id));
  const hasPrice=item.price.startsWith('S/ '),price=hasPrice?item.price.slice(3):item.price;
- return '<article class="tusne-concept catalog-product'+(added?' is-in-cart':'')+'"><button class="catalog-product-link" type="button" data-concept-detail="'+esc(item.id)+'" aria-haspopup="dialog" aria-label="'+esc(localized('Ver detalles de ','View details for ')+name)+'"><span class="catalog-product-image'+(visual.photo?' catalog-product-photo':'')+'"><img src="'+esc(visual.src)+'" alt="" loading="lazy" decoding="async"></span><span class="catalog-product-copy">'+(category.name?'<span class="store-card-category">'+esc(category.name)+'</span>':'')+'<span class="catalog-product-name">'+esc(name)+'</span></span></button><div class="store-card-bottom"><span class="catalog-product-price">'+(hasPrice?'<small>S/</small> ':'')+esc(price)+'</span><button class="store-card-add" type="button" data-store-cart="'+esc(item.id)+'" aria-label="'+esc(localized(added?'Quitar ':'Agregar ',added?'Remove ':'Add ')+name)+'" aria-pressed="'+String(added)+'">'+esc(localized(added?'Quitar':'Agregar',added?'Remove':'Add'))+'</button></div></article>';
+ return '<article class="tusne-concept catalog-product'+(added?' is-in-cart':'')+'"><button class="catalog-product-link" type="button" data-concept-detail="'+esc(item.id)+'" aria-haspopup="dialog" aria-label="'+esc(localized('Ver detalles de ','View details for ')+name)+'"><span class="catalog-product-image'+(imageUrl?' catalog-product-photo':'')+'"><img src="'+esc(imageUrl||fallbackSrc)+'" alt="" loading="lazy" decoding="async"></span><span class="catalog-product-copy">'+(category.name?'<span class="store-card-category">'+esc(category.name)+'</span>':'')+'<span class="catalog-product-name">'+esc(name)+'</span></span></button><div class="store-card-bottom"><span class="catalog-product-price">'+(hasPrice?'<small>S/</small> ':'')+esc(price)+'</span><button class="store-card-add" type="button" data-store-cart="'+esc(item.id)+'" aria-label="'+esc(localized(added?'Quitar ':'Agregar ',added?'Remove ':'Add ')+name)+'" aria-pressed="'+String(added)+'">'+esc(localized(added?'Quitar':'Agregar',added?'Remove':'Add'))+'</button></div></article>';
 }
 const normalizeCatalogSearch=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase().trim();
 function matchesCatalogSearch(item,query){const category=categoryById(item.category);const searchable=normalizeCatalogSearch([item.name,item.en,item.code||item.id,item.description,item.descriptionEn,category?.name,category?.en].join(' '));return normalizeCatalogSearch(query).split(/\s+/).filter(Boolean).every(word=>searchable.includes(word))}
@@ -284,13 +229,17 @@ function renderHomeFeaturedCard(item,index){
  const article=document.createElement('article');article.className='pay prod';article.style.cssText='display:flex;flex-direction:column;width:100%;border-radius:24px;background:#fff;border:1px solid #dbe7d8;overflow:hidden';
  const panel=document.createElement('div');panel.className='pv '+band;
  if(label){const tag=document.createElement('span');tag.className='pv-label';tag.textContent=label;panel.append(tag);}
- const icon=document.createElement('span');icon.className='pvi';icon.setAttribute('aria-hidden','true');
- const icons={
-  m:'<svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5z"></path><path d="M6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5"></path></svg>',
-  p:'<svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"></rect><path d="M2 10h20M6 15h4"></path></svg>',
-  c:'<svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h8l5 5v15H6z"></path><path d="M14 2v5h5M9 13h7M9 17h7"></path></svg>'
- };
- icon.innerHTML=icons[band];panel.append(icon);
+ if(typeof item.image_url==='string'&&item.image_url.trim()){
+  const image=document.createElement('img');image.className='pv-image';image.src=item.image_url.trim();image.alt='';image.loading='lazy';panel.append(image);
+ }else{
+  const icon=document.createElement('span');icon.className='pvi';icon.setAttribute('aria-hidden','true');
+  const icons={
+   m:'<svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5z"></path><path d="M6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5"></path></svg>',
+   p:'<svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"></rect><path d="M2 10h20M6 15h4"></path></svg>',
+   c:'<svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h8l5 5v15H6z"></path><path d="M14 2v5h5M9 13h7M9 17h7"></path></svg>'
+  };
+  icon.innerHTML=icons[band];panel.append(icon);
+ }
  const content=document.createElement('div');content.className='card-content';
  const copy=document.createElement('div');copy.className='card-copy';
  const title=document.createElement('h3');title.className='disp';title.textContent=localized(item.name,item.en);
