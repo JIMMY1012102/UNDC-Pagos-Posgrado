@@ -12,6 +12,8 @@ use App\Modules\Catalogo\Contracts\OrderQuoter;
 use App\Modules\Catalogo\Services\OrderQuoteService;
 use App\Modules\Pagos\Contracts\OrderPaymentStatus;
 use App\Modules\Pagos\Services\OrderPaymentGuard;
+use App\Modules\Pagos\Contracts\PaymentGateway;
+use App\Modules\Pagos\Services\UnavailablePaymentGateway;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -26,6 +28,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(CatalogReferences::class, CatalogService::class);
         $this->app->bind(OrderQuoter::class, OrderQuoteService::class);
         $this->app->bind(OrderPaymentStatus::class, OrderPaymentGuard::class);
+        $this->app->bind(PaymentGateway::class, UnavailablePaymentGateway::class);
     }
 
     public function boot(): void

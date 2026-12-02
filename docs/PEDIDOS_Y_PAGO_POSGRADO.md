@@ -25,6 +25,9 @@ La selección de tarjeta y billetera electrónica es una preparación visual. `P
 
 Para habilitar cobros se requiere el contrato y credenciales de la pasarela autorizada, documentación técnica, tarifas aprobadas y validación académica donde corresponda. El siguiente incremento en Pagos debe implementar un adaptador de proveedor, creación idempotente de intento, vencimiento coordinado con la sesión bancaria, notificaciones autenticadas y verificación servidor-servidor de referencia, monto y moneda, registro de cobros inciertos/tardíos y una sola aplicación al pedido. Una redirección o captura del cliente nunca confirma un pago.
 
+El núcleo independiente del proveedor está listo: `PaymentGateway`, inicio idempotente, notificaciones que solo disparan consulta servidor-servidor y conciliación cada 10 minutos. Falta el adaptador Pay-me real, el checkout del frontend y la página de retorno, que dependen de la documentación de Alignet. Por defecto se usa `UnavailablePaymentGateway`.
+Traducciones de estados y de datos del comprador: solo en el adaptador del proveedor (`app/Integrations/Payme/`, pendiente de la documentación de Alignet).
+
 Los importes publicados en el catálogo son oficiales, según confirmación del responsable del proyecto. Este flujo los utiliza sin insertar aprobaciones ni modificar los maestros. Generar el pedido conserva el estado pendiente de pago y no habilita la pasarela. Mis pedidos y el detalle comparten el diseño del carrito y la revisión; el pedido generado abre su detalle en la misma página, con código, conceptos, total, vencimiento e historial.
 
 ## Validación

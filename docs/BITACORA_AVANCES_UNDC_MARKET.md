@@ -278,3 +278,11 @@ Esta bitácora añade las horas verificables de Git; no modifica retroactivament
 - Las pruebas Chromium agregan comprobaciones de CSS calculado y geometría para el scroll móvil a 375 px, el paso 3 en escritorio y la altura del indicador. Se conservan todas las pruebas existentes.
 - Capturas previstas: pasos 1, 2 y 3 en 1366×590 y 1366×768, publicadas por el artefacto existente de registro. Estado de CI pendiente; no se declara ningún requisito HECHO hasta que los cuatro jobs del último commit estén verdes. Sin merge ni despliegue.
 - 2026-11-25: en `fix/registro-paso3-caja` (base `41697dc`) se ajusta exclusivamente el CSS del paso 3 de `register.blade.php`: wrapper único para controles de contraseña, input transparente incluso con autofill, etiquetas visibles y orden visual del error antes de ayuda/fortaleza; sin cambios a pasos 1–2, JavaScript, backend, pruebas ni despliegue. CI pendiente del PR.
+
+## 11. Núcleo de pagos Fase 3 (2 de diciembre de 2026)
+
+- T002 define PaymentGateway e inicio idempotente de intentos.
+- T003 añade verificación servidor-servidor con autoridad única para acreditar pagos.
+- T004 añade inicio de pago y notificaciones verificadas que solo disparan consulta servidor-servidor.
+- T005 concilia intentos antiguos cada 10 minutos y conserva inciertos cuando no se puede consultar.
+- Sin merge ni despliegue; pendiente CI.

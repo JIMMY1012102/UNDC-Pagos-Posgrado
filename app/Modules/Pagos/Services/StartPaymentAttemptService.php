@@ -1,0 +1,152 @@
+<?php
+
+namespace App\Modules\Pagos\Services;
+
+use App\Modules\Pagos\Contracts\PaymentGateway;
+use App\Modules\Pagos\Data\PaymentSessionRequest;
+use App\Modules\Pagos\Enums\AttemptStatus;
+use App\Modules\Pagos\Exceptions\PaymentGatewayUnavailable;
+use App\Modules\Pagos\Exceptions\PaymentNotAllowed;
+use App\Modules\Pagos\Exceptions\PaymentsDisabled;
+use Illuminate\Support\Facades\DB;
+
+final class StartPaymentAttemptService
+{
+    public function __construct(private readonly PaymentGateway $gateway) {}
+
+    public function start(int $userId, string $orderCode): array
+    {
+        if (! config('payments.payme_enabled')) {
+            throw new PaymentsDisabled('El cobro en línea no está habilitado.');
+        }
+
+        $created = DB::transaction(function () use ($userId, $orderCode): array {
+            $order = DB::table('tienda_pedidos')
+                ->where('codigo', $orderCode)
+                ->where('usuario_id', $userId)
+                ->lockForUpdate()
+                ->first();
+
+            if (! $order) {
+                throw new PaymentNotAllowed('order_not_found');
+            }
+
+            if ($order->estado !== 'pending'
+                || $order->pagado_en !== null
+                || $order->confirmado_en !== null
+                || $order->vence_en === null
+                || \Illuminate\Support\Carbon::parse($order->vence_en)->lte(now())) {
+                throw new PaymentNotAllowed('order_not_payable');
+            }
+
+            foreach ([
+                $order->comprador_direccion_linea_1,
+                $order->comprador_direccion_ciudad,
+                $order->comprador_direccion_region,
+                $order->comprador_direccion_pais,
+                $order->comprador_telefono,
+                $order->comprador_codigo_pais_telefono,
+            ] as $value) {
+                if (trim((string) $value) === '') {
+                    throw new PaymentNotAllowed('buyer_snapshot_incomplete');
+                }
+            }
+
+            $existing = DB::table('tienda_intentos_pago')
+                ->where('pedido_id', $order->id)
+                ->whereNotIn('estado', AttemptStatus::terminalValues())
+                ->orderByDesc('id')
+                ->first();
+
+            if ($existing) {
+                if ($existing->estado === 'initiated' && $existing->referencia_sesion_proveedor !== null) {
+                    $metadata = json_decode((string) $existing->metadatos_no_sensibles, true);
+
+                    return [
+                        'order' => $order,
+                        'attempt_id' => (int) $existing->id,
+                        'reused' => true,
+                        'checkout' => $metadata['checkout'] ?? [],
+                    ];
+                }
+
+                throw new PaymentNotAllowed('payment_in_progress');
+            }
+
+            $n = DB::table('tienda_intentos_pago')->where('pedido_id', $order->id)->count() + 1;
+            $idempotencyKey = "{$order->codigo}-{$n}";
+            $now = now();
+            $attemptId = DB::table('tienda_intentos_pago')->insertGetId([
+                'pedido_id' => $order->id,
+                'canal' => 'gateway',
+                'proveedor' => $this->gateway->name(),
+                'estado' => 'initiated',
+                'idempotency_key' => $idempotencyKey,
+                'monto_solicitado' => $order->monto_total,
+                'moneda' => $order->moneda,
+                'iniciado_en' => $now,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ]);
+
+            return [
+                'order' => $order,
+                'attempt_id' => (int) $attemptId,
+                'idempotency_key' => $idempotencyKey,
+                'reused' => false,
+            ];
+        });
+
+        if ($created['reused']) {
+            return [
+                'attempt_id' => $created['attempt_id'],
+                'reused' => true,
+                'checkout' => $created['checkout'],
+            ];
+        }
+
+        $order = $created['order'];
+        $attemptId = $created['attempt_id'];
+        $idempotencyKey = $created['idempotency_key'];
+
+        try {
+            $session = $this->gateway->createSession(new PaymentSessionRequest(
+                $order->codigo,
+                $idempotencyKey,
+                ApplyVerifiedPaymentService::toCents((string) $order->monto_total),
+                $order->moneda,
+                [
+                    'names' => $order->comprador_nombres,
+                    'surnames' => $order->comprador_apellidos,
+                    'email' => $order->comprador_correo,
+                    'phone_country_code' => $order->comprador_codigo_pais_telefono,
+                    'phone' => $order->comprador_telefono,
+                    'address_line_1' => $order->comprador_direccion_linea_1,
+                    'city' => $order->comprador_direccion_ciudad,
+                    'region' => $order->comprador_direccion_region,
+                    'country' => $order->comprador_direccion_pais,
+                ],
+            ));
+        } catch (\Throwable $e) {
+            DB::table('tienda_intentos_pago')->where('id', $attemptId)->update([
+                'estado' => 'failed',
+                'finalizado_en' => now(),
+                'updated_at' => now(),
+            ]);
+
+            throw new PaymentGatewayUnavailable('No se pudo iniciar el pago.', 0, $e);
+        }
+
+        DB::table('tienda_intentos_pago')->where('id', $attemptId)->update([
+            'referencia_sesion_proveedor' => $session->sessionReference,
+            'metadatos_no_sensibles' => json_encode(['checkout' => $session->checkoutData]),
+            'updated_at' => now(),
+        ]);
+
+        return [
+            'attempt_id' => $attemptId,
+            'reused' => false,
+            'checkout' => $session->checkoutData,
+        ];
+    }
+}
