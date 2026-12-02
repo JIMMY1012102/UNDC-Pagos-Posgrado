@@ -27,4 +27,4 @@ Usar `App\\Modules\\...` (PSR-4 ya configurado). Poner las rutas de cada módulo
 - No versionar `.env`, secretos, llaves SSH ni dumps de producción.
 
 ## Antes de merge
-Ejecutar `php artisan test`; cuando corresponda `composer validate --strict` y `npm run build`. Incluir pruebas nuevas por módulo. Documentar decisiones pendientes y nunca afirmar que una pantalla equivale a un flujo funcional.
+Ejecutar `php artisan test`; cuando corresponda `composer validate --strict`. El CSS y el JS se sirven directo desde public/; el proyecto no usa Vite. Incluir pruebas nuevas por módulo. Documentar decisiones pendientes y nunca afirmar que una pantalla equivale a un flujo funcional.

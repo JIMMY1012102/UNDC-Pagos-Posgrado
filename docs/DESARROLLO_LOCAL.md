@@ -19,12 +19,11 @@ Requiere acceso al repositorio privado. Comprobar PHP 8.3, Composer y Node/npm.
 composer install
 cp .env.example .env
 php artisan key:generate
-npm ci
 php artisan test
 php artisan serve
 ```
 
-Usar solo DB local con datos ficticios. No ejecutar migraciones de producción ni importar dumps institucionales. Para estilos/scripts, ejecutar `npm run dev` en otra terminal.
+Usar solo DB local con datos ficticios. No ejecutar migraciones de producción ni importar dumps institucionales. El CSS y el JS se sirven directo desde public/; el proyecto no usa Vite.
 
 ## Trabajo por ramas
 
