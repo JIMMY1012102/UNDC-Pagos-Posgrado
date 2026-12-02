@@ -14,7 +14,7 @@ interface PaymentGateway
 
     public function createSession(PaymentSessionRequest $request): PaymentSession;
 
-    /** Consulta servidor-servidor: única fuente válida del estado de un cobro. */
+    /** Consulta servidor-servidor: única fuente válida del estado de un cobro. Cada adaptador traduce los estados de su proveedor a TransactionStatus. Lo que no reconozca lo devuelve como Uncertain. */
     public function queryStatus(string $sessionReference): ProviderStatusResult;
 
     /** Interpreta una notificación entrante; nunca decide si el pago está acreditado. */

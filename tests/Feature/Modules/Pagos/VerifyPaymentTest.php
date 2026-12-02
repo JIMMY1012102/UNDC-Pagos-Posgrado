@@ -3,6 +3,7 @@
 namespace Tests\Feature\Modules\Pagos;
 
 use App\Modules\Pagos\Data\ProviderStatusResult;
+use App\Modules\Pagos\Enums\TransactionStatus;
 use App\Modules\Pagos\Services\StartPaymentAttemptService;
 use App\Modules\Pagos\Services\VerifyPaymentService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -18,7 +19,7 @@ class VerifyPaymentTest extends TestCase
     public function test_authorized_status_marks_order_paid_once(): void
     {
         [$buyer, $code, $orderId, $attemptId, $gateway] = $this->startPayment();
-        $gateway->nextStatus = new ProviderStatusResult('AUTORIZADO', 'TX-1', 5020, 'PEN', str_repeat('a', 64));
+        $gateway->nextStatus = new ProviderStatusResult(TransactionStatus::Authorized, 'AUTORIZADO', 'TX-1', 5020, 'PEN', str_repeat('a', 64));
 
         $first = app(VerifyPaymentService::class)->verify($attemptId, 'test');
         $second = app(VerifyPaymentService::class)->verify($attemptId, 'test');
@@ -33,7 +34,7 @@ class VerifyPaymentTest extends TestCase
     public function test_amount_mismatch_opens_incident_and_order_stays_pending(): void
     {
         [, , $orderId, $attemptId, $gateway] = $this->startPayment();
-        $gateway->nextStatus = new ProviderStatusResult('AUTORIZADO', 'TX-MISMATCH', 5000, 'PEN', str_repeat('b', 64));
+        $gateway->nextStatus = new ProviderStatusResult(TransactionStatus::Authorized, 'AUTORIZADO', 'TX-MISMATCH', 5000, 'PEN', str_repeat('b', 64));
 
         $result = app(VerifyPaymentService::class)->verify($attemptId, 'test');
 
@@ -44,7 +45,7 @@ class VerifyPaymentTest extends TestCase
     public function test_declined_status_does_not_pay(): void
     {
         [, , $orderId, $attemptId, $gateway] = $this->startPayment();
-        $gateway->nextStatus = new ProviderStatusResult('DENEGADO', 'TX-DECLINED', 5020, 'PEN', str_repeat('c', 64));
+        $gateway->nextStatus = new ProviderStatusResult(TransactionStatus::Declined, 'DENEGADO', 'TX-DECLINED', 5020, 'PEN', str_repeat('c', 64));
 
         $result = app(VerifyPaymentService::class)->verify($attemptId, 'test');
 
@@ -56,7 +57,7 @@ class VerifyPaymentTest extends TestCase
     public function test_unknown_state_is_uncertain_without_verification_evidence(): void
     {
         [, , , $attemptId, $gateway] = $this->startPayment();
-        $gateway->nextStatus = new ProviderStatusResult('RARO', 'TX-UNKNOWN', 5020, 'PEN', str_repeat('d', 64));
+        $gateway->nextStatus = new ProviderStatusResult(TransactionStatus::Uncertain, 'RARO', 'TX-UNKNOWN', 5020, 'PEN', str_repeat('d', 64));
 
         $result = app(VerifyPaymentService::class)->verify($attemptId, 'test');
 
@@ -83,7 +84,7 @@ class VerifyPaymentTest extends TestCase
     public function test_payable_without_amount_is_uncertain(): void
     {
         [, , $orderId, $attemptId, $gateway] = $this->startPayment();
-        $gateway->nextStatus = new ProviderStatusResult('AUTORIZADO', 'TX-NO-AMOUNT', null, 'PEN', str_repeat('e', 64));
+        $gateway->nextStatus = new ProviderStatusResult(TransactionStatus::Authorized, 'AUTORIZADO', 'TX-NO-AMOUNT', null, 'PEN', str_repeat('e', 64));
 
         $result = app(VerifyPaymentService::class)->verify($attemptId, 'test');
 
@@ -114,7 +115,7 @@ class VerifyPaymentTest extends TestCase
             'estado' => 'authorized',
             'finalizado_en' => $finalizedAt,
         ]);
-        $gateway->nextStatus = new ProviderStatusResult('PENDIENTE', 'TX-LATE-PENDING', 5020, 'PEN', str_repeat('f', 64));
+        $gateway->nextStatus = new ProviderStatusResult(TransactionStatus::PendingVerification, 'PENDIENTE', 'TX-LATE-PENDING', 5020, 'PEN', str_repeat('f', 64));
 
         app(VerifyPaymentService::class)->verify($attemptId, 'test');
 

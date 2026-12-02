@@ -48,7 +48,7 @@ final class VerifyPaymentService
             return ['result' => 'query_failed', 'transaction_id' => null];
         }
 
-        $status = TransactionStatus::fromProviderState($r->providerState);
+        $status = $r->status;
 
         if ($status->isPayable() && ($r->amountCents === null || $r->currency === null)) {
             $status = TransactionStatus::Uncertain;

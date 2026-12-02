@@ -14,21 +14,6 @@ enum TransactionStatus: string
     case Invalid = 'invalid';
     case Uncertain = 'uncertain';
 
-    public static function fromProviderState(string $state): self
-    {
-        return match (mb_strtoupper(trim($state))) {
-            'REGISTRADO', 'PENDIENTE' => self::PendingVerification,
-            'AUTORIZADO' => self::Authorized,
-            'DENEGADO' => self::Declined,
-            'EXPIRADO' => self::Expired,
-            'CANCELADO' => self::Cancelled,
-            'EXTORNADO' => self::Reversed,
-            'LIQUIDADO' => self::Settled,
-            'INVALIDO' => self::Invalid,
-            default => self::Uncertain,
-        };
-    }
-
     public function isPayable(): bool
     {
         return in_array($this, [self::Authorized, self::Settled], true);

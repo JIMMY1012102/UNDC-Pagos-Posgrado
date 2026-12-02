@@ -3,6 +3,7 @@
 namespace Tests\Feature\Modules\Pagos;
 
 use App\Modules\Pagos\Data\ProviderStatusResult;
+use App\Modules\Pagos\Enums\TransactionStatus;
 use App\Modules\Pagos\Services\ReconcilePaymentAttemptsService;
 use App\Modules\Pagos\Services\StartPaymentAttemptService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -31,7 +32,7 @@ class ReconcilePaymentAttemptsTest extends TestCase
         $gateway = $this->fakeGateway();
         $attempt = app(StartPaymentAttemptService::class)->start($buyer->id, $code);
         $this->travel(31)->minutes();
-        $gateway->nextStatus = new ProviderStatusResult('AUTORIZADO', 'TX-RECONCILE', 5020, 'PEN', str_repeat('a', 64));
+        $gateway->nextStatus = new ProviderStatusResult(TransactionStatus::Authorized, 'AUTORIZADO', 'TX-RECONCILE', 5020, 'PEN', str_repeat('a', 64));
 
         $result = app(ReconcilePaymentAttemptsService::class)->run();
 
