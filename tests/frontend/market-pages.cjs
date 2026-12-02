@@ -15,7 +15,7 @@ const fixture=[
  {id:13,code:'MAT',name:'Matrícula de Maestría',category:'matricula_pensiones',category_name:'Matrícula y pensiones',office:{id:7,name:'Oficina de prueba'},description:'Concepto de prueba',image_url:null}
 ];
 async function boot(page,{owned=false,authenticated=false,complete=true,resume=false,local=new Map(),catalog=fixture,failCatalog=false,officeList=[{id:7,name:'Oficina de prueba'}],cart={items:[],items_count:0},search='',profile={first_names:'Ana',last_names:'Torres',document_type:'DNI',document_number:'12345678',contact_email:'ana@example.test'}}={}){
- const file={catalog:'tienda',cart:'modules/tienda/cart',login:'modules/usuarios/login'}[page];
+ const file={catalog:'tienda',cart:'modules/pedidos/cart',login:'modules/usuarios/login'}[page];
  const html=expand(read('resources/views/'+file+'.blade.php'))+expand(read('resources/views/layouts/market.blade.php'));
  const ids=new Map([...html.matchAll(/\bid="([^"]+)"/g)].map(m=>[m[1],new Element()]));
  if(page==='catalog')ids.delete('marketHome'); // This harness exercises /tienda/catalogo, not the discovery home.

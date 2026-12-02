@@ -197,14 +197,14 @@ body[data-accessibility-color] .cart-motion-glow{display:none}
 <div id="cartRows"></div>
 <a class="payment-add-concept" href="/tienda"><span aria-hidden="true">＋</span> Agregar otro concepto</a>
 </section>
-@include('modules.tienda.partials.sidebar')
+@include('modules.pedidos.partials.sidebar')
 </div>
 <div class="payment-review-footer cart-modern-footer"><span>Universidad Nacional de Cañete · Oficina de Tecnologías de la Información</span>
 @unless(app()->environment('production'))<span>Versión de desarrollo · Posgrado</span>@endunless
 </div>
 </section>
-@include('modules.tienda.partials.checkout')
-@include('modules.tienda.partials.payment-preview')
+@include('modules.pedidos.partials.checkout')
+@include('modules.pedidos.partials.payment-preview')
 </div></div>
 
 <script>

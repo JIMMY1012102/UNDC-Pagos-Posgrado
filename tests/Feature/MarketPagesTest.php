@@ -16,7 +16,7 @@ class MarketPagesTest extends TestCase
 
     public function test_cart_has_its_own_page_without_catalog_or_login(): void
     {
-        $this->get('/tienda/carrito')->assertOk()->assertViewIs('modules.tienda.cart')
+        $this->get('/tienda/carrito')->assertOk()->assertViewIs('modules.pedidos.cart')
             ->assertSee('id="cartRows"', false)
             ->assertDontSee('id="tusneCatalog"', false)
             ->assertDontSee('id="marketLoginEmail"', false);
