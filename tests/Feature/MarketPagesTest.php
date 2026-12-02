@@ -35,4 +35,18 @@ class MarketPagesTest extends TestCase
     {
         $this->get('/tienda?login=1')->assertRedirect('/tienda/login');
     }
+
+    public function test_legal_footer_is_shared_across_public_pages(): void
+    {
+        foreach (['/', '/tienda/catalogo', '/tienda/login'] as $url) {
+            $response = $this->get($url)->assertOk();
+            $response->assertSee('Transparencia Estándar')
+                ->assertSee('Transparencia Universitaria')
+                ->assertSee('Términos y condiciones')
+                ->assertSee('Política de privacidad')
+                ->assertSee('Libro de Reclamaciones')
+                ->assertSee('20491363402')
+                ->assertSee('tramite@undc.edu.pe');
+        }
+    }
 }

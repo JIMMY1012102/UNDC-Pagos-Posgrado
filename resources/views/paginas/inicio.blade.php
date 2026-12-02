@@ -351,21 +351,7 @@ body.market-reference-home .foot-links a{min-height:44px;display:flex;align-item
     </section>
   </main>
 
-  <footer id="ayuda" class="foot">
-    <div class="foot-inner">
-      <div class="foot-brand">
-        <p class="disp">UNDC Market</p>
-        <p class="foot-copy">Tienda virtual de trámites de posgrado. La información de los trámites se consulta en el catálogo institucional.</p>
-      </div>
-      <nav class="foot-links" aria-label="Ayuda y normas">
-        <a href="mailto:oficina.oti@undc.edu.pe">Centro de ayuda</a>
-        <a href="https://portal.undc.edu.pe/terminos-y-condiciones/" target="_blank" rel="noopener noreferrer">Términos y condiciones <span class="sr"> (abre en una pestaña nueva)</span></a>
-        <a href="https://portal.undc.edu.pe/pdatospersonales/" target="_blank" rel="noopener noreferrer">Política de privacidad <span class="sr"> (abre en una pestaña nueva)</span></a>
-        <a href="/tienda/accesibilidad">Declaración de accesibilidad</a>
-        <a href="https://reclamos.servicios.gob.pe/?institution_id=234" target="_blank" rel="noopener noreferrer">Libro de Reclamaciones <span class="sr"> (abre en una pestaña nueva)</span></a>
-      </nav>
-    </div>
-  </footer>
+  @include('layouts.partials.legal-footer')
 </div>
 
 

@@ -42,10 +42,8 @@
 @yield('heroes')
 @unless($isJourneyHome || $isReferenceMarketHome)
 <main class="wrap" id="catalogo">@yield('content')</main>
-<footer class="footer">Universidad Nacional de Cañete · Oficina de Tecnologías de la Información
-@unless(app()->environment('production')) · Versión de desarrollo de la tienda de Posgrado @endunless
-</footer>
 @endunless
+@include('layouts.partials.legal-footer')
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 @if($isJourneyHome)
 <script src="{{ asset('js/undc-scroll-journey.js') }}?v={{ filemtime(public_path('js/undc-scroll-journey.js')) }}" defer></script>
