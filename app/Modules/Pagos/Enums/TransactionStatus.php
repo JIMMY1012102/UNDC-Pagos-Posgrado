@@ -45,11 +45,6 @@ enum TransactionStatus: string
         ], true);
     }
 
-    public static function isTerminalValue(string $value): bool
-    {
-        return self::tryFrom($value)?->isTerminal() ?? false;
-    }
-
     /** @return list<string> */
     public static function terminalValues(): array
     {

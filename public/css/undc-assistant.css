@@ -5,7 +5,6 @@
 .undc-assistant-launcher:focus-visible,.undc-assistant-close:focus-visible,.undc-assistant-form button:focus-visible{outline:3px solid #37d9ef;outline-offset:4px;border-radius:12px}
 .undc-assistant-launcher-art{display:grid;place-items:center;flex:0 0 136px;width:136px;height:136px;overflow:visible;border:0;border-radius:0;background:transparent}
 .undc-assistant-launcher-art img{display:block;width:158px;height:158px;transform:translate(-7px,2px);object-fit:contain;object-position:center bottom;filter:drop-shadow(0 5px 9px rgba(3,27,42,.28))}
-.undc-assistant-launcher-arrow{display:none}
 .undc-assistant-window{position:absolute;right:0;bottom:145px;display:flex;flex-direction:column;width:min(370px,calc(100vw - 28px));height:min(480px,calc(100dvh - 190px));overflow:hidden;border:1px solid #e9eeeb;border-radius:20px;background:#fff;box-shadow:0 10px 25px rgba(0,0,0,.1);color:#17332d}
 .undc-assistant-window[hidden]{display:none}
 .undc-assistant-header{display:flex;align-items:center;gap:12px;padding:13px 15px;background:linear-gradient(115deg,#082b43,#075b4b);color:#fff}
