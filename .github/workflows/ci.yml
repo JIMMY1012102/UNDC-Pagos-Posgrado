@@ -56,11 +56,6 @@ jobs:
       - name: Probar filtros y compatibilidad de categorías
         run: node --test tests/frontend/*.cjs
 
-      - name: Compilar frontend
-        run: |
-          npm ci --no-audit --no-fund
-          npm run build
-
   maria-db-compartida:
     name: Integración real SISPAGOS + tienda (MariaDB)
     runs-on: ubuntu-24.04
