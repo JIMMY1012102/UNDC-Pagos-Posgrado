@@ -337,7 +337,7 @@ async function responsiveHome(viewport) {
       'La lista completa de tarjetas no debe anunciarse como una región viva');
     assert.equal(await page.locator('.catalog-support[aria-hidden="true"]').count(), 0,
       'Los controles auxiliares no deben quedar dentro de aria-hidden');
-    assert.equal(await page.locator('.foot-links a[href="https://reclamos.servicios.gob.pe/?institution_id=234"]').count(), 1,
+    assert.equal(await page.locator('.legal-footer-links a[href="https://reclamos.servicios.gob.pe/?institution_id=234"]').count(), 1,
       'El enlace debe abrir el Libro de Reclamaciones de la UNDC');
     const pause = page.locator('[data-export-toggle]');
     await pause.click();
