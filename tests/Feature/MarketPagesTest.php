@@ -2,10 +2,25 @@
 
 namespace Tests\Feature;
 
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class MarketPagesTest extends TestCase
 {
+    use RefreshDatabase;
+
+    public function test_accessibility_page_responds_ok(): void
+    {
+        $this->get('/tienda/accesibilidad')->assertOk();
+    }
+
+    public function test_my_orders_redirects_guests_to_login_and_opens_with_session(): void
+    {
+        $this->get('/tienda/mis-pedidos')->assertRedirect();
+        $this->actingAs(User::factory()->create())->get('/tienda/mis-pedidos')->assertOk();
+    }
+
     public function test_catalog_does_not_render_cart_or_login_forms(): void
     {
         $this->get('/tienda/catalogo')->assertOk()->assertViewIs('tienda')
