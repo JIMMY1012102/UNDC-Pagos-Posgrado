@@ -6,6 +6,8 @@ use App\Modules\Asistente\Contracts\AssistantProvider;
 use App\Modules\Asistente\Services\AgentAssistantProvider;
 use App\Modules\Catalogo\Contracts\CatalogItemLookup;
 use App\Modules\Catalogo\Services\CatalogItemLookupService;
+use App\Modules\Pagos\Contracts\PaymentGateway;
+use App\Modules\Pagos\Services\UnavailablePaymentGateway;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -17,6 +19,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->bind(CatalogItemLookup::class, CatalogItemLookupService::class);
         $this->app->bind(AssistantProvider::class, AgentAssistantProvider::class);
+        $this->app->bind(PaymentGateway::class, UnavailablePaymentGateway::class);
     }
 
     public function boot(): void
