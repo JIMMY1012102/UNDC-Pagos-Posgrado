@@ -2,9 +2,9 @@
 
 namespace App\Modules\Pedidos\Services;
 
-use App\Modules\Catalogo\Services\OrderQuoteService;
+use App\Modules\Catalogo\Contracts\OrderQuoter;
 use App\Modules\Catalogo\Services\PricingPolicy;
-use App\Modules\Pagos\Services\OrderPaymentGuard;
+use App\Modules\Pagos\Contracts\OrderPaymentStatus;
 use App\Modules\Pedidos\Queries\ActiveCartQuery;
 use App\Modules\Usuarios\Services\BuyerProfileService;
 use Illuminate\Support\Facades\DB;
@@ -13,7 +13,7 @@ use Illuminate\Validation\ValidationException;
 
 final class OrderService
 {
-    public function __construct(private readonly OrderQuoteService $prices, private readonly BuyerProfileService $profiles, private readonly OrderPaymentGuard $payments, private readonly CartService $carts) {}
+    public function __construct(private readonly OrderQuoter $prices, private readonly BuyerProfileService $profiles, private readonly OrderPaymentStatus $payments, private readonly CartService $carts) {}
 
     public function quote(int $userId, int $cartId): array
     {
