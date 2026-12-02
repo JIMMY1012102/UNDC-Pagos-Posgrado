@@ -16,4 +16,4 @@ Route::middleware('throttle:60,1')
 
 
 // Public catalogue has its own page; the store root is the discovery home.
-Route::view('/tienda/catalogo', 'tienda', ['isMarketHome' => false])->name('tienda.catalogo');
+Route::view('/tienda/catalogo', 'tienda')->name('tienda.catalogo');
