@@ -335,6 +335,7 @@ function renderStoreCart(){
  $('storeCartEmpty').hidden=items.length>0;
  $('storeCartTotal').textContent=items.length?referenceEstimate(items):formatCents(0);
  $('storeCartContinue').disabled=!items.length;
+ $('storeCartSummaryText').textContent=items.length===1?localized('1 concepto','1 item'):localized(items.length+' conceptos',items.length+' items');
  for(const line of items){
   const row=document.createElement('div');row.className='store-cart-line';
   const copy=document.createElement('div'),title=document.createElement('strong'),amount=document.createElement('span');
@@ -579,6 +580,10 @@ $('tusneResults')?.addEventListener('click',async event=>{
 document.querySelectorAll('[data-store-quick]').forEach(link=>link.addEventListener('click',event=>{event.preventDefault();if($('search'))$('search').value=link.dataset.storeQuick;searchCatalog(true);}));
 $('storeShowAll')?.addEventListener('click',()=>{selectCatalogCategory('all',false);$('tusneCatalog')?.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});});
 $('storeCartContinue')?.addEventListener('click',()=>window.location.assign('/tienda/carrito'));
+(()=>{const toggle=$('storeCartToggle'),detail=$('storeCartDetail');if(!toggle||!detail)return;
+ const set=open=>{detail.hidden=!open;toggle.setAttribute('aria-expanded',String(open));toggle.textContent=localized(open?'Ocultar ▴':'Ver detalle ▾',open?'Hide ▴':'View details ▾');try{sessionStorage.setItem('undc_store_cart_open',open?'1':'0')}catch(_){}};
+ let saved='0';try{saved=sessionStorage.getItem('undc_store_cart_open')||'0'}catch(_){}
+ set(saved==='1');toggle.addEventListener('click',()=>set(detail.hidden));})();
 $('conceptDialogContent')?.addEventListener('click',async event=>{const button=event.target.closest('[data-catalog-cart]');if(!button)return;button.disabled=true;try{await addItem(button.dataset.catalogCart);if((state.cart?.items||[]).some(line=>String(line.catalog_item_id)===String(button.dataset.catalogCart)))$('conceptDialog')?.close()}finally{button.disabled=false}});
 $('clearCatalogFilters')?.addEventListener('click',()=>{tusneCategory='all';$('search').value='';renderTusneCatalog();});
 $('conceptDialogClose')?.addEventListener('click',()=>$('conceptDialog').close());$('conceptDialog')?.addEventListener('click',event=>{if(event.target===$('conceptDialog'))$('conceptDialog').close()});

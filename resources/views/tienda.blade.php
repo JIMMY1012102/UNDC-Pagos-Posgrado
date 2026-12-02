@@ -444,16 +444,36 @@ body[data-market-page="catalog"] .institutional-hero .market-hero-slides,body[da
  body[data-market-page="catalog"] .store-layout{grid-template-columns:minmax(0,1fr);}
  body[data-market-page="catalog"] .store-cart{position:static;order:2;}
 }
+
+.store-cart-toggle{align-self:flex-start;min-height:44px;padding:0 4px;background:none;border:0;color:var(--st-green);font-weight:600;cursor:pointer;text-decoration:underline}
+.store-cart-detail[hidden]{display:none}
+.store-cart-total{gap:6px;justify-content:flex-start}.store-cart-total strong{margin-left:auto}
+.store-cart-continue-short{display:none}
+@media(max-width:768px){
+body[data-market-page="catalog"]{padding-bottom:84px}
+body[data-market-page="catalog"] .store-cart{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:40;order:0;border-radius:14px 14px 0 0;padding:10px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 12px;box-shadow:0 -4px 18px rgba(0,0,0,.14)}
+body[data-market-page="catalog"] .store-cart-heading{display:none}
+body[data-market-page="catalog"] .store-cart-total{padding:0;grid-column:1;grid-row:1}
+body[data-market-page="catalog"] .store-cart-total strong{font-size:17px;margin-left:0}
+body[data-market-page="catalog"] .store-cart-toggle{grid-column:1;grid-row:2;min-height:32px}
+body[data-market-page="catalog"] #storeCartContinue{grid-column:2;grid-row:1 / span 2;width:auto;padding:0 18px}
+body[data-market-page="catalog"] .store-cart-continue-long{display:none}
+body[data-market-page="catalog"] .store-cart-continue-short{display:inline}
+body[data-market-page="catalog"] .store-cart-detail{position:absolute;left:0;right:0;bottom:100%;max-height:50vh;overflow:auto;background:var(--st-card);border:1px solid var(--st-line);border-bottom:0;border-radius:14px 14px 0 0;padding:12px 14px;box-shadow:0 -6px 18px rgba(0,0,0,.14)}
+}
 </style>
 <link rel="stylesheet" href="{{ asset('css/undc-market-home.css') }}?v={{ filemtime(public_path('css/undc-market-home.css')) }}">
 <div class="store-layout">
 @include('modules.tienda.partials.catalog')
 <aside class="store-cart" aria-labelledby="storeCartTitle">
 <div class="store-cart-heading"><h2 id="storeCartTitle">Tu carrito</h2><span id="storeCartCount" aria-live="polite">0</span></div>
+<div class="store-cart-total"><span id="storeCartSummaryText">0 conceptos</span><span class="store-cart-sep" aria-hidden="true">·</span><strong id="storeCartTotal" aria-live="polite">S/ 0.00</strong></div>
+<button id="storeCartToggle" class="store-cart-toggle" type="button" aria-expanded="false" aria-controls="storeCartDetail">Ver detalle ▾</button>
+<div id="storeCartDetail" class="store-cart-detail" hidden>
 <p id="storeCartEmpty">Aún no agregaste conceptos. Elige uno de la lista para ver el total aquí.</p>
 <div id="storeCartLines"></div>
-<div class="store-cart-total"><span>Total</span><strong id="storeCartTotal" aria-live="polite">S/ 0.00</strong></div>
-<button id="storeCartContinue" type="button" disabled>Revisar carrito →</button>
+</div>
+<button id="storeCartContinue" type="button" disabled><span class="store-cart-continue-long">Revisar carrito →</span><span class="store-cart-continue-short">Ver carrito</span></button>
 </aside>
 </div>
 <script src="{{ asset('js/undc-market-home.js') }}?v={{ filemtime(public_path('js/undc-market-home.js')) }}" defer></script>
