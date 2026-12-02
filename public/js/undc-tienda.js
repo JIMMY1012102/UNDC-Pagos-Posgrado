@@ -358,6 +358,8 @@ function renderCart(){
  const estimate=cartIsEmpty?formatCents(0):referenceEstimate(items);
  $('cartSummaryEstimate').textContent=estimate;
  $('cartSummaryCount').textContent=String(count);
+ const cartSummaryLabel=$('cartPurchaseSummary')?.querySelector('span');
+ if(cartSummaryLabel)cartSummaryLabel.textContent=localized(count===1?'1 concepto seleccionado':'{n} conceptos seleccionados',count===1?'1 concept selected':'{n} concepts selected').replace('{n}',count);
  $('cartTotalCount').textContent=localized(count===1?'1 trámite':count+' trámites',count===1?'1 service':count+' services');
  $('sideCartSummary').textContent=cartIsEmpty?localized('Organiza tus trámites antes de continuar.','Organize your services before continuing.'):localized('Importes del catálogo oficial.','Official catalog amounts.');
  const clearButton=$('cartClearAll');
@@ -481,6 +483,7 @@ async function showPaymentPreview(profile=null){
  const box=$('paymentPreviewItems');box.replaceChildren();
  for(const item of institutional){const row=document.createElement('div');row.className='payment-preview-line';const name=document.createElement('strong');name.textContent=item.name||tusneConcepts.find(concept=>concept.id===String(item.catalog_item_id))?.name||item.slug||'Trámite';const meta=document.createElement('small');meta.textContent=localized('Posgrado · Cantidad ','Graduate School · Quantity ')+item.quantity;name.append(meta);const price=document.createElement('span');price.className=referenceCents(item)===null?'is-pending':'';price.textContent=referenceCents(item)===null?localized('Por confirmar','To be confirmed'):formatCents(referenceCents(item));row.append(name,price);box.append(row)}
  $('paymentPreviewCount').textContent=String(institutional.length);
+ if($('paymentPreviewCountLabel'))$('paymentPreviewCountLabel').textContent=localized(institutional.length===1?'concepto seleccionado':'conceptos seleccionados',institutional.length===1?'concept selected':'concepts selected');
  $('paymentSelectionCount').textContent=localized(institutional.length===1?'1 trámite':institutional.length+' trámites',institutional.length===1?'1 service':institutional.length+' services');
  $('paymentTotalLabel').textContent=localized('Total del pedido','Order total');
  $('paymentPreviewTotal').textContent=referenceEstimate(institutional);

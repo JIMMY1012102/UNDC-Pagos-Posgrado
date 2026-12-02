@@ -74,7 +74,7 @@ body.market-payment-view .top-inner{width:100%;max-width:1200px;min-height:72px;
 <a class="payment-add-concept" href="/tienda"><span aria-hidden="true">＋</span> Agregar otro concepto</a>
 </section>
 <div class="payment-summary-column"><aside class="payment-preview-summary" aria-labelledby="paymentSummaryTitle">
-<h2 id="paymentSummaryTitle">Resumen del pedido</h2><p class="payment-summary-count"><strong id="paymentPreviewCount"></strong> conceptos seleccionados</p>
+<h2 id="paymentSummaryTitle">Resumen del pedido</h2><p class="payment-summary-count"><strong id="paymentPreviewCount"></strong> <span id="paymentPreviewCountLabel">conceptos seleccionados</span></p>
 <div class="payment-total-block"><p id="paymentTotalLabel">Total del pedido</p><strong class="payment-preview-total" id="paymentPreviewTotal"></strong><p class="payment-total-note">Importes del catálogo oficial.</p></div>
 <p id="orderQuoteMessage" class="payment-quote-message" role="status" aria-live="polite">Verificando las tarifas vigentes…</p>
 <button class="btn block" id="generateOrder" type="button" disabled><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Generar pedido</button>
