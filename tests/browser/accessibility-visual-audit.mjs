@@ -1,5 +1,6 @@
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
+import {mkdirSync, readFileSync} from 'node:fs';
 
 const origin = process.env.TEST_BASE_URL || 'http://127.0.0.1:8000';
 const browser = await chromium.launch({ headless: true, executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || undefined });
@@ -52,6 +53,136 @@ async function auditTextSpacing(page,label) {
   assert.deepEqual(clipped,[],label+' no debe recortar texto con espaciado WCAG: '+JSON.stringify(clipped));
   console.log('PASS text-spacing '+label);
 }
+
+// Capturas de página completa de cada vista en 3 tamaños (artefacto capturas-responsive).
+// Mismos datos de prueba y mismas respuestas simuladas que tests/browser/storefront.mjs.
+async function captureResponsive() {
+  const dir = 'artifacts/capturas-responsive';
+  mkdirSync(dir, { recursive: true });
+  const sizes = [{ width: 375, height: 812 }, { width: 768, height: 1024 }, { width: 1366, height: 768 }];
+  const profile = { first_names:'Ana', last_names:'Torres', document_type:'DNI', document_number:'12345678', contact_email:'ana@example.test' };
+  const items = [
+    { id:1, catalog_item_id:12, name:'DERECHO DE MATRICULA MAESTRIA', quantity:1, reference_amount:'300.00' },
+    { id:2, catalog_item_id:13, name:'RECARGO POR MATRICULA EXTEMPORANEA DOCTORADO', quantity:1, reference_amount:'60.00' },
+    { id:3, catalog_item_id:14, name:'RECARGO POR MATRICULA EXTEMPORANEA MAESTRIA', quantity:1, reference_amount:'60.00' },
+  ];
+  const reviewCart = { id:7, items_count:3, items };
+  const order = { code:'UNDC-01ABCDEFGHIJKLMNOPQRSTUVWX', status:'pending', currency:'PEN', total_amount:'420.00', created_at:'2026-11-13 12:00:00', expires_at:'2026-11-14 12:00:00', paid_at:null, can_modify:true, buyer_name:'Ana Torres', buyer_email:'ana@example.test', payment_enabled:false,
+    items: items.map(i => ({ concept_name:i.name, concept_code:'TEST', quantity:i.quantity, unit_amount:i.reference_amount, total_amount:i.reference_amount })),
+    history:[{ to_status:'pending', reason:'Pedido generado con importes oficiales verificados.', occurred_at:'2026-11-13 12:00:00' }] };
+  // Una sola oficina: el catálogo la autoselecciona y carga los trámites sin interacción.
+  const catalogMocks = async page => {
+    await page.route('**/api/v1/tienda/catalogo/oficinas', r => r.fulfill({ json:{ success:true, data:[{ id:7, name:'Posgrado de prueba' }] } }));
+    await page.route('**/api/v1/tienda/catalogo?*', r => r.fulfill({ json:{ success:true, data:[
+      { id:12, name:'Examen de prueba', category:'admision', category_name:'Admisión', reference_amount:'300.00' },
+      { id:13, name:'Biblioteca de prueba', category:'servicios_administrativos', category_name:'Servicios administrativos', reference_amount:'10.00' }] } }));
+  };
+  const authMocks = async page => {
+    await page.route('**/api/v1/acceso/estado', r => r.fulfill({ json:{ data:{ profile_complete:true } } }));
+    await page.route('**/api/v1/acceso/perfil', r => r.fulfill({ json:{ data:profile } }));
+    await page.route('**/api/v1/tienda/precompra/resumen', r => r.fulfill({ json:{ data:{ cart:reviewCart, profile, profile_complete:true, next_step:'review' } } }));
+  };
+  const orderMocks = async page => {
+    await page.route('**/api/v1/tienda/pedidos/cotizar', r => r.fulfill({ json:{ data:{ items:items.map(i => ({ name:i.name, quantity:i.quantity, total_amount:i.reference_amount })), total_amount:'420.00' } } }));
+    await page.route('**/api/v1/tienda/pedidos', r => r.fulfill({ json:{ data: r.request().method() === 'POST' ? order : { items:[order], page:1, has_more:false } } }));
+    await page.route('**/api/v1/tienda/pedidos?*', r => r.fulfill({ json:{ data:{ items:[order], page:1, has_more:false } } }));
+    await page.route('**/api/v1/tienda/pedidos/UNDC-*', r => r.fulfill({ json:{ data:order } }));
+  };
+  const shot = async (page, view, size) => {
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForTimeout(250);
+    const overflow = await page.evaluate(() => ({ scrollWidth:document.documentElement.scrollWidth, innerWidth:innerWidth }));
+    if (overflow.scrollWidth > overflow.innerWidth) console.warn('WARN desborde horizontal ' + view + '-' + size.width + ': scrollWidth=' + overflow.scrollWidth + ' > innerWidth=' + overflow.innerWidth);
+    await page.screenshot({ path: dir + '/' + view + '-' + size.width + '.png', fullPage:true });
+    console.log('CAPTURA ' + view + '-' + size.width + '.png');
+  };
+  const run = async (view, size, fn) => {
+    const page = await browser.newPage({ viewport:size, reducedMotion:'reduce' });
+    try { await fn(page); await shot(page, view, size); }
+    catch (error) { console.warn('WARN captura fallida ' + view + '-' + size.width + ': ' + String(error.message).split('\n')[0]); }
+    finally { await page.close(); }
+  };
+  for (const size of sizes) {
+    await run('inicio', size, async page => { await catalogMocks(page); await page.goto(origin + '/tienda', { waitUntil:'networkidle' }); await page.locator('.hero').waitFor(); });
+    await run('catalogo', size, async page => { await catalogMocks(page); await page.goto(origin + '/tienda/catalogo', { waitUntil:'domcontentloaded' }); await page.locator('.catalog-product').first().waitFor(); });
+    await run('catalogo-con-carrito', size, async page => {
+      await catalogMocks(page);
+      await page.addInitScript(() => sessionStorage.setItem('undc_cart_token', 'token-qa'));
+      await page.route('**/api/v1/tienda/carritos/actual', r => r.fulfill({ json:{ data:{ id:7, items_count:1, items:[items[0]] } } }));
+      await page.goto(origin + '/tienda/catalogo', { waitUntil:'domcontentloaded' });
+      await page.locator('.catalog-product.is-in-cart').first().waitFor();
+    });
+    await run('carrito-vacio', size, async page => { await page.goto(origin + '/tienda/carrito', { waitUntil:'domcontentloaded' }); await page.locator('#sideContinue').waitFor({ state:'attached' }); });
+    // Carrito, datos del comprador y revisión comparten sesión simulada y estado.
+    const page = await browser.newPage({ viewport:size, reducedMotion:'reduce' });
+    try {
+      await authMocks(page);
+      await page.route('**/api/v1/tienda/pedidos/cotizar', r => r.fulfill({ status:422, json:{ message:'Uno o más conceptos requieren una tarifa vigente aprobada o la tarifa encontrada no es válida. No se generó el pedido.' } }));
+      await page.goto(origin + '/tienda/carrito', { waitUntil:'domcontentloaded' });
+      await page.waitForFunction(() => document.getElementById('cartSummaryCount').textContent === '3');
+      await shot(page, 'carrito-con-conceptos', size);
+      await page.locator('#sideContinue').click();
+      await page.locator('#paymentPreviewTitle').waitFor({ state:'visible' });
+      await page.waitForFunction(() => document.getElementById('orderQuoteMessage').textContent.includes('No se generó'));
+      await shot(page, 'carrito-revision', size);
+      await page.locator('#editPaymentBuyer').click();
+      await page.locator('#firstNames').waitFor({ state:'visible' });
+      await shot(page, 'carrito-datos-comprador', size);
+    } catch (error) { console.warn('WARN capturas de carrito fallidas ' + size.width + ': ' + String(error.message).split('\n')[0]); }
+    finally { await page.close(); }
+    await run('login', size, async page => { await page.goto(origin + '/tienda/login', { waitUntil:'domcontentloaded' }); await page.locator('#marketLoginTitle').waitFor(); });
+    // Registro: tres pasos del formulario real, mismos datos que storefront.mjs.
+    const reg = await browser.newPage({ viewport:size, reducedMotion:'reduce' });
+    try {
+      await reg.goto(origin + '/tienda/registro', { waitUntil:'domcontentloaded' });
+      await reg.locator('[data-register-step="1"]').waitFor({ state:'visible' });
+      await shot(reg, 'registro-paso1', size);
+      await reg.locator('#account_first_names').fill('Usuario QA');
+      await reg.locator('#account_last_names').fill('Prueba');
+      await reg.locator('#account_document_number').fill('12345678');
+      await reg.locator('[data-register-step="1"] [data-register-next]').click();
+      await reg.locator('#account_email').waitFor({ state:'visible' });
+      await shot(reg, 'registro-paso2', size);
+      await reg.locator('#account_email').fill('qa@example.test');
+      await reg.locator('[data-register-step="2"] [data-register-next]').click();
+      await reg.locator('#account_password').waitFor({ state:'visible' });
+      await shot(reg, 'registro-paso3', size);
+    } catch (error) { console.warn('WARN capturas de registro fallidas ' + size.width + ': ' + String(error.message).split('\n')[0]); }
+    finally { await reg.close(); }
+    // Perfil: ruta con sesión; se reutiliza el layout del registro como en storefront.mjs.
+    await run('perfil', size, async page => {
+      await page.goto(origin + '/tienda/registro', { waitUntil:'domcontentloaded' });
+      await page.locator('.account-data-card').waitFor();
+      await page.evaluate(() => {
+        const card = document.querySelector('.account-data-card');
+        const heading = card.querySelector('.market-login-heading h1');
+        heading.textContent = 'PERFIL DEL COMPRADOR';
+        const form = card.querySelector('form');
+        form.querySelectorAll('input[type="password"]').forEach(input => input.closest('.field')?.remove());
+        const email = form.querySelector('#account_email'); email.readOnly = true; email.value = 'qa@example.test';
+        form.querySelector('button[type="submit"]').textContent = 'Guardar perfil →';
+      });
+    });
+    // Mis pedidos: ruta con sesión; se sirve el contenido real de orders.blade.php sobre el shell del carrito.
+    const ord = await browser.newPage({ viewport:size, reducedMotion:'reduce' });
+    try {
+      await authMocks(ord); await orderMocks(ord);
+      await ord.goto(origin + '/tienda/carrito', { waitUntil:'domcontentloaded' });
+      const template = readFileSync(new URL('../../resources/views/modules/tienda/orders.blade.php', import.meta.url), 'utf8');
+      const content = template.split("@section('content')")[1].split('@endsection')[0].replace(/\{\{ asset\('([^']+)'\) \}\}/g, (_, f) => '/' + f).replace(/\?v=\{\{[^}]+\}\}/g, '');
+      const shell = (await ord.content()).replace(/<main\b[^>]*>[\s\S]*?<\/main>/, '<main class="wrap" id="catalogo">' + content + '</main>').replace('data-market-page="cart"', 'data-market-page="orders"').replace(/<body class="[^"]*"/, '<body class="commerce-view market-cart-view market-orders-view light-mode"');
+      await ord.route('**/tienda/mis-pedidos*', r => r.fulfill({ contentType:'text/html', body:shell }));
+      await ord.goto(origin + '/tienda/mis-pedidos', { waitUntil:'domcontentloaded' });
+      await ord.locator('#ordersList .order-row').waitFor();
+      await shot(ord, 'mis-pedidos-lista', size);
+      await ord.getByRole('button', { name:'Ver detalle →', exact:true }).click();
+      await ord.locator('#orderDetailPanel').waitFor({ state:'visible' });
+      await shot(ord, 'mis-pedidos-detalle', size);
+    } catch (error) { console.warn('WARN capturas de mis-pedidos fallidas ' + size.width + ': ' + String(error.message).split('\n')[0]); }
+    finally { await ord.close(); }
+  }
+}
+
 try {
   for (const v of [{width:390,height:844,name:'portrait-mobile'},{width:844,height:390,name:'landscape-mobile'},{width:640,height:900,name:'zoom-200-effective-640px'}]) {
     for (const route of ['/tienda','/tienda/catalogo']) {
@@ -87,5 +218,6 @@ try {
   console.log('AUDIT SUMMARY target-size='+JSON.stringify(targetFindings));
   console.log('NOTE 1.4.4: 640 CSS px es una aproximación reproducible al zoom 200%; confirmar el zoom real manualmente.');
 } catch(error){failures++;console.error('FAIL accessibility visual audit: '+error.stack);}
+try{await captureResponsive();}catch(error){console.warn('WARN capturas responsive: '+error.message);}
 finally{await browser.close();}
 if(failures)process.exit(1);

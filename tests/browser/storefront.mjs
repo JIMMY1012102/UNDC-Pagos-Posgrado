@@ -167,7 +167,8 @@ async function scenario(viewport, name) {
     await page.locator('#orderDetailPanel').waitFor({state:'visible'});
     assert.match(await page.locator('#orderDetail').innerText(),/420[,.]00/);
     assert.equal(await page.locator('.order-concepts .payment-preview-line').count(),3);
-    assert.equal(await page.locator('.order-pay-button').isDisabled(),true);
+    assert.equal(await page.locator('.order-pay-button').count(),0,'No debe ofrecerse un botón de pago mientras el pago esté deshabilitado');
+    assert.match(await page.locator('#orderDetail').innerText(),/El pago en línea aún no está disponible/);
     assert.equal(await page.getByRole('button',{name:'Modificar pedido',exact:true}).isVisible(),true);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2),false,'El detalle del pedido no debe desbordarse horizontalmente');
     await page.goto(origin+'/tienda/mis-pedidos',{waitUntil:'domcontentloaded'});

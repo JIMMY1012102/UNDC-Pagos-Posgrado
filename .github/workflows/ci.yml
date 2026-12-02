@@ -181,6 +181,15 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
+      - name: Publicar capturas responsive de todas las pantallas
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: capturas-responsive
+          path: artifacts/capturas-responsive/*.png
+          if-no-files-found: warn
+          retention-days: 14
+
 
   python-agent:
     name: Agente Python · Gemini y MCP
