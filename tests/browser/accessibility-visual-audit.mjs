@@ -70,8 +70,9 @@ async function captureResponsive() {
   const order = { code:'UNDC-01ABCDEFGHIJKLMNOPQRSTUVWX', status:'pending', currency:'PEN', total_amount:'420.00', created_at:'2026-11-13 12:00:00', expires_at:'2026-11-14 12:00:00', paid_at:null, can_modify:true, buyer_name:'Ana Torres', buyer_email:'ana@example.test', payment_enabled:false,
     items: items.map(i => ({ concept_name:i.name, concept_code:'TEST', quantity:i.quantity, unit_amount:i.reference_amount, total_amount:i.reference_amount })),
     history:[{ to_status:'pending', reason:'Pedido generado con importes oficiales verificados.', occurred_at:'2026-11-13 12:00:00' }] };
+  // Una sola oficina: el catálogo la autoselecciona y carga los trámites sin interacción.
   const catalogMocks = async page => {
-    await page.route('**/api/v1/tienda/catalogo/oficinas', r => r.fulfill({ json:{ success:true, data:[{ id:7, name:'Posgrado de prueba' }, { id:8, name:'Tesorería de prueba' }] } }));
+    await page.route('**/api/v1/tienda/catalogo/oficinas', r => r.fulfill({ json:{ success:true, data:[{ id:7, name:'Posgrado de prueba' }] } }));
     await page.route('**/api/v1/tienda/catalogo?*', r => r.fulfill({ json:{ success:true, data:[
       { id:12, name:'Examen de prueba', category:'admision', category_name:'Admisión', reference_amount:'300.00' },
       { id:13, name:'Biblioteca de prueba', category:'servicios_administrativos', category_name:'Servicios administrativos', reference_amount:'10.00' }] } }));
