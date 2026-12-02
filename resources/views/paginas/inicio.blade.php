@@ -351,7 +351,6 @@ body.market-reference-home .foot-links a{min-height:44px;display:flex;align-item
     </section>
   </main>
 
-  @include('layouts.partials.legal-footer')
 </div>
 
 
