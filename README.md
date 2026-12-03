@@ -47,6 +47,7 @@ Estas declaraciones describen las dependencias del proyecto; no certifican las v
 - [Bitácora de avances](docs/BITACORA_AVANCES_UNDC_MARKET.md)
 - [Desarrollo local con Codex](docs/DESARROLLO_LOCAL.md)
 - [Actualización manual de Oracle](docs/DESPLIEGUE.md)
+- [Proceso del trámite de pago (diagramas)](docs/FLUJO_PAGO_PROCESO.md)
 - [Instrucciones a Codex](AGENTS.md)
 
 ## Flujo de trabajo y validación
