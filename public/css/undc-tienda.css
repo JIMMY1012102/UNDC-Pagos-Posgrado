@@ -575,6 +575,12 @@ body.light-mode .side-cart-item { border-left-color: #06855f; color: #367764; }
 .legal-footer-links a{min-height:44px;display:flex;align-items:center;text-underline-offset:4px}
 .legal-footer-contact{display:grid;gap:6px;font-style:normal;max-width:420px}
 .legal-footer-contact a{text-decoration:underline;text-underline-offset:4px}
+.legal-footer-compact{padding:6px 12px;font-size:12px;line-height:16px}
+.legal-footer-compact .legal-footer-inner{width:calc(100% - 24px);flex-wrap:nowrap;align-items:center;gap:0 12px;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+.legal-footer-compact .legal-footer-inner::-webkit-scrollbar{display:none}
+.legal-footer-compact .legal-footer-links{flex:0 0 auto;flex-wrap:nowrap;gap:0 10px}
+.legal-footer-compact .legal-footer-links a{min-height:16px;display:inline-flex}
+.legal-footer-compact .legal-footer-contact{flex:0 0 auto;display:flex;gap:0 10px;max-width:none}
 .toast { display: none; position: fixed; right: 24px; bottom: 24px; z-index: 100; max-width: 390px; border: 1px solid #0d7e5c; border-radius: 13px; background: #066548; color: var(--undc-white); padding: 15px 20px; box-shadow: 0 10px 35px #001811a6; line-height: 1.5; }
 .toast.error { border-color: #be5a5a; background: #6e2e34; }
 .toast.show { display: block; }

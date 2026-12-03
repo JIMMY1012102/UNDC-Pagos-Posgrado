@@ -43,7 +43,7 @@
 @unless($isJourneyHome || $isReferenceMarketHome)
 <main class="wrap" id="catalogo">@yield('content')</main>
 @endunless
-@include('layouts.partials.legal-footer')
+@include('layouts.partials.legal-footer', ['compact' => request()->routeIs('tienda.login', 'tienda.registro')])
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 @if($isJourneyHome)
 <script src="{{ asset('js/undc-scroll-journey.js') }}?v={{ filemtime(public_path('js/undc-scroll-journey.js')) }}" defer></script>

@@ -1,4 +1,4 @@
-<footer id="ayuda" class="legal-footer" aria-label="Información legal y de contacto">
+<footer id="ayuda" class="legal-footer{{ !empty($compact) ? ' legal-footer-compact' : '' }}" aria-label="Información legal y de contacto">
 <div class="legal-footer-inner">
 <nav class="legal-footer-links" aria-label="Ayuda y normas">
 <a href="mailto:oficina.oti@undc.edu.pe">Centro de ayuda</a>
@@ -11,8 +11,10 @@
 </nav>
 <address class="legal-footer-contact">
 <span>Universidad Nacional de Cañete · RUC 20491363402</span>
+@unless(!empty($compact))
 <span>Jr. San Agustín 124, San Vicente de Cañete</span>
 <a href="tel:+51993573589">(+51) 993 573 589</a>
+@endunless
 <a href="mailto:tramite@undc.edu.pe">tramite@undc.edu.pe</a>
 </address>
 </div>
