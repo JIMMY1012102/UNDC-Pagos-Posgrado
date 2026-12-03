@@ -11,7 +11,7 @@ class MarketHomeNavigationTest extends TestCase
         $this->get('/tienda')->assertOk()
             ->assertSee('data-export-track', false)
             ->assertSee('Tus metas avanzan.')
-            ->assertSee('id="search"', false)
+            ->assertSee('id="heroSearchInput"', false)
             ->assertSee('href="/tienda/catalogo"', false);
     }
 
