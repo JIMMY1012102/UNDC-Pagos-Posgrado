@@ -5,6 +5,8 @@ Desarrollo en laptop con Codex; GitHub para ramas/PR y CI de pruebas; Oracle **s
 
 El workflow actual `.github/workflows/ci.yml` ejecuta validaciones y no despliega en Oracle.
 
+Guion paso a paso y prueba de humo: [CHECKLIST_DESPLIEGUE.md](CHECKLIST_DESPLIEGUE.md).
+
 ## Preparación pendiente
 Los intentos anteriores de `rsync` fallaron por permisos en `/var/www/undc-pagos/bootstrap`. Es posible que el directorio contenga archivos copiados parcialmente y una página HTML provisional. **Todavía no se puede asumir que es un clon Git válido**.
 
