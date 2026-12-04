@@ -16,6 +16,16 @@
                 <p>¡Hola! Soy <strong>OTIA</strong>, tu asistente de UNDC MARKET. Puedo ayudarte a consultar oficinas, conceptos, códigos e importes del catálogo.</p>
             </div>
         </div>
+        <div class="undc-assistant-suggestions" role="group" aria-label="Preguntas sugeridas" data-assistant-suggestions>
+            @foreach ([
+                '¿Cuánto cuesta la inscripción al proyecto de tesis?',
+                '¿Qué pagos necesito para matricularme en la maestría?',
+                '¿Cómo obtengo mi constancia de pago?',
+                '¿Qué trámites de posgrado puedo pagar aquí?',
+            ] as $suggestion)
+            <button type="button" class="undc-assistant-suggestion" data-assistant-suggestion>{{ $suggestion }}</button>
+            @endforeach
+        </div>
         <form class="undc-assistant-form" data-assistant-form>
             <textarea id="undcAssistantInput" name="message" rows="1" maxlength="4000" placeholder="Escribe tu consulta" aria-label="Escribe tu consulta" required></textarea>
             <button type="submit" aria-label="Enviar mensaje" data-assistant-send>

@@ -131,6 +131,15 @@
         }
     });
 
+    // Preguntas sugeridas: usan el mismo envío que el campo de texto.
+    root.querySelectorAll('[data-assistant-suggestion]').forEach((button) => {
+        button.addEventListener('click', () => {
+            if (sendButton.disabled) return;
+            input.value = button.textContent.trim();
+            form.requestSubmit();
+        });
+    });
+
     input.addEventListener('keydown', (event) => {
         if (event.key === 'Enter' && !event.shiftKey) {
             event.preventDefault();

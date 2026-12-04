@@ -1840,3 +1840,9 @@ body:is(.market-cart-stage,.market-orders-view) .payment-orders-link{display:blo
 /* Skip links: disponibles antes de los controles flotantes. */
 .skip-link{position:absolute;top:-80px;left:16px;z-index:1400;padding:12px 18px;border-radius:10px;background:#0b3d27;color:#fff;font-weight:700;text-decoration:none}
 .skip-link:focus{top:12px;outline:3px solid #d9f43c;outline-offset:3px}
+
+/* Asistente: preguntas sugeridas (T051) */
+.undc-assistant-suggestions{display:flex;flex-wrap:wrap;gap:6px;padding:8px 11px;border-top:1px solid #dce9e3;background:#f6fbf8}
+.undc-assistant-suggestion{padding:6px 10px;border:1px solid #0b6b45;border-radius:999px;background:#fff;color:#0b5236;font:inherit;font-size:12px;line-height:1.3;text-align:left;cursor:pointer}
+.undc-assistant-suggestion:hover{background:#e8f5ee}
+.undc-assistant-suggestion:focus-visible{outline:3px solid #37d9ef;outline-offset:2px}
