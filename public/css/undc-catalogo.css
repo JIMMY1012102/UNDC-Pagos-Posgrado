@@ -146,3 +146,11 @@ body.ux-catalog-page .ux-catalog-band{overflow-x:clip}
 @media(max-width:1100px){.ux-catalog-band .store-layout{grid-template-columns:1fr}.store-cart{display:grid!important;right:16px;width:min(360px,calc(100vw - 32px))}}
 @media(max-width:760px){.store-cart{top:128px;right:8px;width:calc(100vw - 16px);max-height:calc(100dvh - 144px);padding:18px}.store-cart-tab{top:128px;min-height:92px}.tusne-results{grid-template-columns:1fr}.store-cart-continue-short{display:inline}.store-cart-continue-long{display:none}}
 @media(prefers-reduced-motion:reduce){#tusneResults .catalog-product,#tusneResults .catalog-product-image img,.store-cart,.store-cart-tab,.store-cart-tab-arrow{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* La pestaña ocupa una franja propia mientras el carrito está oculto. */
+.ux-catalog-band:has(.store-cart-tab:not([hidden])) .ux-catalog-head,
+.ux-catalog-band:has(.store-cart-tab:not([hidden])) .store-layout{padding-right:144px}
+.ux-catalog-page .toast.show{right:auto;bottom:max(100px,calc(96px + env(safe-area-inset-bottom)));left:50%;z-index:1303;width:min(390px,calc(100vw - 32px));transform:translateX(-50%)}
+@media(min-width:1101px){.ux-catalog-band:has(.store-cart-tab:not([hidden])) .tusne-results{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:1100px){.ux-catalog-band:has(.store-cart-tab:not([hidden])) .ux-catalog-head,.ux-catalog-band:has(.store-cart-tab:not([hidden])) .store-layout{padding-right:104px}}
+@media(max-width:760px){.ux-catalog-band:has(.store-cart-tab:not([hidden])) .ux-catalog-head,.ux-catalog-band:has(.store-cart-tab:not([hidden])) .store-layout{padding-right:92px}}
