@@ -1618,7 +1618,7 @@ body.market-reference-home .skip:focus {
 }
 
 /* Temas del panel de Accesibilidad: el pie y los textos con color fijo siguen la paleta del tema. */
-body.market-reference-home[data-accessibility-color]:not([data-accessibility-color="light"]) :is(.portada-footer, .portada-footer *) { color: var(--ux-on); }
-body.market-reference-home[data-accessibility-color]:not([data-accessibility-color="light"]) .portada-featured-name { color: var(--ux-ink); }
-body.market-reference-home[data-accessibility-color]:not([data-accessibility-color="light"]) .portada-category:hover { background: var(--ux-card-band); }
-body.market-reference-home[data-accessibility-color]:not([data-accessibility-color="light"]) .portada-search input::placeholder { color: var(--ux-muted); }
+body.market-reference-home[data-ux-theme]:not([data-ux-theme="light"]) :is(.portada-footer, .portada-footer *) { color: var(--ux-on); }
+body.market-reference-home[data-ux-theme]:not([data-ux-theme="light"]) .portada-featured-name { color: var(--ux-ink); }
+body.market-reference-home[data-ux-theme]:not([data-ux-theme="light"]) .portada-category:hover { background: var(--ux-card-band); }
+body.market-reference-home[data-ux-theme]:not([data-ux-theme="light"]) .portada-search input::placeholder { color: var(--ux-muted); }

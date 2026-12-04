@@ -658,9 +658,14 @@ function setAccessibilitySize(value){
 function setAccessibilityTheme(value){
  accessibilityTheme=['light','sepia','dark','contrast','yellow'].includes(value)?value:(document.body.classList.contains('ux-page')?'light':'dark');
  delete document.body.dataset.accessibilityColor;
- const base=['light','sepia'].includes(accessibilityTheme)?'light':'dark';
+ // Pantallas nuevas (estilo de la portada): el tema se aplica solo con data-ux-theme y las variables --ux-* de undc-base.css.
+ // El login antiguo del robot sigue usando el sistema viejo (light-mode + data-accessibility-color).
+ const legacyTheme=document.body.classList.contains('market-login-view')&&!document.body.classList.contains('ux-access-page');
+ const newTheme=!legacyTheme&&(document.body.classList.contains('ux-page')||document.body.classList.contains('market-reference-home'));
+ document.body.dataset.uxTheme=accessibilityTheme;
+ const base=newTheme||['light','sepia'].includes(accessibilityTheme)?'light':'dark';
  applyTheme(base);savePreference('undc_theme',base);
- if(!['light','dark'].includes(accessibilityTheme))document.body.dataset.accessibilityColor=accessibilityTheme;
+ if(!newTheme&&!['light','dark'].includes(accessibilityTheme))document.body.dataset.accessibilityColor=accessibilityTheme;
  document.querySelectorAll('[data-accessibility-theme]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.accessibilityTheme===accessibilityTheme)));
  savePreference('undc_accessibility_theme',accessibilityTheme);
 }
