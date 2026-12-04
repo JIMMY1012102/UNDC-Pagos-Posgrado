@@ -75,3 +75,13 @@
 /* Permite que el navegador desplace los controles enfocados fuera de la zona flotante. */
 :where(a,button,input,select,textarea,[tabindex]):focus{scroll-margin-block:88px}
 @media(max-width:520px){:where(a,button,input,select,textarea,[tabindex]):focus{scroll-margin-block:72px}}
+
+/* Celular: el chat se abre a pantalla completa (no se sale por arriba ni choca con la cabecera). */
+@media(max-width:760px){
+ .undc-assistant-window{position:fixed!important;inset:0!important;width:100%!important;height:100dvh!important;max-height:none!important;border:0!important;border-radius:0!important;z-index:1300;animation:as-sheet .25s cubic-bezier(.2,.8,.2,1)}
+ .undc-assistant-header{padding-top:calc(14px + env(safe-area-inset-top))}
+ .undc-assistant-form{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+ body:has(.undc-assistant-window:not([hidden])){overflow:hidden}
+ body:has(.undc-assistant-window:not([hidden])) .accessibility-floating{visibility:hidden}
+}
+@keyframes as-sheet{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
