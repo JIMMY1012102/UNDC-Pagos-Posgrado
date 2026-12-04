@@ -18,14 +18,15 @@
             <div class="undc-assistant-welcome">
                 <span class="undc-assistant-welcome-art" aria-hidden="true"><img src="{{ asset('assets/asistente/mascota-undc.webp') }}" alt=""></span>
                 <h3>¡Hola! Soy OTIA</h3>
+                <p class="undc-assistant-welcome-sub">¿En qué te ayudo hoy?</p>
                 <div class="undc-assistant-suggestions" role="group" aria-label="Preguntas sugeridas" data-assistant-suggestions>
                     @foreach ([
-                        '¿Cuánto cuesta el certificado de estudios?',
-                        '¿Qué trámites hay para admisión?',
-                        '¿Qué pagos tiene la matrícula?',
-                        '¿Cuál es el código del carné de biblioteca?',
-                    ] as $suggestion)
-                    <button type="button" class="undc-assistant-suggestion" data-assistant-suggestion><span>{{ $suggestion }}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+                        ['M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8ZM7.5 7.5h.01', '¿Cuánto cuesta el certificado de estudios?'],
+                        ['M2 9l10-5 10 5-10 5zM6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5', '¿Qué trámites hay para admisión?'],
+                        ['M4 6h16v14H4zM4 10h16M8 3v5M16 3v5', '¿Qué pagos tiene la matrícula?'],
+                        ['M4 9h16M4 15h16M10 3 8 21M16 3l-2 18', '¿Cuál es el código del carné de biblioteca?'],
+                    ] as [$icon, $suggestion])
+                    <button type="button" class="undc-assistant-suggestion" data-assistant-suggestion><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="{{ $icon }}"/></svg></i><span>{{ $suggestion }}</span></button>
                     @endforeach
                 </div>
             </div>

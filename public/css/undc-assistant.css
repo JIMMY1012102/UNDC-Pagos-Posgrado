@@ -91,3 +91,17 @@
 .undc-assistant-suggestion{align-items:flex-start!important;min-height:76px;padding:12px!important;font-size:13px!important}
 .undc-assistant-suggestion svg{margin-top:2px}
 .undc-assistant-welcome h3{margin-bottom:16px}
+/* Bienvenida compacta y tarjetas con ícono (todas visibles). */
+.undc-assistant-window{height:min(600px,calc(100dvh - 120px))}
+.undc-assistant-messages{padding:14px}
+.undc-assistant-welcome{margin:0 0 auto;padding:6px 0 0}
+.undc-assistant-welcome-art{width:56px;height:56px;margin-bottom:8px;border-radius:18px;background:linear-gradient(135deg,var(--as-soft),var(--as-surface));box-shadow:inset 0 0 0 1px var(--as-line)}
+.undc-assistant-welcome-art img{width:46px;height:46px}
+.undc-assistant-welcome h3{margin:0 0 2px!important;font-size:18px}
+.undc-assistant-welcome-sub{margin:0 0 14px!important;color:var(--as-muted);font-size:13px}
+.undc-assistant-suggestions{gap:10px!important}
+.undc-assistant-suggestion{flex-direction:column!important;align-items:flex-start!important;justify-content:flex-start!important;gap:8px!important;min-height:0!important;padding:12px!important;border-radius:16px!important;font-size:13px!important;font-weight:550!important;line-height:1.35!important;box-shadow:0 1px 2px rgba(10,59,34,.06);transition:transform .15s,box-shadow .15s,border-color .15s!important}
+.undc-assistant-suggestion:hover{transform:translateY(-2px)!important;box-shadow:0 8px 18px rgba(10,59,34,.12)}
+.undc-assistant-suggestion i{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:var(--as-soft);color:var(--as-green)}
+.undc-assistant-suggestion i svg{width:17px;height:17px;margin:0!important;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.undc-assistant-suggestion:hover i{background:var(--as-green);color:var(--as-on)}
