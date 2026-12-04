@@ -38,8 +38,8 @@
             'title' => 'Una cuenta.',
             'second' => 'Todos tus pedidos.',
             'description' => 'Crea tu cuenta, arma tu carrito y genera tu pedido para seguirlo en Mis pedidos.',
-            'action' => 'Crear mi cuenta',
-            'href' => route('tienda.registro'),
+            'action' => 'Iniciar sesión',
+            'href' => route('tienda.login'),
             'icon' => 'user',
         ],
         [
