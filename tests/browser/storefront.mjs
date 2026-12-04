@@ -49,10 +49,10 @@ async function scenario(viewport, name) {
     assert.match(String(firstFocusable), /skip-link/, 'El primer control por teclado debe ser Saltar al contenido');
     assert.equal(await page.locator('.catalog-support[aria-hidden="true"]').count(), 0,
       'Los controles auxiliares no pueden quedar enfocados dentro de aria-hidden');
-    const floatingA11y = page.locator('#accessibilityFloatingButton');
+    const floatingA11y = page.locator('#accessibilityHeaderButton');
     await floatingA11y.waitFor();
     const a11yBox = await floatingA11y.boundingBox();
-    assert.ok(a11yBox.x > viewport.width - 90 && a11yBox.y > viewport.height - 90, 'Accesibilidad debe estar fija abajo a la derecha');
+    assert.ok(a11yBox.y < 100, 'Accesibilidad debe estar en la cabecera');
     assert.equal(await page.locator('.utility-controls [data-accessibility-toggle]').count(), 0);
     await floatingA11y.click();
     assert.equal(await page.locator('#accessibilityPanel').isVisible(), true);
@@ -339,7 +339,7 @@ async function responsiveHome(viewport) {
     assert.equal(firstFocusable, 'skip', 'El primer control de portada debe ser un enlace de salto');
     assert.equal(await page.locator('.portada-footer-links a[href="https://reclamos.servicios.gob.pe/?institution_id=234"]').count(), 1,
       'El enlace debe abrir el Libro de Reclamaciones de la UNDC');
-    const floatingA11y = page.locator('#accessibilityFloatingButton');
+    const floatingA11y = page.locator('#accessibilityHeaderButton');
     await floatingA11y.waitFor();
     await floatingA11y.click();
     assert.equal(await page.locator('#accessibilityPanel').isVisible(), true,
@@ -398,10 +398,10 @@ async function responsiveThemeCatalog(viewport) {
     await page.goto(origin + '/tienda/catalogo', { waitUntil: 'networkidle' });
     await page.locator('.catalog-product').first().waitFor();
     await page.evaluate(() => document.fonts.ready);
-    await page.locator('#accessibilityFloatingButton').waitFor();
+    await page.locator('#accessibilityHeaderButton').waitFor();
 
     async function theme(value) {
-      await page.locator('#accessibilityFloatingButton').click();
+      await page.locator('#accessibilityHeaderButton').click();
       await page.locator('[data-accessibility-theme="' + value + '"]').click();
       await page.keyboard.press('Escape');
       await page.evaluate(() => scrollTo(0, 0));

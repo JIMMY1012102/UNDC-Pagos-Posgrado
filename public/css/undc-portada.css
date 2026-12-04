@@ -1654,8 +1654,27 @@ body.market-reference-home .portada-menu-toggle { order: 2; }
 @media (max-width: 360px) {
     body.market-reference-home .portada-steps li { flex-basis: 100%; }
 }
-@media (max-width: 760px) {
-    body.market-reference-home .undc-assistant { right: 12px; bottom: calc(72px + var(--undc-assistant-lift, 0px)); }
-    body.market-reference-home .undc-assistant-launcher { width: 52px; height: 52px; }
-    body.market-reference-home .accessibility-floating { right: 12px; }
+
+/* Accesibilidad en la cabecera (antes era un botón flotante). */
+body.market-reference-home .portada-a11y {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    flex: none;
+    padding: 0;
+    border: 1px solid var(--ux-line);
+    border-radius: 50%;
+    background: var(--ux-white);
+    color: var(--ux-green);
+    cursor: pointer;
+    transition: border-color .15s ease, background .15s ease;
+}
+body.market-reference-home .portada-a11y:hover,
+body.market-reference-home .portada-a11y[aria-expanded="true"] { border-color: var(--ux-green); background: var(--ux-soft); }
+body.market-reference-home .portada-a11y svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+body.market-reference-home .portada-a11y-row { display: none; width: 100%; grid-auto-flow: column; justify-content: start; gap: 10px; border-radius: 12px; font: inherit; font-weight: 600; }
+@media (max-width: 359px) {
+    body.market-reference-home .portada-actions > .portada-a11y { display: none; }
+    body.market-reference-home .portada-a11y-row { display: grid; min-height: 48px; padding: 0 12px; }
 }

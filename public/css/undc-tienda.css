@@ -1616,25 +1616,13 @@ body .market-hero-cta,
 body .site-header .login-button { background-image: none; filter: none; opacity: 1; }
 
 
-/* Acceso de accesibilidad permanente, fuera de la cabecera. */
-.accessibility-floating {
-  position: fixed; right: max(20px, env(safe-area-inset-right));
-  bottom: max(20px, env(safe-area-inset-bottom)); z-index: 1301;
-  width: 48px; height: 48px; display: grid; place-items: center;
-  padding: 0; border: 0; border-radius: 50%;
-  background: #008b61; color: #fff; cursor: pointer;
-}
-.accessibility-floating svg { display: block; width: 42px; height: 42px; }
-.accessibility-floating:hover { background: #05865f; }
-.accessibility-floating:focus-visible { outline: 3px solid #fff; outline-offset: 3px; box-shadow: 0 0 0 6px #126149; }
-body .accessibility-panel {
-  z-index: 1302; top: auto; right: max(20px, env(safe-area-inset-right));
-  bottom: calc(84px + env(safe-area-inset-bottom));
-  max-height: calc(100dvh - 108px - env(safe-area-inset-bottom));
+/* El panel de accesibilidad se abre bajo la cabecera, a la derecha (el acceso está en la cabecera). */
+body #accessibilityPanel.accessibility-panel {
+  z-index: 1302; top: 86px; bottom: auto; right: max(16px, env(safe-area-inset-right));
+  max-height: calc(100dvh - 102px);
 }
 @media (max-width: 640px) {
-  .accessibility-floating { right: max(14px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom)); }
-  body .accessibility-panel { right: 12px; bottom: calc(76px + env(safe-area-inset-bottom)); max-height: calc(100dvh - 92px - env(safe-area-inset-bottom)); }
+  body #accessibilityPanel.accessibility-panel { top: 74px; right: 12px; left: 12px; width: auto; max-height: calc(100dvh - 86px); }
 }
 
 /* La selección de categoría oculta el carrusel incluso si usa display:flex. */
@@ -1849,7 +1837,6 @@ body.ux-catalog-page #accessibilityPanel{border:1px solid #C5D9CB;border-radius:
 body.ux-catalog-page #accessibilityPanel fieldset,body.ux-catalog-page #accessibilityPanel .a11y-setting{border-color:#C5D9CB;border-radius:12px}
 body.ux-catalog-page #accessibilityPanel .accessibility-text-controls button,body.ux-catalog-page #accessibilityPanel .accessibility-swatch{border-radius:10px}
 body.ux-catalog-page #accessibilityPanel .a11y-section-icon{color:#15532E}
-body.ux-catalog-page #accessibilityPanel .accessibility-floating{background:#15532E}
 body.ux-catalog-page[data-accessibility-color="sepia"] #accessibilityPanel{background:#FFFAF0;border-color:#DCC9A6;color:#3F2A14}
 body.ux-catalog-page[data-accessibility-color="contrast"] #accessibilityPanel{background:#000;border-color:#fff;color:#fff}
 body.ux-catalog-page[data-accessibility-color="yellow"] #accessibilityPanel{background:#000;border-color:#FFE500;color:#FFE500}

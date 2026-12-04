@@ -13,6 +13,7 @@
 @endforeach
 </nav>
 <div class="ux-actions">
+<button id="accessibilityHeaderButton" class="ux-a11y" type="button" data-accessibility-toggle aria-expanded="false" aria-controls="accessibilityPanel" aria-label="Abrir accesibilidad" title="Accesibilidad"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="4" r="2"/><path d="M4 8h16m-8 0v6m0 0-5 7m5-7 5 7"/></svg></button>
 <div class="ux-lang" role="group" aria-label="Idioma" data-no-translate><button type="button" data-lang-option="es" aria-pressed="true" lang="es">ES</button><button type="button" data-lang-option="en" aria-pressed="false" lang="en">EN</button></div>
 @auth
 <details class="account-menu"><summary>{!! $uxUserIcon !!}<span class="account-name" data-no-translate title="{{ auth()->user()->name }}">{{ auth()->user()->name }}</span></summary><form class="account-dropdown" method="POST" action="{{ route('auth.logout') }}" data-logout-form>@csrf<a href="/tienda/mis-pedidos">Mis pedidos</a><a href="/tienda/perfil">Mi perfil</a><button type="submit"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 4H4v16h5m6-12 4 4-4 4m-6-4h14"/></svg><span>Cerrar sesión</span></button></form></details>

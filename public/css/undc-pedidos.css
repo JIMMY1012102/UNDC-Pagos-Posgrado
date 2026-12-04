@@ -133,7 +133,7 @@ body.ux-orders-page .order-tracking{margin-top:16px}
 .receipt .num{text-align:right;white-space:nowrap}
 .receipt-legend{color:var(--ux-muted);font-size:13px}
 .receipt-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
-@media print{.ux-header,.ux-footer,.ux-skip,.no-print,.undc-assistant,.accessibility-floating{display:none!important}.receipt{border:0;padding:0}}
+@media print{.ux-header,.ux-footer,.ux-skip,.no-print,.undc-assistant,.accessibility-panel,.ux-a11y{display:none!important}.receipt{border:0;padding:0}}
 
 @media (max-width:1100px){
  body.ux-orders-page main.ux-main{padding:28px 28px 56px}

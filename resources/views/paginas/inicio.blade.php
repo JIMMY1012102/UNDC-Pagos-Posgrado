@@ -91,6 +91,7 @@
         </nav>
 
         <div class="portada-actions">
+            <button id="accessibilityHeaderButton" class="portada-a11y" type="button" data-accessibility-toggle aria-expanded="false" aria-controls="accessibilityPanel" aria-label="Abrir accesibilidad" title="Accesibilidad"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="4" r="2"/><path d="M4 8h16m-8 0v6m0 0-5 7m5-7 5 7"/></svg></button>
             <div class="portada-language" data-language-picker>
                 <button class="language-button" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Cambiar idioma">
                     <span class="language-flag peru-flag" aria-hidden="true"><i></i></span>
@@ -132,6 +133,7 @@
             @auth<a href="{{ route('tienda.pedidos') }}">Mis pedidos</a>@endauth
         </nav>
         <div class="portada-mobile-actions">
+            <button class="portada-a11y portada-a11y-row" type="button" data-accessibility-toggle aria-expanded="false" aria-controls="accessibilityPanel"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="4" r="2"/><path d="M4 8h16m-8 0v6m0 0-5 7m5-7 5 7"/></svg><span>Accesibilidad</span></button>
             <div class="portada-language" data-language-picker>
                 <button class="language-button" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Cambiar idioma">
                     <span class="language-flag peru-flag" aria-hidden="true"><i></i></span>

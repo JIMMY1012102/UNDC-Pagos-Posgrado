@@ -152,3 +152,9 @@ body:is([data-ux-theme="contrast"],[data-ux-theme="yellow"]) :is(button,a,input,
 
 /* La cabecera nunca es transparente (reglas viejas del carrito/pedidos la dejaban sin fondo). */
 body.ux-page > .ux-header.site-header{background:var(--ux-white)!important;z-index:60}
+
+/* Accesibilidad en la cabecera (antes era un botón flotante). */
+.ux-a11y{display:grid;place-items:center;width:44px;height:44px;flex:none;padding:0;border:1px solid var(--ux-line);border-radius:50%;background:var(--ux-white);color:var(--ux-green);cursor:pointer;transition:border-color .15s,background .15s}
+.ux-a11y:hover,.ux-a11y[aria-expanded="true"]{border-color:var(--ux-green);background:var(--ux-soft)}
+.ux-a11y svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:359px){.ux-a11y{display:none}}
