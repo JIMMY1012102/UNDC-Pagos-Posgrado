@@ -21,8 +21,9 @@ class HomePageTest extends TestCase
             ->assertSee('data-portada-live', false)
             ->assertSee('data-language-picker', false)
             ->assertSee('class="portada-footer"', false)
-            ->assertDontSee('Visa')
-            ->assertDontSee('Yape')
+            // Decisión del dueño (2026-12-04): el carrusel anuncia Yape y Visa; el pago sigue sin habilitarse.
+            ->assertSee('Paga con Yape o Visa.')
+            ->assertSee('El pago en línea se habilitará cuando la pasarela autorizada esté disponible.')
             ->assertDontSee('Interbank')
             ->assertDontSee('demo')
             ->assertDontSee('ficticio')
