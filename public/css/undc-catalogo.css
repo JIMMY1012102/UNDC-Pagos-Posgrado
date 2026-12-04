@@ -201,3 +201,43 @@ body.ux-catalog-page #cartButton{display:none!important}
  body.ux-catalog-page:has(.store-cart:not([hidden])) :is(.undc-assistant,.accessibility-floating){visibility:hidden}
  .ux-catalog-head,.ux-catalog-band .store-layout{padding-right:16px!important}
 }
+
+/* T069 · Explorar trámites: mismo contenedor y márgenes que la portada (1440 px, margen fluido) y espaciado único. */
+body.ux-catalog-page{--cat-max:1440px;--cat-gutter:clamp(16px,3vw,48px);--cat-gap:24px}
+body.ux-catalog-page .ux-header-inner,
+body.ux-catalog-page .ux-catalog-head,
+body.ux-catalog-page .ux-catalog-band .store-layout{box-sizing:border-box;max-width:var(--cat-max);padding-left:var(--cat-gutter);padding-right:var(--cat-gutter)}
+body.ux-catalog-page .ux-catalog-head{margin-bottom:var(--cat-gap)}
+body.ux-catalog-page .ux-catalog-band .store-layout{gap:var(--cat-gap)}
+body.ux-catalog-page .store-category-chips{gap:10px;margin:0 0 var(--cat-gap)}
+body.ux-catalog-page .store-category-chips a{max-width:100%}
+body.ux-catalog-page .catalog-status{margin-bottom:var(--cat-gap)}
+body.ux-catalog-page .catalog-status:empty{margin:0}
+body.ux-catalog-page .catalog-office{margin-bottom:var(--cat-gap)}
+body.ux-catalog-page .catalog-results-heading{margin-bottom:16px}
+/* Tarjetas: 3 o 4 columnas en escritorio (según haya o no carrito lateral), 2 en tablet y 1 en móvil. */
+body.ux-catalog-page .tusne-results,
+body.ux-catalog-page .ux-catalog-band:has(.store-cart-tab:not([hidden])) .tusne-results{grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:var(--cat-gap)}
+/* Con la pestaña visible, deja libre su franja para que no tape tarjetas. */
+@media(min-width:1101px){
+ body.ux-catalog-page .ux-catalog-band:has(.store-cart-tab:not([hidden])) .store-layout{padding-right:max(var(--cat-gutter),76px)}
+}
+/* El carrito lateral ocupa su columna también en tablet ancha y no queda bajo los botones flotantes. */
+@media(min-width:901px){
+ body.ux-catalog-page .ux-catalog-band .store-layout .store-cart{max-height:calc(100dvh - 268px)}
+}
+@media(min-width:901px) and (max-width:1100px){
+ body.ux-catalog-page .ux-catalog-band .store-layout{grid-template-columns:minmax(0,1fr) 300px}
+ body.ux-catalog-page .ux-catalog-band:has(.store-cart-tab:not([hidden])) .store-layout{grid-template-columns:minmax(0,1fr)}
+ body.ux-catalog-page .ux-catalog-band .store-layout .store-cart{position:sticky!important;top:104px;right:auto;width:auto}
+ body.ux-catalog-page .store-cart-tab{top:340px}
+}
+/* Tablet angosta: si el panel flotante está abierto, el contenido deja su espacio. */
+@media(min-width:761px) and (max-width:900px){
+ body.ux-catalog-page .ux-catalog-band:has(.store-cart:not([hidden])) :is(.ux-catalog-head,.store-layout){padding-right:392px}
+}
+/* Celular: filtros que saltan de línea (sin scroll lateral) y nombres largos que se parten. */
+@media(max-width:760px){
+ body.ux-catalog-page .store-category-chips{flex-wrap:wrap;overflow:visible;margin-inline:0;padding:0}
+ body.ux-catalog-page .store-category-chips a{white-space:normal;line-height:1.2;padding-block:6px}
+}
