@@ -105,3 +105,6 @@
 .undc-assistant-suggestion i{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:var(--as-soft);color:var(--as-green)}
 .undc-assistant-suggestion i svg{width:17px;height:17px;margin:0!important;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .undc-assistant-suggestion:hover i{background:var(--as-green);color:var(--as-on)}
+/* Nunca más alta que el espacio sobre el botón (la ventana nace 160px sobre el borde inferior). */
+@media (min-width:761px){.undc-assistant-window{height:min(600px,calc(100dvh - 176px - var(--undc-assistant-lift,0px)))!important}}
+@media (min-width:761px) and (max-height:760px){.undc-assistant-welcome-art{display:none}.undc-assistant-welcome{padding-top:0}}
