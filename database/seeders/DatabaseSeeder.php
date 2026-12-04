@@ -14,6 +14,9 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // Sin datos de demostración; los catálogos vienen de SISPAGOS.
+        // Los catálogos vienen de SISPAGOS; los datos DEMO solo en local.
+        if (app()->environment('local')) {
+            $this->call(DemoSeeder::class);
+        }
     }
 }
