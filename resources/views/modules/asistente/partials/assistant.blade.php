@@ -23,11 +23,11 @@
         <div class="undc-assistant-messages" data-assistant-messages role="log" aria-live="polite" aria-relevant="additions">
             <div class="undc-assistant-welcome">
                 <div class="undc-assistant-welcome-head">
-                    <div class="undc-assistant-welcome-copy">
-                        <h3>¡Hola! Soy <span>OTIA</span></h3>
-                        <p class="undc-assistant-welcome-sub">Te ayudo con trámites, costos y códigos de Posgrado.</p>
+                    <div class="undc-assistant-welcome-halo">
+                        <img class="undc-assistant-welcome-art" src="{{ asset('assets/asistente/mascota-undc.webp') }}" alt="Mascota de la UNDC: pingüino con polera verde y laptop">
                     </div>
-                    <img class="undc-assistant-welcome-art" src="{{ asset('assets/asistente/mascota-undc.webp') }}" alt="Mascota de la UNDC: pingüino con polera verde y laptop">
+                    <h3>¡Hola! Soy <span>OTIA</span></h3>
+                    <p class="undc-assistant-welcome-sub">¿En qué trámite te ayudo hoy?</p>
                 </div>
                 <div class="undc-assistant-suggestions" role="group" aria-label="Preguntas sugeridas" data-assistant-suggestions>
                     @foreach ([
