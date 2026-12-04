@@ -156,31 +156,74 @@ body.market-reference-home .portada-actions {
 }
 
 body.market-reference-home .portada-language {
+    position: relative;
     display: flex;
     align-items: center;
-    gap: 2px;
     padding: 3px;
     border: 1px solid #d3e3d5;
     border-radius: 999px;
 }
 
-body.market-reference-home .portada-language button {
-    min-width: 44px;
+body.market-reference-home .portada-language .language-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 48px;
     min-height: 38px;
-    padding: 0 10px;
+    padding: 0 9px;
     border: 0;
     border-radius: 999px;
-    background: transparent;
-    color: #14532d;
-    font-size: 13px;
-    font-weight: 600;
+    background: #14532d;
+    color: #fff;
+    font: 700 12px/1 Inter, sans-serif;
     cursor: pointer;
 }
 
-body.market-reference-home .portada-language button[aria-pressed="true"] {
-    background: #14532d;
-    color: #fff;
-    font-weight: 700;
+body.market-reference-home .portada-language .language-flag,
+body.market-reference-home .portada-language .language-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    clip-path: inset(50%);
+}
+
+body.market-reference-home .portada-language .language-menu {
+    position: absolute;
+    z-index: 20;
+    top: calc(100% + 8px);
+    right: 0;
+    display: grid;
+    min-width: 120px;
+    padding: 5px;
+    border: 1px solid #d3e3d5;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 8px 24px rgb(10 60 40 / 16%);
+}
+
+body.market-reference-home .portada-language .language-menu[hidden] {
+    display: none;
+}
+
+body.market-reference-home .portada-language .language-menu button {
+    min-width: 0;
+    min-height: 38px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #14532d;
+    font: 500 13px/1 Inter, sans-serif;
+    text-align: left;
+}
+
+body.market-reference-home .portada-language .language-menu button:hover,
+body.market-reference-home .portada-language .language-menu button:focus-visible {
+    background: #e8f1e9;
 }
 
 body.market-reference-home .portada-login,
@@ -821,6 +864,111 @@ body.market-reference-home .portada-featured-card {
     border: 1px solid #d3e3d5;
     border-radius: 18px;
     background: #fff;
+}
+
+body.market-reference-home .portada-featured-content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 18px 20px 20px;
+}
+
+body.market-reference-home .portada-featured-category {
+    color: #35563f;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+body.market-reference-home .portada-featured-code {
+    padding: 5px 8px;
+    border-radius: 999px;
+    background: #e8f1e9;
+    color: #14532d;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+body.market-reference-home .portada-featured-name {
+    margin: 0;
+    color: #1c3022;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.35;
+}
+
+body.market-reference-home .portada-featured-price {
+    margin-top: auto;
+    color: #14532d;
+    font-size: 24px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+body.market-reference-home .portada-featured-add {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 48px;
+    margin-top: 4px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 10px;
+    background: #14532d;
+    color: #fff;
+    font: 700 15px/1 Inter, sans-serif;
+    cursor: pointer;
+    transition: background .2s ease, transform .2s ease;
+}
+
+body.market-reference-home .portada-featured-add:hover {
+    background: #0f3f22;
+    transform: translateY(-1px);
+}
+
+body.market-reference-home .portada-featured-add:disabled {
+    background: #6b7d70;
+    cursor: not-allowed;
+    transform: none;
+}
+
+body.market-reference-home .portada-catalog-status {
+    margin: 0 0 16px;
+    color: #35563f;
+    font-size: 14px;
+}
+
+body.market-reference-home .portada-catalog-status[role="alert"] {
+    color: #8a2f24;
+}
+
+body.market-reference-home .portada-catalog-retry {
+    min-height: 42px;
+    margin: 0 0 18px;
+    padding: 0 18px;
+    border: 1px solid #14532d;
+    border-radius: 999px;
+    background: #fff;
+    color: #14532d;
+    font: 600 14px/1 Inter, sans-serif;
+    cursor: pointer;
+}
+
+body.market-reference-home .portada-catalog-retry:disabled {
+    opacity: .65;
+    cursor: wait;
+}
+
+body.market-reference-home .portada-cart-count.is-bumping {
+    animation: portada-cart-bump .45s ease-out;
+}
+
+@keyframes portada-cart-bump {
+    0% { transform: scale(1); }
+    40% { transform: translateY(-5px) scale(1.16); }
+    100% { transform: scale(1); }
 }
 
 body.market-reference-home .portada-featured-art {

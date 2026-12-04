@@ -70,13 +70,18 @@ class StorefrontUiTest extends TestCase
     {
         $css = file_get_contents(public_path('css/undc-tienda.css'));
         $js = file_get_contents(public_path('js/undc-tienda.js'));
+        $portadaJs = file_get_contents(public_path('js/undc-portada.js'));
 
         $this->assertIsString($css);
         $this->assertIsString($js);
+        $this->assertIsString($portadaJs);
         $this->assertMatchesRegularExpression('/@media\\s*\\(max-width:\\s*640px\\)/', $css);
         $this->assertStringContainsString('/api/v1/tienda/carritos', $js);
         $this->assertStringContainsString('/api/v1/tienda/precompra/resumen', $js);
         $this->assertStringContainsString('/auth/google/redirect', $js);
         $this->assertStringNotContainsString('/api/v1/pagos/confirmar', $js);
+        $this->assertStringContainsString('/api/v1/tienda/catalogo/oficinas', $portadaJs);
+        $this->assertStringContainsString('/api/v1/tienda/catalogo?', $portadaJs);
+        $this->assertStringContainsString('/api/v1/tienda/carritos/actual/items', $portadaJs);
     }
 }

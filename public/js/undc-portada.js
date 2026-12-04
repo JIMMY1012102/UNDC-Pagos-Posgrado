@@ -42,6 +42,313 @@
         }, { passive: true });
     }
 
+    const catalogueList = document.querySelector('[data-portada-destacados]');
+    const catalogueStatus = document.querySelector('[data-portada-status]');
+    const catalogueRetry = document.querySelector('[data-portada-retry]');
+    const cartCount = document.querySelector('[data-portada-cart-count]');
+    const liveMessage = document.querySelector('[data-portada-live]');
+    const categories = [
+        { slug: 'admision', label: 'Admisión', aliases: ['admision', 'admission'] },
+        { slug: 'matricula_pensiones', label: 'Matrícula y pensiones', aliases: ['matricula_pensiones', 'tuition'] },
+        { slug: 'tramites_academicos', label: 'Trámites académicos', aliases: ['tramites_academicos', 'tramites', 'transfers'] },
+        { slug: 'certificados_constancias', label: 'Certificados y constancias', aliases: ['certificados_constancias', 'certificates'] },
+        { slug: 'tesis_grados', label: 'Tesis y grados', aliases: ['tesis_grados', 'degrees'] },
+        { slug: 'servicios_administrativos', label: 'Servicios administrativos', aliases: ['servicios_administrativos', 'administrative'] },
+    ];
+    const normalizeKey = value => String(value ?? '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .trim()
+        .toLocaleLowerCase()
+        .replace(/[^a-z0-9]+/g, '_')
+        .replace(/^_+|_+$/g, '');
+    const categoryFor = item => {
+        const category = normalizeKey(item.category);
+        const name = normalizeKey(item.category_name);
+        return categories.find(group => group.aliases.includes(category) || normalizeKey(group.label) === name) ?? null;
+    };
+    const requestData = async (path, method = 'GET', body = null, token = sessionStorage.getItem('undc_cart_token')) => {
+        const headers = { Accept: 'application/json' };
+        const csrf = document.querySelector('meta[name="csrf-token"]')?.content;
+        if (csrf) headers['X-CSRF-TOKEN'] = csrf;
+        if (body !== null) headers['Content-Type'] = 'application/json';
+        if (token) headers.Authorization = `Bearer ${token}`;
+
+        const response = await fetch(path, {
+            method,
+            credentials: 'same-origin',
+            headers,
+            ...(body === null ? {} : { body: JSON.stringify(body) }),
+        });
+        let payload;
+        try {
+            payload = await response.json();
+        } catch {
+            throw new Error('El servidor devolvió una respuesta no válida.');
+        }
+        if (!response.ok || payload.success === false) {
+            const error = new Error(payload.message || 'No se pudo completar la operación.');
+            error.status = response.status;
+            throw error;
+        }
+        return payload.data;
+    };
+    const setCatalogueStatus = (message, isError = false) => {
+        if (catalogueStatus) {
+            catalogueStatus.textContent = message;
+            catalogueStatus.hidden = !message;
+            catalogueStatus.setAttribute('role', isError ? 'alert' : 'status');
+        }
+        if (catalogueRetry) catalogueRetry.hidden = !isError;
+    };
+    const announce = (message, isError = false) => {
+        if (!liveMessage) return;
+        liveMessage.textContent = message;
+        liveMessage.setAttribute('role', isError ? 'alert' : 'status');
+    };
+    const paintCartCount = cart => {
+        if (!cartCount) return;
+        const count = Number(cart?.items_count ?? cart?.items?.length ?? 0);
+        const safeCount = Number.isSafeInteger(count) && count >= 0 ? count : 0;
+        cartCount.textContent = String(safeCount);
+        const cartLink = cartCount.closest('a');
+        if (cartLink) {
+            cartLink.setAttribute('aria-label', safeCount === 1 ? 'Mi carrito, 1 trámite' : `Mi carrito, ${safeCount} trámites`);
+        }
+    };
+    let catalogueRequest = 0;
+    const loadCatalogue = async () => {
+        if (!catalogueList) return;
+        const request = ++catalogueRequest;
+        if (catalogueRetry) catalogueRetry.disabled = true;
+        setCatalogueStatus('Consultando el catálogo oficial.');
+
+        try {
+            const officeData = await requestData('/api/v1/tienda/catalogo/oficinas');
+            if (!Array.isArray(officeData)) throw new Error('Respuesta de oficinas no válida.');
+            const offices = officeData.filter(office => Number.isSafeInteger(Number(office.id)) && Number(office.id) > 0);
+            const results = await Promise.all(offices.map(async office => {
+                const query = new URLSearchParams({ office_id: String(office.id) });
+                const data = await requestData(`/api/v1/tienda/catalogo?${query}`);
+                if (!Array.isArray(data)) throw new Error('Respuesta de catálogo no válida.');
+                return data;
+            }));
+            if (request !== catalogueRequest) return;
+
+            const items = results.flat().filter(item =>
+                item && Number.isSafeInteger(Number(item.id)) && Number(item.id) > 0 &&
+                typeof item.name === 'string' && item.name.trim() !== ''
+            );
+            categories.forEach(group => {
+                const link = document.querySelector(`[data-portada-categoria="${group.slug}"]`);
+                const counter = link?.querySelector('[data-portada-contador]');
+                if (!link || !counter) return;
+                const matching = items.filter(item => categoryFor(item) === group);
+                const slugs = [...new Set(matching.map(item => String(item.category ?? '').trim()).filter(Boolean))];
+                const visible = matching.length > 0 && slugs.length === 1;
+                link.hidden = !visible;
+                counter.hidden = !matching.length;
+                counter.textContent = String(matching.length);
+                if (visible) link.href = `/tienda/catalogo?category=${encodeURIComponent(slugs[0])}`;
+            });
+
+            const featured = items.slice(0, 4);
+            catalogueList.replaceChildren(...featured.map(createCard));
+            setCatalogueStatus(items.length ? '' : 'No hay trámites publicados disponibles.');
+        } catch {
+            if (request !== catalogueRequest) return;
+            catalogueList.replaceChildren();
+            categories.forEach(group => {
+                const link = document.querySelector(`[data-portada-categoria="${group.slug}"]`);
+                const counter = link?.querySelector('[data-portada-contador]');
+                if (link) link.hidden = true;
+                if (counter) {
+                    counter.textContent = '';
+                    counter.hidden = true;
+                }
+            });
+            setCatalogueStatus('No pudimos cargar el catálogo. Inténtalo nuevamente.', true);
+        } finally {
+            if (request === catalogueRequest && catalogueRetry) catalogueRetry.disabled = false;
+        }
+    };
+    function createCard(item) {
+        const group = categoryFor(item);
+        const card = document.createElement('li');
+        card.className = 'portada-featured-card';
+        card.dataset.portadaItem = '';
+
+        const art = document.createElement('div');
+        art.className = 'portada-featured-art';
+        art.setAttribute('aria-hidden', 'true');
+        if (group) {
+            const illustration = document.createElement('img');
+            illustration.src = `/assets/portada/${group.slug}.svg`;
+            illustration.alt = '';
+            illustration.width = 140;
+            illustration.height = 112;
+            art.append(illustration);
+        }
+
+        const content = document.createElement('div');
+        content.className = 'portada-featured-content';
+        if (item.category_name) {
+            const category = document.createElement('span');
+            category.className = 'portada-featured-category';
+            category.textContent = item.category_name;
+            content.append(category);
+        }
+        if (typeof item.code === 'string' && item.code.trim()) {
+            const code = document.createElement('span');
+            code.className = 'portada-featured-code';
+            code.textContent = `Cód. ${item.code.trim()}`;
+            content.append(code);
+        }
+        const name = document.createElement('h4');
+        name.className = 'portada-featured-name';
+        name.textContent = item.name;
+        content.append(name);
+
+        const price = document.createElement('strong');
+        price.className = 'portada-featured-price';
+        const amount = String(item.reference_amount ?? '');
+        price.textContent = /^\d+(?:\.\d{1,2})?$/.test(amount)
+            ? `S/ ${Number(amount).toFixed(2)}`
+            : 'Por confirmar';
+        content.append(price);
+
+        const addButton = document.createElement('button');
+        addButton.className = 'portada-featured-add';
+        addButton.type = 'button';
+        addButton.dataset.portadaAdd = '';
+        addButton.dataset.catalogItemId = String(item.id);
+        addButton.textContent = '+ Agregar';
+        addButton.setAttribute('aria-label', `Agregar ${item.name} al carrito`);
+        addButton.setAttribute('aria-pressed', 'false');
+        if (item.orderable === false) {
+            addButton.disabled = true;
+            addButton.textContent = 'No disponible';
+            addButton.setAttribute('aria-label', `${item.name}: no disponible para agregar`);
+        }
+        content.append(addButton);
+        card.append(art, content);
+        return card;
+    }
+
+    const readCart = async () => {
+        try {
+            const cart = await requestData('/api/v1/tienda/carritos/actual');
+            paintCartCount(cart);
+        } catch (error) {
+            if ([401, 404].includes(error.status)) {
+                paintCartCount(null);
+                return;
+            }
+            announce('No se pudo consultar el carrito. Inténtalo nuevamente.', true);
+        }
+    };
+    let cartRequest = null;
+    const ensureCart = () => {
+        if (!cartRequest) {
+            cartRequest = (async () => {
+                const token = sessionStorage.getItem('undc_cart_token');
+                try {
+                    return await requestData('/api/v1/tienda/carritos/actual', 'GET', null, token);
+                } catch (error) {
+                    if (![401, 404].includes(error.status)) throw error;
+                    if (token) sessionStorage.removeItem('undc_cart_token');
+                }
+                const created = await requestData('/api/v1/tienda/carritos', 'POST');
+                if (!created || typeof created.token !== 'string' || !created.cart) {
+                    throw new Error('No se pudo iniciar el carrito.');
+                }
+                sessionStorage.setItem('undc_cart_token', created.token);
+                paintCartCount(created.cart);
+                return created.cart;
+            })().finally(() => {
+                cartRequest = null;
+            });
+        }
+        return cartRequest;
+    };
+    let cartBumpTimer = null;
+    const bumpCartCount = () => {
+        if (!cartCount) return;
+        cartCount.classList.remove('is-bumping');
+        void cartCount.offsetWidth;
+        cartCount.classList.add('is-bumping');
+        window.clearTimeout(cartBumpTimer);
+        cartBumpTimer = window.setTimeout(() => cartCount.classList.remove('is-bumping'), 500);
+    };
+    catalogueList?.addEventListener('click', async event => {
+        const button = event.target.closest('[data-portada-add]');
+        if (!button || button.disabled) return;
+        button.disabled = true;
+        button.textContent = 'Agregando…';
+        try {
+            await ensureCart();
+            const token = sessionStorage.getItem('undc_cart_token');
+            const cart = await requestData('/api/v1/tienda/carritos/actual/items', 'POST', {
+                catalog_item_id: Number(button.dataset.catalogItemId),
+                quantity: 1,
+            }, token);
+            paintCartCount(cart);
+            bumpCartCount();
+            button.textContent = 'Agregado';
+            button.setAttribute('aria-pressed', 'true');
+            button.setAttribute('aria-label', 'Trámite agregado al carrito');
+            announce('¡Trámite agregado al carrito!');
+        } catch (error) {
+            button.disabled = false;
+            button.textContent = '+ Agregar';
+            announce(`No se pudo agregar el trámite al carrito. ${error.message}`, true);
+        }
+    });
+    catalogueRetry?.addEventListener('click', loadCatalogue);
+    const updateLanguageCode = () => {
+        const language = document.documentElement.lang === 'en' ? 'en' : 'es';
+        document.querySelectorAll('.portada-language').forEach(picker => {
+            const code = picker.querySelector('.portada-language-code');
+            const button = picker.querySelector('.language-button');
+            const menu = picker.querySelector('.language-menu');
+            if (code) code.textContent = language.toUpperCase();
+            if (button) button.setAttribute('aria-label', language === 'en' ? 'Change language' : 'Cambiar idioma');
+            if (menu) menu.hidden = true;
+        });
+    };
+    document.querySelectorAll('[data-language-picker]').forEach(picker => {
+        const button = picker.querySelector('.language-button');
+        const menu = picker.querySelector('.language-menu');
+        if (!button || !menu) return;
+        button.setAttribute('aria-pressed', String(document.documentElement.lang === 'en'));
+        button.addEventListener('click', () => {
+            const opening = menu.hidden;
+            menu.hidden = !opening;
+            button.setAttribute('aria-expanded', String(opening));
+        });
+        menu.querySelectorAll('[data-language]').forEach(option => {
+            option.setAttribute('aria-pressed', String(option.dataset.language === document.documentElement.lang));
+            option.addEventListener('click', () => {
+                const language = option.dataset.language === 'en' ? 'en' : 'es';
+                document.documentElement.lang = language;
+                button.setAttribute('aria-pressed', String(language === 'en'));
+                menu.hidden = true;
+                button.setAttribute('aria-expanded', 'false');
+                picker.querySelectorAll('[data-language]').forEach(choice => {
+                    choice.setAttribute('aria-pressed', String(choice.dataset.language === language));
+                });
+                updateLanguageCode();
+            });
+        });
+    });
+    updateLanguageCode();
+    new MutationObserver(updateLanguageCode).observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['lang'],
+    });
+    void readCart();
+    void loadCatalogue();
+
     if (!carousel) return;
 
     const slides = Array.from(carousel.querySelectorAll('[data-portada-slide]'));

@@ -91,9 +91,16 @@
         </nav>
 
         <div class="portada-actions">
-            <div class="portada-language" role="group" aria-label="Idioma">
-                <button type="button" aria-pressed="true" lang="es">ES</button>
-                <button type="button" aria-pressed="false" lang="en">EN</button>
+            <div class="portada-language" data-language-picker>
+                <button class="language-button" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Cambiar idioma">
+                    <span class="language-flag peru-flag" aria-hidden="true"><i></i></span>
+                    <span class="language-label">ESPAÑOL</span>
+                    <span class="portada-language-code" aria-hidden="true">ES</span>
+                </button>
+                <div class="language-menu" hidden>
+                    <button type="button" data-language="es">Español</button>
+                    <button type="button" data-language="en">English</button>
+                </div>
             </div>
             <a class="portada-login" href="{{ route('tienda.login') }}">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg>
@@ -102,7 +109,7 @@
             <a class="portada-cart" href="{{ route('tienda.carrito') }}" aria-label="Mi carrito">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="20" r="1.5"></circle><circle cx="18" cy="20" r="1.5"></circle><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 2-1.6L22 7H6"></path></svg>
                 <span class="portada-cart-label">Mi carrito</span>
-                <span class="portada-cart-count" id="cartBadge" data-portada-cart-count>0</span>
+                <span class="portada-cart-count" id="cartBadge" data-portada-cart-count aria-live="polite">0</span>
             </a>
             <button class="portada-menu-toggle" type="button" aria-expanded="false" aria-controls="portada-mobile-menu" aria-label="Abrir menú" data-portada-menu-toggle>
                 <svg class="portada-menu-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
@@ -118,9 +125,16 @@
             <a href="{{ route('tienda.pedidos') }}">Mis pedidos</a>
         </nav>
         <div class="portada-mobile-actions">
-            <div class="portada-language" role="group" aria-label="Idioma">
-                <button type="button" aria-pressed="true" lang="es">ES</button>
-                <button type="button" aria-pressed="false" lang="en">EN</button>
+            <div class="portada-language" data-language-picker>
+                <button class="language-button" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Cambiar idioma">
+                    <span class="language-flag peru-flag" aria-hidden="true"><i></i></span>
+                    <span class="language-label">ESPAÑOL</span>
+                    <span class="portada-language-code" aria-hidden="true">ES</span>
+                </button>
+                <div class="language-menu" hidden>
+                    <button type="button" data-language="es">Español</button>
+                    <button type="button" data-language="en">English</button>
+                </div>
             </div>
             <a class="portada-login" href="{{ route('tienda.login') }}">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg>
@@ -210,9 +224,9 @@
                 <form class="portada-search" id="heroSearch" role="search" action="{{ route('tienda.catalogo') }}" method="get">
                     <label class="portada-visually-hidden" for="heroSearchInput">Buscar en el catálogo por nombre o código</label>
                     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg>
-                    <input id="heroSearchInput" aria-controls="heroSearchSuggestions" type="search" name="q" placeholder="Buscar por nombre o código" aria-expanded="false">
+                    <input id="heroSearchInput" type="search" name="q" placeholder="Buscar por nombre o código" aria-controls="heroSearchSuggestions" autocomplete="off">
+                    <div id="heroSearchSuggestions" class="portada-search-suggestions" role="listbox" aria-label="Sugerencias de búsqueda" hidden></div>
                     <button type="submit">Buscar</button>
-                    <div id="heroSearchSuggestions" role="listbox" aria-label="Sugerencias de búsqueda" hidden></div>
                 </form>
             </div>
 
@@ -241,6 +255,8 @@
             </nav>
 
             <h3 class="portada-featured-title">Trámites destacados</h3>
+            <p class="portada-catalog-status" data-portada-status role="status" aria-live="polite" hidden></p>
+            <button class="portada-catalog-retry" type="button" data-portada-retry hidden>Reintentar</button>
             <ul class="portada-featured-grid" data-portada-destacados aria-live="polite">
                 @foreach (['servicios-administrativos', 'certificados-y-constancias', 'certificados-y-constancias', 'matricula-y-pensiones'] as $illustration)
                     <li class="portada-featured-card" data-portada-item>
@@ -255,6 +271,7 @@
                     </li>
                 @endforeach
             </ul>
+            <p class="portada-visually-hidden" data-portada-live role="status" aria-live="polite"></p>
 
             <a class="portada-view-all" href="{{ route('tienda.catalogo') }}">Ver todos los trámites<span aria-hidden="true">→</span></a>
         </div>

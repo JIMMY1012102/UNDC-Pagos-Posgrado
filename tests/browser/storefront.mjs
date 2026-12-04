@@ -230,8 +230,81 @@ async function responsiveHome(viewport) {
     } catch (_) {}
   });
   try {
+    const cartToken = 'a'.repeat(64);
+    let cart = { id: 7, items_count: 0, items: [] };
+    let failOfficesOnce = true;
+    let addPayload = null;
+    await page.route('**/api/v1/acceso/estado', route => route.fulfill({
+      status: 401,
+      json: { success: false, message: 'No autenticado.' },
+    }));
+    await page.route('**/api/v1/tienda/catalogo**', route => {
+      const url = new URL(route.request().url());
+      if (url.pathname.endsWith('/oficinas')) {
+        if (failOfficesOnce) {
+          failOfficesOnce = false;
+          return route.fulfill({ status: 503, json: { message: 'Servicio temporalmente no disponible.' } });
+        }
+        return route.fulfill({ json: {
+          success: true,
+          data: [{ id: 7, name: 'Posgrado' }, { id: 8, name: 'Admisión' }],
+        } });
+      }
+      const items = url.searchParams.get('office_id') === '7'
+        ? [
+          { id: 12, name: 'Trámite de admisión', code: 'A-12', category: 'admision', category_name: 'Admisión', reference_amount: '300.00', orderable: true },
+          { id: 13, name: 'Carné de biblioteca', category: 'servicios_administrativos', category_name: 'Servicios administrativos', reference_amount: '10.00', orderable: true },
+        ]
+        : [
+          { id: 14, name: 'Certificado de estudios', code: 'C-14', category: 'certificados_constancias', category_name: 'Certificados y constancias', reference_amount: '91.00', orderable: true },
+          { id: 15, name: 'Derecho de matrícula', category: 'matricula_pensiones', category_name: 'Matrícula y pensiones', reference_amount: '300.00', orderable: true },
+        ];
+      return route.fulfill({ json: { success: true, data: items } });
+    });
+    await page.route('**/api/v1/tienda/carritos', route => route.fulfill({
+      status: 201,
+      json: { success: true, data: { token: cartToken, cart } },
+    }));
+    await page.route('**/api/v1/tienda/carritos/actual', route => {
+      const token = route.request().headers().authorization;
+      if (token !== 'Bearer ' + cartToken) {
+        return route.fulfill({ status: 401, json: { success: false, message: 'Se requiere un token válido de carrito.' } });
+      }
+      return route.fulfill({ json: { success: true, data: cart } });
+    });
+    await page.route('**/api/v1/tienda/carritos/actual/items', route => {
+      addPayload = route.request().postDataJSON();
+      cart = {
+        id: 7,
+        items_count: 1,
+        items: [{ id: 1, catalog_item_id: addPayload.catalog_item_id, name: 'Trámite de admisión', quantity: 1, reference_amount: '300.00' }],
+      };
+      return route.fulfill({ json: { success: true, data: cart } });
+    });
     await page.goto(origin + '/tienda', { waitUntil: 'networkidle' });
     await page.locator('[data-portada-carousel]').waitFor();
+    assert.equal(await page.locator('[data-portada-status]').innerText(), 'No pudimos cargar el catálogo. Inténtalo nuevamente.');
+    assert.equal(await page.locator('[data-portada-retry]').isVisible(), true);
+    await page.locator('[data-portada-retry]').click();
+    await page.waitForFunction(() => document.querySelectorAll('[data-portada-add]').length === 4);
+    assert.equal(await page.locator('[data-portada-status]').isVisible(), false);
+    assert.equal(await page.locator('[data-portada-categoria="admision"] [data-portada-contador]').innerText(), '1');
+    assert.equal(await page.locator('[data-portada-categoria="admision"]').getAttribute('href'), '/tienda/catalogo?category=admision');
+    assert.equal(await page.locator('[data-portada-categoria="tesis_grados"]').isVisible(), false);
+    assert.equal(await page.locator('[data-portada-item]').first().innerText().then(text => text.includes('Trámite de admisión')), true);
+    assert.equal(await page.locator('[data-portada-item]').first().innerText().then(text => text.includes('Cód. A-12')), true);
+    assert.equal(await page.locator('[data-portada-item]').first().innerText().then(text => text.includes('S/ 300.00')), true);
+    assert.equal(await page.locator('.portada-search input').getAttribute('name'), 'q');
+    assert.equal(await page.locator('.portada-search').getAttribute('method'), 'get');
+    await page.locator('[data-language-picker]').first().locator('.language-button').click();
+    await page.locator('[data-language-picker]').first().locator('[data-language="en"]').click();
+    await page.waitForFunction(() => document.documentElement.lang === 'en');
+    assert.equal(await page.locator('.portada-language-code').first().innerText(), 'EN');
+    await page.locator('[data-portada-add]').first().click();
+    await page.waitForFunction(() => document.querySelector('[data-portada-cart-count]').textContent === '1');
+    assert.deepEqual(addPayload, { catalog_item_id: 12, quantity: 1 });
+    assert.equal(await page.locator('[data-portada-add]').first().getAttribute('aria-pressed'), 'true');
+    assert.equal(await page.locator('[data-portada-live]').innerText(), '¡Trámite agregado al carrito!');
     assert.equal(await page.locator('[data-portada-slide]').count(), 5);
     assert.equal(await page.locator('[data-portada-categoria]').count(), 6);
     assert.equal(await page.locator('[data-portada-item]').count(), 4);

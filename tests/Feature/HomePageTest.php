@@ -15,6 +15,11 @@ class HomePageTest extends TestCase
             ->assertSee('data-portada-carousel', false)
             ->assertSee('Catálogo de trámites')
             ->assertSee('data-portada-destacados', false)
+            ->assertSee('data-portada-cart-count', false)
+            ->assertSee('data-portada-status', false)
+            ->assertSee('data-portada-retry', false)
+            ->assertSee('data-portada-live', false)
+            ->assertSee('data-language-picker', false)
             ->assertSee('class="portada-footer"', false)
             ->assertDontSee('Visa')
             ->assertDontSee('Yape')
@@ -27,5 +32,6 @@ class HomePageTest extends TestCase
         $this->assertIsString($html);
         $this->assertSame(5, substr_count($html, 'data-portada-slide aria-roledescription'));
         $this->assertSame(4, substr_count($html, 'data-portada-item'));
+        $this->assertDoesNotMatchRegularExpression('/S\/\s*\d/', $html);
     }
 }
