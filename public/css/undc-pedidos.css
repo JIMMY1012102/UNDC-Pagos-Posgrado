@@ -224,3 +224,5 @@ body.ux-orders-page .payment-breadcrumb{display:none!important}
  body.ux-orders-page .payment-progress{width:100%;justify-content:space-between;padding:10px 14px;gap:8px}
  body.ux-orders-page .payment-progress li{font-size:13px}
 }
+/* Sin «N trámites» junto a «Tus trámites» (pedido del dueño). */
+body.ux-orders-page #cartTotalCount{display:none!important}
