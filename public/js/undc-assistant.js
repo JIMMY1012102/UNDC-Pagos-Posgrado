@@ -102,10 +102,11 @@
         if (!message || sendButton.disabled) return;
 
         addMessage(message, 'user');
+        root.classList.add('has-conversation');
         input.value = '';
         input.style.height = '';
         sendButton.disabled = true;
-        const pending = addMessage('Estoy revisando tu consulta…', 'bot', 'is-pending');
+        const pending = addMessage('Escribiendo', 'bot', 'is-pending');
 
         try {
             const response = await fetch('/api/v1/asistente/mensajes', {
@@ -124,7 +125,7 @@
             addMessage(payload.data.answer, 'bot');
         } catch (error) {
             pending.remove();
-            addMessage(error.message || 'No se pudo conectar con el asistente. Inténtalo nuevamente.', 'bot');
+            addMessage(error.message || 'No se pudo conectar con el asistente. Inténtalo nuevamente.', 'bot', 'is-error');
         } finally {
             sendButton.disabled = false;
             input.focus();

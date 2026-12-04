@@ -1,62 +1,70 @@
-:root{--undc-assistant-green:#0b6b45;--undc-assistant-navy:#082b43;--undc-assistant-cyan:#37d9ef}
-.undc-assistant{position:fixed;right:24px;bottom:8px;z-index:1200;font-family:Inter,system-ui,sans-serif}
-.undc-assistant-launcher{display:flex;flex-direction:column;align-items:center;gap:0;width:auto;min-height:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;color:#fff;text-align:left;cursor:pointer;transition:transform .2s ease}
-.undc-assistant-launcher:hover{transform:translateY(-4px);background:transparent;box-shadow:none}
-.undc-assistant-launcher:focus-visible,.undc-assistant-close:focus-visible,.undc-assistant-form button:focus-visible{outline:3px solid #37d9ef;outline-offset:4px;border-radius:12px}
-.undc-assistant-launcher-art{display:grid;place-items:center;flex:0 0 136px;width:136px;height:136px;overflow:visible;border:0;border-radius:0;background:transparent}
-.undc-assistant-launcher-art img{display:block;width:158px;height:158px;transform:translate(-7px,2px);object-fit:contain;object-position:center bottom;filter:drop-shadow(0 5px 9px rgba(3,27,42,.28))}
-.undc-assistant-window{position:absolute;right:0;bottom:145px;display:flex;flex-direction:column;width:min(370px,calc(100vw - 28px));height:min(480px,calc(100dvh - 190px));overflow:hidden;border:1px solid #e9eeeb;border-radius:20px;background:#fff;box-shadow:0 10px 25px rgba(0,0,0,.1);color:#17332d}
-.undc-assistant-window[hidden]{display:none}
-.undc-assistant-header{display:flex;align-items:center;gap:12px;padding:13px 15px;background:linear-gradient(115deg,#082b43,#075b4b);color:#fff}
-.undc-assistant-header>img{flex:0 0 40px;width:40px;height:40px;object-fit:cover;border-radius:50%;background:rgba(255,255,255,.1);border:1px solid rgba(103,238,237,.5)}
-.undc-assistant-header>span{display:flex;flex:1;flex-direction:column;gap:4px}
-.undc-assistant-header strong{font-size:15px;font-weight:800}
-.undc-assistant-header small{display:flex;align-items:center;gap:6px;color:#d5f7e7;font-size:11px}
-.undc-assistant-header small i{display:block;flex:0 0 7px;width:7px;height:7px;border-radius:50%;background:#8cf35a;box-shadow:0 0 8px rgba(140,243,90,.75)}
-.undc-assistant-close{display:flex;align-items:center;justify-content:center;width:34px;height:34px;border:0;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font-size:25px;line-height:1;cursor:pointer}
-.undc-assistant-messages{display:flex;flex:1;flex-direction:column;gap:10px;overflow:auto;padding:16px 13px;background:#fff}
-.undc-assistant-message{max-width:88%;padding:12px;border-radius:12px;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+/* Asistente OTIA — interfaz moderna que sigue la paleta --ux-* (y por tanto los temas de Accesibilidad). */
+.undc-assistant{--as-green:var(--ux-green,#14532D);--as-on:var(--ux-on,#fff);--as-surface:var(--ux-white,#fff);--as-soft:var(--ux-soft,#E8F1E9);--as-ink:var(--ux-ink,#0A3B22);--as-muted:var(--ux-muted,#35563F);--as-line:var(--ux-line,#D3E3D5);--as-danger:var(--ux-danger,#9F1D1D);
+ position:fixed;right:16px;bottom:calc(84px + var(--undc-assistant-lift,0px));z-index:1200;font-family:var(--ux-font,Inter,system-ui,sans-serif)}
+
+/* Botón flotante */
+.undc-assistant-launcher{display:grid;place-items:center;width:60px;height:60px;padding:4px;border:2px solid var(--as-surface);border-radius:50%;background:var(--as-green);box-shadow:0 6px 20px rgba(10,59,34,.28);cursor:pointer;overflow:hidden;transition:transform .2s ease,box-shadow .2s ease}
+.undc-assistant-launcher:hover{transform:translateY(-3px);box-shadow:0 10px 26px rgba(10,59,34,.34)}
+.undc-assistant-launcher[aria-expanded="true"]{transform:scale(.94)}
+.undc-assistant-launcher-art{display:grid;place-items:center;width:100%;height:100%;overflow:hidden;border-radius:50%}
+.undc-assistant-launcher-art img{width:100%;height:100%;object-fit:contain}
+
+/* Ventana */
+.undc-assistant-window{position:absolute;right:0;bottom:76px;display:flex;flex-direction:column;width:min(380px,calc(100vw - 32px));height:min(560px,calc(100dvh - 190px));overflow:hidden;border:1px solid var(--as-line);border-radius:22px;background:var(--as-surface);color:var(--as-ink);box-shadow:0 24px 60px rgba(10,59,34,.22),0 2px 8px rgba(10,59,34,.08);transform-origin:bottom right;animation:as-open .22s cubic-bezier(.2,.8,.2,1)}
+.undc-assistant-window[hidden],.undc-assistant-window [hidden]{display:none!important}
+@keyframes as-open{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
+
+.undc-assistant-header{display:flex;align-items:center;gap:12px;padding:14px 14px 14px 16px;background:var(--as-green);color:var(--as-on)}
+.undc-assistant-header>img{flex:0 0 42px;width:42px;height:42px;object-fit:contain;border-radius:50%;background:var(--as-surface);padding:2px}
+.undc-assistant-header>span{display:flex;flex:1;flex-direction:column;gap:3px;min-width:0}
+.undc-assistant-header strong{font-size:16px;font-weight:750;letter-spacing:-.01em}
+.undc-assistant-header small{display:flex;align-items:center;gap:6px;font-size:12px;opacity:.9}
+.undc-assistant-header small i{width:8px;height:8px;border-radius:50%;background:#4ADE80;box-shadow:0 0 0 3px rgba(74,222,128,.25)}
+.undc-assistant-close{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;padding:0;border:0;border-radius:12px;background:transparent;color:var(--as-on);font-size:24px;line-height:1;cursor:pointer;transition:background .15s}
+.undc-assistant-close:hover{background:rgba(255,255,255,.14)}
+
+/* Conversación */
+.undc-assistant-messages{display:flex;flex:1;flex-direction:column;gap:10px;min-height:0;overflow-y:auto;padding:18px 16px;background:var(--as-soft);scrollbar-width:thin;overscroll-behavior:contain}
+.undc-assistant-message{max-width:86%;padding:10px 14px;border-radius:18px;font-size:14px;line-height:1.5;overflow-wrap:anywhere;animation:as-msg .2s ease both}
+@keyframes as-msg{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .undc-assistant-message p{margin:0;white-space:pre-wrap}
-.undc-assistant-message.is-bot{align-self:flex-start;border:1px solid #f0f1f2;border-bottom-left-radius:5px;background:#f8f9fa;color:#23443a}
-.undc-assistant-message.is-user{align-self:flex-end;border-bottom-right-radius:5px;background:#0b6b45;color:#fff}
-.undc-assistant-message.is-pending{color:#57766a;font-style:italic}
-.undc-assistant-form{display:flex;align-items:center;gap:8px;padding:11px;border-top:1px solid #dce9e3;background:#fff}
-.undc-assistant-form textarea{display:block;flex:1;min-width:0;max-height:100px;resize:vertical;padding:10px 12px;border:1px solid #cbded4;border-radius:13px;background:#fbfdfc;color:#17332d;font-family:inherit;font-size:13px;line-height:1.4}
-.undc-assistant-form textarea:focus{outline:2px solid rgba(11,107,69,.25);border-color:#0b6b45}
-.undc-assistant-form button{display:flex;align-items:center;justify-content:center;flex:0 0 40px;width:40px;height:40px;padding:0;border:0;border-radius:13px;background:#0b6b45;color:#fff;cursor:pointer}
-.undc-assistant-form button:disabled{opacity:.55;cursor:wait}
-.undc-assistant-form button svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.undc-assistant-disclaimer{margin:0;padding:0 12px 12px;background:#fff;color:#6c757d;text-align:center;font-size:11px}
-@media(max-width:520px){.undc-assistant{right:10px;bottom:4px}.undc-assistant-launcher{gap:0}.undc-assistant-launcher-art{flex-basis:108px;width:108px;height:108px}.undc-assistant-launcher-art img{width:128px;height:128px;transform:translate(-6px,2px)}.undc-assistant-window{bottom:118px;right:0;height:min(440px,calc(100dvh - 170px));border-radius:18px}}
-@media(prefers-reduced-motion:reduce){.undc-assistant-launcher{transition:none}}
+.undc-assistant-message.is-bot{align-self:flex-start;border:1px solid var(--as-line);border-bottom-left-radius:6px;background:var(--as-surface);color:var(--as-ink)}
+.undc-assistant-message.is-user{align-self:flex-end;border-bottom-right-radius:6px;background:var(--as-green);color:var(--as-on)}
+.undc-assistant-message.is-pending{color:var(--as-muted)}
+.undc-assistant-message.is-pending p::after{content:"";display:inline-block;width:1.2em;text-align:left;animation:as-dots 1.2s steps(4,end) infinite}
+@keyframes as-dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+.undc-assistant-message.is-error{border-color:var(--as-danger);color:var(--as-danger);border-left-width:4px}
 
+/* Preguntas sugeridas: una fila deslizable; se ocultan tras la primera consulta. */
+.undc-assistant-suggestions{display:flex;gap:8px;overflow-x:auto;padding:10px 16px;border-top:1px solid var(--as-line);background:var(--as-surface);scrollbar-width:none}
+.undc-assistant-suggestions::-webkit-scrollbar{display:none}
+.undc-assistant.has-conversation .undc-assistant-suggestions{display:none}
+.undc-assistant-suggestion{flex:none;max-width:260px;padding:8px 12px;border:1px solid var(--as-line);border-radius:999px;background:var(--as-surface);color:var(--as-ink);font:500 13px/1.3 inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;transition:background .15s,border-color .15s}
+.undc-assistant-suggestion:hover{border-color:var(--as-green);background:var(--as-soft)}
 
-/* Accesibilidad y ubicación consistente de la mascota flotante. */
-body{}
-.undc-assistant{right:16px;bottom:16px;z-index:1200}
-.undc-assistant-launcher{display:grid;place-items:center;width:60px;height:60px;min-width:60px;min-height:60px;padding:4px;border:2px solid #fff;border-radius:50%;background:#0b6b45;box-shadow:0 3px 14px rgba(3,27,42,.28);overflow:hidden}
-.undc-assistant-launcher:hover{background:#09583a;box-shadow:0 4px 16px rgba(3,27,42,.32)}
-.undc-assistant-launcher-art{display:grid;place-items:center;width:100%;height:100%;min-width:0;min-height:0;flex:auto;overflow:hidden;border-radius:50%}
-.undc-assistant-launcher-art img{width:100%;height:100%;max-width:100%;max-height:100%;transform:none;object-fit:contain;object-position:center}
-.undc-assistant-window{bottom:76px}
-.undc-assistant-header>img{object-fit:contain}
-.undc-assistant-launcher:focus-visible,.undc-assistant-close:focus-visible,.undc-assistant-form button:focus-visible,.undc-assistant-form textarea:focus-visible{outline:3px solid #087fce;outline-offset:4px}
-.undc-assistant-close{flex:0 0 40px;width:40px;height:40px}
-.undc-assistant-window [hidden]{display:none!important}
+/* Escritura */
+.undc-assistant-form{display:flex;align-items:flex-end;gap:8px;padding:12px 12px 8px;background:var(--as-surface)}
+.undc-assistant-form textarea{flex:1;min-width:0;min-height:44px;max-height:110px;resize:none;padding:11px 16px;border:1px solid var(--as-line);border-radius:22px;background:var(--as-soft);color:var(--as-ink);font:14px/1.4 inherit;transition:border-color .15s,background .15s}
+.undc-assistant-form textarea::placeholder{color:var(--as-muted)}
+.undc-assistant-form textarea:focus{outline:none;border-color:var(--as-green);background:var(--as-surface)}
+.undc-assistant-form button{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:var(--as-green);color:var(--as-on);cursor:pointer;transition:transform .15s,opacity .15s}
+.undc-assistant-form button:hover:not(:disabled){transform:scale(1.06)}
+.undc-assistant-form button:disabled{opacity:.5;cursor:wait}
+.undc-assistant-form button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.undc-assistant-disclaimer{margin:0;padding:0 16px 12px;background:var(--as-surface);color:var(--as-muted);text-align:center;font-size:11px}
+
+/* Foco visible */
+.undc-assistant :is(button,textarea):focus-visible{outline:3px solid var(--as-green);outline-offset:3px}
+.undc-assistant-header :is(button):focus-visible{outline-color:var(--as-on)}
+
+/* Celular */
 @media(max-width:520px){
- body{}
- .undc-assistant{right:16px;bottom:16px}
- .undc-assistant-launcher{width:48px;height:48px;min-width:48px;min-height:48px;padding:3px}
- .undc-assistant-window{right:0;bottom:60px;width:min(370px,calc(100vw - 32px));height:min(440px,calc(100dvh - 100px))}
+ .undc-assistant{right:16px}
+ .undc-assistant-launcher{width:48px;height:48px;padding:3px}
+ .undc-assistant-window{bottom:60px;width:calc(100vw - 32px);height:min(520px,calc(100dvh - 120px))}
 }
-@media(prefers-reduced-motion:reduce){
- .undc-assistant-launcher,.undc-assistant-window{scroll-behavior:auto;animation:none!important;transition:none!important}
-}
+@media(prefers-reduced-motion:reduce){.undc-assistant *,.undc-assistant{animation:none!important;transition:none!important}}
 
 /* Permite que el navegador desplace los controles enfocados fuera de la zona flotante. */
 :where(a,button,input,select,textarea,[tabindex]):focus{scroll-margin-block:88px}
 @media(max-width:520px){:where(a,button,input,select,textarea,[tabindex]):focus{scroll-margin-block:72px}}
-
-/* Mantiene el asistente separado del acceso flotante y evita el texto protegido. */
-.undc-assistant{bottom:calc(84px + var(--undc-assistant-lift, 0px))}
-
