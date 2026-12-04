@@ -67,6 +67,19 @@
         const name = normalizeKey(item.category_name);
         return categories.find(group => group.aliases.includes(category) || normalizeKey(group.label) === name) ?? null;
     };
+    const figureForCategory = item => {
+        const group = categoryFor(item);
+        if (!group) return '/assets/portada/servicios-administrativos.svg';
+        const figures = {
+            admision: '/assets/portada/admision.svg',
+            matricula_pensiones: '/assets/portada/matricula-y-pensiones.svg',
+            tramites_academicos: '/assets/portada/tramites-academicos.svg',
+            certificados_constancias: '/assets/portada/certificados-y-constancias.svg',
+            tesis_grados: '/assets/portada/tesis-y-grados.svg',
+            servicios_administrativos: '/assets/portada/servicios-administrativos.svg',
+        };
+        return figures[group.slug];
+    };
     const requestData = async (path, method = 'GET', body = null, token = sessionStorage.getItem('undc_cart_token')) => {
         const headers = { Accept: 'application/json' };
         const csrf = document.querySelector('meta[name="csrf-token"]')?.content;
@@ -181,14 +194,14 @@
         const art = document.createElement('div');
         art.className = 'portada-featured-art';
         art.setAttribute('aria-hidden', 'true');
-        if (group) {
-            const illustration = document.createElement('img');
-            illustration.src = `/assets/portada/${group.slug}.svg`;
-            illustration.alt = '';
-            illustration.width = 140;
-            illustration.height = 112;
-            art.append(illustration);
-        }
+        const illustration = document.createElement('img');
+        illustration.src = figureForCategory(item);
+        illustration.alt = '';
+        illustration.width = 140;
+        illustration.height = 112;
+        illustration.loading = 'lazy';
+        illustration.decoding = 'async';
+        art.append(illustration);
 
         const content = document.createElement('div');
         content.className = 'portada-featured-content';

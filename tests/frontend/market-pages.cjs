@@ -65,7 +65,8 @@ test('published API concepts replace browser references and add uses numeric dat
  const local=new Map([['undc_tusne_reference_cart','["6.15"]']]);
  const app=await boot('catalog',{local});
  assert.match(app.ids.get('tusneResults').innerHTML,/Prospecto de admisión/);
- assert.match(app.ids.get('tusneResults').innerHTML,/\/assets\/catalogo\/categorias\/admision\.svg/);
+ assert.match(app.ids.get('tusneResults').innerHTML,/\/assets\/portada\/admision\.svg/);
+ assert.doesNotMatch(app.ids.get('tusneResults').innerHTML,/\/storage\/catalogo\/prospecto\.webp/);
  assert.equal(app.ids.get('catalogOfficeControls').hidden,true);
  assert.equal(app.ids.get('catalogStatus').hidden,true);
  assert.equal(app.ids.get('catalogRetry').hidden,true);

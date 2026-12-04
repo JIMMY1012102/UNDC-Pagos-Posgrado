@@ -85,6 +85,8 @@ async function scenario(viewport, name) {
     assert.equal(await page.locator('#catalogFilters, [data-category-filter]').count(), 0, 'Solo debe existir el menú superior de categorías');
     const product = page.locator('.catalog-product').first();
     assert.equal(await product.locator('img').count(), 1);
+    assert.equal(await product.locator('.catalog-product-image img').getAttribute('src'), '/assets/portada/admision.svg');
+    assert.doesNotMatch(await product.locator('.catalog-product-image img').getAttribute('src'), /\/storage\/catalogo\//);
     assert.equal(await product.locator('.catalog-product-name').innerText(), 'Examen de prueba');
     assert.equal((await product.locator('.catalog-product-price').innerText()).replace(/\s+/g,' '), 'S/ 300.00');
     assert.equal(await product.locator('.category-tag, .concept-description, .concept-actions, [data-catalog-cart]').count(), 0);

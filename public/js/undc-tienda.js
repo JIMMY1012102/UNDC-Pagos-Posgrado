@@ -181,9 +181,9 @@ function catalogReferencePrice(item){
  const value=Number(amount);
  return Number.isFinite(value)?'S/ '+value.toLocaleString(currentLanguage==='en'?'en-US':'es-PE',{minimumFractionDigits:2,maximumFractionDigits:2}):localized('Por confirmar','To be confirmed');
 }
-const categoryArt={admision:'admision',matricula_pensiones:'matricula-y-pensiones',tramites:'tramites-academicos',certificados_constancias:'certificados-y-constancias',tesis_grados:'tesis-y-grados',servicios_administrativos:'servicios-administrativos'};
+const categoryArt={admision:'admision',admission:'admision',matricula_pensiones:'matricula-y-pensiones',tuition:'matricula-y-pensiones',tramites:'tramites-academicos',tramites_academicos:'tramites-academicos',transfers:'tramites-academicos',certificates:'certificados-y-constancias',degrees:'tesis-y-grados',administrative:'servicios-administrativos',certificados_constancias:'certificados-y-constancias',tesis_grados:'tesis-y-grados',servicios_administrativos:'servicios-administrativos'};
 const categoryIcons={admision:'M2 9l10-5 10 5-10 5zM6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5',matricula_pensiones:'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5',tramites:'M7 3h8l4 4v14H7zM15 3v4h4M10 12h6M10 16h6',certificados_constancias:'M12 3a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM8.5 12.5L7 21l5-3 5 3-1.5-8.5',tesis_grados:'M4 5.5C4 4.7 4.7 4 5.5 4H20v14H5.5A1.5 1.5 0 0 0 4 19.5zM4 19.5A1.5 1.5 0 0 0 5.5 21H20',servicios_administrativos:'M4 21V8l8-5 8 5v13zM9 21v-6h6v6'};
-function categoryArtSrc(id){return '/assets/catalogo/categorias/'+(categoryArt[id]||'tramites-academicos')+'.svg'}
+function categoryArtSrc(id){return '/assets/portada/'+(categoryArt[id]||'servicios-administrativos')+'.svg'}
 function renderConceptCard(item,category=categoryForItem(item)){
  const name=localized(item.name,item.en);
  const added=(state.cart?.items||[]).some(line=>String(line.catalog_item_id)===String(item.id));
