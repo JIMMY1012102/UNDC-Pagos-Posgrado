@@ -226,3 +226,12 @@ body.ux-orders-page .payment-breadcrumb{display:none!important}
 }
 /* Sin «N trámites» junto a «Tus trámites» (pedido del dueño). */
 body.ux-orders-page #cartTotalCount{display:none!important}
+
+/* Mi carrito: fondo casi blanco con dos círculos verdes suaves que flotan despacio (diseño aprobado). */
+body.ux-orders-page.market-cart-view{position:relative;isolation:isolate;overflow-x:clip;background:color-mix(in srgb,var(--ux-white) 98%,var(--ux-green))}
+body.market-cart-view::before,body.market-cart-view::after{content:"";position:absolute;z-index:-1;border-radius:50%;background:var(--ux-soft);opacity:.6;pointer-events:none;animation:cart-drift 11s ease-in-out infinite alternate}
+body.market-cart-view::before{right:-90px;top:90px;width:340px;height:340px}
+body.market-cart-view::after{left:-100px;bottom:40px;width:240px;height:240px;animation-delay:-5s}
+@keyframes cart-drift{from{transform:translate(0,0)}to{transform:translate(-60px,40px)}}
+@media(prefers-reduced-motion:reduce){body.market-cart-view::before,body.market-cart-view::after{animation:none}}
+#cartSummaryEstimate,#storeCartTotal{font-variant-numeric:tabular-nums}

@@ -128,6 +128,8 @@ async function scenario(viewport, name) {
     await page.route('**/api/v1/tienda/pedidos/cotizar',route=>route.fulfill({status:422,json:{message:'Uno o más conceptos requieren una tarifa vigente aprobada o la tarifa encontrada no es válida. No se generó el pedido.'}}));
     await page.goto(origin+'/tienda/carrito',{waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>document.getElementById('cartSummaryCount').textContent==='3');
+    // El total cuenta hasta su valor final (animación de ~0,7 s): se espera a que llegue.
+    await page.waitForFunction(()=>/420[,.]00/.test(document.getElementById('cartSummaryEstimate').textContent));
     assert.match(await page.locator('#cartSummaryEstimate').innerText(),/420[,.]00/);
     assert.equal(await page.locator('#cartRows .cart-service-row').count(),3);
     assert.equal(await page.locator('#cartRows .cart-service-icon').first().innerText(),'01');

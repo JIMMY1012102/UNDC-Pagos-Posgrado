@@ -317,6 +317,24 @@ function referenceEstimate(items){
  return items.length&&amounts.every(value=>value!==null)&&Number.isSafeInteger(total)?formatCents(total):localized('Por confirmar','To be confirmed');
 }
 
+// Importe animado: al cambiar el total (por ejemplo al quitar un trámite) la cifra sube o baja contando, en vez de saltar.
+const amountTweens=new WeakMap();
+function setAmount(element,text){
+ if(!element)return;
+ const running=amountTweens.get(element);if(running)cancelAnimationFrame(running.frame);
+ const parse=value=>{const match=/^S\/\s*([\d.,]+)$/.exec(String(value).trim());return match?Number(match[1].replace(/,/g,'')):null};
+ const from=parse(element.textContent),to=parse(text);
+ if(from===null||to===null||from===to||typeof requestAnimationFrame!=='function'||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){element.textContent=text;amountTweens.delete(element);return}
+ const format=value=>'S/ '+value.toLocaleString(currentLanguage==='en'?'en-US':'es-PE',{minimumFractionDigits:2,maximumFractionDigits:2});
+ const start=performance.now(),tween={frame:0};amountTweens.set(element,tween);
+ const step=now=>{
+  const progress=Math.min(1,(now-start)/700);
+  element.textContent=progress===1?text:format(from+(to-from)*(1-Math.pow(1-progress,3)));
+  if(progress<1)tween.frame=requestAnimationFrame(step);else amountTweens.delete(element);
+ };
+ tween.frame=requestAnimationFrame(step);
+}
+
 function renderStoreCart(){
  const list=$('storeCartLines');if(!list)return;
  const items=state.cart?.items||[];list.replaceChildren();
@@ -324,7 +342,7 @@ function renderStoreCart(){
  if($('storeCartTabCount'))$('storeCartTabCount').textContent=String(items.length);
  if($('storeCartTab'))$('storeCartTab').setAttribute('aria-label',items.length===1?'Mostrar carrito, 1 concepto':'Mostrar carrito, '+items.length+' conceptos');
  $('storeCartEmpty').hidden=items.length>0;
- $('storeCartTotal').textContent=items.length?referenceEstimate(items):formatCents(0);
+ setAmount($('storeCartTotal'),items.length?referenceEstimate(items):formatCents(0));
  $('storeCartContinue').disabled=!items.length;
  $('storeCartSummaryText').textContent=items.length===1?localized('1 concepto','1 item'):localized(items.length+' conceptos',items.length+' items');
  for(const line of items){
@@ -348,7 +366,7 @@ function renderCart(){
  $('cartListHeading').hidden=cartIsEmpty;
  $('cartPurchaseSummary').hidden=cartIsEmpty;
  const estimate=cartIsEmpty?formatCents(0):referenceEstimate(items);
- $('cartSummaryEstimate').textContent=estimate;
+ setAmount($('cartSummaryEstimate'),estimate);
  $('cartSummaryCount').textContent=String(count);
  const cartSummaryLabel=$('cartPurchaseSummary')?.querySelector('span');
  if(cartSummaryLabel)cartSummaryLabel.textContent=localized(count===1?'1 trámite seleccionado':'{n} trámites seleccionados',count===1?'1 service selected':'{n} services selected').replace('{n}',count);
