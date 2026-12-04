@@ -327,7 +327,7 @@ test('empty linked cart is reused and its remove action stays available',async()
 test('home page has no duplicated ids and its hero search has its own suggestions box',()=>{
  const {execFileSync}=require('node:child_process');
  const code="require 'vendor/autoload.php';$app=require 'bootstrap/app.php';$app->make(Illuminate\\Contracts\\Console\\Kernel::class)->bootstrap();echo $app->handle(Illuminate\\Http\\Request::create('/'))->getContent();";
- const html=execFileSync('php',['-r',code],{cwd:root,encoding:'utf8',maxBuffer:20*1024*1024});
+ const html=execFileSync('php',['-r',code],{cwd:root,encoding:'utf8',maxBuffer:20*1024*1024,env:{...process.env,SESSION_DRIVER:'array',CACHE_STORE:'array'}});
  const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
  const duplicated=[...new Set(ids.filter((id,i)=>ids.indexOf(id)!==i))];
  assert.deepEqual(duplicated,[],'ids repetidos en /: '+duplicated.join(', '));
