@@ -9,6 +9,10 @@ use Illuminate\Support\Facades\Http;
 
 final class GeminiAssistantProvider implements AssistantProvider
 {
+    public function __construct(private readonly AssistantCatalogContext $context)
+    {
+    }
+
     public function generate(string $message): string
     {
         $apiKey = config('services.gemini.api_key');
@@ -30,6 +34,11 @@ final class GeminiAssistantProvider implements AssistantProvider
             static fn (string $model): bool => $model !== '',
         )));
 
+        $catalog = $this->context->build();
+        $system = AssistantInstructions::SYSTEM.($catalog === ''
+            ? ' No tienes datos del catálogo en este momento: no des importes ni códigos.'
+            : "\n\nCatálogo vigente (código · nombre · importe de referencia · categoría · oficina):\n".$catalog);
+
         foreach ($models as $model) {
             $endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/'
                 .rawurlencode($model).':generateContent';
@@ -39,6 +48,8 @@ final class GeminiAssistantProvider implements AssistantProvider
                     ->withHeaders(['x-goog-api-key' => $apiKey])
                     ->timeout(20)
                     ->post($endpoint, [
+                        'systemInstruction' => ['parts' => [['text' => $system]]],
+                        'generationConfig' => ['temperature' => 0.2],
                         'contents' => [[
                             'role' => 'user',
                             'parts' => [['text' => $message]],

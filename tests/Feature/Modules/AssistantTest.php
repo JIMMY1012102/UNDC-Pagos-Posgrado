@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Modules;
 
+use App\Modules\Asistente\Services\AssistantCatalogContext;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
@@ -209,5 +210,51 @@ class AssistantTest extends TestCase
             ->assertJsonPath('success', false);
 
         Http::assertNothingSent();
+    }
+
+    public function test_gemini_fallback_sends_system_instruction_and_catalog_context(): void
+    {
+        config([
+            'services.gemini.api_key' => 'test-api-key',
+            'services.gemini.model' => 'primary-model',
+            'services.gemini.fallback_models' => ['backup-one'],
+            'services.gemini.fallback_model' => null,
+            'services.assistant_agent.token' => null,
+        ]);
+
+        $this->app->instance(AssistantCatalogContext::class, new class extends AssistantCatalogContext {
+            public function __construct()
+            {
+            }
+
+            public function build(): string
+            {
+                return '6.4 · CERTIFICADO DE ESTUDIOS MAESTRIA · S/ 72.00 · Constancias · Posgrado';
+            }
+        });
+
+        $requests = [];
+
+        Http::fake(function (Request $request) use (&$requests) {
+            $requests[] = $request;
+
+            if (str_contains($request->url(), '/primary-model:')) {
+                return Http::response(['error' => ['message' => 'not found']], 404);
+            }
+
+            return Http::response([
+                'candidates' => [['content' => ['parts' => [['text' => 'S/ 72.00']]]]],
+            ]);
+        });
+
+        $this->postJson('/api/v1/asistente/mensajes', ['message' => '¿Cuánto cuesta el certificado de maestría?'])
+            ->assertOk()
+            ->assertJsonPath('data.answer', 'S/ 72.00');
+
+        $this->assertCount(2, $requests);
+        $system = data_get($requests[1]->data(), 'systemInstruction.parts.0.text');
+        $this->assertStringContainsString('Escuela de Posgrado de la UNDC', $system);
+        $this->assertStringContainsString('6.4 · CERTIFICADO DE ESTUDIOS MAESTRIA · S/ 72.00', $system);
+        $this->assertStringContainsString('backup-one', $requests[1]->url());
     }
 }

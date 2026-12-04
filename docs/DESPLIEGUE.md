@@ -28,6 +28,10 @@ Todos estos datos están por confirmar con OTI. No crear credenciales ni conecta
 
 El catálogo debe contener información oficial entregada y validada por OTI y Tesorería. No mostrar registros DEMO en el servidor universitario. No inventar tarifas. El uso de catálogo oficial no habilita cobros ni acredita pagos.
 
+## Asistente OTIA
+
+El agente de Python escucha en `127.0.0.1:8091` y comparte con Laravel el token `ASSISTANT_AGENT_TOKEN` (más `ASSISTANT_AGENT_URL`). Sin token, Laravel responde con Gemini directo y le adjunta el catálogo publicado. Con `php artisan serve` hace falta `PHP_CLI_SERVER_WORKERS` mayor que 1, porque Laravel espera al agente y el agente llama de vuelta a Laravel.
+
 ## Límites
 
 La CI prueba en entornos efímeros y no publica la aplicación. La pantalla de pago y los pedidos pendientes no equivalen a un flujo de cobro funcional. No se habilitará `PAYME_ENABLED=true` hasta integrar Pay-me/Alignet y validar el proceso en un entorno autorizado.
