@@ -1,0 +1,49 @@
+# Lo que no debe entrar a la imagen (secretos, dependencias locales, pruebas y herramientas de trabajo).
+.git
+.github
+.gitignore
+.gitattributes
+.editorconfig
+
+# Secretos y entorno local
+.env
+.env.*
+!.env.example
+!.env.production.example
+auth.json
+
+# Dependencias y compilados locales (la imagen los instala por su cuenta)
+vendor
+node_modules
+public/hot
+public/storage
+bootstrap/cache/*.php
+
+# Datos y registros locales
+storage/logs/*
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/views/*
+storage/framework/testing/*
+database/database.sqlite
+*.sql
+*.log
+exportaciones
+
+# Pruebas, documentación y herramientas de trabajo
+tests
+docs
+phpunit.xml
+.phpunit.result.cache
+.phpunit.cache
+.orquestacion
+.orquestacion-local
+.venv-asistente
+.claude
+.codex
+.agent-bridge
+.idea
+.vscode
+Dockerfile
+.dockerignore
+docker-compose*.yml

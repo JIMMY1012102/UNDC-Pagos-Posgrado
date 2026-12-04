@@ -13,6 +13,15 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Detrás del proxy de Dokploy (HTTPS termina allí) Laravel debe confiar en X-Forwarded-*; sin esto
+        // Request::isSecure() es falso y el acceso con Google queda apagado. Se activa con TRUSTED_PROXIES
+        // ('*' o una lista de IP/CIDR separadas por coma); sin la variable no cambia nada.
+        $trustedProxies = trim((string) env('TRUSTED_PROXIES', ''));
+        if ($trustedProxies !== '') {
+            $middleware->trustProxies(
+                at: $trustedProxies === '*' ? '*' : array_map('trim', explode(',', $trustedProxies)),
+            );
+        }
         $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
         $middleware->redirectGuestsTo(fn (Request $request) => route('tienda.login'));
         $middleware->validateCsrfTokens(except: ['api/v1/pagos/notificaciones/*']);
