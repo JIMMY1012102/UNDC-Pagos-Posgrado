@@ -15,7 +15,11 @@ class StorefrontUiTest extends TestCase
             ->assertDontSee('Interbank')
             ->assertDontSee('Validado por Tesorería')
             ->assertDontSee('Cinco pasos')
-            ->assertDontSee('autenticación real estará disponible');
+            ->assertDontSee('autenticación real estará disponible')
+            ->assertDontSee('Visa')
+            ->assertDontSee('demo')
+            ->assertDontSee('ficticio')
+            ->assertDontSee('próximamente');
 
         $this->get('/tienda/catalogo')->assertOk()
             ->assertDontSee('Pagar matrícula')

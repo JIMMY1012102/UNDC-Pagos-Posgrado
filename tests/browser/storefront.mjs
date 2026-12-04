@@ -230,100 +230,31 @@ async function responsiveHome(viewport) {
     } catch (_) {}
   });
   try {
-    await page.route('**/api/v1/tienda/catalogo/oficinas', route => route.fulfill({ json: {
-      success: true, data: [{ id: 7, name: 'Posgrado de prueba' }, { id: 8, name: 'Tesorería de prueba' }],
-    } }));
-    await page.route('**/api/v1/tienda/catalogo?*', route => route.fulfill({ json: {
-      success: true, data: [
-        { id: 12, name: 'Trámite de prueba', category: 'admision', category_name: 'Admisión', reference_amount: '300.00' },
-      ],
-    } }));
     await page.goto(origin + '/tienda', { waitUntil: 'networkidle' });
-    await page.locator('[data-export-track]').waitFor();
-    await page.locator('.hero').waitFor();
-    // Carrusel y OTIA se comprueban de forma independiente: un fallo no impide ejecutar el otro.
-    const deferred = [];
-    const soft = async (label, check) => { try { await check(); } catch (error) { deferred.push(label + ': ' + error.message); } };
-    const assertCarouselSlideAlignment = async expectedIndex => {
-      const geometry = await page.evaluate(() => {
-        const heroEl = document.querySelector('[data-export-carousel]'); const hero = heroEl.getBoundingClientRect();
-        const active = document.querySelector('[data-export-slide].on').getBoundingClientRect();
-        return { heroLeft:hero.left, heroWidth:hero.width, slideLeft:active.left, slideWidth:active.width,
-          viewport:innerWidth, scrollWidth:document.documentElement.scrollWidth, heroScrollLeft:heroEl.scrollLeft };
-      });
-      assert.ok(Math.abs(geometry.slideLeft - geometry.heroLeft) <= 2,
-        'La diapositiva activa debe iniciar alineada con el carrusel ('+expectedIndex+'): '+JSON.stringify(geometry));
-      assert.ok(Math.abs(geometry.slideWidth - geometry.heroWidth) <= 2,
-        'La diapositiva activa debe ocupar todo el ancho del carrusel ('+expectedIndex+'): '+JSON.stringify(geometry));
-      assert.ok(geometry.scrollWidth <= geometry.viewport + 2,
-        'El carrusel no debe provocar desbordamiento horizontal: '+JSON.stringify(geometry));
-      assert.equal(geometry.heroScrollLeft, 0,
-        'El contenedor del carrusel no debe desplazarse por scroll ('+expectedIndex+'): '+JSON.stringify(geometry));
-    };
-    const waitForCarouselTransition = async () => page.locator('[data-export-track]').evaluate(async track => {
-      await Promise.all(track.getAnimations().map(animation => animation.finished.catch(() => {})));
-    });
-    await waitForCarouselTransition();
-    await soft('carrusel', async () => {
-      await assertCarouselSlideAlignment(1);
-      await page.locator('[data-export-next]').click();
-      await page.waitForFunction(() => document.querySelector('[data-export-slide].on')?.getAttribute('aria-label') === '2 de 5');
-      await waitForCarouselTransition();
-      await assertCarouselSlideAlignment(2);
-      await page.locator('[data-export-dot="2"]').click();
-      await page.waitForFunction(() => document.querySelector('[data-export-slide].on')?.getAttribute('aria-label') === '3 de 5');
-      await waitForCarouselTransition();
-      await assertCarouselSlideAlignment(3);
-      const size = page.viewportSize();
-      await page.setViewportSize({ width: Math.max(320, size.width - 60), height: size.height });
-      await page.waitForTimeout(150);
-      await waitForCarouselTransition();
-      await assertCarouselSlideAlignment('3 tras redimensionar');
-      await page.setViewportSize(size);
-      await page.waitForTimeout(150);
-      await page.locator('[data-export-prev]').click();
-      await page.waitForFunction(() => document.querySelector('[data-export-slide].on')?.getAttribute('aria-label') === '2 de 5');
-      await waitForCarouselTransition();
-      await assertCarouselSlideAlignment('2 al retroceder');
-      await page.locator('[data-export-dot="0"]').click();
-      await page.waitForFunction(() => document.querySelector('[data-export-slide].on')?.getAttribute('aria-label') === '1 de 5');
-      await waitForCarouselTransition();
-      await assertCarouselSlideAlignment(1);
-    });
-    await page.locator('.export-header').waitFor();
-    await page.locator('[data-export-slide].on .slide-title').first().waitFor();
-    await page.locator('#search').waitFor();
-    await page.locator('.hero-ticket').first().waitFor();
-    await page.locator('#catalogOfficeControls').waitFor();
-    assert.equal(await page.locator('#catalogOfficeControls').isVisible(), true,
-      'El selector de oficina debe mostrarse cuando hay más de una oficina');
-    assert.equal(await page.locator('label[for="catalogOffice"]').innerText(), 'Oficina responsable');
-    await page.locator('#catalogOffice').selectOption('7');
-    await page.waitForFunction(() => document.querySelector('#homeFeaturedCards').textContent.includes('Trámite de prueba'));
+    await page.locator('[data-portada-carousel]').waitFor();
+    assert.equal(await page.locator('[data-portada-slide]').count(), 5);
+    assert.equal(await page.locator('[data-portada-categoria]').count(), 6);
+    assert.equal(await page.locator('[data-portada-item]').count(), 4);
+    assert.equal(await page.locator('[data-portada-slide]').nth(0).locator('img').getAttribute('fetchpriority'), 'high');
+    assert.equal(await page.locator('[data-portada-slide]').nth(1).locator('img').getAttribute('loading'), 'lazy');
+    await page.locator('[data-portada-next]').click();
+    await page.waitForFunction(() => document.querySelector('[data-portada-slide].is-active')?.getAttribute('aria-label') === '2 de 5');
+    assert.equal(await page.locator('[data-portada-slide][aria-hidden="false"]').count(), 1);
+    await page.locator('[data-portada-indicator]').nth(2).click();
+    await page.waitForFunction(() => document.querySelector('[data-portada-slide].is-active')?.getAttribute('aria-label') === '3 de 5');
+    await page.locator('[data-portada-prev]').click();
+    await page.waitForFunction(() => document.querySelector('[data-portada-slide].is-active')?.getAttribute('aria-label') === '2 de 5');
+    await page.locator('[data-portada-pause]').click();
+    assert.equal(await page.locator('[data-portada-slides]').getAttribute('aria-live'), 'polite');
+    assert.equal(await page.locator('[data-portada-pause]').getAttribute('aria-label'), 'Reanudar carrusel');
+    await page.locator('[data-portada-pause]').click();
+    assert.equal(await page.locator('[data-portada-slides]').getAttribute('aria-live'), null);
+    await page.locator('[data-portada-indicator]').first().click();
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(300);
     const lcp = await page.evaluate(() => window.__largestContentfulPaint);
     assert.ok(lcp > 0, 'La portada debe exponer una medición LCP en el navegador');
     console.log('METRIC home LCP ' + viewport.width + 'px: ' + Math.round(lcp) + 'ms');
-    await soft('OTIA', async () => {
-      const mascot = page.locator('.undc-assistant-launcher');
-      await mascot.waitFor();
-      await page.locator('.catalog-intro').evaluate(el => el.scrollIntoView({ block: 'end' }));
-      await page.evaluate(() => new Promise(resolve =>
-        requestAnimationFrame(() => requestAnimationFrame(resolve))
-      ));
-      const mascotState = await page.evaluate(() => {
-        const launcher = document.querySelector('.undc-assistant-launcher');
-        const copy = document.querySelector('.catalog-intro');
-        const a = launcher.getBoundingClientRect(), b = copy.getBoundingClientRect();
-        return {
-          visible: getComputedStyle(launcher).visibility !== 'hidden' && !launcher.closest('[aria-hidden="true"]'),
-          overlaps: a.right > b.left && a.left < b.right && a.bottom > b.top && a.top < b.bottom,
-        };
-      });
-      assert.equal(mascotState.visible, true, 'La mascota debe permanecer disponible');
-      assert.equal(mascotState.overlaps, false, 'La mascota debe desplazarse para no tapar el texto del catálogo');
-    });
     await page.evaluate(() => scrollTo(0, 0));
     assert.equal(await page.locator('body > .skip').count(), 2, 'Los enlaces de salto deben preceder a los controles flotantes');
     const firstFocusable = await page.locator('body').evaluate(el => {
@@ -331,35 +262,8 @@ async function responsiveHome(viewport) {
       return candidates.find(node => node.getClientRects().length && getComputedStyle(node).visibility !== 'hidden')?.className || '';
     });
     assert.equal(firstFocusable, 'skip', 'El primer control de portada debe ser un enlace de salto');
-    assert.equal(await page.locator('#homePersistentSearch').getAttribute('role'), 'region',
-      'El buscador persistente debe tener semántica de región');
-    assert.equal(await page.locator('#homeFeaturedCards').getAttribute('aria-live'), null,
-      'La lista completa de tarjetas no debe anunciarse como una región viva');
-    assert.equal(await page.locator('.catalog-support[aria-hidden="true"]').count(), 0,
-      'Los controles auxiliares no deben quedar dentro de aria-hidden');
-    assert.equal(await page.locator('.legal-footer-links a[href="https://reclamos.servicios.gob.pe/?institution_id=234"]').count(), 1,
+    assert.equal(await page.locator('.portada-footer-links a[href="https://reclamos.servicios.gob.pe/?institution_id=234"]').count(), 1,
       'El enlace debe abrir el Libro de Reclamaciones de la UNDC');
-    const pause = page.locator('[data-export-toggle]');
-    await pause.click();
-    assert.equal(await page.locator('.hero').evaluate(el => el.classList.contains('paused')), true,
-      'Pausar debe detener también las animaciones decorativas');
-    assert.equal(await page.locator('.ring').first().evaluate(el => getComputedStyle(el).animationPlayState), 'paused');
-    assert.equal(await page.locator('.float').first().evaluate(el => getComputedStyle(el).animationPlayState), 'paused');
-    assert.equal(await page.locator('.step').first().evaluate(el => getComputedStyle(el).animationPlayState), 'paused');
-    await page.locator('.export-lang').click();
-    assert.equal(await page.locator('html').getAttribute('lang'), 'en', 'ES debe alternar el idioma de la portada');
-    assert.equal(await page.locator('.export-lang').innerText(), 'EN');
-    await page.locator('.export-lang').click();
-    assert.equal(await page.locator('html').getAttribute('lang'), 'es');
-    await page.locator('a[href="#cinco-pasos"]').click();
-    await page.waitForFunction(() => document.querySelector('#cinco-pasos')?.classList.contains('on'));
-    await soft('carrusel (enlace #cinco-pasos)', async () => {
-      await waitForCarouselTransition();
-      await assertCarouselSlideAlignment('5 por enlace');
-    });
-    // La quinta diapositiva no contiene buscador; volver a la primera para medir su geometría.
-    await page.locator('[data-export-dot="0"]').click();
-    await page.waitForFunction(() => document.querySelector('[data-export-slide].on')?.getAttribute('aria-label') === '1 de 5');
     const floatingA11y = page.locator('#accessibilityFloatingButton');
     await floatingA11y.waitFor();
     await floatingA11y.click();
@@ -368,41 +272,30 @@ async function responsiveHome(viewport) {
     await page.keyboard.press('Escape');
     assert.equal(await page.locator('#accessibilityPanel').isVisible(), false,
       'El panel de accesibilidad debe poder cerrarse con Escape');
+    if (viewport.width <= 760) {
+      await page.locator('[data-portada-menu-toggle]').click();
+      assert.equal(await page.locator('[data-portada-menu-toggle]').getAttribute('aria-expanded'), 'true');
+      await page.keyboard.press('Escape');
+      assert.equal(await page.locator('[data-portada-menu-toggle]').getAttribute('aria-expanded'), 'false');
+    }
     const bounds = await page.evaluate(() => {
-      const selectors = ['.hero', '.export-header', '.slide.on .slide-title', '.slide.on .hero-search'];
-      const measured = Object.fromEntries(selectors.map(selector => {
+      const selectors = ['.portada-header', '.portada-hero', '.portada-catalogue'];
+      return Object.fromEntries(selectors.map(selector => {
         const element = document.querySelector(selector);
         const rect = element.getBoundingClientRect();
         return [selector, { x: rect.x, right: rect.right, y: rect.y, bottom: rect.bottom, width: rect.width, height: rect.height }];
       }));
-      const title = document.querySelector('.slide.on .slide-title').getBoundingClientRect();
-      const search = document.querySelector('.slide.on .hero-search').getBoundingClientRect();
-      const stage = document.querySelector('.hero').getBoundingClientRect();
-      measured.copySearch = {
-        titleBottom: title.bottom, searchTop: search.top,
-        stageTop: stage.top, stageBottom: stage.bottom,
-        separated: title.bottom <= search.top,
-        titleInside: title.top >= stage.top && title.bottom <= stage.bottom,
-        searchInside: search.top >= stage.top && search.bottom <= stage.bottom,
-      };
-      return measured;
     });
     for (const [selector, rect] of Object.entries(bounds)) {
-      if (selector === 'copySearch') continue;
       assert.ok(rect.width > 0 && rect.height > 0, selector + ' debe tener dimensiones visibles');
       assert.ok(rect.x >= -1 && rect.right <= viewport.width + 1,
         selector + ' debe permanecer dentro del viewport: ' + JSON.stringify(rect));
     }
-    assert.equal(await page.locator('a[href="/tienda/catalogo"]').count() > 0, true,
+    assert.equal(await page.locator('a[href*="/tienda/catalogo"]').count() > 0, true,
       'La portada debe ofrecer acceso al catálogo independiente');
-    assert.equal(bounds.copySearch.separated, true, 'El título de portada no debe chocar con el buscador');
-    assert.equal(bounds.copySearch.titleInside, true, 'El título debe permanecer dentro del escenario');
-    assert.equal(bounds.copySearch.searchInside, true, 'El buscador debe permanecer dentro del escenario');
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 2), false,
       'La portada no debe desbordarse horizontalmente');
     assert.deepEqual(exceptions, [], 'La portada no debe lanzar errores JavaScript');
-    // Se informan todos los fallos independientes (carrusel y OTIA) y recién entonces se falla la escena.
-    if (deferred.length) throw new Error('Fallos independientes en portada ' + viewport.width + 'px:\n - ' + deferred.join('\n - '));
     console.log('PASS home responsive ' + viewport.width + 'px: hero, búsqueda, navegación y sin overflow');
   } catch (error) {
     failures++;
@@ -483,11 +376,11 @@ async function responsiveWelcome(viewport) {
   try {
     const response = await page.goto(origin + '/', { waitUntil: 'networkidle' });
     assert.equal(response?.status(), 200, 'La página raíz debe responder HTTP 200');
-    await page.locator('[data-export-carousel]').waitFor();
+    await page.locator('[data-portada-carousel]').waitFor();
     const geometry = await page.evaluate(() => {
-      const header = document.querySelector('.export-header');
-      const hero = document.querySelector('.hero');
-      const catalog = document.querySelector('.catalog-section');
+      const header = document.querySelector('.portada-header');
+      const hero = document.querySelector('.portada-hero');
+      const catalog = document.querySelector('.portada-catalogue');
       return {
         header: header?.getBoundingClientRect().width ?? 0,
         hero: hero?.getBoundingClientRect().width ?? 0,
@@ -500,12 +393,11 @@ async function responsiveWelcome(viewport) {
     assert.ok(geometry.header <= viewport.width && geometry.hero <= viewport.width
       && geometry.catalog <= viewport.width, 'El diseño debe caber en el viewport');
     assert.ok(geometry.scrollWidth <= viewport.width + 2, 'La portada raíz no debe desbordarse horizontalmente');
-    assert.equal(await page.locator('.legal-footer-links a[href="#ayuda"]').count(), 0,
-      'El pie no debe conservar enlaces legales que regresen al mismo ancla');
-    assert.equal(await page.locator('.legal-footer-links a[href*="terminos-y-condiciones"]').count(), 1);
-    assert.equal(await page.locator('.legal-footer-links a[href*="pdatospersonales"]').count(), 1);
-    assert.equal(await page.locator('.legal-footer-links a[href="/tienda/accesibilidad"]').count(), 1);
-    assert.equal(await page.locator('.legal-footer-links a[href*="reclamos.servicios.gob.pe"][href*="institution_id=234"]').count(), 1);
+    assert.equal(await page.locator('[data-portada-slide]').count(), 5);
+    assert.equal(await page.locator('.portada-footer-links a[href*="terminos-y-condiciones"]').count(), 1);
+    assert.equal(await page.locator('.portada-footer-links a[href*="pdatospersonales"]').count(), 1);
+    assert.equal(await page.locator('.portada-footer-links a[href$="/tienda/accesibilidad"]').count(), 1);
+    assert.equal(await page.locator('.portada-footer-links a[href*="reclamos.servicios.gob.pe"][href*="institution_id=234"]').count(), 1);
     const accessibility = await page.goto(origin + '/tienda/accesibilidad', { waitUntil: 'domcontentloaded' });
     assert.equal(accessibility?.status(), 200, 'La declaración de accesibilidad debe responder HTTP 200');
     await page.locator('#accessibilityStatementTitle').waitFor();
@@ -791,11 +683,12 @@ for (const width of [320, 375, 768, 1024, 1366, 1920]) {
   await responsiveThemeCatalog(viewport);
 }
 
-// Validación solicitada de la portada en sus alturas de escritorio reales.
+// Viewports de referencia de la portada nueva.
 await responsiveHome({ width: 1600, height: 900 });
 await responsiveHome({ width: 1920, height: 1080 });
-await responsiveWelcome({ width: 1440, height: 900 });
-await responsiveWelcome({ width: 1920, height: 1080 });
+for (const width of [390, 768, 820, 1024, 1366, 1920]) {
+  await responsiveWelcome({ width, height: 900 });
+}
 
 // Registro real y shell de perfil con los mismos campos compartidos.
 for (const viewport of [

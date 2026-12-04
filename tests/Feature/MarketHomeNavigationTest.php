@@ -9,10 +9,11 @@ class MarketHomeNavigationTest extends TestCase
     public function test_store_home_contains_discovery_sections(): void
     {
         $this->get('/tienda')->assertOk()
-            ->assertSee('data-export-track', false)
+            ->assertSee('data-portada-carousel', false)
             ->assertSee('Tus metas avanzan.')
             ->assertSee('id="heroSearchInput"', false)
-            ->assertSee('href="/tienda/catalogo"', false);
+            ->assertSee('data-portada-categoria="servicios_administrativos"', false)
+            ->assertSee(route('tienda.catalogo'));
     }
 
     public function test_catalogue_is_a_separate_screen(): void

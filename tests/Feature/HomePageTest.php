@@ -10,6 +10,22 @@ class HomePageTest extends TestCase
     {
         $response = $this->get('/');
 
-        $response->assertStatus(200);
+        $response->assertOk()
+            ->assertSee('class="portada-header"', false)
+            ->assertSee('data-portada-carousel', false)
+            ->assertSee('Catálogo de trámites')
+            ->assertSee('data-portada-destacados', false)
+            ->assertSee('class="portada-footer"', false)
+            ->assertDontSee('Visa')
+            ->assertDontSee('Yape')
+            ->assertDontSee('Interbank')
+            ->assertDontSee('demo')
+            ->assertDontSee('ficticio')
+            ->assertDontSee('próximamente');
+
+        $html = $response->getContent();
+        $this->assertIsString($html);
+        $this->assertSame(5, substr_count($html, 'data-portada-slide aria-roledescription'));
+        $this->assertSame(4, substr_count($html, 'data-portada-item'));
     }
 }
