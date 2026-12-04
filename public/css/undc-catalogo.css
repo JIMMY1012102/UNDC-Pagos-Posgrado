@@ -242,8 +242,8 @@ body.ux-catalog-page .ux-catalog-band:has(.store-cart-tab:not([hidden])) .tusne-
  body.ux-catalog-page .store-category-chips a{white-space:normal;line-height:1.2;padding-block:6px}
 }
 
-/* T070: el carrito lateral muestra la lista de conceptos (al menos 3 filas) antes de desplazarse. */
+/* T070: el carrito lateral cabe entero en pantalla (lista + «Revisar carrito» siempre visibles); la lista se desplaza dentro. */
 @media(min-width:901px){
- body.ux-catalog-page .store-cart{padding:18px 20px;gap:10px}
- body.ux-catalog-page .store-cart>#storeCartDetail{min-height:min(176px,40dvh)}
+ body.ux-catalog-page .ux-catalog-band .store-layout .store-cart{padding:16px 18px;gap:8px;max-height:calc(100dvh - 215px)}
+ body.ux-catalog-page .store-cart>#storeCartDetail{min-height:0}
 }
