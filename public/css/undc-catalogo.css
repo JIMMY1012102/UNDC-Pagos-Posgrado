@@ -49,7 +49,7 @@ body.ux-page #visibleConceptCount{padding:0;border:0;background:none;color:var(-
 .catalog-product-link{display:flex;flex-direction:column;flex:1;width:100%;padding:0;border:0;background:none;color:inherit;text-align:left;font:inherit;cursor:pointer}
 .catalog-product-image{display:grid;place-items:center;height:144px;background:linear-gradient(180deg,var(--ux-card-band),var(--ux-card-band-2));transition:background .2s}
 .catalog-product-image img{width:140px;height:112px;object-fit:contain;transition:transform .25s}
-.tusne-concept:hover .catalog-product-image{background:linear-gradient(180deg,#E3EEE5,#D5E6D8)}
+.tusne-concept:hover .catalog-product-image{background:linear-gradient(180deg,var(--ux-card-band-2),var(--ux-card-band))}
 .tusne-concept:hover .catalog-product-image img{transform:translateY(-4px) scale(1.04)}
 .catalog-product-copy{display:grid;gap:6px;padding:18px 20px 12px}
 .store-card-meta{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -177,3 +177,6 @@ body:not(.light-mode) .store-cart-remove{color:var(--ux-danger)}
 /* Aviso más abajo (centrado no choca con los botones flotantes de la derecha); en celular queda sobre ellos. */
 .ux-catalog-page .toast.show{bottom:max(24px,calc(16px + env(safe-area-inset-bottom)))}
 @media(max-width:760px){.ux-catalog-page .toast.show{bottom:max(100px,calc(96px + env(safe-area-inset-bottom)))}}
+
+/* Las reglas viejas «body.light-mode …» pintan blanco fijo; en las pantallas nuevas manda la paleta del tema. */
+body.ux-page.light-mode .tusne-concept.catalog-product,body.ux-page.light-mode .tusne-concept.catalog-product:hover{background:var(--ux-white);color:var(--ux-ink)}
