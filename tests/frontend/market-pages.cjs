@@ -65,7 +65,7 @@ test('published API concepts replace browser references and add uses numeric dat
  const local=new Map([['undc_tusne_reference_cart','["6.15"]']]);
  const app=await boot('catalog',{local});
  assert.match(app.ids.get('tusneResults').innerHTML,/Prospecto de admisión/);
- assert.match(app.ids.get('tusneResults').innerHTML,/\/storage\/catalogo\/prospecto\.webp/);
+ assert.match(app.ids.get('tusneResults').innerHTML,/\/assets\/catalogo\/categorias\/admision\.svg/);
  assert.equal(app.ids.get('catalogOfficeControls').hidden,true);
  assert.equal(app.ids.get('catalogStatus').hidden,true);
  assert.equal(app.ids.get('catalogRetry').hidden,true);
@@ -192,12 +192,12 @@ test('category filters and labels are built from the API category code and name'
  assert.equal(app.ids.get('visibleConceptCount').textContent,'Mostrando 2 de 2 trámites');
 });
 
-test('product cards contain only image, name and formatted reference price',async()=>{
+test('product cards contain category illustration, name and formatted reference price',async()=>{
  const app=await boot('catalog',{catalog:[{...fixture[0],reference_amount:'300.00'}]});
  const html=app.ids.get('tusneResults').innerHTML;
  assert.match(html,/catalog-product-image/);
  assert.match(html,/catalog-product-name/);
- assert.match(html,/S\/<\/small> 300\.00/);
+ assert.match(html,/catalog-product-price">S\/ 300\.00</);
  for(const removed of ['category-tag','concept-description','concept-icon','concept-actions','data-catalog-cart','Ver detalles</','Importe</'])assert.ok(!html.includes(removed),removed);
  app.context.marketTest.openConceptDetail('12');
  assert.equal(app.ids.get('conceptDialog').open,true);
@@ -212,7 +212,7 @@ for(const amount of [null,undefined,'',-1,'-1.00','<script>','NaN',true])test('i
 });
 test('zero reference amount is displayed without enabling checkout',async()=>{
  const app=await boot('catalog',{catalog:[{...fixture[0],reference_amount:'0.00',checkout_enabled:false}]});
- assert.match(app.ids.get('tusneResults').innerHTML,/S\/<\/small> 0\.00/);
+ assert.match(app.ids.get('tusneResults').innerHTML,/catalog-product-price">S\/ 0\.00</);
  assert.ok(!app.calls.some(call=>call.url.includes('/pagos')));
 });
 

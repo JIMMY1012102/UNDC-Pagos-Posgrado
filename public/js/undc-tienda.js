@@ -2,40 +2,6 @@
 const $=id=>document.getElementById(id), csrf=document.querySelector('meta[name="csrf-token"]').content;
 const marketPage=document.body.dataset.marketPage||'catalog';
 const isMarketHome=!!document.getElementById('marketHome');
-if(marketPage==='catalog'){
- const headerTop=document.querySelector('.top-inner');
- const categoryMenu=document.createElement('details');categoryMenu.className='store-posgrado-menu';
- const menuSummary=document.createElement('summary');menuSummary.textContent='Explorar trámites';menuSummary.setAttribute('aria-expanded','false');
- const menuPanel=document.createElement('nav');menuPanel.id='storeHeaderCategories';menuPanel.setAttribute('aria-label','Categorías de Posgrado');
- const menuTitle=document.createElement('p');menuTitle.className='store-menu-title';menuTitle.textContent='Categorías de Posgrado';menuPanel.append(menuTitle);
- categoryMenu.append(menuSummary,menuPanel);
- const homeLink=document.createElement('a');homeLink.className='market-home-link';homeLink.href='/tienda';homeLink.textContent='Inicio';if(isMarketHome)homeLink.setAttribute('aria-current','page');headerTop?.insertBefore(homeLink,headerTop.querySelector('.utility-controls'));
- const ordersLink=document.createElement('a');ordersLink.className='immersive-orders-link';ordersLink.href='/tienda/mis-pedidos';ordersLink.textContent='Mis pedidos';headerTop?.insertBefore(ordersLink,headerTop.querySelector('.utility-controls'));
-headerTop?.insertBefore(categoryMenu,headerTop.querySelector('.utility-controls'));
- categoryMenu.addEventListener('toggle',()=>menuSummary.setAttribute('aria-expanded',String(categoryMenu.open)));
- categoryMenu.addEventListener('keydown',event=>{if(event.key==='Escape'){categoryMenu.open=false;menuSummary.focus();}});
- document.addEventListener('click',event=>{if(!categoryMenu.contains(event.target))categoryMenu.open=false;});
- menuPanel.addEventListener('click',event=>{if(event.target.closest('[data-category-nav]'))categoryMenu.open=false;});
- const searchForm=$('headerSearch'),top=document.querySelector('.top-inner'),categories=document.querySelector('.nav-links'),chipSlot=$('storeHeaderCategories')||$('storeCategoryTiles')||$('storeCategoryChips');
- if(searchForm&&top){const queryInput=$('search');if(queryInput)queryInput.placeholder='¿Qué trámite necesitas?';searchForm.hidden=false;const slot=isMarketHome?$('homePersistentSearch'):($('storeHeroSearch')||null);if(slot)slot.append(searchForm);else top.insertBefore(searchForm,top.querySelector('.utility-controls'));}
- if(categories&&chipSlot)chipSlot.append(categories);
- if(chipSlot?.id==='storeCategoryTiles'||chipSlot?.id==='storeHeaderCategories'){
-  const allLink=chipSlot.querySelector('[data-category-nav="all"]');if(allLink)allLink.querySelector('span').textContent='Todos los trámites';
-  const icons=['M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z','M7 3h8l4 4v14H7zM15 3v4h4M10 12h6M10 16h6','M2 9l10-5 10 5-10 5zM6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5','M9 4h6v3H9zM7 5.5H5.5V21h13V5.5H17M9 12h6M9 16h4','M12 3a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM8.5 12.5L7 21l5-3 5 3-1.5-8.5','M4 5.5C4 4.7 4.7 4 5.5 4H20v14H5.5A1.5 1.5 0 0 0 4 19.5zM4 19.5A1.5 1.5 0 0 0 5.5 21H20','M4 21V8l8-5 8 5v13zM9 21v-6h6v6M8 11h.01M12 11h.01M16 11h.01'];
-  chipSlot.querySelectorAll('[data-category-nav]').forEach((link,index)=>{const icon=document.createElement('span');icon.className='store-tile-icon';icon.setAttribute('aria-hidden','true');icon.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[index]+'"/></svg>';link.prepend(icon);});
- }
-
- const all=chipSlot?.querySelector('[data-category-nav="all"] span:not(.store-tile-icon)');if(all)all.textContent=chipSlot.id==='storeHeaderCategories'?'Todos los trámites':'Todos';
- const footer=document.querySelector('body>.footer'),social=document.querySelector('.market-social-rail');
- if(footer){const inner=document.createElement('div');inner.className='store-footer-inner';const label=document.createElement('span');label.textContent='UNDC Market · Tienda virtual de pagos';inner.append(label);if(social){social.className='store-footer-social';inner.append(social);}footer.replaceChildren(inner);}
- document.querySelectorAll('.brand-title em').forEach(word=>word.textContent='Market');
- document.querySelectorAll('.account-menu .login-button').forEach(account=>{
-  const name=account.querySelector('.account-name')?.textContent||'';
-  const icon=account.querySelector('svg:not(.account-chevron)');
-  if(icon&&name){const initials=document.createElement('span');initials.className='store-account-initials';initials.setAttribute('aria-hidden','true');initials.textContent=name.trim().split(/\s+/).slice(0,2).map(word=>Array.from(word)[0]||'').join('').toUpperCase();icon.replaceWith(initials);}
- });
-
-}
 const marketRoutes={catalog:'/tienda/catalogo',cart:'/tienda/carrito',login:'/tienda/login'};
 const state={token:sessionStorage.getItem('undc_cart_token'),cart:null,owned:false,profile:null,office:sessionStorage.getItem('undc_office_id')||'',catalog:[],screen:marketPage,authenticated:false};
 let currentLanguage=localStorage.getItem('undc_language')==='en'?'en':'es';
@@ -148,12 +114,22 @@ document.querySelectorAll('[data-language-picker]').forEach(picker=>{const flag=
 }
 const themeButtons=document.querySelectorAll('[data-theme-toggle]');
 function applyTheme(theme){const light=theme==='light';document.body.classList.toggle('light-mode',light);document.querySelectorAll('[data-theme-light-src][data-theme-dark-src]').forEach(image=>{const lightSrc=image.dataset.themeLightSrc,darkSrc=image.dataset.themeDarkSrc;image.onerror=()=>{image.onerror=null;image.src=lightSrc};image.src=light?lightSrc:darkSrc});themeButtons.forEach(button=>{button.setAttribute('aria-pressed',String(!light));const label=button.querySelector('.theme-label');if(label)label.textContent=currentLanguage==='en'?(light?'Light mode':'Dark mode'):(light?'Modo claro':'Modo oscuro')});}
-applyTheme(localStorage.getItem('undc_theme')==='light'?'light':'dark');
+applyTheme(document.body.classList.contains('ux-page')||localStorage.getItem('undc_theme')==='light'?'light':'dark');
 themeButtons.forEach(button=>button.addEventListener('click',()=>{const theme=document.body.classList.contains('light-mode')?'dark':'light';localStorage.setItem('undc_theme',theme);applyTheme(theme)}));
 document.querySelectorAll('[data-language-picker]').forEach(picker=>{const button=picker.querySelector('.language-button'),menu=picker.querySelector('.language-menu');button.addEventListener('click',()=>{const opening=menu.hidden;document.querySelectorAll('.language-menu').forEach(item=>item.hidden=true);document.querySelectorAll('.language-button').forEach(item=>item.setAttribute('aria-expanded','false'));menu.hidden=!opening;button.setAttribute('aria-expanded',String(opening))});menu.querySelectorAll('[data-language]').forEach(option=>option.addEventListener('click',()=>{const next=option.dataset.language;if(next!==currentLanguage){currentLanguage=next;localStorage.setItem('undc_language',next);translateNode(document.body);document.title=translatedValue(document.title);const description=document.querySelector('meta[name="description"]');if(description)description.content=translatedValue(description.content);document.documentElement.lang=next;applyTheme(document.body.classList.contains('light-mode')?'light':'dark');renderTusneCatalog()}updateLanguageControls();menu.hidden=true;button.setAttribute('aria-expanded','false')}))});
 document.addEventListener('click',event=>{if(!event.target.closest('[data-language-picker]'))document.querySelectorAll('[data-language-picker]').forEach(picker=>{picker.querySelector('.language-menu').hidden=true;picker.querySelector('.language-button').setAttribute('aria-expanded','false')})});
 if(currentLanguage==='en'){translateNode(document.body);document.title=translatedValue(document.title);const description=document.querySelector('meta[name="description"]');if(description)description.content=translatedValue(description.content);document.documentElement.lang='en';applyTheme(document.body.classList.contains('light-mode')?'light':'dark')}
 updateLanguageControls();
+function syncLanguageOptions(){document.querySelectorAll('[data-lang-option]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.langOption===currentLanguage)));}
+document.querySelectorAll('[data-lang-option]').forEach(button=>button.addEventListener('click',()=>{
+ const next=button.dataset.langOption;if(next===currentLanguage)return;
+ currentLanguage=next;localStorage.setItem('undc_language',next);
+ translateNode(document.body);document.title=translatedValue(document.title);
+ const description=document.querySelector('meta[name="description"]');if(description)description.content=translatedValue(description.content);
+ document.documentElement.lang=next;syncLanguageOptions();
+ if(typeof renderTusneCatalog==='function')renderTusneCatalog();
+}));
+syncLanguageOptions();
 document.querySelectorAll('.export-lang').forEach(button=>{
  const sync=()=>{button.textContent=currentLanguage.toUpperCase();button.setAttribute('aria-label',currentLanguage==='es'?'Cambiar idioma a inglés':'Cambiar idioma a español');};
  sync();
@@ -189,6 +165,8 @@ const pendingItems=new Set();
 const localized=(es,en)=>currentLanguage==='en'?en:es;
 const categoryById=id=>tusneCategories.find(category=>category.id===String(id||''))||null;
 const categoryForItem=item=>categoryById(item.category)||{id:'',name:'',en:'',color:'#6f8f77'};
+// Los nombres del catálogo institucional llegan en MAYÚSCULAS: se muestran en formato de oración.
+function displayName(value){const text=String(value??'').trim();if(!text||text!==text.toLocaleUpperCase('es-PE'))return text;const lower=text.toLocaleLowerCase('es-PE');return lower.charAt(0).toLocaleUpperCase('es-PE')+lower.slice(1)}
 function rebuildCatalogCategories(items){
  const names=new Map();
  items.forEach(item=>{if(item.category&&item.category_name&&!names.has(item.category))names.set(item.category,item.category_name)});
@@ -203,13 +181,14 @@ function catalogReferencePrice(item){
  const value=Number(amount);
  return Number.isFinite(value)?'S/ '+value.toLocaleString(currentLanguage==='en'?'en-US':'es-PE',{minimumFractionDigits:2,maximumFractionDigits:2}):localized('Por confirmar','To be confirmed');
 }
+const categoryArt={admision:'admision',matricula_pensiones:'matricula-y-pensiones',tramites:'tramites-academicos',certificados_constancias:'certificados-y-constancias',tesis_grados:'tesis-y-grados',servicios_administrativos:'servicios-administrativos'};
+const categoryIcons={admision:'M2 9l10-5 10 5-10 5zM6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5',matricula_pensiones:'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5',tramites:'M7 3h8l4 4v14H7zM15 3v4h4M10 12h6M10 16h6',certificados_constancias:'M12 3a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM8.5 12.5L7 21l5-3 5 3-1.5-8.5',tesis_grados:'M4 5.5C4 4.7 4.7 4 5.5 4H20v14H5.5A1.5 1.5 0 0 0 4 19.5zM4 19.5A1.5 1.5 0 0 0 5.5 21H20',servicios_administrativos:'M4 21V8l8-5 8 5v13zM9 21v-6h6v6'};
+function categoryArtSrc(id){return '/assets/catalogo/categorias/'+(categoryArt[id]||'tramites-academicos')+'.svg'}
 function renderConceptCard(item,category=categoryForItem(item)){
  const name=localized(item.name,item.en);
- const imageUrl=typeof item.image_url==='string'&&item.image_url.trim()?item.image_url.trim():null;
- const fallbackSrc='/assets/catalogo/ilustraciones/tramite-generico.svg';
  const added=(state.cart?.items||[]).some(line=>String(line.catalog_item_id)===String(item.id));
- const hasPrice=item.price.startsWith('S/ '),price=hasPrice?item.price.slice(3):item.price;
- return '<article class="tusne-concept catalog-product'+(added?' is-in-cart':'')+'"><button class="catalog-product-link" type="button" data-concept-detail="'+esc(item.id)+'" aria-haspopup="dialog" aria-label="'+esc(localized('Ver detalles de ','View details for ')+name)+'"><span class="catalog-product-image'+(imageUrl?' catalog-product-photo':'')+'"><img src="'+esc(imageUrl||fallbackSrc)+'" alt="" loading="lazy" decoding="async"></span><span class="catalog-product-copy">'+(category.name?'<span class="store-card-category">'+esc(category.name)+'</span>':'')+'<span class="catalog-product-name">'+esc(name)+'</span></span></button><div class="store-card-bottom"><span class="catalog-product-price">'+(hasPrice?'<small>S/</small> ':'')+esc(price)+'</span><button class="store-card-add" type="button" data-store-cart="'+esc(item.id)+'" aria-label="'+esc(localized(added?'Quitar ':'Agregar ',added?'Remove ':'Add ')+name)+'" aria-pressed="'+String(added)+'">'+esc(localized(added?'Quitar':'Agregar',added?'Remove':'Add'))+'</button></div></article>';
+ const code=item.code&&String(item.code)!==String(item.id)?'<span class="store-card-code">'+esc(localized('Cód. ','Code '))+esc(item.code)+'</span>':'';
+ return '<article class="tusne-concept catalog-product'+(added?' is-in-cart':'')+'"><button class="catalog-product-link" type="button" data-concept-detail="'+esc(item.id)+'" aria-haspopup="dialog" aria-label="'+esc(localized('Ver detalles de ','View details for ')+name)+'"><span class="catalog-product-image"><img src="'+esc(categoryArtSrc(category.id||item.category))+'" alt="" width="140" height="112" loading="lazy" decoding="async"></span><span class="catalog-product-copy"><span class="store-card-meta">'+(category.name?'<span class="store-card-category">'+esc(localized(category.name,category.en))+'</span>':'<span></span>')+code+'</span><span class="catalog-product-name">'+esc(name)+'</span></span></button><div class="store-card-bottom"><span class="catalog-product-price">'+esc(item.price)+'</span><button class="store-card-add" type="button" data-store-cart="'+esc(item.id)+'" aria-label="'+esc(localized(added?'Quitar ':'Agregar ',added?'Remove ':'Add ')+name)+'" aria-pressed="'+String(added)+'"><span aria-hidden="true">'+(added?'✓':'+')+'</span> '+esc(localized(added?'Quitar':'Agregar',added?'Remove':'Add'))+'</button></div></article>';
 }
 const normalizeCatalogSearch=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase().trim();
 function matchesCatalogSearch(item,query){const category=categoryById(item.category);const searchable=normalizeCatalogSearch([item.name,item.en,item.code||item.id,item.description,item.descriptionEn,category?.name,category?.en].join(' '));return normalizeCatalogSearch(query).split(/\s+/).filter(Boolean).every(word=>searchable.includes(word))}
@@ -285,7 +264,7 @@ function openConceptDetail(id){const item=tusneConcepts.find(concept=>concept.id
 function screen(name){const page=['identity','review','payment'].includes(name)?'cart':name;if(page!==marketPage){window.location.assign(marketRoutes[page]||marketRoutes.catalog);return}state.screen=name;document.body.classList.toggle('market-cart-stage',name==='cart');document.body.classList.toggle('market-payment-view',name==='payment');document.body.classList.toggle('market-login-view',name==='login');document.body.classList.toggle('commerce-view',name!=='catalog');document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('visible',x.dataset.screen===name));document.querySelector('.page-grid')?.classList.toggle('cart-view',name==='cart');document.querySelectorAll('.step').forEach((step,i)=>{const order=['catalog','cart','identity','review'];step.classList.toggle('active',order[i]===name);step.classList.toggle('done',order.indexOf(name)>i)});window.scrollTo({top:0,behavior:'smooth'});}
 function updateCategoryNavigation(){
  const slots=document.querySelectorAll('#homeCatalogCategories,#storeCategoryChips,#storeCategoryTiles,#storeHeaderCategories,.nav-links');
- slots.forEach(slot=>{const all=document.createElement('a');all.href='/tienda/catalogo';all.dataset.categoryNav='all';all.textContent=localized('Todos','All');slot.replaceChildren(all);tusneCategories.forEach(category=>{const link=document.createElement('a');link.href='/tienda/catalogo?category='+encodeURIComponent(category.id);link.dataset.categoryNav=category.id;link.textContent=category.name;slot.append(link);});});
+ slots.forEach(slot=>{const all=document.createElement('a');all.href='/tienda/catalogo';all.dataset.categoryNav='all';all.textContent=localized('Todos','All');slot.replaceChildren(all);tusneCategories.forEach(category=>{const link=document.createElement('a');link.href='/tienda/catalogo?category='+encodeURIComponent(category.id);link.dataset.categoryNav=category.id;const total=tusneConcepts.filter(item=>item.category===category.id).length;const path=categoryIcons[category.id];if(path){const icon=document.createElementNS?document.createElementNS('http://www.w3.org/2000/svg','svg'):null;if(icon&&icon.setAttribute){icon.setAttribute('viewBox','0 0 24 24');icon.setAttribute('aria-hidden','true');icon.innerHTML='<path d="'+path+'"/>';link.append(icon);}}const label=document.createElement('span');label.textContent=category.name;link.append(label);if(total){const count=document.createElement('span');count.className='chip-count';count.textContent=String(total);link.append(count);}slot.append(link);});});
  document.querySelectorAll('[data-category-nav]').forEach(link=>{const active=link.dataset.categoryNav===tusneCategory;link.classList.toggle('active',active);if(active)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');});
 }
 function scrollCatalogBelowHeader(){
@@ -360,7 +339,7 @@ function renderCart(){
  $('cartSummaryEstimate').textContent=estimate;
  $('cartSummaryCount').textContent=String(count);
  const cartSummaryLabel=$('cartPurchaseSummary')?.querySelector('span');
- if(cartSummaryLabel)cartSummaryLabel.textContent=localized(count===1?'1 concepto seleccionado':'{n} conceptos seleccionados',count===1?'1 concept selected':'{n} concepts selected').replace('{n}',count);
+ if(cartSummaryLabel)cartSummaryLabel.textContent=localized(count===1?'1 trámite seleccionado':'{n} trámites seleccionados',count===1?'1 service selected':'{n} services selected').replace('{n}',count);
  $('cartTotalCount').textContent=localized(count===1?'1 trámite':count+' trámites',count===1?'1 service':count+' services');
  $('sideCartSummary').textContent=cartIsEmpty?localized('Organiza tus trámites antes de continuar.','Organize your services before continuing.'):localized('Importes del catálogo oficial.','Official catalog amounts.');
  const clearButton=$('cartClearAll');
@@ -387,7 +366,7 @@ function renderCart(){
   if(remove){const button=document.createElement('button');button.type='button';button.className='mini cart-remove';button.innerHTML=trash;button.setAttribute('aria-label',localized('Quitar ','Remove ')+name);button.title=localized('Quitar','Remove');button.onclick=remove;row.append(button)}
   list.append(row);
  }
- for(const [index,line] of items.entries())appendRow({name:line.name||tusneConcepts.find(item=>item.id===String(line.catalog_item_id))?.name||line.slug||localized('Trámite ','Service ')+line.catalog_item_id,detail:localized('Posgrado · Cantidad ','Graduate School · Quantity ')+line.quantity,price:referenceCents(line)===null?localized('Por confirmar','To be confirmed'):formatCents(referenceCents(line)),icon:String(index+1).padStart(2,'0'),remove:()=>removeItem(line.id)});
+ for(const [index,line] of items.entries())appendRow({name:displayName(line.name)||tusneConcepts.find(item=>item.id===String(line.catalog_item_id))?.name||line.slug||localized('Trámite ','Service ')+line.catalog_item_id,detail:localized('Posgrado · Cantidad ','Graduate School · Quantity ')+line.quantity,price:referenceCents(line)===null?localized('Por confirmar','To be confirmed'):formatCents(referenceCents(line)),icon:String(index+1).padStart(2,'0'),remove:()=>removeItem(line.id)});
  updateCartAction();
 }
 function catalogMessage(message,error=false){
@@ -406,7 +385,7 @@ async function loadCatalog(){
   if(request!==catalogRequest)return;
   if(!Array.isArray(data))throw new Error('Respuesta de catálogo no válida.');
   tusneConcepts=data.filter(item=>Number.isSafeInteger(item.id)&&item.id>0).map(item=>({
-   ...item,id:String(item.id),en:item.name,category:String(item.category||'').trim(),category_name:String(item.category_name||'').trim(),
+   ...item,id:String(item.id),name:displayName(item.name),en:displayName(item.name),category:String(item.category||'').trim(),category_name:String(item.category_name||'').trim(),
    descriptionEn:item.description,price:catalogReferencePrice(item),
    note:item.requirements||localized('Importe oficial. Pago aún no disponible.','Official amount. Payment unavailable.'),
    noteEn:item.requirements||'Official amount. Payment unavailable.'
@@ -638,7 +617,7 @@ function setAccessibilitySize(value){
  savePreference('undc_accessibility_size',accessibilitySize);
 }
 function setAccessibilityTheme(value){
- accessibilityTheme=['light','sepia','dark','contrast','yellow'].includes(value)?value:'dark';
+ accessibilityTheme=['light','sepia','dark','contrast','yellow'].includes(value)?value:(document.body.classList.contains('ux-page')?'light':'dark');
  delete document.body.dataset.accessibilityColor;
  const base=['light','sepia'].includes(accessibilityTheme)?'light':'dark';
  applyTheme(base);savePreference('undc_theme',base);
@@ -673,7 +652,7 @@ $('accessibilitySmaller').addEventListener('click',()=>setAccessibilitySize(acce
 $('accessibilityLarger').addEventListener('click',()=>setAccessibilitySize(accessibilitySize+.1));
 document.querySelectorAll('[data-accessibility-theme]').forEach(button=>button.addEventListener('click',()=>setAccessibilityTheme(button.dataset.accessibilityTheme)));
 setAccessibilitySize(accessibilitySize);
-setAccessibilityTheme(preference('undc_accessibility_theme',preference('undc_theme','dark')));
+setAccessibilityTheme(preference('undc_accessibility_theme',document.body.classList.contains('ux-page')?'light':preference('undc_theme','dark')));
 
 const speechAvailable='speechSynthesis' in window&&'SpeechSynthesisUtterance' in window;
 const speechEngine=speechAvailable?window.speechSynthesis:null;
