@@ -1633,7 +1633,7 @@ body.market-reference-home .portada-menu-toggle { order: 2; }
 @media (max-width: 900px) {
     body.market-reference-home .portada-slide:not(.is-active) { position: absolute !important; inset: 0 0 auto 0; }
     body.market-reference-home .portada-slide-copy { padding-bottom: 8px !important; }
-    body.market-reference-home .portada-carousel-controls { margin-top: 14px !important; margin-bottom: 26px !important; }
+    body.market-reference-home .portada-carousel-controls { margin-top: 10px !important; margin-bottom: 40px !important; }
 }
 /* Controles del carrusel abajo a la derecha, dentro del carrusel (pedido del dueño). */
 @media (min-width: 901px) {
