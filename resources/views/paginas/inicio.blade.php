@@ -47,7 +47,7 @@
             'alt' => 'Edificio de la Universidad Nacional de Cañete con estudiantes y buses institucionales',
             'position' => 'edificio',
             'title' => 'Pago en línea.',
-            'second' => 'En preparación.',
+            'second' => 'Paga con Yape o Visa.',
             'description' => 'El pago en línea se habilitará cuando la pasarela autorizada esté disponible. Mientras tanto puedes generar y consultar tu pedido.',
             'action' => 'Consultar mis pedidos',
             'href' => route('tienda.pedidos'),
