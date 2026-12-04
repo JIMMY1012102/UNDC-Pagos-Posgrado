@@ -9,6 +9,8 @@
     const form = root.querySelector('[data-assistant-form]');
     const input = root.querySelector('#undcAssistantInput');
     const sendButton = root.querySelector('[data-assistant-send]');
+    const resetButton = root.querySelector('[data-assistant-reset]');
+    const avatarUrl = root.dataset.avatar || '';
 
     // Evita errores cuando una vista incluye el contenedor parcial del asistente.
     if (!launcher || !panel || !closeButton || !messages || !form || !input || !sendButton) return;
@@ -71,11 +73,33 @@
     const addMessage = (text, role, extraClass = '') => {
         const item = document.createElement('div');
         item.className = 'undc-assistant-message is-' + role + (extraClass ? ' ' + extraClass : '');
+        if (role === 'bot' && avatarUrl) {
+            const avatar = document.createElement('img');
+            avatar.className = 'undc-assistant-bot-avatar';
+            avatar.src = avatarUrl;
+            avatar.alt = '';
+            item.appendChild(avatar);
+        }
         const paragraph = document.createElement('p');
         paragraph.textContent = text;
         item.appendChild(paragraph);
         messages.appendChild(item);
         messages.scrollTop = messages.scrollHeight;
+        return item;
+    };
+
+    // Indicador «OTIA está escribiendo» con tres puntos.
+    const addTyping = () => {
+        const item = addMessage('', 'bot', 'is-pending');
+        item.setAttribute('role', 'status');
+        item.setAttribute('aria-label', 'OTIA está escribiendo');
+        const paragraph = item.querySelector('p');
+        paragraph.setAttribute('aria-hidden', 'true');
+        for (let index = 0; index < 3; index += 1) {
+            const dot = document.createElement('span');
+            dot.className = 'undc-assistant-dot';
+            paragraph.appendChild(dot);
+        }
         return item;
     };
 
@@ -106,7 +130,7 @@
         input.value = '';
         input.style.height = '';
         sendButton.disabled = true;
-        const pending = addMessage('Escribiendo', 'bot', 'is-pending');
+        const pending = addTyping();
 
         try {
             const response = await fetch('/api/v1/asistente/mensajes', {
@@ -136,9 +160,20 @@
     root.querySelectorAll('[data-assistant-suggestion]').forEach((button) => {
         button.addEventListener('click', () => {
             if (sendButton.disabled) return;
-            input.value = button.textContent.trim();
+            input.value = (button.dataset.question || button.textContent).trim();
             form.requestSubmit();
         });
+    });
+
+    // Nueva conversación: borra el chat y vuelve a la bienvenida.
+    resetButton?.addEventListener('click', () => {
+        if (sendButton.disabled) return;
+        messages.querySelectorAll('.undc-assistant-message').forEach((item) => item.remove());
+        root.classList.remove('has-conversation');
+        input.value = '';
+        input.style.height = '';
+        messages.scrollTop = 0;
+        input.focus();
     });
 
     input.addEventListener('keydown', (event) => {

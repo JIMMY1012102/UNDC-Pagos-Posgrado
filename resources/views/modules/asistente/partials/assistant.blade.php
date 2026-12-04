@@ -1,32 +1,46 @@
-<aside class="undc-assistant" data-undc-assistant>
+<aside class="undc-assistant" data-undc-assistant data-avatar="{{ asset('assets/asistente/otia-avatar.webp') }}">
     <button class="undc-assistant-launcher" type="button" aria-label="Abrir asistente de ayuda" title="Abrir asistente de ayuda" aria-expanded="false" aria-controls="undcAssistantWindow">
         <span class="undc-assistant-launcher-art" aria-hidden="true">
-            <img src="{{ asset('assets/asistente/mascota-undc.webp') }}" alt="" loading="lazy">
+            <img src="{{ asset('assets/asistente/otia-avatar.webp') }}" alt="" loading="lazy">
         </span>
     </button>
 
     <section class="undc-assistant-window" id="undcAssistantWindow" role="dialog" aria-labelledby="undcAssistantTitle" hidden>
         <header class="undc-assistant-header">
-            <span class="undc-assistant-avatar" aria-hidden="true"><img src="{{ asset('assets/asistente/mascota-undc.webp') }}" alt=""><i></i></span>
-            <span class="undc-assistant-title"><strong id="undcAssistantTitle">OTIA</strong></span>
-            <button type="button" class="undc-assistant-close" data-assistant-close aria-label="Cerrar OTIA">
+            <span class="undc-assistant-avatar" aria-hidden="true"><img src="{{ asset('assets/asistente/otia-avatar.webp') }}" alt=""><i></i></span>
+            <span class="undc-assistant-title">
+                <span class="undc-assistant-title-row"><strong id="undcAssistantTitle">OTIA</strong><em>IA</em></span>
+                <small>En línea · Asistente de Posgrado</small>
+            </span>
+            <button type="button" class="undc-assistant-icon-button" data-assistant-reset aria-label="Nueva conversación" title="Nueva conversación">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+            </button>
+            <button type="button" class="undc-assistant-icon-button undc-assistant-close" data-assistant-close aria-label="Cerrar OTIA" title="Cerrar">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
             </button>
         </header>
 
         <div class="undc-assistant-messages" data-assistant-messages role="log" aria-live="polite" aria-relevant="additions">
             <div class="undc-assistant-welcome">
-                <span class="undc-assistant-welcome-art" aria-hidden="true"><img src="{{ asset('assets/asistente/mascota-undc.webp') }}" alt=""></span>
-                <h3>¡Hola! Soy OTIA</h3>
-                <p class="undc-assistant-welcome-sub">¿En qué te ayudo hoy?</p>
+                <div class="undc-assistant-welcome-head">
+                    <div class="undc-assistant-welcome-copy">
+                        <h3>¡Hola! Soy <span>OTIA</span></h3>
+                        <p class="undc-assistant-welcome-sub">Te ayudo con trámites, costos y códigos de Posgrado.</p>
+                    </div>
+                    <img class="undc-assistant-welcome-art" src="{{ asset('assets/asistente/mascota-undc.webp') }}" alt="Mascota de la UNDC: pingüino con polera verde y laptop">
+                </div>
                 <div class="undc-assistant-suggestions" role="group" aria-label="Preguntas sugeridas" data-assistant-suggestions>
                     @foreach ([
-                        ['M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8ZM7.5 7.5h.01', '¿Cuánto cuesta el certificado de estudios?'],
-                        ['M2 9l10-5 10 5-10 5zM6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5', '¿Qué trámites hay para admisión?'],
-                        ['M4 6h16v14H4zM4 10h16M8 3v5M16 3v5', '¿Qué pagos tiene la matrícula?'],
-                        ['M4 9h16M4 15h16M10 3 8 21M16 3l-2 18', '¿Cuál es el código del carné de biblioteca?'],
-                    ] as [$icon, $suggestion])
-                    <button type="button" class="undc-assistant-suggestion" data-assistant-suggestion><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="{{ $icon }}"/></svg></i><span>{{ $suggestion }}</span></button>
+                        ['<circle cx="12" cy="9" r="6"/><path d="M9 14l-1 7 4-2 4 2-1-7"/>', 'Certificado de estudios', '¿Cuánto cuesta?', '¿Cuánto cuesta el certificado de estudios?'],
+                        ['<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 3 9 3 12 0v-5"/>', 'Admisión', 'Trámites disponibles', '¿Qué trámites hay para admisión?'],
+                        ['<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/>', 'Matrícula', 'Pagos y conceptos', '¿Qué pagos tiene la matrícula?'],
+                        ['<path d="M4 5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2z"/><path d="M4 20a2 2 0 0 0 2 2h13"/>', 'Carné de biblioteca', 'Consultar código', '¿Cuál es el código del carné de biblioteca?'],
+                    ] as [$icon, $title, $hint, $question])
+                    <button type="button" class="undc-assistant-suggestion" data-assistant-suggestion data-question="{{ $question }}">
+                        <i aria-hidden="true"><svg viewBox="0 0 24 24">{!! $icon !!}</svg></i>
+                        <span class="undc-assistant-suggestion-text"><strong>{{ $title }}</strong><small>{{ $hint }}</small></span>
+                        <svg class="undc-assistant-suggestion-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+                    </button>
                     @endforeach
                 </div>
             </div>
@@ -35,10 +49,11 @@
         <form class="undc-assistant-form" data-assistant-form>
             <div class="undc-assistant-composer">
                 <textarea id="undcAssistantInput" name="message" rows="1" maxlength="4000" placeholder="Escribe tu consulta…" aria-label="Escribe tu consulta" required></textarea>
-                <button type="submit" aria-label="Enviar mensaje" data-assistant-send>
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+                <button type="submit" aria-label="Enviar" data-assistant-send>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
                 </button>
             </div>
+            <p class="undc-assistant-disclaimer">OTIA puede equivocarse. Verifica los datos importantes.</p>
         </form>
     </section>
 </aside>
