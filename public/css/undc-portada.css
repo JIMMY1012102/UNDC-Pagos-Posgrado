@@ -1639,3 +1639,8 @@ body.market-reference-home .portada-menu-toggle { order: 2; }
 @media (min-width: 901px) {
     body.market-reference-home .portada-carousel-controls { top: auto !important; bottom: 24px; right: auto !important; left: 64px; }
 }
+/* Pantalla grande: el carrusel alinea sus bordes con la cabecera y el catálogo (1270px) y deja menos espacio blanco debajo. */
+@media (min-width: 901px) {
+    body.market-reference-home .portada-hero-wrap { max-width: 1270px; }
+    body.market-reference-home .portada-catalogue { margin-top: 32px; }
+}
