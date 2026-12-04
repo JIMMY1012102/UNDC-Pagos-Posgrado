@@ -1,6 +1,7 @@
 @php
     $uxCurrent = request()->routeIs('inicio') ? 'inicio' : (request()->is('tienda/catalogo') ? 'catalogo' : (request()->is('tienda/mis-pedidos*') ? 'pedidos' : ''));
-    $uxLinks = [['inicio', '/', 'Inicio'], ['catalogo', '/tienda/catalogo', 'Explorar trámites'], ['pedidos', '/tienda/mis-pedidos', 'Mis pedidos']];
+    $uxLinks = [['inicio', '/', 'Inicio'], ['catalogo', '/tienda/catalogo', 'Explorar trámites']];
+    if (auth()->check()) { $uxLinks[] = ['pedidos', '/tienda/mis-pedidos', 'Mis pedidos']; }
     $uxUserIcon = '<svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>';
 @endphp
 <header class="ux-header site-header" data-ux-header>

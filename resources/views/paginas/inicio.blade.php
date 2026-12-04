@@ -87,7 +87,7 @@
         <nav class="portada-nav" aria-label="Navegación principal">
             <a href="{{ route('inicio') }}" aria-current="page">Inicio</a>
             <a href="{{ route('tienda.catalogo') }}">Explorar trámites</a>
-            <a href="{{ route('tienda.pedidos') }}">Mis pedidos</a>
+            @auth<a href="{{ route('tienda.pedidos') }}">Mis pedidos</a>@endauth
         </nav>
 
         <div class="portada-actions">
@@ -122,7 +122,7 @@
         <nav aria-label="Navegación principal">
             <a href="{{ route('inicio') }}" aria-current="page">Inicio</a>
             <a href="{{ route('tienda.catalogo') }}">Explorar trámites</a>
-            <a href="{{ route('tienda.pedidos') }}">Mis pedidos</a>
+            @auth<a href="{{ route('tienda.pedidos') }}">Mis pedidos</a>@endauth
         </nav>
         <div class="portada-mobile-actions">
             <div class="portada-language" data-language-picker>

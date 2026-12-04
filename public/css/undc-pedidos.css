@@ -203,3 +203,13 @@ body.ux-orders-page.market-orders-view:is(:not([data-ux-theme]),[data-ux-theme="
 
 /* Sin ruta «Catálogo / Carrito / …» (pedido del dueño); los pasos de la derecha ya orientan. */
 body.ux-orders-page .payment-breadcrumb{display:none!important}
+
+/* Celular: fila del carrito en dos líneas (nombre / precio) con el botón de quitar a la derecha. */
+@media(max-width:640px){
+ body.ux-orders-page .cart-service-row{grid-template-columns:40px minmax(0,1fr) 44px!important;grid-template-areas:"icon info remove" "icon amount remove"!important;gap:4px 12px!important;padding:14px!important}
+ body.ux-orders-page .cart-service-row>.cart-service-icon{grid-area:icon;width:40px;height:40px}
+ body.ux-orders-page .cart-service-row>.cart-service-info{grid-area:info;min-width:0}
+ body.ux-orders-page .cart-service-row>.cart-service-amount{grid-area:amount;display:flex!important;align-items:baseline;gap:8px;justify-items:start;width:auto!important;min-width:0;writing-mode:horizontal-tb}
+ body.ux-orders-page .cart-service-row>.cart-remove{grid-area:remove;align-self:center}
+ body.ux-orders-page .cart-service-info b{font-size:15px}
+}
