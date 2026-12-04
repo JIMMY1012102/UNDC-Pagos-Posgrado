@@ -102,10 +102,17 @@
                     <button type="button" data-language="en">English</button>
                 </div>
             </div>
+            @auth
+            <a class="portada-login" href="/tienda/perfil" title="{{ auth()->user()->name }}">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg>
+                <span data-no-translate>{{ \Illuminate\Support\Str::limit(auth()->user()->name, 18) }}</span>
+            </a>
+            @else
             <a class="portada-login" href="{{ route('tienda.login') }}">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg>
                 <span>Inicia sesión</span>
             </a>
+            @endauth
             <a class="portada-cart" href="{{ route('tienda.carrito') }}" aria-label="Mi carrito">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="20" r="1.5"></circle><circle cx="18" cy="20" r="1.5"></circle><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 2-1.6L22 7H6"></path></svg>
                 <span class="portada-cart-label">Mi carrito</span>
@@ -136,10 +143,17 @@
                     <button type="button" data-language="en">English</button>
                 </div>
             </div>
+            @auth
+            <a class="portada-login" href="/tienda/perfil" title="{{ auth()->user()->name }}">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg>
+                <span data-no-translate>{{ \Illuminate\Support\Str::limit(auth()->user()->name, 18) }}</span>
+            </a>
+            @else
             <a class="portada-login" href="{{ route('tienda.login') }}">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg>
                 <span>Inicia sesión</span>
             </a>
+            @endauth
         </div>
     </div>
 </header>
