@@ -353,7 +353,7 @@ function renderCart(){
  const cartSummaryLabel=$('cartPurchaseSummary')?.querySelector('span');
  if(cartSummaryLabel)cartSummaryLabel.textContent=localized(count===1?'1 trámite seleccionado':'{n} trámites seleccionados',count===1?'1 service selected':'{n} services selected').replace('{n}',count);
  $('cartTotalCount').textContent=localized(count===1?'1 trámite':count+' trámites',count===1?'1 service':count+' services');
- $('sideCartSummary').textContent=cartIsEmpty?localized('Organiza tus trámites antes de continuar.','Organize your services before continuing.'):localized('Importes del catálogo oficial.','Official catalog amounts.');
+ $('sideCartSummary').textContent=cartIsEmpty?localized('Organiza tus trámites antes de continuar.','Organize your services before continuing.'):'';$('sideCartSummary').hidden=!cartIsEmpty;
  const clearButton=$('cartClearAll');
  if(clearButton)clearButton.onclick=async()=>{
   clearButton.disabled=true;
