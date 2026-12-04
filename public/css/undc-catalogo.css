@@ -160,3 +160,6 @@ body.ux-catalog-page .ux-catalog-band{overflow-x:clip}
  .ux-catalog-band .store-layout .store-cart{position:sticky!important;top:104px;right:auto;width:auto;max-height:calc(100dvh - 128px)}
  .store-cart-tab{top:340px}
 }
+
+/* Al actualizar el carrito no se repite la animación de entrada de las tarjetas. */
+#tusneResults.is-refresh .catalog-product{animation:none}

@@ -253,6 +253,9 @@ const query=$('search')?.value.trim()||'';
 const visible=tusneConcepts.filter(item=>(tusneCategory==='all'||item.category===tusneCategory)&&matchesCatalogSearch(item,query));
 const groups=(tusneCategory==='all'?tusneCategories:[categoryById(tusneCategory)]).filter(Boolean).map(category=>({category,items:visible.filter(item=>item.category===category.id)})).filter(group=>group.items.length);
 const uncategorized=tusneCategory==='all'?visible.filter(item=>!categoryById(item.category)):[];
+// Solo se anima la entrada cuando cambia lo que se muestra (filtro, búsqueda, idioma); al agregar o quitar del carrito no.
+const resultsKey=[tusneCategory,query,currentLanguage,catalogLoading,catalogFailed,visible.map(item=>item.id).join(',')].join('|');
+$('tusneResults').classList.toggle('is-refresh',renderTusneCatalog.lastKey===resultsKey);renderTusneCatalog.lastKey=resultsKey;
 $('tusneResults').innerHTML=groups.map(({category,items})=>'<section class="category-result-group" style="--category-color:'+category.color+'"><div class="concept-grid">'+items.map(item=>renderConceptCard(item,category)).join('')+'</div></section>').join('')+(uncategorized.length?'<section class="category-result-group"><div class="concept-grid">'+uncategorized.map(item=>renderConceptCard(item)).join('')+'</div></section>':'');
 $('tusneResults').hidden=!visible.length;$('tusneEmpty').hidden=!!visible.length||catalogLoading||catalogFailed;
 document.querySelectorAll('#tusneResults .catalog-product').forEach((card,index)=>card.style.setProperty('--catalog-card-index',String(index)));
