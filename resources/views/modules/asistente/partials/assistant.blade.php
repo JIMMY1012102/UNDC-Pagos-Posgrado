@@ -18,13 +18,12 @@
             <div class="undc-assistant-welcome">
                 <span class="undc-assistant-welcome-art" aria-hidden="true"><img src="{{ asset('assets/asistente/mascota-undc.webp') }}" alt=""></span>
                 <h3>¡Hola! Soy OTIA</h3>
-                <p>Te ayudo a encontrar trámites, códigos e importes del catálogo de la Escuela de Posgrado.</p>
                 <div class="undc-assistant-suggestions" role="group" aria-label="Preguntas sugeridas" data-assistant-suggestions>
                     @foreach ([
-                        '¿Cuánto cuesta la inscripción al proyecto de tesis?',
-                        '¿Qué pagos necesito para matricularme en la maestría?',
-                        '¿Cómo obtengo mi constancia de pago?',
-                        '¿Qué trámites de posgrado puedo pagar aquí?',
+                        '¿Cuánto cuesta el certificado de estudios?',
+                        '¿Qué trámites hay para admisión?',
+                        '¿Qué pagos tiene la matrícula?',
+                        '¿Cuál es el código del carné de biblioteca?',
                     ] as $suggestion)
                     <button type="button" class="undc-assistant-suggestion" data-assistant-suggestion><span>{{ $suggestion }}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
                     @endforeach

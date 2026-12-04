@@ -86,3 +86,8 @@
 @keyframes as-sheet{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
 .undc-assistant-title{justify-content:center}
 .undc-assistant-title strong{font-size:17px}
+/* Preguntas sugeridas en 2×2 para verlas todas de una vez. */
+.undc-assistant-suggestions{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.undc-assistant-suggestion{align-items:flex-start!important;min-height:76px;padding:12px!important;font-size:13px!important}
+.undc-assistant-suggestion svg{margin-top:2px}
+.undc-assistant-welcome h3{margin-bottom:16px}
