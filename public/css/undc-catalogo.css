@@ -180,3 +180,8 @@ body:not(.light-mode) .store-cart-remove{color:var(--ux-danger)}
 
 /* Las reglas viejas «body.light-mode …» pintan blanco fijo; en las pantallas nuevas manda la paleta del tema. */
 body.ux-page.light-mode .tusne-concept.catalog-product,body.ux-page.light-mode .tusne-concept.catalog-product:hover{background:var(--ux-white);color:var(--ux-ink)}
+/* El panel del carrito cabe en la pantalla: cabecera, total y «Revisar carrito» fijos; solo la lista se desliza. */
+.store-cart{display:flex!important;flex-direction:column;overflow:hidden!important}
+.store-cart[hidden]{display:none!important}
+.store-cart>*{flex:none}
+.store-cart>#storeCartDetail{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;margin-right:-8px;padding-right:8px}
