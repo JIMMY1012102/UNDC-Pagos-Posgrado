@@ -6,6 +6,7 @@ use App\Modules\Catalogo\Contracts\OrderQuoter;
 use App\Modules\Catalogo\Contracts\CatalogReferences;
 use App\Modules\Pagos\Contracts\OrderPaymentStatus;
 use App\Modules\Pedidos\Queries\ActiveCartQuery;
+use App\Modules\Tesoreria\Services\AuditLog;
 use App\Modules\Usuarios\Services\BuyerProfileService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -13,7 +14,7 @@ use Illuminate\Validation\ValidationException;
 
 final class OrderService
 {
-    public function __construct(private readonly OrderQuoter $prices, private readonly BuyerProfileService $profiles, private readonly OrderPaymentStatus $payments, private readonly CartService $carts, private readonly CatalogReferences $catalog) {}
+    public function __construct(private readonly OrderQuoter $prices, private readonly BuyerProfileService $profiles, private readonly OrderPaymentStatus $payments, private readonly CartService $carts, private readonly CatalogReferences $catalog, private readonly AuditLog $audit) {}
 
     public function quote(int $userId, int $cartId): array
     {
@@ -94,6 +95,7 @@ final class OrderService
                 'motivo' => 'Pedido generado con importes oficiales verificados. No acredita pago ni inicia trámite académico.', 'ocurrido_en' => $now,
             ]);
             DB::table('tienda_carritos')->where('id', $cartId)->update(['estado' => 'converted', 'updated_at' => $now]);
+            $this->audit->record(AuditLog::ORDER_CREATED, 'pedido', (int) $id, $userId, ['estado_nuevo' => 'pending']);
             return $this->show($userId, $code);
         });
     }
@@ -163,6 +165,8 @@ final class OrderService
                 'motivo' => 'El comprador volvió al carrito para modificar su selección. Se generará un nuevo pedido al confirmar.',
                 'contexto' => json_encode(['action' => 'modify_order', 'replacement_cart_id' => $cartId]), 'ocurrido_en' => $now,
             ]);
+            $this->audit->record(AuditLog::ORDER_STATUS_CHANGED, 'pedido', (int) $order->id, $userId,
+                ['estado_anterior' => 'pending', 'estado_nuevo' => 'cancelled']);
 
             return ['cart_id' => $cartId];
         }, 3);
@@ -237,6 +241,10 @@ final class OrderService
                     'pedido_id' => $id, 'estado_anterior' => 'pending', 'estado_nuevo' => 'expired',
                     'motivo' => 'Venció el plazo del pedido sin confirmación de pago.', 'ocurrido_en' => $now,
                 ])->all());
+                foreach ($ids as $id) {
+                    $this->audit->record(AuditLog::ORDER_STATUS_CHANGED, 'pedido', (int) $id, null,
+                        ['estado_anterior' => 'pending', 'estado_nuevo' => 'expired', 'origen' => 'vencimiento']);
+                }
                 return $ids->count();
             }, 3);
             $count += $changed;

@@ -4,11 +4,14 @@ namespace App\Modules\Pagos\Services;
 
 use App\Modules\Pagos\Enums\IncidentKind;
 use App\Modules\Pagos\Enums\TransactionStatus;
+use App\Modules\Tesoreria\Services\AuditLog;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
 final class ApplyVerifiedPaymentService
 {
+    public function __construct(private readonly AuditLog $audit) {}
+
     /**
      * Apply a transaction only after its provider status has been verified
      * server-to-server and the verification evidence has been persisted.
@@ -120,6 +123,11 @@ final class ApplyVerifiedPaymentService
                 'motivo' => 'Pago aplicado después de verificar servidor-servidor la referencia, el monto y la moneda; el inicio ocurrió antes del vencimiento.',
                 'ocurrido_en' => $now,
             ]);
+
+            $this->audit->record(AuditLog::PAYMENT_CREDITED, 'transaccion_pago', (int) $transaction->id, null,
+                ['pedido_id' => (int) $order->id, 'origen' => 'verificacion_servidor']);
+            $this->audit->record(AuditLog::ORDER_STATUS_CHANGED, 'pedido', (int) $order->id, null,
+                ['estado_anterior' => $order->estado, 'estado_nuevo' => 'paid']);
 
             return ['result' => 'applied', 'order_id' => (int) $order->id];
         }, 3);

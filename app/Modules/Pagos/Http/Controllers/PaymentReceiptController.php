@@ -2,6 +2,7 @@
 
 namespace App\Modules\Pagos\Http\Controllers;
 
+use App\Modules\Tesoreria\Services\AuditLog;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Routing\Controller;
@@ -9,7 +10,7 @@ use Illuminate\Support\Facades\DB;
 
 class PaymentReceiptController extends Controller
 {
-    public function show(Request $request, string $code): Response
+    public function show(Request $request, string $code, AuditLog $audit): Response
     {
         $order = DB::table('tienda_pedidos')
             ->where('codigo', $code)
@@ -28,6 +29,8 @@ class PaymentReceiptController extends Controller
         if (! $applied || ! $transaction) {
             abort(404);
         }
+
+        $audit->recordOnce(AuditLog::RECEIPT_ISSUED, 'pedido', (int) $order->id, (int) $request->user()->id);
 
         $lines = DB::table('tienda_detalles_pedido')->where('pedido_id', $order->id)->orderBy('id')->get();
 
