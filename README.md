@@ -38,6 +38,7 @@ Estas declaraciones describen las dependencias del proyecto; no certifican las v
 
 ## Documentación
 
+- [Arquitectura del sistema UNDC Market — F-A06](docs/institucional/3.1-Arquitectura-UNDC-Market.md)
 - [Arquitectura](docs/ARQUITECTURA.md)
 - [Ocho módulos y estado](docs/MODULOS.md)
 - [Modelo de datos y diagramas por módulo](docs/modelo-datos/README.md)
