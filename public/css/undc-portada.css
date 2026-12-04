@@ -1622,3 +1622,15 @@ body.market-reference-home[data-ux-theme]:not([data-ux-theme="light"]) :is(.port
 body.market-reference-home[data-ux-theme]:not([data-ux-theme="light"]) .portada-featured-name { color: var(--ux-ink); }
 body.market-reference-home[data-ux-theme]:not([data-ux-theme="light"]) .portada-category:hover { background: var(--ux-card-band); }
 body.market-reference-home[data-ux-theme]:not([data-ux-theme="light"]) .portada-search input::placeholder { color: var(--ux-muted); }
+
+/* El contador va DENTRO del botón «Mi carrito» (una regla vieja de #cartBadge lo mandaba a la esquina). */
+body.market-reference-home .portada-cart .portada-cart-count,
+body.market-reference-home #cartBadge.portada-cart-count { position: static !important; inset: auto !important; transform: none !important; margin: 0 !important; display: inline-grid; place-items: center; }
+/* Celular: carrito primero y menú después, como el diseño. */
+body.market-reference-home .portada-cart { order: 1; }
+body.market-reference-home .portada-menu-toggle { order: 2; }
+/* Celular/tablet: solo la diapositiva activa ocupa alto; así no queda hueco entre el botón y los controles. */
+@media (max-width: 900px) {
+    body.market-reference-home .portada-slide:not(.is-active) { position: absolute !important; inset: 0 0 auto 0; }
+    body.market-reference-home .portada-slide-copy { padding-bottom: 76px; }
+}
