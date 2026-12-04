@@ -11,6 +11,7 @@ Guion para la actualización manual. **No sustituye la autorización del respons
 ## En el servidor
 
 - [ ] Respaldar `.env` y `storage/` con fecha en el nombre (p. ej. `cp .env .env.bak_$(date +%F_%H%M%S)`; `tar czf storage_$(date +%F_%H%M%S).tgz storage`).
+- [ ] Revisar `.env` del servidor: `APP_ENV=production` y `APP_DEBUG=false`.
 - [ ] Comprobar clon limpio: `test -z "$(git status --porcelain)"`.
 - [ ] `php artisan down`.
 - [ ] `git pull --ff-only origin main`.
@@ -39,5 +40,6 @@ Guion para la actualización manual. **No sustituye la autorización del respons
 
 - [ ] Reemplazar los datos DEMO («Posgrado DEMO OTI», «CONCEPTO FICTICIO - NO OFICIAL», «DEMO-OTI-001») por los oficiales validados por OTI y Tesorería (ver [DESPLIEGUE.md](DESPLIEGUE.md)).
 - [ ] HTTPS activo con certificado válido.
+- [ ] Al activar HTTPS: `SESSION_SECURE_COOKIE=true` en `.env` y `php artisan config:cache`; comprobar que la respuesta incluye `Strict-Transport-Security`.
 - [ ] `PAYME_ENABLED=false` hasta contar con credenciales y aprobación de Alignet.
 - [ ] Revocar en Oracle la clave `undc-github-actions` y retirar los secretos de publicación de GitHub Actions.

@@ -2,7 +2,7 @@
 
 Matriz de controles alineada a ISO/IEC 27001:2022 (Anexo A). Solo describe lo que el código hace hoy; lo que falta figura como **pendiente**. Pruebas en `tests/Feature/` (se indica `Archivo::método`).
 
-Referencias del Anexo A usadas: A.5.15 control de acceso, A.5.17 información de autenticación, A.5.34 privacidad y datos personales, A.8.3 restricción de acceso a la información, A.8.5 autenticación segura, A.8.12 prevención de fuga de datos, A.8.15 registro, A.8.24 criptografía, A.8.25–A.8.28 desarrollo seguro, A.8.31 separación de entornos.
+Referencias del Anexo A usadas: A.5.15 control de acceso, A.5.17 información de autenticación, A.5.34 privacidad y datos personales, A.8.3 restricción de acceso a la información, A.8.5 autenticación segura, A.8.9 gestión de la configuración, A.8.12 prevención de fuga de datos, A.8.15 registro, A.8.24 criptografía, A.8.25–A.8.28 desarrollo seguro, A.8.31 separación de entornos.
 
 ## Matriz
 
@@ -27,6 +27,10 @@ Referencias del Anexo A usadas: A.5.15 control de acceso, A.5.17 información de
 | SISPAGOS solo lectura (A.8.3, A.8.31) | Módulo `Sispagos`: solo consultas (`PublishedCatalogQuery`, `PosgradoOfficesQuery`); `Pedidos` consulta vía `Catalogo` | `SevenModuleBoundariesTest::test_pedidos_asks_catalogo_instead_of_querying_the_legacy_tables_directly`, `SpanishColumnNamesTest::test_business_columns_are_renamed_without_touching_public_legacy_tables`, `PaymentsSchemaTest::test_reconciliation_can_reference_legacy_bank_result_without_changing_it` | Implementado |
 | Trazabilidad de pedidos y pagos (A.8.15) | `tienda_historial_estados_pedido`, `tienda_eventos_notificacion_pago` (digest SHA-256 del cuerpo), `tienda_pagos_aplicados_pedidos` | `OrderFlowTest::test_verified_payment_is_applied_once_and_paid_transition_is_recorded`, `test_expiry_is_recorded_once_and_never_marks_paid` | Implementado |
 | Auditoría de acciones de personal (A.8.15) | — | — | Pendiente |
+| Cabeceras de seguridad: `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy` (A.8.26) | `app/Http/Middleware/SecurityHeaders.php`, global en `bootstrap/app.php` | `SecurityHeadersTest::test_home_has_security_headers_and_no_hsts_over_http`, `test_catalog_page_has_security_headers`, `test_api_response_has_security_headers` | Implementado |
+| Content Security Policy (A.8.26) | `SecurityHeaders` en modo `Content-Security-Policy-Report-Only` | `SecurityHeadersTest` (todas las rutas probadas) | Implementado en observación; pasar a bloqueo tras validar vistas |
+| HSTS solo bajo HTTPS (A.8.24) | `SecurityHeaders` (`$request->isSecure()`) | `SecurityHeadersTest::test_hsts_is_sent_only_over_https` | Implementado; activo al habilitar HTTPS |
+| Configuración segura: `APP_DEBUG=false`, cookie `secure` por entorno (A.8.9) | `.env.example`, `config/session.php` (`SESSION_SECURE_COOKIE`) | `SecurityHeadersTest::test_session_cookie_security_follows_the_environment` | Implementado; `SESSION_SECURE_COOKIE=true` al activar HTTPS |
 | Cifrado en tránsito, HTTPS (A.8.24) | Demo en HTTP | — | Pendiente |
 
 ## Brechas conocidas y plan
