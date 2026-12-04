@@ -213,3 +213,14 @@ body.ux-orders-page .payment-breadcrumb{display:none!important}
  body.ux-orders-page .cart-service-row>.cart-remove{grid-area:remove;align-self:center}
  body.ux-orders-page .cart-service-info b{font-size:15px}
 }
+
+/* Celular: encabezado de pedidos/carrito apilado y alineado a la izquierda; pasos a todo el ancho. */
+@media(max-width:760px){
+ body.ux-orders-page .payment-preview-heading{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:16px!important;text-align:left!important}
+ body.ux-orders-page .payment-preview-heading>*{margin-left:0!important;margin-right:0!important;max-width:100%}
+ body.ux-orders-page .order-ready-heading{justify-content:flex-start!important;align-items:flex-start!important;gap:12px}
+ body.ux-orders-page .order-ready-mark{flex:none;width:42px;height:42px}
+ body.ux-orders-page .payment-preview-heading h1{font-size:clamp(24px,7vw,30px)!important;line-height:1.15}
+ body.ux-orders-page .payment-progress{width:100%;justify-content:space-between;padding:10px 14px;gap:8px}
+ body.ux-orders-page .payment-progress li{font-size:13px}
+}
