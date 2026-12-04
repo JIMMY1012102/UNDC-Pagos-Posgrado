@@ -1,25 +1,25 @@
 @extends('layouts.market')
-@section('title', 'Tesorería · consulta · UNDC MARKET')
+@section('title', 'Tesorería · consulta · UNDC Market · Posgrado')
 @section('marketPage', 'orders')
-@section('bodyClass', 'commerce-view market-orders-view')
+@section('bodyClass', 'commerce-view market-orders-view ux-orders-page')
 @section('content')
 <style>
-.treasury{max-width:1100px;margin:24px auto;padding:24px;background:#fff;color:#062e22;border:1px solid #d3e5dc;border-radius:14px}
+.treasury{max-width:1100px;margin:24px auto;padding:24px;background:#fff;color:var(--ux-ink);border:1px solid var(--ux-line);border-radius:14px}
 .treasury table{width:100%;border-collapse:collapse;margin:8px 0 24px}
-.treasury th,.treasury td{padding:8px;border-bottom:1px solid #d3e5dc;text-align:left;overflow-wrap:anywhere}
+.treasury th,.treasury td{padding:8px;border-bottom:1px solid var(--ux-line);text-align:left;overflow-wrap:anywhere}
 .treasury caption{text-align:left;font-weight:700;font-size:18px;padding:8px 0}
 .metrics-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0}
-.metric-card{padding:14px;border:1px solid #d3e5dc;border-radius:10px;background:#f6fbf8}
+.metric-card{padding:14px;border:1px solid var(--ux-line);border-radius:10px;background:var(--ux-soft)}
 .metric-card strong{display:block;font-size:26px}
 .metric-card span{font-size:13px}
 .metrics-charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;margin-bottom:24px}
 .bar-list{list-style:none;margin:0;padding:0}
 .bar-list li{display:grid;grid-template-columns:minmax(0,1fr) 40px;gap:4px 8px;margin:6px 0;font-size:13px}
-.bar-track{grid-column:1 / -1;height:10px;border-radius:5px;background:#e3efe9}
-.bar-fill{height:100%;border-radius:5px;background:#0a7a4f}
+.bar-track{grid-column:1 / -1;height:10px;border-radius:5px;background:var(--ux-soft)}
+.bar-fill{height:100%;border-radius:5px;background:var(--ux-green)}
 .day-chart{width:100%;height:auto}
-.day-chart rect{fill:#0a7a4f}
-.day-chart text{font-size:9px;fill:#062e22}
+.day-chart rect{fill:var(--ux-green)}
+.day-chart text{font-size:9px;fill:var(--ux-ink)}
 </style>
 <section class="treasury" aria-labelledby="treasuryTitle">
 <h1 id="treasuryTitle">Consulta de Tesorería</h1>

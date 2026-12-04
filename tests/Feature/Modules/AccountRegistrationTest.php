@@ -93,7 +93,7 @@ class AccountRegistrationTest extends TestCase
             ->assertRedirect('/tienda/perfil');
         $this->assertAuthenticatedAs($user);
         $this->post('/tienda/perfil', $this->input())->assertRedirect('/tienda/carrito');
-        $this->get('/tienda/perfil')->assertOk()->assertSee('PERFIL DEL COMPRADOR');
+        $this->get('/tienda/perfil')->assertOk()->assertSee('Perfil del comprador');
     }
 
     public function test_profile_form_prefills_trusted_google_names_and_account_email(): void
@@ -230,7 +230,7 @@ class AccountRegistrationTest extends TestCase
         ]);
 
         $this->actingAs($user)->get('/tienda/perfil')->assertOk()
-            ->assertSee('PERFIL DEL COMPRADOR')
+            ->assertSee('Perfil del comprador')
             ->assertSee('value="Persona"', false)
             ->assertSee('value="Prueba"', false);
         auth()->logout();

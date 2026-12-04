@@ -1,17 +1,21 @@
 @extends('layouts.market')
-@section('title', 'Declaración de accesibilidad · UNDC Market')
 @section('marketPage', 'accessibility')
-@section('content')
+@section('title', 'Declaración de accesibilidad · UNDC Market · Posgrado')
+@section('bodyClass', 'ux-accessibility-page')
+@push('styles')
 <style>
-.market-accessibility{max-width:900px;margin:0 auto;padding:clamp(28px,5vw,64px) 20px;color:#173f30}
-.market-accessibility h1{font-size:clamp(2rem,4vw,3rem);line-height:1.12;margin:0 0 18px}
-.market-accessibility h2{font-size:1.25rem;margin:30px 0 10px}
-.market-accessibility p,.market-accessibility li{font-size:1rem;line-height:1.7}
-.market-accessibility a{color:#087b53;text-decoration:underline;text-underline-offset:3px}
-.market-accessibility .status{padding:16px 18px;border-left:4px solid #087b53;background:#eff8f2;border-radius:8px}
+.market-accessibility{max-width:860px;margin:0 auto;padding:8px 0 24px;color:var(--ux-ink)}
+.market-accessibility .ux-eyebrow{margin:0 0 8px;color:var(--ux-muted);font-size:14px;font-weight:600}
+.market-accessibility h1{margin:0 0 18px;font-size:34px;font-weight:800;line-height:1.15}
+.market-accessibility h2{margin:30px 0 10px;font-size:22px;font-weight:800}
+.market-accessibility p,.market-accessibility li{color:var(--ux-muted);font-size:16px;line-height:1.7}
+.market-accessibility a{color:var(--ux-green);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.market-accessibility .status{padding:16px 18px;border-left:4px solid var(--ux-green);border-radius:12px;background:var(--ux-soft);color:var(--ux-ink)}
 </style>
+@endpush
+@section('content')
 <article class="market-accessibility" aria-labelledby="accessibilityStatementTitle">
-  <p class="catalog-kicker">UNIVERSIDAD NACIONAL DE CAÑETE · UNDC MARKET</p>
+  <p class="ux-eyebrow">Universidad Nacional de Cañete · UNDC Market</p>
   <h1 id="accessibilityStatementTitle">Declaración de accesibilidad</h1>
   <p>La Universidad Nacional de Cañete busca que la tienda virtual UNDC Market pueda ser utilizada por la mayor cantidad posible de personas, incluidas aquellas que navegan con teclado, tecnologías de asistencia o preferencias de movimiento y visualización adaptadas.</p>
 
@@ -34,6 +38,5 @@
   <p><a href="mailto:oficina.oti@undc.edu.pe">oficina.oti@undc.edu.pe</a></p>
   <p>Para ayudarnos a reproducir el problema, indica la dirección de la página, la acción que intentabas realizar y, si lo deseas, el navegador o tecnología de asistencia que utilizas. No incluyas contraseñas ni datos personales sensibles.</p>
 
-  <p><small>Última actualización: {{ now()->format('d/m/Y') }}.</small></p>
 </article>
 @endsection

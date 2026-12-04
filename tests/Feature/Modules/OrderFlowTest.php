@@ -657,7 +657,7 @@ class OrderFlowTest extends TestCase
         $this->postJson('/api/v1/tienda/pedidos', ['cart_id' => $cart])
             ->assertUnprocessable()
             ->assertJsonPath('errors.profile.0', 'Para continuar con el pago, completa tu dirección y teléfono (incluido el código de país) en tu perfil.');
-        $this->get('/tienda/perfil')->assertOk()->assertSee('PERFIL DEL COMPRADOR');
+        $this->get('/tienda/perfil')->assertOk()->assertSee('Perfil del comprador');
     }
 
 
