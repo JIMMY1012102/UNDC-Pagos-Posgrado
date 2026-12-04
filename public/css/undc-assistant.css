@@ -84,3 +84,5 @@
  body:has(.undc-assistant-window:not([hidden])) .accessibility-floating{visibility:hidden}
 }
 @keyframes as-sheet{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+.undc-assistant-title{justify-content:center}
+.undc-assistant-title strong{font-size:17px}

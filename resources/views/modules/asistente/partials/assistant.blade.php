@@ -8,7 +8,7 @@
     <section class="undc-assistant-window" id="undcAssistantWindow" role="dialog" aria-labelledby="undcAssistantTitle" hidden>
         <header class="undc-assistant-header">
             <span class="undc-assistant-avatar" aria-hidden="true"><img src="{{ asset('assets/asistente/mascota-undc.webp') }}" alt=""><i></i></span>
-            <span class="undc-assistant-title"><strong id="undcAssistantTitle">OTIA</strong><small>Asistente de la Escuela de Posgrado · En línea</small></span>
+            <span class="undc-assistant-title"><strong id="undcAssistantTitle">OTIA</strong></span>
             <button type="button" class="undc-assistant-close" data-assistant-close aria-label="Cerrar OTIA">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
             </button>
