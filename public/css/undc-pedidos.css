@@ -168,3 +168,35 @@ body.ux-orders-page .payment-total-block{margin-bottom:16px}
 body.ux-orders-page .cart-modern .cart-service-price::after{content:none!important;display:none!important}
 /* Sin mensaje cuando los importes ya están verificados: no deja hueco. */
 #orderQuoteMessage:empty{display:none!important}
+
+/* Seguimiento del pedido: línea de tiempo con círculos y ✓ (diseño anterior recuperado, con colores del tema). */
+@keyframes odRing{from{box-shadow:0 0 0 0 color-mix(in srgb,var(--od-accent) 35%,transparent)}to{box-shadow:0 0 0 14px transparent}}
+@keyframes odSlide{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+body.ux-orders-page.market-orders-view .order-tracking{padding-top:18px;border:0;background:transparent}
+body.ux-orders-page.market-orders-view .order-tracking summary{cursor:pointer;color:var(--ux-ink);font-weight:700;min-height:40px}
+body.ux-orders-page.market-orders-view .order-timeline{list-style:none;padding:10px 0 0 12px;margin:0}
+body.ux-orders-page.market-orders-view .order-timeline li{position:relative;padding:0 0 22px 24px;border-left:2px solid var(--ux-line);color:var(--ux-muted);font-size:13px;line-height:1.6;animation:odSlide .55s both;animation-delay:calc(var(--order-history-index,0) * 120ms)}
+body.ux-orders-page.market-orders-view .order-timeline li::before{content:"";position:absolute;left:-7px;top:4px;width:12px;height:12px;border-radius:50%;background:var(--ux-green);border:2px solid var(--ux-white)}
+body.ux-orders-page.market-orders-view .order-timeline li:last-child{border-left-color:transparent;padding-bottom:4px}
+body.ux-orders-page.market-orders-view .order-tracking summary{list-style:none;display:flex;align-items:center;gap:10px}
+body.ux-orders-page.market-orders-view .order-tracking summary::-webkit-details-marker{display:none}
+body.ux-orders-page.market-orders-view .order-tracking summary::before{content:"›";font-size:24px;transition:rotate .25s}
+body.ux-orders-page.market-orders-view .order-tracking[open] summary::before{rotate:90deg}
+body.ux-orders-page.market-orders-view .order-tracking .order-timeline{padding:12px 0 8px 16px}
+body.ux-orders-page.market-orders-view .order-tracking .order-timeline li{min-height:58px;padding-left:30px;padding-bottom:24px}
+body.ux-orders-page.market-orders-view .order-tracking .order-timeline li::before{content:"✓";display:grid;place-items:center;left:-15px;top:0;width:28px;height:28px;font-size:13px;font-weight:800;background:var(--ux-green);color:var(--ux-on)}
+body.ux-orders-page.market-orders-view .order-timeline strong,body.ux-orders-page.market-orders-view .order-timeline time,body.ux-orders-page.market-orders-view .order-timeline small{display:block}
+body.ux-orders-page.market-orders-view .order-timeline strong{font-size:15px;color:var(--ux-ink)}
+body.ux-orders-page.market-orders-view .order-timeline time,body.ux-orders-page.market-orders-view .order-timeline small{font-size:12px;color:var(--ux-muted)}
+body.ux-orders-page.market-orders-view .order-tracking .order-timeline li[aria-current]::before{content:"";background:var(--ux-white);border:3px solid var(--ux-green);animation:odRing 1.6s infinite}
+body.ux-orders-page.market-orders-view .order-tracking .order-timeline li.is-future::before{content:"";background:var(--ux-white);border:3px solid var(--ux-line)}
+body.ux-orders-page.market-orders-view .order-tracking .order-timeline li.is-future strong{color:var(--ux-muted)}
+body.ux-orders-page.market-orders-view #orderDetail:not(:has(.order-concepts>.payment-preview-line:nth-child(3))) .order-tracking{margin-top:8px;padding-top:6px}
+body.ux-orders-page.market-orders-view #orderDetail:not(:has(.order-concepts>.payment-preview-line:nth-child(3))) .order-timeline{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:14px;padding:10px 0 0}
+body.ux-orders-page.market-orders-view #orderDetail:not(:has(.order-concepts>.payment-preview-line:nth-child(3))) .order-timeline li{border-left:0;border-top:2px solid var(--ux-line);padding:22px 0 0;min-height:0}
+body.ux-orders-page.market-orders-view #orderDetail:not(:has(.order-concepts>.payment-preview-line:nth-child(3))) .order-timeline li::before{left:0;top:-13px;width:24px;height:24px}
+body.ux-orders-page.market-orders-view #orderDetail:not(:has(.order-concepts>.payment-preview-line:nth-child(3))) .order-timeline strong{font-size:12px}
+body.ux-orders-page.market-orders-view #orderDetail:not(:has(.order-concepts>.payment-preview-line:nth-child(3))) .order-timeline time,body.ux-orders-page.market-orders-view #orderDetail:not(:has(.order-concepts>.payment-preview-line:nth-child(3))) .order-timeline small{font-size:11px;line-height:1.4}
+body.ux-orders-page.market-orders-view:is(:not([data-ux-theme]),[data-ux-theme="light"]) #orderDetailPanel[data-order-status="pending"] .order-timeline li[aria-current]::before{background:#fff1d6;border-color:#b8740a}
+body.ux-orders-page.market-orders-view:is(:not([data-ux-theme]),[data-ux-theme="light"]) .order-tracking .order-timeline li.is-future::before{background:#fff;border-color:#b3cbc0}
+@media(prefers-reduced-motion:reduce){body.ux-orders-page .order-timeline li,body.ux-orders-page .order-timeline li::before{animation:none!important}body.ux-orders-page .order-tracking summary::before{transition:none}}
