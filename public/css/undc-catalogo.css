@@ -185,3 +185,6 @@ body.ux-page.light-mode .tusne-concept.catalog-product,body.ux-page.light-mode .
 .store-cart[hidden]{display:none!important}
 .store-cart>*{flex:none}
 .store-cart>#storeCartDetail{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;margin-right:-8px;padding-right:8px}
+
+/* En el catálogo el carrito vive en el panel lateral: sin botón «Mi carrito» en la cabecera (pedido del dueño). */
+body.ux-catalog-page #cartButton{display:none!important}
