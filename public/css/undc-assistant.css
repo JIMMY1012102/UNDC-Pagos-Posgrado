@@ -44,7 +44,7 @@ body{}
 .undc-assistant-close{flex:0 0 40px;width:40px;height:40px}
 .undc-assistant-window [hidden]{display:none!important}
 @media(max-width:520px){
- body{padding-bottom:72px}
+ body{}
  .undc-assistant{right:16px;bottom:16px}
  .undc-assistant-launcher{width:48px;height:48px;min-width:48px;min-height:48px;padding:3px}
  .undc-assistant-window{right:0;bottom:60px;width:min(370px,calc(100vw - 32px));height:min(440px,calc(100dvh - 100px))}
