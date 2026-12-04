@@ -183,7 +183,7 @@
                                 <a class="portada-slide-action" href="{{ $slide['href'] }}">{{ $slide['action'] }}<span aria-hidden="true">›</span></a>
                             @else
                                 <ol class="portada-steps" aria-label="Pasos para completar un trámite">
-                                    <li><span>1</span>Elige</li><li><span>2</span>Cuenta</li><li><span>3</span>Pedido</li><li><span>4</span>Paga</li>
+                                    <li><span>1</span>Elige tus productos</li><li><span>2</span>Identifícate</li><li><span>3</span>Genera tu pedido</li><li><span>4</span>Paga</li>
                                 </ol>
                             @endif
                         </div>
