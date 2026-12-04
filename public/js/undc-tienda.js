@@ -327,7 +327,7 @@ function renderStoreCart(){
   title.textContent=line.name||tusneConcepts.find(item=>String(item.id)===String(line.catalog_item_id))?.name||line.slug||'Trámite';
   const cents=referenceCents(line);amount.textContent=cents===null?localized('Por confirmar','To be confirmed'):formatCents(cents);
   copy.append(title,amount);
-  const remove=document.createElement('button');remove.type='button';remove.textContent='×';remove.setAttribute('aria-label',localized('Quitar ','Remove ')+title.textContent);
+  const remove=document.createElement('button');remove.type='button';remove.className='store-cart-remove';remove.textContent=localized('Quitar','Remove');remove.setAttribute('aria-label',localized('Quitar ','Remove ')+title.textContent);
   remove.onclick=async()=>{remove.disabled=true;await removeItem(line.id);remove.disabled=false;};row.append(copy,remove);list.append(row);
  }
 }

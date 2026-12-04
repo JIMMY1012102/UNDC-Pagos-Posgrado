@@ -163,3 +163,14 @@ body.ux-catalog-page .ux-catalog-band{overflow-x:clip}
 
 /* Al actualizar el carrito no se repite la animación de entrada de las tarjetas. */
 #tusneResults.is-refresh .catalog-product{animation:none}
+
+/* Ajustes del dueño (2026-12-04): sin número repetido junto a «Tu carrito», «Quitar» como el diseño y título más cerca de la cabecera. */
+#storeCartCount{display:none!important}
+.store-cart-line{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.store-cart-line strong{display:block}
+.store-cart-line span{display:block;margin-top:2px}
+.store-cart-remove{flex:none;min-height:44px;padding:0 4px;border:0!important;background:transparent!important;box-shadow:none!important;color:#9F1D1D;font:600 13px Inter,sans-serif;cursor:pointer}
+.store-cart-remove:hover,.store-cart-remove:focus-visible{text-decoration:underline}
+body:not(.light-mode) .store-cart-remove{color:#9F1D1D}
+.ux-catalog-band{padding-top:20px}
+@media(max-width:760px){.ux-catalog-band{padding-top:16px}}
