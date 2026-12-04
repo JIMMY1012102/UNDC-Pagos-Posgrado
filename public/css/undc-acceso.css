@@ -5,17 +5,17 @@ body.ux-access-page .screen{display:none;opacity:1;transform:none;animation:none
 body.ux-access-page .screen.visible{display:grid}
 
 /* Contenedor de dos columnas */
-.ux-access{grid-template-columns:minmax(0,420px) minmax(0,520px);width:min(100%,980px);overflow:hidden;border:1px solid var(--ux-line);border-radius:24px;background:#fff;box-shadow:0 18px 48px rgba(20,83,45,.10)}
-.ux-access-intro{display:flex;flex-direction:column;justify-content:center;gap:14px;padding:40px;background:var(--ux-green);color:#fff}
-.ux-access-eyebrow{display:flex;align-items:center;gap:10px;margin:0;color:#E8F1E9;font-size:14px;font-weight:600}
-.ux-access-eyebrow::before{content:"";width:28px;height:1px;background:#E8F1E9}
-body.ux-access-page .ux-access-intro h2{margin:0;color:#fff;font-size:30px;font-weight:800;line-height:1.15}
-.ux-access-intro p{margin:0;color:#E8F1E9;font-size:16px;line-height:1.55}
+.ux-access{grid-template-columns:minmax(0,420px) minmax(0,520px);width:min(100%,980px);overflow:hidden;border:1px solid var(--ux-line);border-radius:24px;background:var(--ux-white);box-shadow:0 18px 48px rgba(20,83,45,.10)}
+.ux-access-intro{display:flex;flex-direction:column;justify-content:center;gap:14px;padding:40px;background:var(--ux-green);color:var(--ux-on)}
+.ux-access-eyebrow{display:flex;align-items:center;gap:10px;margin:0;color:var(--ux-soft);font-size:14px;font-weight:600}
+.ux-access-eyebrow::before{content:"";width:28px;height:1px;background:var(--ux-soft)}
+body.ux-access-page .ux-access-intro h2{margin:0;color:var(--ux-on);font-size:30px;font-weight:800;line-height:1.15}
+.ux-access-intro p{margin:0;color:var(--ux-soft);font-size:16px;line-height:1.55}
 .ux-access-intro ul,.ux-access-intro ol{display:grid;gap:10px;margin:6px 0 0;padding:0;list-style:none;counter-reset:ux-step}
-.ux-access-intro li{position:relative;padding-left:32px;color:#fff;font-size:15px;line-height:1.45}
+.ux-access-intro li{position:relative;padding-left:32px;color:var(--ux-on);font-size:15px;line-height:1.45}
 .ux-access-intro ul li::before{content:"✓";position:absolute;left:0;top:0;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.16);font-size:12px}
 .ux-access-intro ol li{counter-increment:ux-step}
-.ux-access-intro ol li::before{content:counter(ux-step);position:absolute;left:0;top:0;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#fff;color:var(--ux-green);font-size:12px;font-weight:800}
+.ux-access-intro ol li::before{content:counter(ux-step);position:absolute;left:0;top:0;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--ux-white);color:var(--ux-green);font-size:12px;font-weight:800}
 .ux-access-panel{display:flex;align-items:center;padding:32px 40px;min-width:0}
 
 /* Tarjeta del formulario */
@@ -27,26 +27,26 @@ body.ux-access-page .market-login-heading h1,body.ux-access-page #marketLoginTit
 body.ux-access-page .market-login-heading p{margin:4px 0 0;color:var(--ux-muted);font-size:14px}
 
 body.ux-access-page label,body.ux-access-page .field label{display:block;margin:12px 0 6px;color:var(--ux-ink);font-size:14px;font-weight:600}
-body.ux-access-page .market-login-input{display:flex;align-items:center;gap:10px;min-height:50px;padding:0 14px;border:1px solid var(--ux-line);border-radius:var(--ux-radius-btn);background:#fff;outline:0}
+body.ux-access-page .market-login-input{display:flex;align-items:center;gap:10px;min-height:50px;padding:0 14px;border:1px solid var(--ux-line);border-radius:var(--ux-radius-btn);background:var(--ux-white);outline:0}
 body.ux-access-page .market-login-input:focus-within{border-color:var(--ux-green);outline:3px solid var(--ux-green);outline-offset:1px}
 body.ux-access-page .market-login-input svg{flex:none;width:20px;height:20px;stroke:var(--ux-muted)}
 body.ux-access-page .market-login-input input{flex:1;min-width:0;height:48px;padding:0;border:0;background:transparent;color:var(--ux-ink);-webkit-text-fill-color:var(--ux-ink);font:400 15px var(--ux-font);outline:none}
 body.ux-access-page input::placeholder{color:#5b7563;-webkit-text-fill-color:#5b7563}
 body.ux-access-page .eye{display:grid;place-items:center;width:40px;height:40px;border:0;border-radius:10px;background:none;color:var(--ux-muted);cursor:pointer}
 body.ux-access-page .field{display:grid;gap:0;min-width:0}
-body.ux-access-page .field input,body.ux-access-page .field select{width:100%;min-height:46px;padding:0 14px;border:1px solid var(--ux-line);border-radius:var(--ux-radius-btn);background:#fff;color:var(--ux-ink);-webkit-text-fill-color:var(--ux-ink);font:400 15px var(--ux-font)}
+body.ux-access-page .field input,body.ux-access-page .field select{width:100%;min-height:46px;padding:0 14px;border:1px solid var(--ux-line);border-radius:var(--ux-radius-btn);background:var(--ux-white);color:var(--ux-ink);-webkit-text-fill-color:var(--ux-ink);font:400 15px var(--ux-font)}
 body.ux-access-page .field input[readonly]{background:var(--ux-soft)}
 body.ux-access-page .field input:focus,body.ux-access-page .field select:focus{border-color:var(--ux-green)}
 body.ux-access-page .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
 body.ux-access-page .register-profile-fields{display:contents}
 
-body.ux-access-page .btn,body.ux-access-page .market-login-submit{display:inline-flex;align-items:center;justify-content:center;width:100%;min-height:50px;margin-top:20px;padding:0 22px;border:0;border-radius:var(--ux-radius-pill);background:var(--ux-green);color:#fff;font:700 15px var(--ux-font);box-shadow:none;cursor:pointer;animation:none}
+body.ux-access-page .btn,body.ux-access-page .market-login-submit{display:inline-flex;align-items:center;justify-content:center;width:100%;min-height:50px;margin-top:20px;padding:0 22px;border:0;border-radius:var(--ux-radius-pill);background:var(--ux-green);color:var(--ux-on);font:700 15px var(--ux-font);box-shadow:none;cursor:pointer;animation:none}
 body.ux-access-page .btn:hover,body.ux-access-page .market-login-submit:hover{background:var(--ux-green-hover)}
 body.ux-access-page .back{min-height:44px;padding:0 4px;border:0;background:none;color:var(--ux-green);font:600 14px var(--ux-font);text-decoration:underline;cursor:pointer}
 body.ux-access-page .market-login-divider{display:flex;align-items:center;gap:12px;margin:18px 0 12px;color:var(--ux-muted);font-size:13px}
 body.ux-access-page .market-login-divider::before,body.ux-access-page .market-login-divider::after{content:"";flex:1;height:1px;background:var(--ux-line)}
 body.ux-access-page .market-login-divider span{padding:0;background:none;color:var(--ux-muted)}
-body.ux-access-page .market-login-google{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:48px;border:1px solid var(--ux-line);border-radius:var(--ux-radius-pill);background:#fff;color:var(--ux-ink);font:600 15px var(--ux-font);text-decoration:none;cursor:pointer}
+body.ux-access-page .market-login-google{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:48px;border:1px solid var(--ux-line);border-radius:var(--ux-radius-pill);background:var(--ux-white);color:var(--ux-ink);font:600 15px var(--ux-font);text-decoration:none;cursor:pointer}
 body.ux-access-page .market-login-google:disabled{opacity:.6;cursor:not-allowed}
 body.ux-access-page .market-google-icon{width:20px;height:20px}
 body.ux-access-page .market-login-register{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:16px;color:var(--ux-muted);font-size:14px}
@@ -87,7 +87,7 @@ body.ux-access-page .emerald-register-fields{max-height:none;overflow:visible}
 /* Perfil */
 .ux-profile-page main.ux-main{align-items:flex-start;padding:32px 28px 56px}
 .ux-profile{width:min(100%,820px)}
-.ux-profile .market-login-card{padding:32px!important;border:1px solid var(--ux-line)!important;border-radius:var(--ux-radius-card)!important;background:#fff!important}
+.ux-profile .market-login-card{padding:32px!important;border:1px solid var(--ux-line)!important;border-radius:var(--ux-radius-card)!important;background:var(--ux-white)!important}
 .ux-profile-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:12px}
 .ux-profile-top p{margin:4px 0 0;color:var(--ux-muted)}
 
