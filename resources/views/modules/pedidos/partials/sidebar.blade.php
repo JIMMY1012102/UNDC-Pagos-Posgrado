@@ -5,4 +5,4 @@
 <p class="payment-quote-message" id="sideCartSummary" role="status">Organiza tus trámites antes de continuar.</p>
 <button id="sideContinue" class="btn block" disabled type="button">Iniciar sesión para continuar</button>
 <a class="payment-text-button payment-modify" href="/tienda/catalogo">Seguir explorando</a>
-</aside><p class="payment-gateway-note"><span aria-hidden="true">ⓘ</span> Continuar no realiza ningún cobro.</p></div>
+</aside></div>

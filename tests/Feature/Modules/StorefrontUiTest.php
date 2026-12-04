@@ -11,12 +11,11 @@ class StorefrontUiTest extends TestCase
         $this->get('/')->assertOk()
             ->assertDontSee('Pagar matrícula')
             ->assertDontSee('Pagar pensión')
-            ->assertDontSee('Yape')
             ->assertDontSee('Interbank')
             ->assertDontSee('Validado por Tesorería')
             ->assertDontSee('Cinco pasos')
             ->assertDontSee('autenticación real estará disponible')
-            ->assertDontSee('Visa')
+            // La portada anuncia Yape y Visa por decisión del dueño (2026-12-04); el catálogo no.
             ->assertDontSee('demo')
             ->assertDontSee('ficticio')
             ->assertDontSee('próximamente');

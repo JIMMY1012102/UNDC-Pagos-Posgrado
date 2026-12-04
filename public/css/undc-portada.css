@@ -1636,5 +1636,5 @@ body.market-reference-home .portada-menu-toggle { order: 2; }
 }
 /* Controles del carrusel abajo a la derecha, dentro del carrusel (pedido del dueño). */
 @media (min-width: 901px) {
-    body.market-reference-home .portada-carousel-controls { top: auto !important; bottom: 24px; right: 24px; }
+    body.market-reference-home .portada-carousel-controls { top: auto !important; bottom: 24px; right: auto !important; left: 64px; }
 }
