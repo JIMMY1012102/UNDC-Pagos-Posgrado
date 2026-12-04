@@ -149,3 +149,6 @@ body[data-ux-theme="dark"]{--ux-soft:#06261D;--ux-white:#0B3B2E;--ux-ink:#FFFFFF
 body[data-ux-theme="contrast"]{--ux-soft:#000000;--ux-white:#000000;--ux-ink:#FFFFFF;--ux-muted:#FFFFFF;--ux-green:#FFFFFF;--ux-green-hover:#FFFFFF;--ux-on:#000000;--ux-line:#FFFFFF;--ux-card-band:#000000;--ux-card-band-2:#000000;--ux-danger:#FFB4AB;--ux-ok:#FFFFFF;background:var(--ux-soft);color:var(--ux-ink)}
 body[data-ux-theme="yellow"]{--ux-soft:#000000;--ux-white:#000000;--ux-ink:#FFE500;--ux-muted:#FFE500;--ux-green:#FFE500;--ux-green-hover:#FFE500;--ux-on:#000000;--ux-line:#FFE500;--ux-card-band:#000000;--ux-card-band-2:#000000;--ux-danger:#FFE500;--ux-ok:#FFE500;background:var(--ux-soft);color:var(--ux-ink)}
 body:is([data-ux-theme="contrast"],[data-ux-theme="yellow"]) :is(button,a,input,select,textarea,[class*="card"]){border-color:var(--ux-line)}
+
+/* La cabecera nunca es transparente (reglas viejas del carrito/pedidos la dejaban sin fondo). */
+body.ux-page > .ux-header.site-header{background:var(--ux-white)!important;z-index:60}

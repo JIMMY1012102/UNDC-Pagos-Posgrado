@@ -165,3 +165,6 @@ body.ux-orders-page .payment-selection-card.cart-review-panel,body.ux-orders-pag
 /* Resumen del carrito sin datos repetidos (pedido del dueño): sin «N trámites seleccionados» ni nota de importes. */
 body.ux-orders-page #cartPurchaseSummary{display:none!important}
 body.ux-orders-page .payment-total-block{margin-bottom:16px}
+body.ux-orders-page .cart-modern .cart-service-price::after{content:none!important;display:none!important}
+/* Sin mensaje cuando los importes ya están verificados: no deja hueco. */
+#orderQuoteMessage:empty{display:none!important}

@@ -5,7 +5,7 @@
         </span>
     </button>
 
-    <section class="undc-assistant-window" id="undcAssistantWindow" role="dialog" aria-labelledby="undcAssistantTitle" aria-describedby="undcAssistantDescription" hidden>
+    <section class="undc-assistant-window" id="undcAssistantWindow" role="dialog" aria-labelledby="undcAssistantTitle" hidden>
         <header class="undc-assistant-header">
             <span class="undc-assistant-avatar" aria-hidden="true"><img src="{{ asset('assets/asistente/mascota-undc.webp') }}" alt=""><i></i></span>
             <span class="undc-assistant-title"><strong id="undcAssistantTitle">OTIA</strong><small>Asistente de la Escuela de Posgrado · En línea</small></span>
@@ -39,7 +39,6 @@
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
                 </button>
             </div>
-            <p class="undc-assistant-disclaimer" id="undcAssistantDescription">OTIA orienta con el catálogo UNDC; verifica los importes antes de pagar.</p>
         </form>
     </section>
 </aside>
