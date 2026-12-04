@@ -8,8 +8,7 @@ body.market-reference-home {
 
 body.market-reference-home .site-header,
 body.market-reference-home .footer,
-body.market-reference-home .market-with-social-rail > .social-rail,
-body.market-reference-home .undc-assistant-launcher {
+body.market-reference-home .market-with-social-rail > .social-rail {
     display: none !important;
 }
 
