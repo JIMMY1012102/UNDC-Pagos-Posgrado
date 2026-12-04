@@ -1846,3 +1846,14 @@ body:is(.market-cart-stage,.market-orders-view) .payment-orders-link{display:blo
 .undc-assistant-suggestion{padding:6px 10px;border:1px solid #0b6b45;border-radius:999px;background:#fff;color:#0b5236;font:inherit;font-size:12px;line-height:1.3;text-align:left;cursor:pointer}
 .undc-assistant-suggestion:hover{background:#e8f5ee}
 .undc-assistant-suggestion:focus-visible{outline:3px solid #37d9ef;outline-offset:2px}
+
+
+/* Ajuste visual del panel de accesibilidad existente en Catálogo. */
+body.ux-catalog-page #accessibilityPanel{border:1px solid #C5D9CB;border-radius:20px;background:#fff;color:#0F3D24;box-shadow:0 16px 44px rgba(0,0,0,.24)}
+body.ux-catalog-page #accessibilityPanel fieldset,body.ux-catalog-page #accessibilityPanel .a11y-setting{border-color:#C5D9CB;border-radius:12px}
+body.ux-catalog-page #accessibilityPanel .accessibility-text-controls button,body.ux-catalog-page #accessibilityPanel .accessibility-swatch{border-radius:10px}
+body.ux-catalog-page #accessibilityPanel .a11y-section-icon{color:#15532E}
+body.ux-catalog-page #accessibilityPanel .accessibility-floating{background:#15532E}
+body.ux-catalog-page[data-accessibility-color="sepia"] #accessibilityPanel{background:#FFFAF0;border-color:#DCC9A6;color:#3F2A14}
+body.ux-catalog-page[data-accessibility-color="contrast"] #accessibilityPanel{background:#000;border-color:#fff;color:#fff}
+body.ux-catalog-page[data-accessibility-color="yellow"] #accessibilityPanel{background:#000;border-color:#FFE500;color:#FFE500}

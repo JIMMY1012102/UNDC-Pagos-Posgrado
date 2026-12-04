@@ -111,3 +111,38 @@ body.ux-page .catalog-product-name{text-transform:none;color:var(--ux-ink);font-
  .tusne-results{grid-template-columns:1fr}
  .store-cart-continue-long{display:none}.store-cart-continue-short{display:inline}
 }
+
+
+/* Movimiento del catálogo según la maqueta; conserva la cabecera compartida. */
+@keyframes catalog-in-a{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@keyframes catalog-in-b{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@keyframes catalog-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes catalog-slide{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:translateX(0)}}
+@keyframes catalog-slide-out{from{opacity:1;transform:translateX(0)}to{opacity:0;transform:translateX(calc(100% + 32px))}}
+@keyframes catalog-nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(-6px)}}
+@keyframes catalog-pop{50%{transform:scale(1.14)}}
+body.ux-catalog-page .ux-catalog-band{overflow-x:clip}
+#tusneResults .catalog-product{animation:catalog-in-a .45s ease both;animation-delay:calc(min(var(--catalog-card-index,0),8)*55ms);transition:transform .2s ease,box-shadow .2s ease}
+#tusneResults .catalog-product:hover,#tusneResults .catalog-product:focus-within{transform:translateY(-6px);box-shadow:0 18px 34px rgba(15,61,36,.18)}
+#tusneResults .catalog-product-image img{animation:catalog-float 2.2s ease-in-out 2}
+#tusneResults .catalog-product:hover .catalog-product-image img{animation:catalog-float 1.2s ease-in-out infinite}
+#tusneResults .store-card-add{transition:transform .12s ease,filter .12s ease}
+#tusneResults .store-card-add:hover{filter:brightness(1.15)}
+#tusneResults .store-card-add:active{transform:scale(.96)}
+.store-cart{position:fixed!important;z-index:45;top:150px;right:24px;width:min(360px,calc(100vw - 48px));max-height:calc(100dvh - 172px);overflow:auto;transform:translateX(0);animation:catalog-slide .3s ease both;transition:transform .32s ease,opacity .32s ease;box-shadow:0 16px 36px rgba(15,61,36,.18)}
+.store-cart[hidden]{display:none!important}
+.store-cart.is-closing{transform:translateX(calc(100% + 32px));opacity:0;animation:catalog-slide-out .32s ease both}
+.store-cart-heading-actions{display:flex;align-items:center;gap:10px}
+#storeCartHide{min-height:44px;padding:0 14px;border:1px solid var(--ux-line);border-radius:999px;background:#fff;color:var(--ux-green);font:600 13px var(--ux-font)}
+.store-cart-tab{position:fixed;right:0;top:150px;z-index:46;min-width:62px;min-height:104px;padding:12px 10px;border:0;border-radius:16px 0 0 16px;background:var(--ux-green);color:#fff;box-shadow:0 8px 24px rgba(15,61,36,.28);display:flex;flex-direction:column;align-items:center;gap:5px;font:600 12px var(--ux-font);animation:catalog-slide .3s ease both}
+.store-cart-tab[hidden]{display:none!important}
+.store-cart-tab-arrow{font-size:30px;line-height:28px;font-weight:700;animation:catalog-nudge .8s ease-in-out .3s 4}
+.store-cart-tab:hover .store-cart-tab-arrow{animation:catalog-nudge .8s ease-in-out infinite}
+.store-cart-tab-count{min-width:24px;padding:2px 7px;border-radius:99px;background:#fff;color:var(--ux-green);font-size:13px;font-weight:800}
+.store-cart-flyer{position:fixed;left:0;top:0;z-index:80;width:84px;height:84px;display:flex;align-items:center;justify-content:center;visibility:hidden;border:3px solid var(--ux-green);border-radius:50%;background:#DDEDE2;box-shadow:0 12px 28px rgba(0,0,0,.28);pointer-events:none}
+.store-cart-flyer[hidden]{display:none}
+.store-cart-flyer img{width:54px;height:54px;object-fit:contain}
+.store-cart-flyer span{position:absolute;right:-5px;bottom:-4px;display:grid;place-items:center;min-width:32px;height:32px;border-radius:50%;background:var(--ux-green);color:#fff;font-size:16px;font-weight:800}
+@media(max-width:1100px){.ux-catalog-band .store-layout{grid-template-columns:1fr}.store-cart{display:grid!important;right:16px;width:min(360px,calc(100vw - 32px))}}
+@media(max-width:760px){.store-cart{top:128px;right:8px;width:calc(100vw - 16px);max-height:calc(100dvh - 144px);padding:18px}.store-cart-tab{top:128px;min-height:92px}.tusne-results{grid-template-columns:1fr}.store-cart-continue-short{display:inline}.store-cart-continue-long{display:none}}
+@media(prefers-reduced-motion:reduce){#tusneResults .catalog-product,#tusneResults .catalog-product-image img,.store-cart,.store-cart-tab,.store-cart-tab-arrow{animation:none!important;transition:none!important;scroll-behavior:auto!important}}

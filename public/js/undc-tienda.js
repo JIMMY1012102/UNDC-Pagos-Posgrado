@@ -255,6 +255,7 @@ const groups=(tusneCategory==='all'?tusneCategories:[categoryById(tusneCategory)
 const uncategorized=tusneCategory==='all'?visible.filter(item=>!categoryById(item.category)):[];
 $('tusneResults').innerHTML=groups.map(({category,items})=>'<section class="category-result-group" style="--category-color:'+category.color+'"><div class="concept-grid">'+items.map(item=>renderConceptCard(item,category)).join('')+'</div></section>').join('')+(uncategorized.length?'<section class="category-result-group"><div class="concept-grid">'+uncategorized.map(item=>renderConceptCard(item)).join('')+'</div></section>':'');
 $('tusneResults').hidden=!visible.length;$('tusneEmpty').hidden=!!visible.length||catalogLoading||catalogFailed;
+document.querySelectorAll('#tusneResults .catalog-product').forEach((card,index)=>card.style.setProperty('--catalog-card-index',String(index)));
 $('visibleConceptCount').textContent=localized('Mostrando '+visible.length+' de '+tusneConcepts.length+' trámites','Showing '+visible.length+' of '+tusneConcepts.length+' services');
  if(catalogLoading||catalogFailed)$('visibleConceptCount').textContent=localized(catalogFailed?'Catálogo no disponible':'Cargando catálogo…',catalogFailed?'Catalogue unavailable':'Loading catalogue…');
  if($('storeShowAll'))$('storeShowAll').textContent=localized('Ver los '+tusneConcepts.length+' trámites','View all '+tusneConcepts.length+' services');
@@ -311,6 +312,8 @@ function renderStoreCart(){
  const list=$('storeCartLines');if(!list)return;
  const items=state.cart?.items||[];list.replaceChildren();
  $('storeCartCount').textContent=String(items.length);
+ if($('storeCartTabCount'))$('storeCartTabCount').textContent=String(items.length);
+ if($('storeCartTab'))$('storeCartTab').setAttribute('aria-label',items.length===1?'Mostrar carrito, 1 concepto':'Mostrar carrito, '+items.length+' conceptos');
  $('storeCartEmpty').hidden=items.length>0;
  $('storeCartTotal').textContent=items.length?referenceEstimate(items):formatCents(0);
  $('storeCartContinue').disabled=!items.length;
@@ -424,6 +427,32 @@ function ensureCart(){
 }
 async function loadAnonymousCart(){if(state.token){try{state.cart=await api('/api/v1/tienda/carritos/actual','GET',null,true);renderCart();return}catch(e){if(![401,404].includes(e.status))throw e;sessionStorage.removeItem('undc_cart_token');state.token=null}}
 const result=await api('/api/v1/tienda/carritos','POST');state.token=result.token;sessionStorage.setItem('undc_cart_token',state.token);state.cart=result.cart;state.owned=false;renderCart()}
+function setCatalogCartDrawer(open,focus=true){
+ const drawer=$('storeCartDrawer'),tab=$('storeCartTab');if(!drawer||!tab)return;
+ try{localStorage.setItem('carritoVisible',open?'1':'0')}catch(_){}
+ if(open){drawer.hidden=false;drawer.inert=false;drawer.setAttribute('aria-hidden','false');drawer.classList.remove('is-closing');tab.hidden=true;tab.setAttribute('aria-expanded','true');if(focus)$('storeCartHide')?.focus({preventScroll:true});return;}
+ drawer.setAttribute('aria-hidden','true');drawer.inert=true;drawer.classList.add('is-closing');tab.hidden=false;tab.setAttribute('aria-expanded','false');
+ setTimeout(()=>{if(drawer.classList.contains('is-closing'))drawer.hidden=true},320);
+ if(focus)tab.focus({preventScroll:true});
+}
+function initializeCatalogCartDrawer(){
+ const drawer=$('storeCartDrawer'),tab=$('storeCartTab');if(!drawer||!tab)return;
+ let saved=null;try{saved=localStorage.getItem('carritoVisible')}catch(_){}
+ const open=saved===null?window.innerWidth>=700:saved==='1';
+ drawer.hidden=!open;drawer.inert=!open;drawer.setAttribute('aria-hidden',String(!open));tab.hidden=open;
+ $('storeCartHide')?.addEventListener('click',()=>setCatalogCartDrawer(false));
+ tab.addEventListener('click',()=>setCatalogCartDrawer(true));
+}
+function flyCatalogItem(id){
+ const flyer=$('storeCartFlyer'),button=[...document.querySelectorAll('[data-store-cart]')].find(item=>String(item.dataset.storeCart)===String(id)),image=button?.closest('article')?.querySelector('.catalog-product-image img');
+ const target=!$('storeCartDrawer')?.hidden?$('storeCartDrawer'):$('storeCartTab');
+ if(!flyer||!image||!target||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||typeof flyer.animate!=='function')return;
+ const from=image.getBoundingClientRect(),to=target.getBoundingClientRect(),img=flyer.querySelector('img');
+ img.src=image.currentSrc||image.src;flyer.hidden=false;flyer.style.visibility='visible';
+ const x0=from.left+from.width/2-42,y0=from.top+from.height/2-42,x1=to.left+to.width/2-42,y1=to.top+Math.min(to.height,120)/2-42;
+ const run=flyer.animate([{transform:'translate('+x0+'px,'+y0+'px) scale(1)',opacity:1},{transform:'translate('+((x0+x1)/2)+'px,'+(Math.min(y0,y1)-72)+'px) scale(1.08)',opacity:1,offset:.45},{transform:'translate('+x1+'px,'+y1+'px) scale(.22)',opacity:.4}],{duration:720,easing:'cubic-bezier(.45,.05,.35,1)'});
+ run.onfinish=()=>{flyer.style.visibility='hidden';target.animate?.([{scale:'1'},{scale:'1.06'},{scale:'1'}],{duration:360,easing:'ease-out'})};
+}
 async function addItem(id){
  if(pendingItems.has(id))return;
  pendingItems.add(id);
@@ -431,7 +460,7 @@ async function addItem(id){
   if(!tusneConcepts.some(item=>item.id===String(id)))return;
   if(!state.owned)await ensureCart();
   state.cart=await api('/api/v1/tienda/carritos/actual/items','POST',{catalog_item_id:Number(id),quantity:1},!state.owned);
-  renderCart();renderTusneCatalog();toast('¡Trámite agregado al carrito!');
+  flyCatalogItem(id);renderCart();renderTusneCatalog();toast('¡Trámite agregado al carrito!');
  }catch(e){toast(e.message,true)}finally{pendingItems.delete(id)}
 }
 async function removeItem(id){try{state.cart=await api('/api/v1/tienda/carritos/actual/items/'+id,'DELETE',null,!state.owned);renderCart();renderTusneCatalog();toast('Trámite retirado.')}catch(e){toast(e.message,true)}}
@@ -570,6 +599,7 @@ $('tusneResults')?.addEventListener('click',async event=>{
 document.querySelectorAll('[data-store-quick]').forEach(link=>link.addEventListener('click',event=>{event.preventDefault();if($('search'))$('search').value=link.dataset.storeQuick;searchCatalog(true);}));
 $('storeShowAll')?.addEventListener('click',()=>{selectCatalogCategory('all',false);$('tusneCatalog')?.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});});
 $('storeCartContinue')?.addEventListener('click',()=>window.location.assign('/tienda/carrito'));
+initializeCatalogCartDrawer();
 (()=>{const toggle=$('storeCartToggle'),detail=$('storeCartDetail');if(!toggle||!detail)return;
  const set=open=>{detail.hidden=!open;toggle.setAttribute('aria-expanded',String(open));toggle.textContent=localized(open?'Ocultar ▴':'Ver detalle ▾',open?'Hide ▴':'View details ▾');try{sessionStorage.setItem('undc_store_cart_open',open?'1':'0')}catch(_){}};
  let saved='0';try{saved=sessionStorage.getItem('undc_store_cart_open')||'0'}catch(_){}

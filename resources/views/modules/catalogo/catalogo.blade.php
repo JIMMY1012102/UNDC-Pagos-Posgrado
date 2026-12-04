@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="{{ asset('css/undc-catalogo.css') }}?v={{ filemtime(public_path('css/undc-catalogo.css')) }}">
 @endpush
 @section('content')
-<div class="ux-catalog-band">
+<div class="ux-catalog-band" data-catalog-motion>
 <div class="ux-catalog-head">
 <div>
 <h1>Catálogo de trámites</h1>
@@ -21,8 +21,8 @@
 </div>
 <div class="store-layout">
 @include('modules.catalogo.partials.catalog')
-<aside class="store-cart" aria-labelledby="storeCartTitle">
-<div class="store-cart-heading"><h2 id="storeCartTitle">Tu carrito</h2><span id="storeCartCount" aria-live="polite">0</span></div>
+<aside class="store-cart" id="storeCartDrawer" aria-labelledby="storeCartTitle" aria-hidden="false">
+<div class="store-cart-heading"><h2 id="storeCartTitle">Tu carrito</h2><div class="store-cart-heading-actions"><span id="storeCartCount" aria-live="polite">0</span><button id="storeCartHide" type="button" aria-label="Ocultar carrito">Ocultar ✕</button></div></div>
 <div class="store-cart-total"><span id="storeCartSummaryText">0 conceptos</span><strong id="storeCartTotal" aria-live="polite">S/ 0.00</strong></div>
 <button id="storeCartToggle" class="store-cart-toggle" type="button" aria-expanded="false" aria-controls="storeCartDetail">Ver detalle ▾</button>
 <div id="storeCartDetail" class="store-cart-detail" hidden>
@@ -32,5 +32,9 @@
 <button id="storeCartContinue" type="button" disabled><span class="store-cart-continue-long">Revisar carrito</span><span class="store-cart-continue-short">Ver carrito</span></button>
 </aside>
 </div>
+<button id="storeCartTab" class="store-cart-tab" type="button" aria-controls="storeCartDrawer" aria-expanded="false" aria-label="Mostrar carrito">
+<span class="store-cart-tab-arrow" aria-hidden="true">‹</span><span>Carrito</span><span id="storeCartTabCount" class="store-cart-tab-count" aria-live="polite">0</span>
+</button>
+<div id="storeCartFlyer" class="store-cart-flyer" aria-hidden="true"><img alt=""><span>+1</span></div>
 </div>
 @endsection
