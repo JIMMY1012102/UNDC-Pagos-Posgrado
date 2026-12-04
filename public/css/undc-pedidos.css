@@ -200,3 +200,6 @@ body.ux-orders-page.market-orders-view #orderDetail:not(:has(.order-concepts>.pa
 body.ux-orders-page.market-orders-view:is(:not([data-ux-theme]),[data-ux-theme="light"]) #orderDetailPanel[data-order-status="pending"] .order-timeline li[aria-current]::before{background:#fff1d6;border-color:#b8740a}
 body.ux-orders-page.market-orders-view:is(:not([data-ux-theme]),[data-ux-theme="light"]) .order-tracking .order-timeline li.is-future::before{background:#fff;border-color:#b3cbc0}
 @media(prefers-reduced-motion:reduce){body.ux-orders-page .order-timeline li,body.ux-orders-page .order-timeline li::before{animation:none!important}body.ux-orders-page .order-tracking summary::before{transition:none}}
+
+/* Sin ruta «Catálogo / Carrito / …» (pedido del dueño); los pasos de la derecha ya orientan. */
+body.ux-orders-page .payment-breadcrumb{display:none!important}
