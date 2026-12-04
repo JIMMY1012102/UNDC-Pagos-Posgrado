@@ -36,7 +36,7 @@ Siete módulos con persistencia: `Sispagos` (6 tablas heredadas, sin alteracione
 - Mantener las 44 tablas, las FK existentes, las rutas y los nombres públicos.
 - Probar `Catalogo -> Sispagos` con lecturas y `Pedidos -> Catalogo` por contrato.
 - Ejecutar Laravel PHPUnit, un MariaDB temporal con esquemas ficticios de SISPAGOS y una prueba Chromium de las **pantallas actuales**.
-- Las pruebas deben usar datos **ficticios**, nunca la instancia `tesoreria_dev` ni acceso a Oracle.
+- Las pruebas deben usar datos **ficticios**, nunca la instancia `tesoreria_dev` ni acceso a la instancia personal de pruebas anterior.
 - No hacer merge o despliegue hasta CI verde y validación OTI.
 
 **KISS:** inspirarse en responsabilidades claras y contratos, no copiar patrones de más.

@@ -41,7 +41,7 @@ El nombre describe lo que almacena cada tabla según las migraciones existentes.
 
 El código de esta rama consulta `tienda_*` y requiere que se aplique la migración nueva en el mismo despliegue. Publicar solo el código sobre una base con `store_*` provoca errores de tablas inexistentes.
 
-La aplicación en Oracle o en una base institucional requiere la autorización correspondiente. Preparar respaldo verificado y ventana de mantenimiento; detener peticiones y trabajadores que usen el esquema anterior y coordinar el cambio de versión con la migración. En MariaDB/MySQL se usa una sola sentencia `RENAME TABLE`; en SQLite, una transacción. Si falta una tabla origen o existe una tabla destino, la validación rechaza el cambio antes del primer renombrado, sin sobrescribir ni fusionar datos.
+La aplicación en el servidor universitario de pre-producción requiere coordinación con OTI y autorización institucional. El dueño desplegará con Dokploy; los detalles están por confirmar. Preparar respaldo verificado y coordinar el cambio de versión con la migración. En MariaDB/MySQL se usa una sola sentencia `RENAME TABLE`; en SQLite, una transacción. Si falta una tabla origen o existe una tabla destino, la validación rechaza el cambio antes del primer renombrado, sin sobrescribir ni fusionar datos.
 
 Ensayar primero en una copia de desarrollo autorizada. Después de la migración, comprobar catálogo, acceso, carrito y precompra. Si se revierte, coordinar también la versión del código con la recuperación de los nombres anteriores.
 

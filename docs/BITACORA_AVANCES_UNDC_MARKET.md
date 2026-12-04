@@ -286,3 +286,7 @@ Esta bitácora añade las horas verificables de Git; no modifica retroactivament
 - T004 añade inicio de pago y notificaciones verificadas que solo disparan consulta servidor-servidor.
 - T005 concilia intentos antiguos cada 10 minutos y conserva inciertos cuando no se puede consultar.
 - Sin merge ni despliegue; pendiente CI.
+
+## 2026-12-03 — Cambio de destino de despliegue
+
+Se definió como destino el servidor de la Universidad Nacional de Cañete administrado por OTI, en pre-producción. El dueño realizará el despliegue mediante Dokploy; los detalles del servidor quedan por confirmar con OTI. La instancia Oracle fue un entorno personal de pruebas anterior y deja de ser el destino. Los cobros reales permanecen deshabilitados hasta integrar y validar Pay-me/Alignet.

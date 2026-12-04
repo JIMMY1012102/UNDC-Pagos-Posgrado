@@ -43,5 +43,5 @@ Referencias del Anexo A usadas: A.5.15 control de acceso, A.5.17 información de
 | Adaptador Pay-me inexistente | Flujo probado solo con simulador | Integración tras recibir documentación ([requisitos](PAYME_ALIGNET_REQUISITOS.md)) |
 | Regla «no registrar datos personales» sin prueba | Regresión silenciosa | Añadir prueba que revise logs en flujos de perfil y pago |
 | Datos DEMO en el catálogo | Información no oficial visible | Reemplazar por datos validados por OTI/Tesorería |
-| Clave `undc-github-actions` en Oracle | Acceso residual de despliegue | Revocarla y retirar secretos de GitHub Actions |
+| Credencial de publicación heredada del entorno personal anterior | Acceso residual de despliegue | Verificar con OTI que no se reutilice; retirar secretos de CI que ya no correspondan |
 | Política de `EXTORNADO` y de intentos abandonados | Decisiones de conciliación sin dueño | Definir con Tesorería antes de habilitar cobro |

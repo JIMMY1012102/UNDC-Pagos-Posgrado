@@ -2,7 +2,7 @@
 
 Tienda virtual de pagos para Posgrado de la Universidad Nacional de Cañete (UNDC), vinculada al trabajo de Tesorería/SISPAGOS.
 
-**Estado del proyecto:** monolito modular con ocho módulos en una aplicación Laravel y un esquema MariaDB compartido. Hay implementación parcial del catálogo, cuentas y perfiles, carrito, precompra y pedidos. Los pedidos se crean pendientes; los cobros reales y el flujo completo de validación de Tesorería continúan pendientes. La fusión en GitHub no acredita despliegue en Oracle ni aprobación institucional.
+**Estado del proyecto:** monolito modular con ocho módulos en una aplicación Laravel y un esquema MariaDB compartido. Hay implementación parcial del catálogo, cuentas y perfiles, carrito, precompra y pedidos. Los pedidos se crean pendientes; los cobros reales y el flujo completo de validación de Tesorería continúan pendientes. La pre-producción se despliega en el servidor de la universidad mediante Dokploy, con apoyo de OTI; no implica aprobación institucional ni cobro real.
 
 ## Ocho módulos de backend
 
@@ -46,12 +46,12 @@ Estas declaraciones describen las dependencias del proyecto; no certifican las v
 - [API del carrito](docs/API_CARRITO.md)
 - [Bitácora de avances](docs/BITACORA_AVANCES_UNDC_MARKET.md)
 - [Desarrollo local con Codex](docs/DESARROLLO_LOCAL.md)
-- [Actualización manual de Oracle](docs/DESPLIEGUE.md)
+- [Despliegue en el servidor de la universidad (pre-producción)](docs/DESPLIEGUE.md)
 - [Proceso del trámite de pago (diagramas)](docs/FLUJO_PAGO_PROCESO.md)
 - [Instrucciones a Codex](AGENTS.md)
 
 ## Flujo de trabajo y validación
 
-**Rama Git → Pull Request → pruebas → merge a `main` → actualización manual de Oracle cuando se autorice.** GitHub Actions ejecuta CI: comprueba Laravel, integración con MariaDB y navegación con Chromium, además de validar Composer y compilar el frontend. La actualización de Oracle es manual, según [la guía de despliegue](docs/DESPLIEGUE.md), cuando se autorice. Los resultados de pruebas no sustituyen la aceptación del área usuaria.
+**Rama Git → Pull Request → pruebas → merge a `main` → despliegue del dueño con Dokploy en pre-producción, coordinado con OTI.** GitHub Actions ejecuta CI: comprueba Laravel, integración con MariaDB y navegación con Chromium, además de validar Composer y compilar el frontend. Los datos del servidor y los detalles de Dokploy están por confirmar con OTI. Los resultados de pruebas no sustituyen la aceptación del área usuaria.
 
 Mantener los entornos de prueba con datos ficticios, las tablas históricas de SISPAGOS sin alteraciones y los pagos reales deshabilitados hasta contar con autorizaciones y validaciones institucionales. No versionar credenciales, llaves ni datos personales reales.

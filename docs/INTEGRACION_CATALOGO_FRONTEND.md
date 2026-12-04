@@ -66,14 +66,7 @@ La migración `2026_11_10_000001_translate_catalog_categories_to_spanish.php` ac
 
 La API normaliza valores antiguos durante la transición y el frontend acepta enlaces anteriores. Los enlaces nuevos usan español. Los textos de la interfaz y su traducción al inglés se conservan.
 
-En Oracle, después de descargar el código y revisar las migraciones pendientes:
-
-```bash
-git pull --ff-only origin main
-php artisan migrate:status
-php artisan migrate --force
-php artisan view:clear
-```
+En pre-producción, el dueño despliega mediante Dokploy; los detalles quedan por confirmar con OTI. No se documentan aquí pasos de instalación o despliegue.
 
 `git pull` solo descarga código; `migrate` aplica la traducción en la base configurada. El script público lleva una versión basada en su fecha de modificación para renovar la caché del navegador.
 

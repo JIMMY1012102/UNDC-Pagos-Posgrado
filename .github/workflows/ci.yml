@@ -25,7 +25,7 @@ jobs:
       - name: Descargar código
         uses: actions/checkout@v4
 
-      - name: Preparar PHP 8.3 (igual que Oracle)
+      - name: Preparar PHP 8.3 (servidor por confirmar con OTI)
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.3'

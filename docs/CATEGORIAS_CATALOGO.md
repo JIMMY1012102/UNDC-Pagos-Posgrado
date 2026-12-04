@@ -25,16 +25,9 @@ La migración y el seeder reconocen oficinas cuyo nombre contiene Posgrado o Pos
 
 Para futuras oficinas, se pueden crear sus propias categorías con su `legacy_office_id`, sin replicar conceptos maestros. El frontend actual reconoce los seis códigos anteriores; las categorías nuevas que no pertenezcan a ese vocabulario seguirán en Otros conceptos hasta ampliar su presentación.
 
-## Actualizar Oracle
+## Actualizar en pre-producción
 
-Como `undcdeploy`, después de integrar en main:
-
-```bash
-cd /var/www/undc-pagos-nuevo
-git pull --ff-only origin main
-php artisan migrate --force
-php artisan optimize:clear
-```
+El dueño despliega con Dokploy en el servidor de la universidad. Los detalles quedan por confirmar con OTI; esta guía no define pasos de instalación ni despliegue.
 
 La migración agrega la tabla, las relaciones y las seis opciones si ya existe la oficina. Para repetir la carga o preparar opciones cuando la oficina se haya creado después:
 
