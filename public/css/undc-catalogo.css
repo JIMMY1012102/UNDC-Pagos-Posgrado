@@ -247,3 +247,30 @@ body.ux-catalog-page .ux-catalog-band:has(.store-cart-tab:not([hidden])) .tusne-
  body.ux-catalog-page .ux-catalog-band .store-layout .store-cart{padding:16px 18px;gap:8px;max-height:calc(100dvh - 215px)}
  body.ux-catalog-page .store-cart>#storeCartDetail{min-height:0}
 }
+
+/* T070: abrir/cerrar el carrito lateral con movimiento (en vez de parpadear): la columna crece, las tarjetas se acomodan con suavidad y el panel entra con rebote y brillo. */
+@keyframes cart-open{0%{opacity:0;transform:translateX(64px) scale(.93)}55%{opacity:1;transform:translateX(-7px) scale(1.012)}100%{opacity:1;transform:none}}
+@keyframes cart-close{0%{opacity:1;transform:none}100%{opacity:0;transform:translateX(70px) scale(.93)}}
+@keyframes cart-glow{0%{box-shadow:0 0 0 0 rgba(20,83,45,.38),0 16px 36px rgba(15,61,36,.18)}100%{box-shadow:0 0 0 20px rgba(20,83,45,0),0 16px 36px rgba(15,61,36,.18)}}
+@keyframes cart-item-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes cart-tab-in{0%{opacity:0;transform:translateX(100%)}60%{opacity:1;transform:translateX(-9px)}100%{opacity:1;transform:none}}
+@media(min-width:901px){
+ body.ux-catalog-page .ux-catalog-band .store-layout,
+ body.ux-catalog-page .ux-catalog-band:has(.store-cart-tab:not([hidden])) .store-layout{grid-template-columns:minmax(0,1fr) 300px;column-gap:var(--cat-gap);transition:grid-template-columns .55s cubic-bezier(.22,.8,.24,1),column-gap .55s cubic-bezier(.22,.8,.24,1),padding-right .55s cubic-bezier(.22,.8,.24,1)}
+ body.ux-catalog-page .ux-catalog-band:has(.store-cart-tab:not([hidden])) .store-layout{grid-template-columns:minmax(0,1fr) 0;column-gap:0}
+ body.ux-catalog-page .ux-catalog-band .store-layout .store-cart{width:300px;transform-origin:right top}
+ body.ux-catalog-page .ux-catalog-band .store-layout .store-cart:not(.is-closing){animation:cart-open .6s cubic-bezier(.2,.9,.25,1) both,cart-glow .95s ease-out .2s both}
+ body.ux-catalog-page .ux-catalog-band .store-layout .store-cart:not(.is-closing)>*{animation:cart-item-in .5s cubic-bezier(.2,.8,.25,1) both}
+ body.ux-catalog-page .store-cart:not(.is-closing)>:nth-child(1){animation-delay:.14s}
+ body.ux-catalog-page .store-cart:not(.is-closing)>:nth-child(2){animation-delay:.2s}
+ body.ux-catalog-page .store-cart:not(.is-closing)>:nth-child(3){animation-delay:.26s}
+ body.ux-catalog-page .store-cart:not(.is-closing)>:nth-child(4){animation-delay:.32s}
+ body.ux-catalog-page .store-cart:not(.is-closing)>:nth-child(5){animation-delay:.38s}
+ body.ux-catalog-page .ux-catalog-band .store-layout .store-cart.is-closing{animation:cart-close .38s cubic-bezier(.5,0,.75,.1) both}
+}
+@media(min-width:761px){
+ body.ux-catalog-page .store-cart-tab{animation:cart-tab-in .55s cubic-bezier(.2,.9,.25,1) .12s both}
+}
+@media(prefers-reduced-motion:reduce){
+ body.ux-catalog-page .store-layout,body.ux-catalog-page .store-cart,body.ux-catalog-page .store-cart>*,body.ux-catalog-page .store-cart-tab{animation:none!important;transition:none!important}
+}
