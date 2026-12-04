@@ -62,7 +62,7 @@ body.ux-page .catalog-product-name{text-transform:none;color:var(--ux-ink);font-
 .store-card-add span{display:inline-block;transition:transform .2s;font-size:18px;line-height:1}
 .store-card-add:hover{background:var(--ux-green-hover)}
 .store-card-add:hover span{transform:rotate(90deg)}
-.store-card-add[aria-pressed="true"]{background:#fff;color:var(--ux-green)}
+.store-card-add[aria-pressed="true"]{background:#0F766E;border-color:#0F766E;color:#fff}
 .store-card-add[aria-pressed="true"]:hover span{transform:none}
 .store-card-add:disabled{opacity:.7;cursor:wait}
 
