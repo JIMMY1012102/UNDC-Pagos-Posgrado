@@ -76,10 +76,9 @@
 :where(a,button,input,select,textarea,[tabindex]):focus{scroll-margin-block:88px}
 @media(max-width:520px){:where(a,button,input,select,textarea,[tabindex]):focus{scroll-margin-block:72px}}
 
-/* Celular: el chat se abre a pantalla completa (no se sale por arriba ni choca con la cabecera). */
+/* Celular: el chat es una ventana flotante con márgenes, debajo de la cabecera (no pantalla completa). */
 @media(max-width:760px){
- .undc-assistant-window{position:fixed!important;inset:0!important;width:100%!important;height:100dvh!important;max-height:none!important;border:0!important;border-radius:0!important;z-index:1300;animation:as-sheet .25s cubic-bezier(.2,.8,.2,1)}
- .undc-assistant-header{padding-top:calc(14px + env(safe-area-inset-top))}
+ .undc-assistant-window{position:fixed!important;top:84px!important;right:12px!important;bottom:12px!important;left:12px!important;width:auto!important;height:auto!important;max-height:none!important;border-radius:20px!important;z-index:1300;animation:as-sheet .25s cubic-bezier(.2,.8,.2,1)}
  .undc-assistant-form{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
  body:has(.undc-assistant-window:not([hidden])){overflow:hidden}
  body:has(.undc-assistant-window:not([hidden])) .accessibility-floating{visibility:hidden}
