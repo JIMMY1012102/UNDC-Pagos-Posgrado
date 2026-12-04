@@ -256,7 +256,13 @@ const uncategorized=tusneCategory==='all'?visible.filter(item=>!categoryById(ite
 // Solo se anima la entrada cuando cambia lo que se muestra (filtro, búsqueda, idioma); al agregar o quitar del carrito no.
 const resultsKey=[tusneCategory,query,currentLanguage,catalogLoading,catalogFailed,visible.map(item=>item.id).join(',')].join('|');
 $('tusneResults').classList.toggle('is-refresh',renderTusneCatalog.lastKey===resultsKey);renderTusneCatalog.lastKey=resultsKey;
+if($('tusneResults').classList.contains('is-refresh')&&$('tusneResults').children.length){
+ // Mismo contenido: solo se actualiza el estado del botón de cada tarjeta, sin volver a crear imágenes (evita el parpadeo).
+ const fresh=document.createElement('div');fresh.innerHTML=groups.map(({category,items})=>items.map(item=>renderConceptCard(item,category)).join('')).join('');
+ fresh.querySelectorAll('.catalog-product').forEach(card=>{const id=card.querySelector('[data-store-cart]')?.dataset.storeCart;const old=id&&$('tusneResults').querySelector('[data-store-cart="'+CSS.escape(id)+'"]')?.closest('.catalog-product');if(!old)return;old.classList.toggle('is-in-cart',card.classList.contains('is-in-cart'));const oldBtn=old.querySelector('.store-card-add'),newBtn=card.querySelector('.store-card-add');if(oldBtn&&newBtn&&oldBtn.outerHTML!==newBtn.outerHTML)oldBtn.replaceWith(newBtn);});
+} else {
 $('tusneResults').innerHTML=groups.map(({category,items})=>'<section class="category-result-group" style="--category-color:'+category.color+'"><div class="concept-grid">'+items.map(item=>renderConceptCard(item,category)).join('')+'</div></section>').join('')+(uncategorized.length?'<section class="category-result-group"><div class="concept-grid">'+uncategorized.map(item=>renderConceptCard(item)).join('')+'</div></section>':'');
+}
 $('tusneResults').hidden=!visible.length;$('tusneEmpty').hidden=!!visible.length||catalogLoading||catalogFailed;
 document.querySelectorAll('#tusneResults .catalog-product').forEach((card,index)=>card.style.setProperty('--catalog-card-index',String(index)));
 $('visibleConceptCount').textContent=localized('Mostrando '+visible.length+' de '+tusneConcepts.length+' trámites','Showing '+visible.length+' of '+tusneConcepts.length+' services');
