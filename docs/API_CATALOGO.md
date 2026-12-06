@@ -12,7 +12,7 @@ El backend se desarrolla como monolito modular Laravel, conforme a `docs/ARQUITE
 - El resultado vacío es `200` con `data: []`; entrada incorrecta retorna `422` con `errors`.
 - Límite básico por ruta: 60 solicitudes/minuto, sujeto a configuración del entorno.
 
-Ejemplo exclusivamente ficticio:
+Ejemplo JSON sintético; no representa un registro publicado en el catálogo:
 
 ```json
 {
@@ -20,8 +20,8 @@ Ejemplo exclusivamente ficticio:
   "data": [
     {
       "id": 1,
-      "slug": "demo",
-      "code": "DEMO-OTI-001",
+      "slug": "concepto-ejemplo",
+      "code": "EJEMPLO-001",
       "name": "Concepto ficticio",
       "description": null,
       "requirements": null,
@@ -37,6 +37,8 @@ Ejemplo exclusivamente ficticio:
   "message": "Catálogo consultado correctamente."
 }
 ```
+
+Fernando verificó en la base local que el concepto demo tiene `esta_publicado=0` y no se muestra en el catálogo; se retirará.
 
 ## Separación por capas
 

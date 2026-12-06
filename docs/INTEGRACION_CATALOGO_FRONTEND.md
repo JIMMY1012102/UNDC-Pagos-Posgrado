@@ -33,7 +33,7 @@ No requiere migraciones ni modifica tablas `tm_*`. El cambio debe revisarse y de
 
 1. Abrir `/tienda/catalogo` y seleccionar una oficina disponible.
 2. Comparar los nombres de las tarjetas con `/api/v1/tienda/catalogo?office_id=N`.
-3. Si el único registro publicado es `pago-demo-oti`, debe aparecer el nombre que devuelve la API, no los tres conceptos de admisión anteriores.
+3. Comprobar que cada tarjeta coincide con los datos que devuelve la API. Fernando verificó en la base local que el concepto demo tiene `esta_publicado=0` y no se muestra; se retirará.
 4. En una sesión con carrito anónimo, agregar un concepto y comprobar su fila en `tienda_detalles_carrito`, vinculada a `tienda_carritos` y a la publicación seleccionada.
 5. Abrir el carrito, recargar y retirar el elemento; confirmar el cambio en la base de desarrollo.
 6. Continuar con login y perfil para revisar la precompra; comprobar que no se habilitan pagos ni se crean transacciones de cobro.

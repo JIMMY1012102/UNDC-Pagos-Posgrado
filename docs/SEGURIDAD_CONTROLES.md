@@ -29,19 +29,20 @@ Referencias del Anexo A usadas: A.5.15 control de acceso, A.5.17 información de
 | Auditoría de acciones de personal (A.8.15) | — | — | Pendiente |
 | Cabeceras de seguridad: `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy` (A.8.26) | `app/Http/Middleware/SecurityHeaders.php`, global en `bootstrap/app.php` | `SecurityHeadersTest::test_home_has_security_headers_and_no_hsts_over_http`, `test_catalog_page_has_security_headers`, `test_api_response_has_security_headers` | Implementado |
 | Content Security Policy (A.8.26) | `SecurityHeaders` en modo `Content-Security-Policy-Report-Only` | `SecurityHeadersTest` (todas las rutas probadas) | Implementado en observación; pasar a bloqueo tras validar vistas |
-| HSTS solo bajo HTTPS (A.8.24) | `SecurityHeaders` (`$request->isSecure()`) | `SecurityHeadersTest::test_hsts_is_sent_only_over_https` | Implementado; activo al habilitar HTTPS |
-| Configuración segura: `APP_DEBUG=false`, cookie `secure` por entorno (A.8.9) | `.env.example`, `config/session.php` (`SESSION_SECURE_COOKIE`) | `SecurityHeadersTest::test_session_cookie_security_follows_the_environment` | Implementado; `SESSION_SECURE_COOKIE=true` al activar HTTPS |
-| Cifrado en tránsito, HTTPS (A.8.24) | Demo en HTTP | — | Pendiente |
+| HSTS solo bajo HTTPS (A.8.24) | `SecurityHeaders` (`$request->isSecure()`); `https://market.undc.edu.pe` devuelve `Strict-Transport-Security` con `includeSubDomains` | `SecurityHeadersTest::test_hsts_is_sent_only_over_https`; Gustavo comprobó `curl -I https://market.undc.edu.pe` el 06/12/2026 | Implementado y activo en preproducción; confirmar en producción |
+| Configuración segura: `APP_DEBUG=false`, cookie `secure` por entorno (A.8.9) | `.env.example` (`SESSION_SECURE_COOKIE=false` para desarrollo local con `http://127.0.0.1`); `config/session.php` usa `true` por defecto cuando `APP_ENV=production` desde T079 | `SecurityHeadersTest::test_session_cookie_security_follows_the_environment` | Implementado; usar `SESSION_SECURE_COOKIE=true` en preproducción y producción |
+| Cifrado en tránsito, HTTPS (A.8.24) | Preproducción en `https://market.undc.edu.pe`, con certificado válido; cookies de sesión y XSRF con `secure` y `samesite=lax`, y la cookie de sesión también con `httponly` | Gustavo comprobó HTTPS, HSTS y atributos de cookies con `curl -I https://market.undc.edu.pe` el 06/12/2026 | Implementado en preproducción; confirmar en producción |
+| Asistente OTIA: límite de uso y herramientas de solo lectura (A.8.26) | `AppServiceProvider` limita el endpoint a 20 mensajes por minuto y 100 por día por IP; `routes.php` aplica el limitador; `mcp_server.py` expone solo consultas GET del catálogo | Límites: `SeguridadLimitesT072Test::test_asistente_tiene_tope_diario_y_sigue_el_limite_por_minuto`; endpoint: `tests/Feature/Modules/AssistantTest.php`; herramientas de solo lectura: `app/Modules/Asistente/Agent/tests/test_agent.py::McpServerContractTests::test_server_exposes_only_read_only_catalog_tools` | Implementado |
 
 ## Brechas conocidas y plan
 
 | Brecha | Riesgo | Plan |
 |---|---|---|
-| Demo en HTTP, sin TLS | Credenciales y sesión expuestas en tránsito; Pay-me y Google exigen HTTPS | Certificado válido antes de producción ([checklist](CHECKLIST_DESPLIEGUE.md)) |
+| HTTPS por confirmar en producción | Sin HTTPS, las credenciales y la sesión podrían quedar expuestas en tránsito | Preproducción verificada con certificado válido, HTTPS y HSTS; confirmar lo mismo en producción ([checklist](CHECKLIST_DESPLIEGUE.md)) |
 | Sin autorización por rol en rutas de personal | No hay segregación de funciones para Tesorería | Definir roles con OTI/Tesorería; Gate/Policy + middleware Spatie |
 | Sin auditoría de acciones de personal | Falta evidencia de quién consultó o concilió | Registro de auditoría al crear pantallas internas |
 | Adaptador Pay-me inexistente | Flujo probado solo con simulador | Integración tras recibir documentación ([requisitos](PAYME_ALIGNET_REQUISITOS.md)) |
 | Regla «no registrar datos personales» sin prueba | Regresión silenciosa | Añadir prueba que revise logs en flujos de perfil y pago |
-| Datos DEMO en el catálogo | Información no oficial visible | Reemplazar por datos validados por OTI/Tesorería |
+| Retiro del concepto demo | Información no oficial si llegara a publicarse | Fernando verificó en la base local que el concepto tiene `esta_publicado=0` y no se muestra en el catálogo; se retirará. La oficina usa el slug `posgrado` |
 | Credencial de publicación heredada del entorno personal anterior | Acceso residual de despliegue | Verificar con OTI que no se reutilice; retirar secretos de CI que ya no correspondan |
 | Política de `EXTORNADO` y de intentos abandonados | Decisiones de conciliación sin dueño | Definir con Tesorería antes de habilitar cobro |

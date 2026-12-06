@@ -38,7 +38,7 @@ Pendiente que depende de Alignet: adaptador real en `app/Integrations/Payme/`, c
 
 ## c) Lo que debemos entregarles
 
-- URL pública **HTTPS** de notificación (servidor actual: demo HTTP; HTTPS pendiente).
+- Se requiere una URL pública **HTTPS** de notificación. La preproducción `https://market.undc.edu.pe` tiene HTTPS con certificado válido. Gustavo verificó con `curl -I https://market.undc.edu.pe` el 06/12/2026 HSTS y cookies `secure`. En local, `SESSION_SECURE_COOKIE=false` porque se usa `http://127.0.0.1`; en preproducción y producción debe ser `true` (y desde T079 `config/session.php` lo usa por defecto con `APP_ENV=production`). Esto no significa que el endpoint de notificación esté implementado ni que Pay-me esté habilitado.
 - URL pública **HTTPS** de retorno.
 - RUC de la UNDC y razón social.
 - Datos del comercio: nombre comercial, contacto técnico y administrativo, cuenta de abono (a cargo de Tesorería).
@@ -46,9 +46,9 @@ Pendiente que depende de Alignet: adaptador real en `app/Integrations/Payme/`, c
 
 ## d) Riesgos y dudas abiertas
 
-- **HTTPS:** sin certificado válido no se pueden publicar las URL de notificación ni de retorno.
+- **HTTPS:** preproducción verificada con certificado válido; confirmar HTTPS en producción antes de publicar las URL de notificación y retorno.
 - **Intentos abandonados en `initiated`:** definir plazo y reintentos; cerrar solo tras consulta servidor-servidor.
 - **`EXTORNADO` con pedido pagado:** definir con Tesorería; no revertir automáticamente.
-- **Datos oficiales:** catálogo aún con registros DEMO; deben reemplazarse antes de cobrar.
+- **Datos oficiales:** Fernando verificó en la base local que el concepto demo tiene `esta_publicado=0` y no se muestra en el catálogo; se retirará. Confirmar el catálogo oficial antes de habilitar cobros.
 - **Privacidad:** no registrar dirección ni teléfono en logs; confirmar qué datos personales exige Alignet.
 - **Responsable del contrato** y aprobación institucional para habilitar `PAYME_ENABLED=true`: por definir.
