@@ -64,10 +64,110 @@
         }
     }
 
+    // ---- Voz: leer respuestas (síntesis) y dictar la consulta (reconocimiento) ----
+    const speech = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window ? window.speechSynthesis : null;
+    const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+    const voiceStatus = root.querySelector('[data-assistant-voice-status]');
+    const autoReadButton = root.querySelector('[data-assistant-autoread]');
+    const micButton = root.querySelector('[data-assistant-mic]');
+    const announce = (text) => { if (voiceStatus) voiceStatus.textContent = text; };
+    let autoRead = false;
+    try { autoRead = localStorage.getItem('undc-assistant-autoread') === '1'; } catch (e) { /* sin almacenamiento */ }
+    let speakingButton = null;
+
+    const cleanForSpeech = (text) => String(text)
+        .replace(/[•*_#`>]+/g, ' ')
+        .replace(/S\/\s?/g, 'soles ')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+    const stopSpeaking = () => {
+        if (!speech) return;
+        speech.cancel();
+        if (speakingButton) { speakingButton.classList.remove('is-speaking'); speakingButton = null; }
+    };
+
+    const speakText = (text, button = null) => {
+        if (!speech) return;
+        stopSpeaking();
+        const utterance = new SpeechSynthesisUtterance(cleanForSpeech(text));
+        utterance.lang = 'es-PE';
+        const voices = speech.getVoices();
+        const voice = voices.find((v) => v.lang.toLowerCase() === 'es-pe')
+            || voices.find((v) => v.lang.toLowerCase().startsWith('es'));
+        if (voice) { utterance.voice = voice; utterance.lang = voice.lang; }
+        utterance.rate = 1;
+        if (button) { speakingButton = button; button.classList.add('is-speaking'); }
+        const done = () => { if (speakingButton === button && button) { button.classList.remove('is-speaking'); speakingButton = null; } };
+        utterance.onend = done;
+        utterance.onerror = done;
+        speech.speak(utterance);
+    };
+
+    const toggleSpeak = (text, button) => {
+        if (speakingButton === button) { stopSpeaking(); return; }
+        speakText(text, button);
+    };
+
+    if (speech && autoReadButton) {
+        autoReadButton.hidden = false;
+        const paint = () => {
+            autoReadButton.setAttribute('aria-pressed', String(autoRead));
+            autoReadButton.classList.toggle('is-on', autoRead);
+            autoReadButton.title = autoRead ? 'Dejar de leer las respuestas en voz alta' : 'Leer las respuestas en voz alta';
+        };
+        paint();
+        autoReadButton.addEventListener('click', () => {
+            autoRead = !autoRead;
+            try { localStorage.setItem('undc-assistant-autoread', autoRead ? '1' : '0'); } catch (e) { /* sin almacenamiento */ }
+            if (!autoRead) stopSpeaking();
+            paint();
+            announce(autoRead ? 'Lectura de respuestas activada' : 'Lectura de respuestas desactivada');
+        });
+    }
+
+    let recognizer = null;
+    let listening = false;
+    if (Recognition && micButton) {
+        micButton.hidden = false;
+        const setListening = (on) => {
+            listening = on;
+            micButton.setAttribute('aria-pressed', String(on));
+            micButton.classList.toggle('is-listening', on);
+            micButton.setAttribute('aria-label', on ? 'Detener el dictado' : 'Dictar con la voz');
+            micButton.title = on ? 'Detener el dictado' : 'Dictar con la voz';
+            announce(on ? 'Escuchando…' : '');
+        };
+        micButton.addEventListener('click', () => {
+            if (listening) { recognizer?.stop(); return; }
+            stopSpeaking();
+            recognizer = new Recognition();
+            recognizer.lang = 'es-PE';
+            recognizer.interimResults = true;
+            recognizer.continuous = false;
+            const base = input.value ? input.value.trim() + ' ' : '';
+            recognizer.onresult = (event) => {
+                let text = '';
+                for (let i = 0; i < event.results.length; i += 1) text += event.results[i][0].transcript;
+                input.value = base + text;
+                input.dispatchEvent(new Event('input'));
+            };
+            recognizer.onerror = (event) => {
+                const denied = event.error === 'not-allowed' || event.error === 'service-not-allowed';
+                if (denied) announce('No hay permiso para usar el micrófono.');
+                else if (event.error === 'no-speech') announce('No te escuché. Inténtalo otra vez.');
+                setListening(false);
+            };
+            recognizer.onend = () => setListening(false);
+            try { recognizer.start(); setListening(true); } catch (e) { setListening(false); }
+        });
+    }
+
     const setOpen = (open) => {
         panel.hidden = !open;
         launcher.setAttribute('aria-expanded', String(open));
         if (open) window.setTimeout(() => closeButton.focus(), 0);
+        else { stopSpeaking(); if (listening) recognizer?.stop(); }
     };
 
     const addMessage = (text, role, extraClass = '') => {
@@ -83,6 +183,16 @@
         const paragraph = document.createElement('p');
         paragraph.textContent = text;
         item.appendChild(paragraph);
+        if (role === 'bot' && !extraClass && speech) {
+            const speak = document.createElement('button');
+            speak.type = 'button';
+            speak.className = 'undc-assistant-speak';
+            speak.setAttribute('aria-label', 'Escuchar esta respuesta');
+            speak.title = 'Escuchar esta respuesta';
+            speak.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>';
+            speak.addEventListener('click', () => toggleSpeak(text, speak));
+            item.appendChild(speak);
+        }
         messages.appendChild(item);
         messages.scrollTop = messages.scrollHeight;
         return item;
@@ -124,6 +234,8 @@
         event.preventDefault();
         const message = input.value.trim();
         if (!message || sendButton.disabled) return;
+        if (listening) recognizer?.stop();
+        stopSpeaking();
 
         addMessage(message, 'user');
         root.classList.add('has-conversation');
@@ -147,6 +259,7 @@
             }
             pending.remove();
             addMessage(payload.data.answer, 'bot');
+            if (autoRead) speakText(payload.data.answer);
         } catch (error) {
             pending.remove();
             addMessage(error.message || 'No se pudo conectar con el asistente. Inténtalo nuevamente.', 'bot', 'is-error');
@@ -168,6 +281,7 @@
     // Nueva conversación: borra el chat y vuelve a la bienvenida.
     resetButton?.addEventListener('click', () => {
         if (sendButton.disabled) return;
+        stopSpeaking();
         messages.querySelectorAll('.undc-assistant-message').forEach((item) => item.remove());
         root.classList.remove('has-conversation');
         input.value = '';

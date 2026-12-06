@@ -293,6 +293,40 @@
         window.clearTimeout(cartBumpTimer);
         cartBumpTimer = window.setTimeout(() => cartCount.classList.remove('is-bumping'), 500);
     };
+    // Bolita viajera: la ilustración del trámite vuela desde su tarjeta hasta «Mi carrito».
+    const flyToCart = button => {
+        const card = button.closest('.portada-featured-card');
+        const image = card?.querySelector('.portada-featured-art img');
+        const target = [...document.querySelectorAll('.portada-cart')].find(item => item.offsetParent !== null);
+        if (!image || !target || typeof Element.prototype.animate !== 'function'
+            || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+        const flyer = document.createElement('div');
+        flyer.className = 'portada-cart-flyer';
+        flyer.setAttribute('aria-hidden', 'true');
+        const picture = document.createElement('img');
+        picture.alt = '';
+        picture.src = image.currentSrc || image.src;
+        const plus = document.createElement('span');
+        plus.textContent = '+1';
+        flyer.append(picture, plus);
+        document.body.append(flyer);
+        const from = image.getBoundingClientRect();
+        const to = target.getBoundingClientRect();
+        const x0 = from.left + from.width / 2 - 42;
+        const y0 = from.top + from.height / 2 - 42;
+        const x1 = to.left + to.width / 2 - 42;
+        const y1 = to.top + to.height / 2 - 42;
+        const run = flyer.animate([
+            { transform: `translate(${x0}px,${y0}px) scale(1)`, opacity: 1 },
+            { transform: `translate(${(x0 + x1) / 2}px,${Math.min(y0, y1) - 60}px) scale(1.08)`, opacity: 1, offset: .45 },
+            { transform: `translate(${x1}px,${y1}px) scale(.22)`, opacity: .4 },
+        ], { duration: 720, easing: 'cubic-bezier(.45,.05,.35,1)' });
+        run.onfinish = () => {
+            flyer.remove();
+            target.animate?.([{ scale: '1' }, { scale: '1.06' }, { scale: '1' }], { duration: 360, easing: 'ease-out' });
+        };
+        run.oncancel = () => flyer.remove();
+    };
     catalogueList?.addEventListener('click', async event => {
         const button = event.target.closest('[data-portada-add]');
         if (!button || button.disabled) return;
@@ -305,6 +339,7 @@
                 catalog_item_id: Number(button.dataset.catalogItemId),
                 quantity: 1,
             }, token);
+            flyToCart(button);
             paintCartCount(cart);
             bumpCartCount();
             button.textContent = 'Agregado';

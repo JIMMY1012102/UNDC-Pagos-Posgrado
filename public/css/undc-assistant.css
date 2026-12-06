@@ -100,6 +100,20 @@ body[data-ux-theme]:not([data-ux-theme="light"]) .undc-assistant{
 .undc-assistant-composer button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .undc-assistant-disclaimer{margin:8px 0 0;color:var(--as-muted2);text-align:center;font-size:11.5px;line-height:1.4}
 
+/* Voz: dictar, escuchar y lectura automática */
+.undc-assistant-composer .undc-assistant-mic{width:44px;height:44px;border-radius:50%;background:var(--as-tint);color:var(--as-primary);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--as-primary) 35%,transparent)}
+.undc-assistant-composer .undc-assistant-mic:hover:not(:disabled){background:var(--as-primary);color:var(--as-on);transform:scale(1.08)}
+.undc-assistant-composer .undc-assistant-mic.is-listening{background:#DC2626;color:#fff;box-shadow:none;animation:as-rec 1.3s ease-out infinite}
+@keyframes as-rec{0%{box-shadow:0 0 0 0 rgba(220,38,38,.5)}100%{box-shadow:0 0 0 12px rgba(220,38,38,0)}}
+.undc-assistant-speak{display:flex;flex:none;align-items:center;justify-content:center;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--as-muted);cursor:pointer;transition:background .15s,color .15s}
+.undc-assistant-speak:hover{background:var(--as-tint);color:var(--as-primary)}
+.undc-assistant-speak.is-speaking{background:var(--as-tint);color:var(--as-primary);animation:as-blink 1s infinite}
+.undc-assistant-speak svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.undc-assistant-icon-button.is-on{background:var(--as-tint);color:var(--as-primary)}
+[data-assistant-autoread] .as-mute{display:inline}[data-assistant-autoread] .as-wave{display:none}
+[data-assistant-autoread].is-on .as-mute{display:none}[data-assistant-autoread].is-on .as-wave{display:inline}
+.undc-assistant-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
 /* Foco visible */
 .undc-assistant :is(button,textarea):focus-visible{outline:3px solid var(--as-focus);outline-offset:2px}
 .undc-assistant-composer textarea:focus-visible{outline:0}

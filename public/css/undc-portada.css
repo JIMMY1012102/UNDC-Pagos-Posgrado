@@ -1678,3 +1678,51 @@ body.market-reference-home .portada-a11y-row { display: none; width: 100%; grid-
     body.market-reference-home .portada-actions > .portada-a11y { display: none; }
     body.market-reference-home .portada-a11y-row { display: grid; min-height: 48px; padding: 0 12px; }
 }
+
+/* Microinteracciones (diseño «Tienda · Inicio»): solo al pasar el mouse, pulsar o enfocar. */
+body.market-reference-home :is(.portada-cart,.portada-login,.portada-slide-action,.portada-featured-add,.portada-search button,.portada-view-all,.portada-a11y,.portada-carousel-button,.portada-category,.portada-featured-card,.portada-language > button){
+    transition: transform .2s ease, box-shadow .2s ease, background .2s ease, color .2s ease, border-color .2s ease;
+}
+body.market-reference-home :is(.portada-cart,.portada-login,.portada-featured-add,.portada-view-all,.portada-search button):hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px rgba(23, 82, 48, .28);
+}
+body.market-reference-home :is(.portada-cart,.portada-login,.portada-slide-action,.portada-featured-add,.portada-view-all,.portada-search button,.portada-a11y,.portada-carousel-button):active {
+    transform: scale(.97);
+    box-shadow: none;
+}
+body.market-reference-home .portada-slide-action:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 22px rgba(0, 0, 0, .22);
+}
+body.market-reference-home .portada-category:hover,
+body.market-reference-home .portada-a11y:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 18px rgba(23, 82, 48, .12);
+}
+body.market-reference-home .portada-category-icon { transition: transform .3s ease; }
+body.market-reference-home .portada-category:hover .portada-category-icon { transform: scale(1.1); }
+body.market-reference-home .portada-featured-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 16px 32px rgba(23, 82, 48, .15);
+}
+body.market-reference-home .portada-featured-art img { transition: transform .3s ease; }
+body.market-reference-home .portada-featured-card:hover .portada-featured-art img { transform: scale(1.06); }
+body.market-reference-home .portada-search:focus-within { box-shadow: 0 0 0 4px rgba(23, 82, 48, .18); }
+body.market-reference-home .portada-footer-links a,
+body.market-reference-home .portada-footer-contact a {
+    display: inline-block;
+    transition: transform .2s ease, color .2s ease;
+}
+body.market-reference-home .portada-footer-links a:hover,
+body.market-reference-home .portada-footer-contact a:hover { transform: translateX(5px); }
+body.market-reference-home .portada-nav a { transition: opacity .2s ease, color .2s ease; }
+body.market-reference-home .portada-nav a:not([aria-current="page"]):hover { opacity: .7; }
+@media (prefers-reduced-motion: reduce) {
+    body.market-reference-home :is(.portada-cart,.portada-login,.portada-slide-action,.portada-featured-add,.portada-view-all,.portada-search button,.portada-a11y,.portada-category,.portada-featured-card,.portada-footer-links a,.portada-footer-contact a):is(:hover,:active) { transform: none; }
+}
+
+/* Bolita viajera al agregar un trámite destacado */
+.portada-cart-flyer{position:fixed;left:0;top:0;z-index:1500;display:flex;align-items:center;justify-content:center;width:84px;height:84px;border:3px solid var(--ux-green);border-radius:50%;background:#DDEDE2;box-shadow:0 12px 28px rgba(0,0,0,.28);pointer-events:none}
+.portada-cart-flyer img{width:54px;height:54px;object-fit:contain}
+.portada-cart-flyer span{position:absolute;right:-5px;bottom:-4px;display:grid;place-items:center;min-width:32px;height:32px;border-radius:50%;background:var(--ux-green);color:var(--ux-on);font-size:16px;font-weight:800}
