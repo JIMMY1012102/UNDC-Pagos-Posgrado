@@ -34,13 +34,26 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         RateLimiter::for('market-login', function (Request $request) {
-            return Limit::perMinute(10)->by($request->ip())
-                ->response(function (Request $request, array $headers) {
-                    return redirect()->route('tienda.login')
-                        ->withErrors(['email' => 'Has realizado varios intentos de acceso. Espera un minuto y vuelve a intentarlo.'])
-                        ->withInput($request->only('email'))
-                        ->withHeaders($headers);
-                });
+            $response = function (Request $request, array $headers) {
+                return redirect()->route('tienda.login')
+                    ->withErrors(['email' => 'Has realizado varios intentos de acceso. Espera unos minutos y vuelve a intentarlo.'])
+                    ->withInput($request->only('email'))
+                    ->withHeaders($headers);
+            };
+            $email = mb_strtolower(trim((string) $request->input('email')));
+
+            return [
+                Limit::perMinute(10)->by($request->ip())->response($response),
+                Limit::perMinutes(5, 5)->by('login-email:'.sha1($email))->response($response),
+            ];
+        });
+
+        RateLimiter::for('asistente-mensajes', function (Request $request) {
+            return [
+                Limit::perMinute(20)->by('asistente-min:'.$request->ip()),
+                Limit::perDay(max(1, (int) config('services.asistente.limite_diario', 100)))
+                    ->by('asistente-dia:'.$request->ip()),
+            ];
         });
 
         foreach (['market-access' => 30, 'market-oauth' => 15,
