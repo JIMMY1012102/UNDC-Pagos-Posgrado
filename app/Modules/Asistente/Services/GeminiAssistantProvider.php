@@ -9,8 +9,10 @@ use Illuminate\Support\Facades\Http;
 
 final class GeminiAssistantProvider implements AssistantProvider
 {
-    public function __construct(private readonly AssistantCatalogContext $context)
-    {
+    public function __construct(
+        private readonly AssistantCatalogContext $context,
+        private readonly AssistantGuideContext $guide,
+    ) {
     }
 
     public function generate(string $message): string
@@ -38,6 +40,11 @@ final class GeminiAssistantProvider implements AssistantProvider
         $system = AssistantInstructions::SYSTEM.($catalog === ''
             ? ' No tienes datos del catálogo en este momento: no des importes ni códigos.'
             : "\n\nCatálogo vigente (código · nombre · importe de referencia · categoría · oficina):\n".$catalog);
+
+        $guide = $this->guide->build();
+        $system .= $guide === ''
+            ? ' No tienes la guía de uso de la página en este momento: si preguntan cómo usarla, di que no tienes esa información.'
+            : "\n\nGUÍA DE USO DE LA PÁGINA:\n".$guide;
 
         foreach ($models as $model) {
             $endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/'

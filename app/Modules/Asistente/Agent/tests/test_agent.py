@@ -35,6 +35,40 @@ class AgentConfigurationTests(unittest.TestCase):
         self.assertEqual("Lista oficinas", declarations[0].description)
 
 
+class GuideInstructionTests(unittest.TestCase):
+    def test_guide_is_added_when_it_exists_and_rules_are_always_present(self) -> None:
+        import tempfile
+        from app.Modules.Asistente.Agent.service import GUIDE_RULES, _guide_instruction
+
+        with tempfile.NamedTemporaryFile("w", suffix=".md", delete=False, encoding="utf-8") as handle:
+            handle.write("Paso 1: elige tus productos.")
+        try:
+            with patch.dict(os.environ, {"ASSISTANT_GUIDE_PATH": handle.name}):
+                text = _guide_instruction()
+        finally:
+            os.unlink(handle.name)
+        self.assertIn(GUIDE_RULES, text)
+        self.assertIn("GUÍA DE USO DE LA PÁGINA", text)
+        self.assertIn("Paso 1: elige tus productos.", text)
+
+    def test_without_guide_only_rules_remain(self) -> None:
+        from app.Modules.Asistente.Agent.service import GUIDE_RULES, _guide_instruction
+
+        with patch.dict(os.environ, {"ASSISTANT_GUIDE_PATH": "/no/existe.md"}):
+            text = _guide_instruction()
+        self.assertIn(GUIDE_RULES, text)
+        self.assertNotIn("GUÍA DE USO DE LA PÁGINA:", text)
+
+    def test_python_rules_match_the_php_rules(self) -> None:
+        from pathlib import Path
+        from app.Modules.Asistente.Agent.service import GUIDE_RULES
+
+        php = (Path(__file__).resolve().parents[2] / "Services" / "AssistantInstructions.php").read_text(encoding="utf-8")
+        for fragment in ("resume los 4 pasos en UNA sola línea", "UNA sola pregunta para aclarar", "máximo de 3 a 4 líneas"):
+            self.assertIn(fragment, GUIDE_RULES)
+            self.assertIn(fragment, php)
+
+
 class McpServerContractTests(unittest.TestCase):
     def test_server_exposes_only_read_only_catalog_tools(self) -> None:
         async def discover() -> list[str]:
