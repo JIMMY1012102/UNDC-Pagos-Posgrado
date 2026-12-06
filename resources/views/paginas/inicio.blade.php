@@ -48,7 +48,7 @@
             'position' => 'edificio',
             'title' => 'Pago en línea.',
             'second' => 'Paga con Yape o Visa.',
-            'description' => 'El pago en línea se habilitará cuando la pasarela autorizada esté disponible. Mientras tanto puedes generar y consultar tu pedido.',
+            'description' => 'Paga en línea con un solo clic.',
             'action' => 'Consultar mis pedidos',
             'href' => route('tienda.pedidos'),
             'icon' => 'clock',
