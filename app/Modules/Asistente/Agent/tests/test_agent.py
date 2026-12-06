@@ -68,6 +68,26 @@ class GuideInstructionTests(unittest.TestCase):
             self.assertIn(fragment, GUIDE_RULES)
             self.assertIn(fragment, php)
 
+    def test_tone_rules_are_identical_in_python_and_php(self) -> None:
+        import re
+        from pathlib import Path
+        from app.Modules.Asistente.Agent.service import TONE_RULES
+
+        php = (Path(__file__).resolve().parents[2] / "Services" / "AssistantInstructions.php").read_text(encoding="utf-8")
+        block = re.search(r"TONE_RULES = (.*?);\n", php, re.S).group(1)
+        php_text = "".join(re.findall(r"'([^']*)'", block))
+        self.assertEqual(php_text, TONE_RULES)
+        for fragment in ("si el usuario saluda", "frase corta y cálida", "de tú", "un emoji por respuesta", "máximo 3 a 4 líneas"):
+            self.assertIn(fragment, TONE_RULES)
+
+    def test_python_system_instruction_has_no_rule_against_greetings_or_emojis(self) -> None:
+        from pathlib import Path
+
+        source = (Path(__file__).resolve().parents[1] / "service.py").read_text(encoding="utf-8")
+        self.assertNotIn("ni emojis", source)
+        self.assertNotIn("saludos, introducciones", source)
+        self.assertIn(") + TONE_RULES + _guide_instruction()", source)
+
 
 class McpServerContractTests(unittest.TestCase):
     def test_server_exposes_only_read_only_catalog_tools(self) -> None:

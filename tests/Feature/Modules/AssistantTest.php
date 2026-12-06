@@ -331,6 +331,21 @@ class AssistantTest extends TestCase
         $this->assertStringContainsString('prohibido inventar oficinas, bancos o canales de pago', $system);
     }
 
+    public function test_system_message_contains_the_warm_tone_rules(): void
+    {
+        $system = $this->systemInstructionSentWithGuide(null);
+
+        $this->assertStringContainsString('si el usuario saluda', $system);
+        $this->assertStringContainsString('responde el saludo con calidez', $system);
+        $this->assertStringContainsString('frase corta y cálida que conecte', $system);
+        $this->assertStringContainsString('nunca empieces seco con el dato', $system);
+        $this->assertStringContainsString('Trátalo de tú', $system);
+        $this->assertStringContainsString('un emoji por respuesta', $system);
+        $this->assertStringContainsString('máximo 3 a 4 líneas', $system);
+        $this->assertStringNotContainsString('ni emojis', $system);
+        $this->assertStringNotContainsString('No uses saludos', $system);
+    }
+
     public function test_the_real_user_guide_is_loaded_from_docs(): void
     {
         $this->assertStringContainsString('UNDC Market', (new AssistantGuideContext())->build());
