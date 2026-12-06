@@ -7,6 +7,7 @@ use App\Modules\Pagos\Services\VerifyPaymentService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 final class PaymentNotificationController
 {
@@ -24,6 +25,17 @@ final class PaymentNotificationController
 
         if ($ref === null) {
             return response()->json(['status' => 'invalid'], 400);
+        }
+
+        // Firma inválida: no se reserva la clave del evento (así la notificación
+        // legítima posterior con la misma clave sí se procesa); solo se registra en el log.
+        if (! $ref->signatureValid) {
+            Log::warning('Notificación de pago con firma inválida.', [
+                'proveedor' => $provider,
+                'payload_digest' => hash('sha256', $request->getContent()),
+            ]);
+
+            return response()->json(['status' => 'rejected'], 202);
         }
 
         $attemptId = $ref->sessionReference === null
@@ -50,8 +62,8 @@ final class PaymentNotificationController
             return response()->json(['status' => 'duplicate'], 200);
         }
 
-        if (! $ref->signatureValid || $attemptId === null) {
-            $reason = ! $ref->signatureValid ? 'invalid_signature' : 'unknown_session';
+        if ($attemptId === null) {
+            $reason = 'unknown_session';
             DB::table('tienda_eventos_notificacion_pago')
                 ->where('proveedor', $provider)
                 ->where('clave_evento', $ref->eventKey)

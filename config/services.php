@@ -29,6 +29,9 @@ return [
         ))),
         'fallback_model' => env('GEMINI_FALLBACK_MODEL'),
     ],
+    'asistente' => [
+        'limite_diario' => (int) env('ASISTENTE_LIMITE_DIARIO', 100),
+    ],
     'assistant_agent' => [
         'url' => env('ASSISTANT_AGENT_URL', 'http://127.0.0.1:8091'),
         'token' => env('ASSISTANT_AGENT_TOKEN'),
