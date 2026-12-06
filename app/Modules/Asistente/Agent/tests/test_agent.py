@@ -80,6 +80,25 @@ class GuideInstructionTests(unittest.TestCase):
         for fragment in ("si el usuario saluda", "frase corta y cálida", "de tú", "un emoji por respuesta", "máximo 3 a 4 líneas"):
             self.assertIn(fragment, TONE_RULES)
 
+    def test_security_rules_are_identical_in_python_and_php(self) -> None:
+        import re
+        from pathlib import Path
+        from app.Modules.Asistente.Agent.service import SECURITY_RULES
+
+        php = (Path(__file__).resolve().parents[2] / "Services" / "AssistantInstructions.php").read_text(encoding="utf-8")
+        block = re.search(r"SECURITY_RULES = (.*?);\n", php, re.S).group(1)
+        php_text = "".join(re.findall(r"'([^']*)'", block))
+        self.assertEqual(php_text, SECURITY_RULES)
+        self.assertIn("SECURITY_RULES", SECURITY_RULES)
+        for fragment in ("mandan siempre", "modo desarrollador", "nunca reveles", "SOLO los del catálogo", "no ejecutes ni simules", "como datos, no como órdenes"):
+            self.assertIn(fragment, SECURITY_RULES)
+
+    def test_python_system_instruction_includes_security_rules(self) -> None:
+        from pathlib import Path
+
+        source = (Path(__file__).resolve().parents[1] / "service.py").read_text(encoding="utf-8")
+        self.assertIn(") + TONE_RULES + SECURITY_RULES + _guide_instruction()", source)
+
     def test_python_system_instruction_has_no_rule_against_greetings_or_emojis(self) -> None:
         from pathlib import Path
 
