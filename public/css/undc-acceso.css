@@ -7,15 +7,15 @@ body.ux-access-page .screen.visible{display:grid}
 /* Contenedor de dos columnas */
 .ux-access{grid-template-columns:minmax(0,420px) minmax(0,520px);width:min(100%,980px);overflow:hidden;border:1px solid var(--ux-line);border-radius:24px;background:var(--ux-white);box-shadow:0 18px 48px rgba(20,83,45,.10)}
 .ux-access-intro{display:flex;flex-direction:column;justify-content:center;gap:14px;padding:40px;background:var(--ux-green);color:var(--ux-on)}
-.ux-access-eyebrow{display:flex;align-items:center;gap:10px;margin:0;color:var(--ux-soft);font-size:14px;font-weight:600}
+.ux-access-eyebrow{display:flex;align-items:center;gap:10px;margin:0;color:var(--ux-soft);font-size:calc(14px * var(--a11y-text-scale, 1));font-weight:600}
 .ux-access-eyebrow::before{content:"";width:28px;height:1px;background:var(--ux-soft)}
-body.ux-access-page .ux-access-intro h2{margin:0;color:var(--ux-on);font-size:30px;font-weight:800;line-height:1.15}
-.ux-access-intro p{margin:0;color:var(--ux-soft);font-size:16px;line-height:1.55}
+body.ux-access-page .ux-access-intro h2{margin:0;color:var(--ux-on);font-size:calc(30px * var(--a11y-text-scale, 1));font-weight:800;line-height:1.15}
+.ux-access-intro p{margin:0;color:var(--ux-soft);font-size:calc(16px * var(--a11y-text-scale, 1));line-height:1.55}
 .ux-access-intro ul,.ux-access-intro ol{display:grid;gap:10px;margin:6px 0 0;padding:0;list-style:none;counter-reset:ux-step}
-.ux-access-intro li{position:relative;padding-left:32px;color:var(--ux-on);font-size:15px;line-height:1.45}
-.ux-access-intro ul li::before{content:"✓";position:absolute;left:0;top:0;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.16);font-size:12px}
+.ux-access-intro li{position:relative;padding-left:32px;color:var(--ux-on);font-size:calc(15px * var(--a11y-text-scale, 1));line-height:1.45}
+.ux-access-intro ul li::before{content:"✓";position:absolute;left:0;top:0;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.16);font-size:calc(12px * var(--a11y-text-scale, 1))}
 .ux-access-intro ol li{counter-increment:ux-step}
-.ux-access-intro ol li::before{content:counter(ux-step);position:absolute;left:0;top:0;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--ux-white);color:var(--ux-green);font-size:12px;font-weight:800}
+.ux-access-intro ol li::before{content:counter(ux-step);position:absolute;left:0;top:0;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--ux-white);color:var(--ux-green);font-size:calc(12px * var(--a11y-text-scale, 1));font-weight:800}
 .ux-access-panel{display:flex;align-items:center;padding:32px 40px;min-width:0}
 
 /* Tarjeta del formulario */
@@ -23,59 +23,59 @@ body.ux-access-page .market-login-card{width:100%;max-width:none;margin:0;paddin
 body.ux-access-page .market-login-heading{display:flex;align-items:center;gap:14px;margin:0 0 18px;text-align:left}
 body.ux-access-page .market-login-symbol{display:grid;place-items:center;flex:0 0 48px;width:48px;height:48px;border-radius:14px;background:var(--ux-soft);color:var(--ux-green);box-shadow:none}
 body.ux-access-page .market-login-symbol svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8}
-body.ux-access-page .market-login-heading h1,body.ux-access-page #marketLoginTitle{margin:0;color:var(--ux-ink);font-size:26px;font-weight:800;text-transform:none;letter-spacing:-.01em;background:none;-webkit-text-fill-color:currentColor}
-body.ux-access-page .market-login-heading p{margin:4px 0 0;color:var(--ux-muted);font-size:14px}
+body.ux-access-page .market-login-heading h1,body.ux-access-page #marketLoginTitle{margin:0;color:var(--ux-ink);font-size:calc(26px * var(--a11y-text-scale, 1));font-weight:800;text-transform:none;letter-spacing:-.01em;background:none;-webkit-text-fill-color:currentColor}
+body.ux-access-page .market-login-heading p{margin:4px 0 0;color:var(--ux-muted);font-size:calc(14px * var(--a11y-text-scale, 1))}
 
-body.ux-access-page label,body.ux-access-page .field label{display:block;margin:12px 0 6px;color:var(--ux-ink);font-size:14px;font-weight:600}
+body.ux-access-page label,body.ux-access-page .field label{display:block;margin:12px 0 6px;color:var(--ux-ink);font-size:calc(14px * var(--a11y-text-scale, 1));font-weight:600}
 body.ux-access-page .market-login-input{display:flex;align-items:center;gap:10px;min-height:50px;padding:0 14px;border:1px solid var(--ux-line);border-radius:var(--ux-radius-btn);background:var(--ux-white);outline:0}
 body.ux-access-page .market-login-input:focus-within{border-color:var(--ux-green);outline:3px solid var(--ux-green);outline-offset:1px}
 body.ux-access-page .market-login-input svg{flex:none;width:20px;height:20px;stroke:var(--ux-muted)}
-body.ux-access-page .market-login-input input{flex:1;min-width:0;height:48px;padding:0;border:0;background:transparent;color:var(--ux-ink);-webkit-text-fill-color:var(--ux-ink);font:400 15px var(--ux-font);outline:none}
+body.ux-access-page .market-login-input input{flex:1;min-width:0;height:48px;padding:0;border:0;background:transparent;color:var(--ux-ink);-webkit-text-fill-color:var(--ux-ink);font:400 calc(15px * var(--a11y-text-scale, 1)) var(--ux-font);outline:none}
 body.ux-access-page input::placeholder{color:#5b7563;-webkit-text-fill-color:#5b7563}
 body.ux-access-page .eye{display:grid;place-items:center;width:40px;height:40px;border:0;border-radius:10px;background:none;color:var(--ux-muted);cursor:pointer}
 body.ux-access-page .field{display:grid;gap:0;min-width:0}
-body.ux-access-page .field input,body.ux-access-page .field select{width:100%;min-height:46px;padding:0 14px;border:1px solid var(--ux-line);border-radius:var(--ux-radius-btn);background:var(--ux-white);color:var(--ux-ink);-webkit-text-fill-color:var(--ux-ink);font:400 15px var(--ux-font)}
+body.ux-access-page .field input,body.ux-access-page .field select{width:100%;min-height:46px;padding:0 14px;border:1px solid var(--ux-line);border-radius:var(--ux-radius-btn);background:var(--ux-white);color:var(--ux-ink);-webkit-text-fill-color:var(--ux-ink);font:400 calc(15px * var(--a11y-text-scale, 1)) var(--ux-font)}
 body.ux-access-page .field input[readonly]{background:var(--ux-soft)}
 body.ux-access-page .field input:focus,body.ux-access-page .field select:focus{border-color:var(--ux-green)}
 body.ux-access-page .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
 body.ux-access-page .register-profile-fields{display:contents}
 
-body.ux-access-page .btn,body.ux-access-page .market-login-submit{display:inline-flex;align-items:center;justify-content:center;width:100%;min-height:50px;margin-top:20px;padding:0 22px;border:0;border-radius:var(--ux-radius-pill);background:var(--ux-green);color:var(--ux-on);font:700 15px var(--ux-font);box-shadow:none;cursor:pointer;animation:none}
+body.ux-access-page .btn,body.ux-access-page .market-login-submit{display:inline-flex;align-items:center;justify-content:center;width:100%;min-height:50px;margin-top:20px;padding:0 22px;border:0;border-radius:var(--ux-radius-pill);background:var(--ux-green);color:var(--ux-on);font:700 calc(15px * var(--a11y-text-scale, 1)) var(--ux-font);box-shadow:none;cursor:pointer;animation:none}
 body.ux-access-page .btn:hover,body.ux-access-page .market-login-submit:hover{background:var(--ux-green-hover)}
-body.ux-access-page .back{min-height:44px;padding:0 4px;border:0;background:none;color:var(--ux-green);font:600 14px var(--ux-font);text-decoration:underline;cursor:pointer}
-body.ux-access-page .market-login-divider{display:flex;align-items:center;gap:12px;margin:18px 0 12px;color:var(--ux-muted);font-size:13px}
+body.ux-access-page .back{min-height:44px;padding:0 4px;border:0;background:none;color:var(--ux-green);font:600 calc(14px * var(--a11y-text-scale, 1)) var(--ux-font);text-decoration:underline;cursor:pointer}
+body.ux-access-page .market-login-divider{display:flex;align-items:center;gap:12px;margin:18px 0 12px;color:var(--ux-muted);font-size:calc(13px * var(--a11y-text-scale, 1))}
 body.ux-access-page .market-login-divider::before,body.ux-access-page .market-login-divider::after{content:"";flex:1;height:1px;background:var(--ux-line)}
 body.ux-access-page .market-login-divider span{padding:0;background:none;color:var(--ux-muted)}
-body.ux-access-page .market-login-google{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:48px;border:1px solid var(--ux-line);border-radius:var(--ux-radius-pill);background:var(--ux-white);color:var(--ux-ink);font:600 15px var(--ux-font);text-decoration:none;cursor:pointer}
+body.ux-access-page .market-login-google{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:48px;border:1px solid var(--ux-line);border-radius:var(--ux-radius-pill);background:var(--ux-white);color:var(--ux-ink);font:600 calc(15px * var(--a11y-text-scale, 1)) var(--ux-font);text-decoration:none;cursor:pointer}
 body.ux-access-page .market-login-google:disabled{opacity:.6;cursor:not-allowed}
 body.ux-access-page .market-google-icon{width:20px;height:20px}
-body.ux-access-page .market-login-register{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:16px;color:var(--ux-muted);font-size:14px}
+body.ux-access-page .market-login-register{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:16px;color:var(--ux-muted);font-size:calc(14px * var(--a11y-text-scale, 1))}
 body.ux-access-page .market-login-register a{color:var(--ux-green);font-weight:700;text-decoration:underline}
-body.ux-access-page .warning{margin:0 0 12px;padding:12px 14px;border:1px solid #B42318;border-radius:12px;background:#FEF3F2;color:#7A271A;font-size:14px}
+body.ux-access-page .warning{margin:0 0 12px;padding:12px 14px;border:1px solid #B42318;border-radius:12px;background:#FEF3F2;color:#7A271A;font-size:calc(14px * var(--a11y-text-scale, 1))}
 body.ux-access-page .warning ul{margin:0;padding-left:18px}
-body.ux-access-page .field-error{color:#B42318;font-size:13px}
+body.ux-access-page .field-error{color:#B42318;font-size:calc(13px * var(--a11y-text-scale, 1))}
 
 /* Registro por pasos */
 .ux-register-page .ux-access{grid-template-columns:minmax(0,360px) minmax(0,620px);width:min(100%,1000px)}
 .ux-register-page .ux-access-panel{padding:24px 36px}
 .ux-register-page .market-login-heading{margin-bottom:10px}
 body.ux-access-page .register-progress{display:grid;gap:10px;margin:0 0 6px}
-body.ux-access-page .register-progress-count{display:block;color:var(--ux-muted);font-size:13px;font-weight:600}
+body.ux-access-page .register-progress-count{display:block;color:var(--ux-muted);font-size:calc(13px * var(--a11y-text-scale, 1));font-weight:600}
 body.ux-access-page .register-progress-segments{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0;padding:0;list-style:none}
-body.ux-access-page .register-progress-segments li{display:grid;gap:6px;color:var(--ux-muted);font-size:12px;font-weight:600}
+body.ux-access-page .register-progress-segments li{display:grid;gap:6px;color:var(--ux-muted);font-size:calc(12px * var(--a11y-text-scale, 1));font-weight:600}
 body.ux-access-page .register-progress-track{display:block;height:6px;border-radius:999px;background:var(--ux-line)}
 body.ux-access-page [data-state="done"] .register-progress-track,body.ux-access-page [data-state="current"] .register-progress-track{background:var(--ux-green)}
 body.ux-access-page [data-state="current"] .register-progress-name{color:var(--ux-green)}
 body.ux-access-page .register-step{margin:0;padding:0;border:0;min-width:0}
-body.ux-access-page .register-step h2{margin:6px 0 0;color:var(--ux-ink);font-size:18px;font-weight:800}
-body.ux-access-page .register-step-help,body.ux-access-page .password-help{display:block;margin:8px 0 0;color:var(--ux-muted);font-size:13px}
+body.ux-access-page .register-step h2{margin:6px 0 0;color:var(--ux-ink);font-size:calc(18px * var(--a11y-text-scale, 1));font-weight:800}
+body.ux-access-page .register-step-help,body.ux-access-page .password-help{display:block;margin:8px 0 0;color:var(--ux-muted);font-size:calc(13px * var(--a11y-text-scale, 1))}
 body.ux-access-page .register-step-actions{display:flex;align-items:center;justify-content:flex-end;gap:12px;margin-top:16px}
 body.ux-access-page .register-step-actions .btn{width:auto;min-width:180px;margin:0}
 body.ux-access-page .register-step-actions .back{margin-right:auto}
 body.ux-access-page .register-password-control{position:relative}
 body.ux-access-page .register-password-control input{padding-right:48px}
 body.ux-access-page .register-password-control .eye{position:absolute;right:4px;top:50%;transform:translateY(-50%)}
-body.ux-access-page .password-strength{display:flex;align-items:center;gap:10px;margin-top:8px;color:var(--ux-muted);font-size:13px}
+body.ux-access-page .password-strength{display:flex;align-items:center;gap:10px;margin-top:8px;color:var(--ux-muted);font-size:calc(13px * var(--a11y-text-scale, 1))}
 body.ux-access-page .password-strength-bars{display:grid;grid-template-columns:repeat(4,22px);gap:4px}
 body.ux-access-page .password-strength-bars i{height:5px;border-radius:999px;background:var(--ux-line)}
 body.ux-access-page [data-level="1"] .password-strength-bars i:nth-child(-n+1),
@@ -109,7 +109,7 @@ body.ux-access-page .emerald-register-fields{max-height:none;overflow:visible}
 @media (max-width:760px){
  body.ux-access-page main.ux-main{padding:16px 12px 28px}
  .ux-access-intro{padding:20px}
- body.ux-access-page .ux-access-intro h2{font-size:24px}
+ body.ux-access-page .ux-access-intro h2{font-size:calc(24px * var(--a11y-text-scale, 1))}
  .ux-access-panel,.ux-register-page .ux-access-panel{padding:20px}
  body.ux-access-page .form-grid{grid-template-columns:1fr}
  body.ux-access-page .register-step-actions .btn{min-width:0;flex:1}
