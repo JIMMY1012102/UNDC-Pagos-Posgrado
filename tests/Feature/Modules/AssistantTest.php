@@ -3,6 +3,7 @@
 namespace Tests\Feature\Modules;
 
 use App\Modules\Asistente\Services\AssistantCatalogContext;
+use App\Modules\Asistente\Services\AssistantGuideContext;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
@@ -256,5 +257,82 @@ class AssistantTest extends TestCase
         $this->assertStringContainsString('Escuela de Posgrado de la UNDC', $system);
         $this->assertStringContainsString('6.4 · CERTIFICADO DE ESTUDIOS MAESTRIA · S/ 72.00', $system);
         $this->assertStringContainsString('backup-one', $requests[1]->url());
+    }
+
+    private function systemInstructionSentWithGuide(?string $guidePath): string
+    {
+        config([
+            'services.gemini.api_key' => 'test-api-key',
+            'services.gemini.model' => 'primary-model',
+            'services.gemini.fallback_models' => [],
+            'services.gemini.fallback_model' => null,
+            'services.assistant_agent.token' => null,
+        ]);
+
+        $this->app->instance(AssistantGuideContext::class, new AssistantGuideContext($guidePath));
+
+        $requests = [];
+        Http::fake(function (Request $request) use (&$requests) {
+            $requests[] = $request;
+
+            return Http::response([
+                'candidates' => [['content' => ['parts' => [['text' => 'ok']]]]],
+            ]);
+        });
+
+        $this->postJson('/api/v1/asistente/mensajes', ['message' => '¿Cómo pago?'])
+            ->assertOk()
+            ->assertJsonPath('data.answer', 'ok');
+
+        $this->assertCount(1, $requests);
+
+        return (string) data_get($requests[0]->data(), 'systemInstruction.parts.0.text');
+    }
+
+    public function test_system_message_includes_the_user_guide_when_it_exists(): void
+    {
+        $file = tempnam(sys_get_temp_dir(), 'guia');
+        file_put_contents($file, "# Guía\nPaso 1: elige tus productos. El pago en línea todavía no está activo.");
+
+        try {
+            $system = $this->systemInstructionSentWithGuide($file);
+        } finally {
+            @unlink($file);
+        }
+
+        $this->assertStringContainsString('GUÍA DE USO DE LA PÁGINA', $system);
+        $this->assertStringContainsString('El pago en línea todavía no está activo', $system);
+    }
+
+    public function test_assistant_keeps_working_with_the_catalog_when_the_guide_is_missing_or_empty(): void
+    {
+        $system = $this->systemInstructionSentWithGuide(sys_get_temp_dir().'/no-existe-'.uniqid().'.md');
+        $this->assertStringNotContainsString("GUÍA DE USO DE LA PÁGINA:\n", $system);
+        $this->assertStringContainsString('No tienes la guía de uso', $system);
+        $this->assertStringContainsString('Escuela de Posgrado de la UNDC', $system);
+
+        $empty = tempnam(sys_get_temp_dir(), 'guia');
+        try {
+            $system = $this->systemInstructionSentWithGuide($empty);
+        } finally {
+            @unlink($empty);
+        }
+        $this->assertStringNotContainsString("GUÍA DE USO DE LA PÁGINA:\n", $system);
+    }
+
+    public function test_system_message_contains_the_middle_ground_style_rules(): void
+    {
+        $system = $this->systemInstructionSentWithGuide(null);
+
+        $this->assertStringContainsString('resume los 4 pasos en UNA sola línea', $system);
+        $this->assertStringContainsString('responde directo, sin repreguntar', $system);
+        $this->assertStringContainsString('UNA sola pregunta para aclarar', $system);
+        $this->assertStringContainsString('máximo de 3 a 4 líneas', $system);
+        $this->assertStringContainsString('prohibido inventar oficinas, bancos o canales de pago', $system);
+    }
+
+    public function test_the_real_user_guide_is_loaded_from_docs(): void
+    {
+        $this->assertStringContainsString('UNDC Market', (new AssistantGuideContext())->build());
     }
 }

@@ -4,6 +4,7 @@ import logging
 import os
 import re
 import sys
+from pathlib import Path
 from typing import Any
 
 from google import genai
@@ -37,6 +38,45 @@ def _plain_text(value: str) -> str:
     value = re.sub(r"(?m)^\s*[-+*]\s+", "", value)
     value = re.sub(r"\n{3,}", "\n\n", value)
     return value.strip()
+
+
+# Misma regla que AssistantInstructions::GUIDE_RULES (PHP). Si se cambia una, hay que cambiar la otra.
+GUIDE_RULES = (
+    "Para preguntas de cómo usar la página (comprar, buscar un trámite, "
+    "carrito, iniciar sesión, ver un pedido, pagar), responde SOLO con la GUÍA DE USO DE LA PÁGINA; "
+    "si la guía no lo dice, responde que no tienes esa información. Está prohibido inventar "
+    "oficinas, bancos o canales de pago. "
+    "Estilo para preguntas de uso, con un punto medio: "
+    "si la pregunta es general (por ejemplo, cómo compro), resume los 4 pasos en UNA sola línea "
+    "y pregunta en qué paso está o qué trámite busca, sin soltar toda la guía de golpe. "
+    "Si la pregunta es concreta (por ejemplo, dónde veo mi pedido), responde directo, sin repreguntar. "
+    "Si es ambigua, haz UNA sola pregunta para aclarar, nunca varias seguidas. "
+    "En preguntas de uso, responde en un máximo de 3 a 4 líneas, pensando en el chat del celular."
+)
+
+_GUIDE_MAX_CHARS = 12000
+
+
+def _load_guide() -> str:
+    """Texto de docs/GUIA_USUARIO_OTIA.md; vacío si no existe o está vacío."""
+    override = os.getenv("ASSISTANT_GUIDE_PATH", "").strip()
+    path = Path(override) if override else Path(__file__).resolve().parents[4] / "docs" / "GUIA_USUARIO_OTIA.md"
+    try:
+        text = path.read_text(encoding="utf-8").strip()
+    except OSError:
+        return ""
+    return text[:_GUIDE_MAX_CHARS]
+
+
+def _guide_instruction() -> str:
+    """Reglas de uso + guía (segunda fuente, además del catálogo)."""
+    guide = _load_guide()
+    if not guide:
+        return (
+            GUIDE_RULES + " No tienes la guía de uso de la página en este momento: "
+            "si preguntan cómo usarla, di que no tienes esa información."
+        )
+    return GUIDE_RULES + "\n\nGUÍA DE USO DE LA PÁGINA:\n" + guide
 
 
 def _function_declarations(mcp_tools: list[Any]) -> list[types.FunctionDeclaration]:
@@ -143,8 +183,8 @@ class AssistantAgent:
                         "un dato, dilo brevemente. Distingue siempre información del catálogo "
                         "de una operación de pago: no afirmes que creaste pedidos, modificaste "
                         "datos ni procesaste pagos, porque las herramientas son solo de consulta. "
-                        "Si la pregunta es ambigua, haz una sola pregunta breve para aclararla."
-                    ),
+                        "Si la pregunta es ambigua, haz una sola pregunta breve para aclararla. "
+                    ) + _guide_instruction(),
                 ),
             )
             candidate = response.candidates[0] if response.candidates else None
