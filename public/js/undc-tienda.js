@@ -673,8 +673,11 @@ function setAccessibilitySize(value){
  $('accessibilityLarger').disabled=accessibilitySize>=2;
  savePreference('undc_accessibility_size',accessibilitySize);
 }
-function setAccessibilityTheme(value){
- accessibilityTheme=['light','sepia','dark','contrast','yellow'].includes(value)?value:(document.body.classList.contains('ux-page')?'light':'dark');
+// Por defecto la página abre en modo normal (claro); solo se guarda el tema cuando el usuario lo elige.
+// La clave es nueva (_v2) para ignorar el «dark» que la versión anterior guardaba sola al abrir la portada.
+const THEME_KEY='undc_accessibility_theme_v2';
+function setAccessibilityTheme(value,save=true){
+ accessibilityTheme=['light','sepia','dark','contrast','yellow'].includes(value)?value:'light';
  delete document.body.dataset.accessibilityColor;
  // Pantallas nuevas (estilo de la portada): el tema se aplica solo con data-ux-theme y las variables --ux-* de undc-base.css.
  // El login antiguo del robot sigue usando el sistema viejo (light-mode + data-accessibility-color).
@@ -685,7 +688,7 @@ function setAccessibilityTheme(value){
  applyTheme(base);savePreference('undc_theme',base);
  if(!newTheme&&!['light','dark'].includes(accessibilityTheme))document.body.dataset.accessibilityColor=accessibilityTheme;
  document.querySelectorAll('[data-accessibility-theme]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.accessibilityTheme===accessibilityTheme)));
- savePreference('undc_accessibility_theme',accessibilityTheme);
+ if(save)savePreference(THEME_KEY,accessibilityTheme);
 }
 function closeAccessibility(restoreFocus=false){
  accessibilityPanel.hidden=true;
@@ -714,7 +717,7 @@ $('accessibilitySmaller').addEventListener('click',()=>setAccessibilitySize(acce
 $('accessibilityLarger').addEventListener('click',()=>setAccessibilitySize(accessibilitySize+.1));
 document.querySelectorAll('[data-accessibility-theme]').forEach(button=>button.addEventListener('click',()=>setAccessibilityTheme(button.dataset.accessibilityTheme)));
 setAccessibilitySize(accessibilitySize);
-setAccessibilityTheme(preference('undc_accessibility_theme',document.body.classList.contains('ux-page')?'light':preference('undc_theme','dark')));
+setAccessibilityTheme(preference(THEME_KEY,'light'),false);
 
 const speechAvailable='speechSynthesis' in window&&'SpeechSynthesisUtterance' in window;
 const speechEngine=speechAvailable?window.speechSynthesis:null;
