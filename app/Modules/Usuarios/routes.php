@@ -22,7 +22,7 @@ Route::middleware('throttle:market-oauth')->group(function (): void {
 });
 // Logout must remain available even when browsing exhausts an API rate limit.
 // POST, the web CSRF middleware and the authenticated session still protect it.
-Route::post('/auth/logout', [\App\Modules\Usuarios\Http\Controllers\GoogleAuthController::class, 'logout'])->middleware('auth')->name('auth.logout');
+Route::post('/auth/logout', [\App\Modules\Usuarios\Http\Controllers\GoogleAuthController::class, 'logout'])->middleware(['auth', 'throttle:20,1'])->name('auth.logout');
 
 
 // Account and profile web forms use Laravel CSRF and session protection.
@@ -32,5 +32,5 @@ Route::middleware('throttle:market-registration')->group(function (): void {
 });
 Route::post('/tienda/login', [\App\Modules\Usuarios\Http\Controllers\AccountController::class, 'login'])
     ->middleware('throttle:market-login')->name('tienda.login.store');
-Route::get('/tienda/perfil', [\App\Modules\Usuarios\Http\Controllers\AccountController::class, 'profileForm'])->name('tienda.perfil');
-Route::post('/tienda/perfil', [\App\Modules\Usuarios\Http\Controllers\AccountController::class, 'saveProfile'])->middleware('throttle:market-profile')->name('tienda.perfil.store');
+Route::get('/tienda/perfil', [\App\Modules\Usuarios\Http\Controllers\AccountController::class, 'profileForm'])->middleware('auth')->name('tienda.perfil');
+Route::post('/tienda/perfil', [\App\Modules\Usuarios\Http\Controllers\AccountController::class, 'saveProfile'])->middleware(['auth', 'throttle:market-profile'])->name('tienda.perfil.store');

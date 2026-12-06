@@ -54,7 +54,7 @@ class SecurityHeadersTest extends TestCase
     public function test_session_cookie_security_follows_the_environment(): void
     {
         $config = file_get_contents(config_path('session.php'));
-        $this->assertStringContainsString("env('SESSION_SECURE_COOKIE')", $config);
+        $this->assertStringContainsString("env('SESSION_SECURE_COOKIE', env('APP_ENV') === 'production'", $config);
         $this->assertStringContainsString('APP_DEBUG=false', file_get_contents(base_path('.env.example')));
     }
 }

@@ -105,7 +105,7 @@ class GuideInstructionTests(unittest.TestCase):
         source = (Path(__file__).resolve().parents[1] / "service.py").read_text(encoding="utf-8")
         self.assertNotIn("ni emojis", source)
         self.assertNotIn("saludos, introducciones", source)
-        self.assertIn(") + TONE_RULES + _guide_instruction()", source)
+        self.assertIn(") + TONE_RULES + SECURITY_RULES + _guide_instruction()", source)
 
 
 class McpServerContractTests(unittest.TestCase):
@@ -122,7 +122,8 @@ class McpServerContractTests(unittest.TestCase):
                     result = await session.list_tools()
                     return [tool.name for tool in result.tools]
 
-        names = asyncio.run(discover())
+        # Levanta el servidor MCP local (sin red externa); el límite evita que la prueba se cuelgue.
+        names = asyncio.run(asyncio.wait_for(discover(), timeout=60))
         self.assertEqual(
             ["consultar_catalogo_oficina", "listar_oficinas_catalogo"],
             sorted(names),
