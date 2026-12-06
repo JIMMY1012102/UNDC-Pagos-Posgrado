@@ -36,16 +36,19 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('market-login', function (Request $request) {
             $response = function (Request $request, array $headers) {
                 return redirect()->route('tienda.login')
-                    ->withErrors(['email' => 'Has realizado varios intentos de acceso. Espera unos minutos y vuelve a intentarlo.'])
+                    ->withErrors(['email' => 'Has realizado varios intentos de acceso. Espera un minuto y vuelve a intentarlo.'])
                     ->withInput($request->only('email'))
                     ->withHeaders($headers);
             };
             $email = mb_strtolower(trim((string) $request->input('email')));
 
-            return [
-                Limit::perMinute(10)->by($request->ip())->response($response),
-                Limit::perMinutes(5, 5)->by('login-email:'.sha1($email))->response($response),
-            ];
+            $limits = [Limit::perMinute(10)->by($request->ip())->response($response)];
+            // Sin correo la validación falla antes de autenticar: no hay cuenta que proteger.
+            if ($email !== '') {
+                $limits[] = Limit::perMinutes(5, 5)->by('login-email:'.sha1($email))->response($response);
+            }
+
+            return $limits;
         });
 
         RateLimiter::for('asistente-mensajes', function (Request $request) {
