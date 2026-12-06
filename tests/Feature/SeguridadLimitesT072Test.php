@@ -88,7 +88,7 @@ class SeguridadLimitesT072Test extends TestCase
     /** ThrottleRequests guarda cada contador con md5(nombre del limitador + clave). */
     private function limpiarContadoresAsistente(): void
     {
-        foreach (['asistente-min:127.0.0.1', 'asistente-dia:127.0.0.1'] as $clave) {
+        foreach (['asistente-min:ip:127.0.0.1', 'asistente-dia:ip:127.0.0.1'] as $clave) {
             RateLimiter::clear(md5('asistente-mensajes'.$clave));
         }
     }

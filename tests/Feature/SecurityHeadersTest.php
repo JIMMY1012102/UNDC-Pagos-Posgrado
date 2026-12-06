@@ -16,9 +16,12 @@ class SecurityHeadersTest extends TestCase
             ->assertHeader('X-Frame-Options', 'DENY')
             ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin')
             ->assertHeader('Permissions-Policy')
-            ->assertHeader('Content-Security-Policy-Report-Only')
-            ->assertHeaderMissing('Content-Security-Policy');
-        $this->assertStringContainsString("frame-ancestors 'none'", $response->headers->get('Content-Security-Policy-Report-Only'));
+            ->assertHeader('Content-Security-Policy')
+            ->assertHeaderMissing('Content-Security-Policy-Report-Only');
+        $csp = $response->headers->get('Content-Security-Policy');
+        $this->assertStringContainsString("frame-ancestors 'none'", $csp);
+        $this->assertStringNotContainsString('unsafe-eval', $csp);
+        $this->assertDoesNotMatchRegularExpression('/(^|[\s;])\*([\s;]|$)/', $csp);
     }
 
     public function test_home_has_security_headers_and_no_hsts_over_http(): void
@@ -35,6 +38,15 @@ class SecurityHeadersTest extends TestCase
         $response->assertOk();
         $this->assertSecurityHeaders($response);
         $response->assertHeaderMissing('Strict-Transport-Security');
+    }
+
+    public function test_main_store_pages_load_with_the_enforced_csp(): void
+    {
+        foreach (['/', '/tienda', '/tienda/catalogo', '/tienda/login', '/tienda/registro', '/tienda/accesibilidad', '/tienda/carrito'] as $path) {
+            $response = $this->get($path);
+            $this->assertSame(200, $response->getStatusCode(), $path);
+            $this->assertSecurityHeaders($response);
+        }
     }
 
     public function test_api_response_has_security_headers(): void
