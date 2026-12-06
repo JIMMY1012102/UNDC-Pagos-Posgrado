@@ -38,7 +38,7 @@ Pendiente que depende de Alignet: adaptador real en `app/Integrations/Payme/`, c
 
 ## c) Lo que debemos entregarles
 
-- Se requiere una URL pública **HTTPS** de notificación. La preproducción `https://market.undc.edu.pe` tiene HTTPS con certificado válido. Gustavo verificó con `curl -I https://market.undc.edu.pe` el 06/12/2026 HSTS y cookies `secure`; esto no significa que el endpoint de notificación esté implementado ni que Pay-me esté habilitado.
+- Se requiere una URL pública **HTTPS** de notificación. La preproducción `https://market.undc.edu.pe` tiene HTTPS con certificado válido. Gustavo verificó con `curl -I https://market.undc.edu.pe` el 06/12/2026 HSTS y cookies `secure`. En local, `SESSION_SECURE_COOKIE=false` porque se usa `http://127.0.0.1`; en preproducción y producción debe ser `true` (y desde T079 `config/session.php` lo usa por defecto con `APP_ENV=production`). Esto no significa que el endpoint de notificación esté implementado ni que Pay-me esté habilitado.
 - URL pública **HTTPS** de retorno.
 - RUC de la UNDC y razón social.
 - Datos del comercio: nombre comercial, contacto técnico y administrativo, cuenta de abono (a cargo de Tesorería).
