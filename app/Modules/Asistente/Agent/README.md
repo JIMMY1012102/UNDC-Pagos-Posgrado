@@ -17,6 +17,14 @@ export LARAVEL_INTERNAL_BASE_URL="http://127.0.0.1:8000"
 uvicorn app.Modules.Asistente.Agent.main:app --host 127.0.0.1 --port 8091
 ```
 
+## Cambiar a Kimi (servidor de la UNDC)
+
+1. En el entorno del proceso Python (`agent.env`) pon `ASSISTANT_PROVIDER=openai_compatible`.
+2. Añade `LLM_BASE_URL` (termina en `/v1`), `LLM_MODEL` y, si el servidor la pide, `LLM_API_KEY`.
+3. Opcionales: `LLM_FALLBACK_MODELS`, `LLM_TIMEOUT` (30) y `LLM_VERIFY_TLS` (true).
+4. Reinicia el agente y haz una pregunta de precios para confirmar que usa el catálogo.
+5. Para volver a Gemini: `ASSISTANT_PROVIDER=gemini` y reinicia. Reejecutar el instalador reescribe `agent.env`.
+
 ## Instalación en servidor
 
 Consulta [DEPLOYMENT.md](./DEPLOYMENT.md). Hay dos modalidades:

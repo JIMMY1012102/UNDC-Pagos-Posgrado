@@ -80,6 +80,8 @@ ASSISTANT_AGENT_TOKEN=<mismo-token-aleatorio>
 
 El agente requiere `GEMINI_API_KEY`, `GEMINI_MODEL`, `GEMINI_FALLBACK_MODELS` (opcional), `ASSISTANT_AGENT_TOKEN`, `LARAVEL_INTERNAL_BASE_URL` y `ASSISTANT_MAX_TOOL_ROUNDS=5`. Ambos instaladores sincronizan el token automáticamente.
 
+Para usar Kimi en lugar de Gemini, sigue los 5 pasos de [README.md](./README.md#cambiar-a-kimi-servidor-de-la-undc).
+
 - No ejecutar `php artisan migrate` como parte de esta instalación.
 - No copiar archivos de secretos al repositorio ni enviarlos por chat.
 - No abrir el puerto del agente a Internet.
