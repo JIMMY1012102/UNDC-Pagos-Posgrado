@@ -26,9 +26,9 @@ body[data-ux-theme]:not([data-ux-theme="light"]) .undc-assistant{
 .undc-assistant-launcher::after{content:"¿Necesitas ayuda?  ›";font:600 14px/1.2 Inter,sans-serif;white-space:nowrap}
 .undc-assistant-launcher-art{display:none!important}
 .undc-assistant-launcher-stack{display:flex;flex-direction:column;align-items:center}
-.portada-otia-pinguino{position:relative;z-index:1;display:block;width:138px;height:auto;margin-bottom:-34px;object-fit:contain;pointer-events:none;transition:opacity .2s ease,visibility .2s ease}
+.portada-otia-pinguino{position:relative;z-index:1;display:block;width:138px;height:auto;margin-bottom:-6px;object-fit:contain;cursor:pointer;transition:opacity .2s ease,visibility .2s ease}
 .undc-assistant:has(.undc-assistant-window:not([hidden])) .portada-otia-pinguino{visibility:hidden;opacity:0}
-@media(max-width:600px){.portada-otia-pinguino{width:88px;margin-bottom:-22px}}
+@media(max-width:600px){.portada-otia-pinguino{width:88px;margin-bottom:-4px}}
 @keyframes as-beat{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--as-fab) 50%,transparent),0 10px 24px color-mix(in srgb,var(--as-fab) 35%,transparent)}70%,100%{box-shadow:0 0 0 14px transparent,0 10px 24px color-mix(in srgb,var(--as-fab) 35%,transparent)}}
 
 /* Ventana */
