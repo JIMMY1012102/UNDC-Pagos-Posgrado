@@ -2166,3 +2166,49 @@ body.market-reference-home .portada-language .language-button { min-height: 36px
     body.market-reference-home .portada-cart { min-height: 40px; }
     body.market-reference-home .portada-cart-label { display: inline; }
 }
+
+/* T098 final cascade: use the same 1440px content column on wide screens. */
+body.market-reference-home {
+    --portada-max: 1440px;
+    --portada-gutter: clamp(20px, 4vw, 64px);
+}
+@media (min-width: 901px) {
+    body.market-reference-home .portada-header-inner,
+    body.market-reference-home .portada-catalogue-inner,
+    body.market-reference-home .undc-footer-grid,
+    body.market-reference-home .undc-footer-bottom {
+        box-sizing: border-box;
+        width: min(100%, calc(var(--portada-max) + 2 * var(--portada-gutter)));
+        max-width: calc(var(--portada-max) + 2 * var(--portada-gutter));
+        margin-inline: auto;
+        padding-inline: var(--portada-gutter);
+    }
+    body.market-reference-home .portada-header-inner { min-height: 72px; }
+    body.market-reference-home .portada-catalogue-inner { padding-top: 52px; padding-bottom: 60px; }
+    body.market-reference-home .portada-benefits {
+        width: min(var(--portada-max), calc(100% - 2 * var(--portada-gutter)));
+        max-width: var(--portada-max);
+    }
+    body.market-reference-home .portada-slide-copy {
+        box-sizing: border-box;
+        width: min(var(--portada-max), calc(100% - 2 * var(--portada-gutter)));
+        max-width: none;
+        margin-inline: auto;
+        padding-inline: 0;
+    }
+    body.market-reference-home .portada-carousel-controls {
+        left: max(var(--portada-gutter), calc((100% - var(--portada-max)) / 2));
+    }
+    body.market-reference-home .portada-catalogue-heading { overflow: hidden; }
+    body.market-reference-home .portada-catalogue-heading::before { inset: -20px 0 -10px 42%; }
+    body.market-reference-home .portada-catalogue-heading::after { content: none; }
+    body.market-reference-home .portada-categories { justify-content: flex-start; }
+    body.market-reference-home .portada-category { flex: 0 1 auto; }
+    body.market-reference-home .portada-featured-grid { padding-inline: 0; }
+    body.market-reference-home .portada-view-all { margin-left: 0; }
+    body.market-reference-home .undc-footer-grid { padding-block: 48px; }
+    body.market-reference-home .undc-footer-bottom { padding-block: 20px 96px; }
+}
+@media (max-width: 900px) {
+    body.market-reference-home .portada-categories { justify-content: flex-start; }
+}
