@@ -100,7 +100,7 @@ body.ux-page #cartBadge,body.ux-page .ux-cart-count{position:static;display:inli
 .ux-footer-brand strong{display:block;font-size:calc(20px * var(--a11y-text-scale, 1));font-weight:800}
 .ux-footer-brand small{font-size:calc(15px * var(--a11y-text-scale, 1));color:var(--ux-soft)}
 .ux-footer p{margin:0;color:var(--ux-soft);font-size:calc(15px * var(--a11y-text-scale, 1));line-height:1.6;max-width:320px}
-body.ux-page .ux-footer h2{margin:4px 0 18px;color:var(--ux-soft);font-size:calc(14px * var(--a11y-text-scale, 1));font-weight:700}
+body.ux-page .ux-footer h2{margin:4px 0 18px;color:#fff;font-size:calc(14px * var(--a11y-text-scale, 1));font-weight:700}
 .ux-footer ul{margin:0;padding:0;list-style:none;display:grid;gap:12px;font-size:calc(15px * var(--a11y-text-scale, 1))}
 .ux-footer address{font-style:normal;display:grid;gap:12px;font-size:calc(15px * var(--a11y-text-scale, 1))}
 .ux-footer-bottom{max-width:var(--ux-max);margin:0 auto;padding:18px 68px 22px;border-top:1px solid rgba(255,255,255,.18);font-size:calc(13px * var(--a11y-text-scale, 1));color:var(--ux-soft)}

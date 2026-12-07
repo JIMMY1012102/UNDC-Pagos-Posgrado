@@ -324,15 +324,16 @@ test('empty linked cart is reused and its remove action stays available',async()
  assert.equal(call.credentials,'same-origin');
 });
 
-test('home page has no duplicated ids and its hero search has its own suggestions box',()=>{
+test('home page has no duplicated ids and keeps only the header search',()=>{
  const {execFileSync}=require('node:child_process');
  const code="require 'vendor/autoload.php';$app=require 'bootstrap/app.php';$app->make(Illuminate\\Contracts\\Console\\Kernel::class)->bootstrap();echo $app->handle(Illuminate\\Http\\Request::create('/'))->getContent();";
  const html=execFileSync('php',['-r',code],{cwd:root,encoding:'utf8',maxBuffer:20*1024*1024,env:{...process.env,SESSION_DRIVER:'array',CACHE_STORE:'array'}});
  const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
  const duplicated=[...new Set(ids.filter((id,i)=>ids.indexOf(id)!==i))];
  assert.deepEqual(duplicated,[],'ids repetidos en /: '+duplicated.join(', '));
- for(const id of ['heroSearch','heroSearchInput','heroSearchSuggestions'])assert.ok(ids.includes(id),id);
- assert.match(html,/id="heroSearchSuggestions"[^>]*role="listbox"/);
- assert.match(html,/id="heroSearchInput"[^>]*aria-controls="heroSearchSuggestions"/);
+ assert.ok(ids.includes('portadaHeaderSearch'));
+ assert.doesNotMatch(html,/heroSearch|heroSearchInput|heroSearchSuggestions|Buscar por nombre o código/);
+ assert.doesNotMatch(read('public/css/undc-portada.css'),/portada-search/);
+ assert.match(read('resources/views/modules/catalogo/catalogo.blade.php'),/id="search"[^>]*placeholder="Buscar por nombre o código"/);
  assert.doesNotMatch(html,/Cada trámite muestra la información disponible/);
 });

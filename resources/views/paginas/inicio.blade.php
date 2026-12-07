@@ -251,13 +251,6 @@
                     <h2 id="pagos">Catálogo de <span>trámites</span></h2>
                     <p>Importes según el Catálogo institucional de la Escuela de Posgrado.</p>
                 </div>
-                <form class="portada-search" id="heroSearch" role="search" action="{{ route('tienda.catalogo') }}" method="get">
-                    <label class="portada-visually-hidden" for="heroSearchInput">Buscar en el catálogo por nombre o código</label>
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg>
-                    <input id="heroSearchInput" type="search" name="q" placeholder="Buscar por nombre o código" aria-controls="heroSearchSuggestions" autocomplete="off">
-                    <div id="heroSearchSuggestions" class="portada-search-suggestions" role="listbox" aria-label="Sugerencias de búsqueda" hidden></div>
-                    <button type="submit">Buscar</button>
-                </form>
             </div>
 
             <nav class="portada-categories" aria-label="Categorías del catálogo">
