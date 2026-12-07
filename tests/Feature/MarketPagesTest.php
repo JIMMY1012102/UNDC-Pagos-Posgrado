@@ -37,11 +37,14 @@ class MarketPagesTest extends TestCase
             ->assertDontSee('id="marketLoginEmail"', false);
     }
 
-    public function test_login_reuses_accessibility_without_cart_markup(): void
+    public function test_login_shows_shared_market_header_and_accessibility(): void
     {
         $this->get('/tienda/login')->assertOk()->assertViewIs('modules.usuarios.login')
             ->assertSee('id="marketLoginEmail"', false)
             ->assertSee('id="accessibilityPanel"', false)
+            ->assertSee('class="portada-header"', false)
+            ->assertSee('name="q"', false)
+            ->assertSee('id="cartBadge"', false)
             ->assertDontSee('id="cartRows"', false)
             ->assertDontSee('id="tusneCatalog"', false);
     }
