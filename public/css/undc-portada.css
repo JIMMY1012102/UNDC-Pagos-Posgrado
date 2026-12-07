@@ -2175,8 +2175,7 @@ body.market-reference-home {
 @media (min-width: 901px) {
     body.market-reference-home .portada-header-inner,
     body.market-reference-home .portada-catalogue-inner,
-    body.market-reference-home .undc-footer-grid,
-    body.market-reference-home .undc-footer-bottom {
+    body.market-reference-home .undc-footer-grid {
         box-sizing: border-box;
         width: min(100%, calc(var(--portada-max) + 2 * var(--portada-gutter)));
         max-width: calc(var(--portada-max) + 2 * var(--portada-gutter));
@@ -2207,7 +2206,13 @@ body.market-reference-home {
     body.market-reference-home .portada-featured-grid { padding-inline: 0; }
     body.market-reference-home .portada-view-all { margin-left: 0; }
     body.market-reference-home .undc-footer-grid { padding-block: 48px; }
-    body.market-reference-home .undc-footer-bottom { padding-block: 20px 96px; }
+    body.market-reference-home .undc-footer-bottom {
+        box-sizing: border-box;
+        width: 100%;
+        max-width: none;
+        margin-inline: 0;
+        padding: 20px max(var(--portada-gutter), calc((100vw - var(--portada-max)) / 2)) 96px;
+    }
 }
 @media (max-width: 900px) {
     body.market-reference-home .portada-categories { justify-content: flex-start; }
