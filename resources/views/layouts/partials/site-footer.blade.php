@@ -5,7 +5,6 @@
         ['https://web.undc.edu.pe/transparencia-universitaria/', 'Transparencia Universitaria', true],
         ['https://web.undc.edu.pe/terminos-y-condiciones/', 'Términos y condiciones', true],
         ['https://web.undc.edu.pe/pdatospersonales/', 'Política de privacidad', true],
-        ['/tienda/accesibilidad', 'Declaración de accesibilidad', false],
         ['https://reclamos.servicios.gob.pe/?institution_id=234', 'Libro de Reclamaciones', true],
     ];
 @endphp
