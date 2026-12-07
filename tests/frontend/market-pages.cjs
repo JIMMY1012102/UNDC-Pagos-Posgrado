@@ -4,6 +4,17 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const root=path.resolve(__dirname,'../..');
 const read=p=>fs.readFileSync(path.join(root,p),'utf8');
+test('home benefits and public contact use the approved storefront content',()=>{
+ const home=read('resources/views/paginas/inicio.blade.php');
+ const benefits=home.match(/<section class="portada-benefits"[\s\S]*?<\/section>/)?.[0]||'';
+ assert.deepEqual([...benefits.matchAll(/<strong>([^<]+)<\/strong>/g)].map(match=>match[1]),['Seguro y confiable','Rápido y fácil','UNDC']);
+ assert.doesNotMatch(benefits,/24\/7|Soporte/);
+ const footer=read('resources/views/layouts/partials/site-footer.blade.php');
+ const accessibility=read('resources/views/paginas/accesibilidad.blade.php');
+ assert.doesNotMatch(footer,/oficina\.oti@undc\.edu\.pe|Soporte/);
+ assert.match(accessibility,/mailto:tramite@undc\.edu\.pe/);
+ assert.doesNotMatch(accessibility,/oficina\.oti@undc\.edu\.pe/);
+});
 function expand(text){return text.replace(/@include\('([^']+)'\)/g,(_,name)=>expand(read('resources/views/'+name.replaceAll('.','/')+'.blade.php')))}
 class Element {
  constructor(){this.dataset={};this.listeners={};this.style={setProperty(){}};this.classList={add(){},toggle(){},remove(){},contains(){return false}};this.content='csrf';this.value='';this.hidden=true;this.children=[];this.attrs={};}

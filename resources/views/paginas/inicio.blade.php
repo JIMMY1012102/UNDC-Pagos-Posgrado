@@ -232,7 +232,6 @@
         <section class="portada-benefits" aria-label="Beneficios de UNDC Market">
             <div class="portada-benefit"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m16 2 12 5v8c0 8-5 13-12 16C9 28 4 23 4 15V7l12-5Zm-2 18 10-10-2-2-8 8-4-4-2 2 6 6Z"/></svg><span><strong>Seguro y confiable</strong><small>Tus datos protegidos</small></span></div>
             <div class="portada-benefit"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M18 1 5 18h9l-1 13 14-19h-9V1Z"/></svg><span><strong>Rápido y fácil</strong><small>Realiza tus trámites en minutos</small></span></div>
-            <div class="portada-benefit"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 16a11 11 0 0 1 22 0v8h-6v-9h5a10 10 0 0 0-20 0h5v9H5v-8Zm9 11h6v3h-6z"/></svg><span><strong>Soporte 24/7</strong><small>Estamos para ayudarte</small></span></div>
             <div class="portada-benefit"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 12 16 3l14 9H2Zm3 2h4v12H5zm9 0h4v12h-4zm9 0h4v12h-4zM2 28h28v3H2z"/></svg><span><strong>UNDC</strong><small>Comprometidos con tu formación</small></span></div>
         </section>
     </div>

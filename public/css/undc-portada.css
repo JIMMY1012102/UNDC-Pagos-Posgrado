@@ -663,7 +663,7 @@ body.market-reference-home .portada-benefits {
     z-index: 5;
     box-sizing: border-box;
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     max-width: 1380px;
     min-height: 106px;
     margin: -1px auto 0;
@@ -797,9 +797,8 @@ body.market-reference-home .portada-catalogue { margin-top: 0; }
     body.market-reference-home .portada-carousel-controls { position: absolute; bottom: 14px; left: 24px; z-index: 4; justify-self: auto; margin: 0; }
     body.market-reference-home .portada-slide:first-child .portada-veil,
     body.market-reference-home .portada-slide:first-child .portada-glow { display: block; }
-    body.market-reference-home .portada-benefits { grid-template-columns: repeat(2,minmax(0,1fr)); margin: 12px 18px 0; padding: 14px; border-radius: 24px; }
-    body.market-reference-home .portada-benefit:nth-child(3) { border-left: 0; }
-    body.market-reference-home .portada-benefit:nth-child(n+3) { border-top: 1px solid #cdd2d6; }
+    body.market-reference-home .portada-benefits { grid-template-columns: 1fr; margin: 12px 18px 0; padding: 14px; border-radius: 24px; }
+    body.market-reference-home .portada-benefit + .portada-benefit { border-top: 1px solid #cdd2d6; border-left: 0; }
 }
 @media (max-width: 760px) {
     body.market-reference-home .portada-header-inner { min-height: 68px; }
@@ -2147,9 +2146,8 @@ body.market-reference-home .portada-language .language-button { min-height: 36px
     body.market-reference-home .portada-veil.is-strong { position: absolute !important; inset: 0 !important; background: linear-gradient(180deg,rgba(5,67,38,0) 14%,rgba(5,67,38,.48) 42%,rgba(5,67,38,.94) 68%,#064226 100%) !important; }
     body.market-reference-home .portada-slide-copy { position: absolute !important; right: 0 !important; bottom: 72px !important; left: 0 !important; width: 100% !important; max-width: 720px !important; height: auto !important; padding: 12px 32px 8px !important; }
     body.market-reference-home .portada-carousel-controls { position: absolute !important; bottom: 14px !important; left: 24px !important; top: auto !important; right: auto !important; margin: 0 !important; }
-    body.market-reference-home .portada-benefits { grid-template-columns: repeat(2,minmax(0,1fr)); margin: 12px 18px 0; }
-    body.market-reference-home .portada-benefit:nth-child(3) { border-left: 0; }
-    body.market-reference-home .portada-benefit:nth-child(n+3) { border-top: 1px solid #cdd2d6; }
+    body.market-reference-home .portada-benefits { grid-template-columns: 1fr; margin: 12px 18px 0; }
+    body.market-reference-home .portada-benefit + .portada-benefit { border-top: 1px solid #cdd2d6; border-left: 0; }
 }
 @media (max-width: 760px) {
     body.market-reference-home .portada-benefits { margin: 12px 12px 0; }
