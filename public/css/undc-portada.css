@@ -2212,3 +2212,76 @@ body.market-reference-home {
 @media (max-width: 900px) {
     body.market-reference-home .portada-categories { justify-content: flex-start; }
 }
+/* T099: prioridad final para la portada en celulares de hasta 600 px. */
+@media (max-width: 600px) {
+    body.market-reference-home .portada-cart {
+        position: relative;
+        width: 44px;
+        min-width: 44px;
+        justify-content: center;
+        gap: 0;
+        padding: 0;
+    }
+    body.market-reference-home .portada-cart-label { display: none !important; }
+    body.market-reference-home .portada-cart #cartBadge.portada-cart-count {
+        position: absolute !important;
+        inset: -5px -5px auto auto !important;
+        min-width: 19px;
+        height: 19px;
+        padding: 0 4px;
+        border: 2px solid var(--ux-white);
+        font-size: 11px;
+    }
+
+    body.market-reference-home .portada-hero {
+        height: min(85svh, 640px) !important;
+        min-height: 0;
+    }
+    body.market-reference-home .portada-slide-picture img {
+        object-position: center 80% !important;
+    }
+    body.market-reference-home .portada-veil,
+    body.market-reference-home .portada-veil.is-strong {
+        background: linear-gradient(180deg,
+            rgba(5, 67, 38, 0) 38%,
+            rgba(5, 67, 38, .24) 54%,
+            rgba(5, 67, 38, .78) 76%,
+            #064226 100%) !important;
+    }
+    body.market-reference-home .portada-slide-copy {
+        bottom: 72px !important;
+        padding: 12px 20px 8px !important;
+    }
+    body.market-reference-home .portada-carousel-controls {
+        bottom: 14px !important;
+        left: 20px !important;
+    }
+
+    body.market-reference-home .portada-categories {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+    }
+    body.market-reference-home .portada-category {
+        flex: 0 0 auto;
+        width: 100%;
+        min-width: 0;
+        justify-content: flex-start;
+        gap: 10px;
+        padding: 0 10px 0 14px;
+        text-align: left;
+        white-space: nowrap;
+    }
+    body.market-reference-home .portada-category > span:nth-child(2) {
+        flex: 1 1 auto;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    body.market-reference-home .portada-category-count {
+        flex: 0 0 auto;
+        margin-left: auto;
+    }
+}
