@@ -5,7 +5,6 @@
         ['https://web.undc.edu.pe/terminos-y-condiciones/', 'Términos y condiciones', true],
         ['https://web.undc.edu.pe/pdatospersonales/', 'Política de privacidad', true],
         ['https://reclamos.servicios.gob.pe/?institution_id=234', 'Libro de Reclamaciones', true],
-        ['mailto:oficina.oti@undc.edu.pe', 'Soporte', false],
         ['https://web.undc.edu.pe/', 'Acerca de', true],
         ['mailto:tramite@undc.edu.pe', 'Contáctanos', false],
     ];

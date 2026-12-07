@@ -35,7 +35,7 @@
 
   <h2>Comunicar una barrera de accesibilidad</h2>
   <p>Si encuentras una dificultad para consultar el catálogo, navegar, registrarte o utilizar alguna función, puedes comunicarla a la Oficina de Tecnologías de la Información:</p>
-  <p><a href="mailto:oficina.oti@undc.edu.pe">oficina.oti@undc.edu.pe</a></p>
+  <p><a href="mailto:tramite@undc.edu.pe">tramite@undc.edu.pe</a></p>
   <p>Para ayudarnos a reproducir el problema, indica la dirección de la página, la acción que intentabas realizar y, si lo deseas, el navegador o tecnología de asistencia que utilizas. No incluyas contraseñas ni datos personales sensibles.</p>
 
 </article>
