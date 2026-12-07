@@ -248,8 +248,8 @@
         <div class="portada-catalogue-inner">
             <div class="portada-catalogue-heading">
                 <div>
-                    <h2 id="pagos">Catálogo de trámites</h2>
-                    <p>Importes según el catálogo institucional de la Escuela de Posgrado.</p>
+                    <h2 id="pagos">Catálogo de <span>trámites</span></h2>
+                    <p>Importes según el Catálogo institucional de la Escuela de Posgrado.</p>
                 </div>
                 <form class="portada-search" id="heroSearch" role="search" action="{{ route('tienda.catalogo') }}" method="get">
                     <label class="portada-visually-hidden" for="heroSearchInput">Buscar en el catálogo por nombre o código</label>
@@ -284,10 +284,16 @@
                 @endforeach
             </nav>
 
-            <h3 class="portada-featured-title">Trámites destacados</h3>
+            <div class="portada-featured-heading">
+                <h3 class="portada-featured-title">Trámites destacados</h3>
+                <div class="portada-featured-controls" role="group" aria-label="Desplazar trámites destacados">
+                    <button type="button" data-portada-featured-prev aria-label="Ver trámites anteriores">‹</button>
+                    <button type="button" data-portada-featured-next aria-label="Ver más trámites">›</button>
+                </div>
+            </div>
             <p class="portada-catalog-status" data-portada-status role="status" aria-live="polite" hidden></p>
             <button class="portada-catalog-retry" type="button" data-portada-retry hidden>Reintentar</button>
-            <ul class="portada-featured-grid" data-portada-destacados aria-live="polite">
+            <ul class="portada-featured-grid" id="portadaFeaturedCards" data-portada-destacados aria-live="polite" tabindex="0" aria-label="Trámites destacados">
                 @foreach (['servicios-administrativos', 'certificados-y-constancias', 'certificados-y-constancias', 'matricula-y-pensiones'] as $illustration)
                     <li class="portada-featured-card" data-portada-item>
                         <div class="portada-featured-art" aria-hidden="true">
