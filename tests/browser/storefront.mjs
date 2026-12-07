@@ -473,7 +473,7 @@ async function responsiveWelcome(viewport) {
     assert.equal(await page.locator('[data-portada-slide]').count(), 5);
     assert.equal(await page.locator('.portada-footer-links a[href*="terminos-y-condiciones"]').count(), 1);
     assert.equal(await page.locator('.portada-footer-links a[href*="pdatospersonales"]').count(), 1);
-    assert.equal(await page.locator('.portada-footer-links a[href$="/tienda/accesibilidad"]').count(), 1);
+    assert.equal(await page.locator('.portada-footer-links a[href$="/tienda/accesibilidad"]').count(), 0);
     assert.equal(await page.locator('.portada-footer-links a[href*="reclamos.servicios.gob.pe"][href*="institution_id=234"]').count(), 1);
     const accessibility = await page.goto(origin + '/tienda/accesibilidad', { waitUntil: 'domcontentloaded' });
     assert.equal(accessibility?.status(), 200, 'La declaración de accesibilidad debe responder HTTP 200');

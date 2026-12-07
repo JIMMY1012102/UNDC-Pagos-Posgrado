@@ -6,7 +6,6 @@
 <a href="https://web.undc.edu.pe/transparencia-universitaria/" target="_blank" rel="noopener noreferrer">Transparencia Universitaria</a>
 <a href="https://web.undc.edu.pe/terminos-y-condiciones/" target="_blank" rel="noopener noreferrer">Términos y condiciones</a>
 <a href="https://web.undc.edu.pe/pdatospersonales/" target="_blank" rel="noopener noreferrer">Política de privacidad</a>
-<a href="/tienda/accesibilidad">Declaración de accesibilidad</a>
 <a href="https://reclamos.servicios.gob.pe/?institution_id=234" target="_blank" rel="noopener noreferrer">Libro de Reclamaciones</a>
 </nav>
 <address class="legal-footer-contact">
