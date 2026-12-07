@@ -2,6 +2,7 @@
 
 namespace App\Modules\Pagos\Http\Controllers;
 
+use App\Modules\Pagos\Contracts\EmbeddedCheckoutGateway;
 use App\Modules\Pagos\Contracts\PaymentGateway;
 use App\Modules\Pagos\Services\VerifyPaymentService;
 use Illuminate\Http\JsonResponse;
@@ -21,7 +22,10 @@ final class PaymentNotificationController
             return response()->json(['message' => 'No encontrado.'], 404);
         }
 
-        $ref = $gateway->parseNotification($request->all(), $request->headers->all());
+        $embedded = $gateway instanceof EmbeddedCheckoutGateway;
+        $ref = $embedded
+            ? $gateway->parseRawNotification($request->getContent(), $request->headers->all())
+            : $gateway->parseNotification($request->all(), $request->headers->all());
 
         if ($ref === null) {
             return response()->json(['status' => 'invalid'], 400);
@@ -58,7 +62,12 @@ final class PaymentNotificationController
             'updated_at' => $now,
         ]);
 
-        if ($inserted === 0) {
+        // Pay-me reintenta: un evento que no llegó a procesarse se vuelve a verificar.
+        $retry = $inserted === 0 && $embedded && in_array(DB::table('tienda_eventos_notificacion_pago')
+            ->where('proveedor', $provider)->where('clave_evento', $ref->eventKey)
+            ->value('estado_procesamiento'), ['received', 'failed'], true);
+
+        if ($inserted === 0 && ! $retry) {
             return response()->json(['status' => 'duplicate'], 200);
         }
 
@@ -77,8 +86,13 @@ final class PaymentNotificationController
             return response()->json(['status' => 'rejected'], 202);
         }
 
+        if ($ref->transactionReference !== null) {
+            $this->rememberTransaction($attemptId, $ref->transactionReference);
+        }
+
         $res = $verifier->verify($attemptId, 'notification');
-        $processingState = $res['result'] === 'query_failed' ? 'failed' : 'processed';
+        $unfinished = $embedded ? ['query_failed', 'busy'] : ['query_failed'];
+        $processingState = in_array($res['result'], $unfinished, true) ? 'failed' : 'processed';
         DB::table('tienda_eventos_notificacion_pago')
             ->where('proveedor', $provider)
             ->where('clave_evento', $ref->eventKey)
@@ -89,6 +103,24 @@ final class PaymentNotificationController
                 'updated_at' => now(),
             ]);
 
-        return response()->json(['status' => $processingState], 202);
+        // Pay-me espera 200; cualquier otro código provoca el reintento.
+        $httpStatus = $embedded ? ($processingState === 'processed' ? 200 : 503) : 202;
+
+        return response()->json(['status' => $processingState], $httpStatus);
+    }
+
+    /** Solo desde notificaciones con firma válida: la consulta servidor-servidor necesita este dato. */
+    private function rememberTransaction(int $attemptId, string $transactionReference): void
+    {
+        DB::transaction(function () use ($attemptId, $transactionReference): void {
+            $attempt = DB::table('tienda_intentos_pago')->where('id', $attemptId)->lockForUpdate()->first();
+            $metadata = json_decode((string) $attempt?->metadatos_no_sensibles, true) ?: [];
+            $metadata['transaction_reference'] = $transactionReference;
+
+            DB::table('tienda_intentos_pago')->where('id', $attemptId)->update([
+                'metadatos_no_sensibles' => json_encode($metadata),
+                'updated_at' => now(),
+            ]);
+        });
     }
 }

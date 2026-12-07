@@ -2,6 +2,7 @@
 
 namespace App\Modules\Pagos\Services;
 
+use App\Modules\Pagos\Contracts\EmbeddedCheckoutGateway;
 use App\Modules\Pagos\Contracts\PaymentGateway;
 use App\Modules\Pagos\Data\PaymentSessionRequest;
 use App\Modules\Pagos\Enums\AttemptStatus;
@@ -39,7 +40,8 @@ final class StartPaymentAttemptService
                 throw new PaymentNotAllowed('order_not_payable');
             }
 
-            foreach ([
+            // Un adaptador embebido completa los datos faltantes con valores configurados.
+            foreach ($this->gateway instanceof EmbeddedCheckoutGateway ? [] : [
                 $order->comprador_direccion_linea_1,
                 $order->comprador_direccion_ciudad,
                 $order->comprador_direccion_region,
@@ -59,14 +61,20 @@ final class StartPaymentAttemptService
                 ->first();
 
             if ($existing) {
-                if ($existing->estado === 'initiated' && $existing->referencia_sesion_proveedor !== null) {
-                    $metadata = json_decode((string) $existing->metadatos_no_sensibles, true);
+                $metadata = json_decode((string) $existing->metadatos_no_sensibles, true);
+
+                // Con una transacción ya notificada no se reabre el formulario, aunque falte consultarla.
+                if ($existing->estado === 'initiated' && $existing->referencia_sesion_proveedor !== null
+                    && ! isset($metadata['transaction_reference'])) {
 
                     return [
                         'order' => $order,
                         'attempt_id' => (int) $existing->id,
                         'reused' => true,
                         'checkout' => $metadata['checkout'] ?? [],
+                        'reference' => $existing->referencia_sesion_proveedor,
+                        'provider' => $existing->proveedor,
+                        'idempotency_key' => $existing->idempotency_key,
                     ];
                 }
 
@@ -98,6 +106,19 @@ final class StartPaymentAttemptService
         });
 
         if ($created['reused']) {
+            // El nonce caduca en segundos: se pide uno nuevo para la misma operación.
+            if ($this->gateway instanceof EmbeddedCheckoutGateway && $created['provider'] === $this->gateway->name()) {
+                try {
+                    $created['checkout'] = $this->gateway->refreshSession(
+                        $this->sessionRequest($created['order'], $created['idempotency_key']),
+                        $created['reference'],
+                    )->checkoutData;
+                } catch (\Throwable $e) {
+                    // El intento sigue abierto: la operación pudo haberse usado.
+                    throw new PaymentGatewayUnavailable('No se pudo iniciar el pago.', 0, $e);
+                }
+            }
+
             return [
                 'attempt_id' => $created['attempt_id'],
                 'reused' => true,
@@ -110,23 +131,7 @@ final class StartPaymentAttemptService
         $idempotencyKey = $created['idempotency_key'];
 
         try {
-            $session = $this->gateway->createSession(new PaymentSessionRequest(
-                $order->codigo,
-                $idempotencyKey,
-                ApplyVerifiedPaymentService::toCents((string) $order->monto_total),
-                $order->moneda,
-                [
-                    'names' => $order->comprador_nombres,
-                    'surnames' => $order->comprador_apellidos,
-                    'email' => $order->comprador_correo,
-                    'phone_country_code' => $order->comprador_codigo_pais_telefono,
-                    'phone' => $order->comprador_telefono,
-                    'address_line_1' => $order->comprador_direccion_linea_1,
-                    'city' => $order->comprador_direccion_ciudad,
-                    'region' => $order->comprador_direccion_region,
-                    'country' => $order->comprador_direccion_pais,
-                ],
-            ));
+            $session = $this->gateway->createSession($this->sessionRequest($order, $idempotencyKey));
         } catch (\Throwable $e) {
             DB::table('tienda_intentos_pago')->where('id', $attemptId)->update([
                 'estado' => 'failed',
@@ -148,5 +153,26 @@ final class StartPaymentAttemptService
             'reused' => false,
             'checkout' => $session->checkoutData,
         ];
+    }
+
+    private function sessionRequest(object $order, string $idempotencyKey): PaymentSessionRequest
+    {
+        return new PaymentSessionRequest(
+            $order->codigo,
+            $idempotencyKey,
+            ApplyVerifiedPaymentService::toCents((string) $order->monto_total),
+            $order->moneda,
+            [
+                'names' => $order->comprador_nombres,
+                'surnames' => $order->comprador_apellidos,
+                'email' => $order->comprador_correo,
+                'phone_country_code' => $order->comprador_codigo_pais_telefono,
+                'phone' => $order->comprador_telefono,
+                'address_line_1' => $order->comprador_direccion_linea_1,
+                'city' => $order->comprador_direccion_ciudad,
+                'region' => $order->comprador_direccion_region,
+                'country' => $order->comprador_direccion_pais,
+            ],
+        );
     }
 }

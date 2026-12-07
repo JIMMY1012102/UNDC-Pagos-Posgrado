@@ -14,6 +14,7 @@ use App\Modules\Pagos\Contracts\OrderPaymentStatus;
 use App\Modules\Pagos\Services\OrderPaymentGuard;
 use App\Modules\Pagos\Contracts\PaymentGateway;
 use App\Modules\Pagos\Services\UnavailablePaymentGateway;
+use App\Modules\Pagos\Services\PaymeFlexGateway;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -28,7 +29,10 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(CatalogReferences::class, CatalogService::class);
         $this->app->bind(OrderQuoter::class, OrderQuoteService::class);
         $this->app->bind(OrderPaymentStatus::class, OrderPaymentGuard::class);
-        $this->app->bind(PaymentGateway::class, UnavailablePaymentGateway::class);
+        // `payme_enabled` ya exige PAYME_ENABLED=true y las credenciales (config/payments.php).
+        $this->app->bind(PaymentGateway::class, fn ($app) => $app->make(
+            config('payments.payme_enabled') ? PaymeFlexGateway::class : UnavailablePaymentGateway::class,
+        ));
     }
 
     public function boot(): void

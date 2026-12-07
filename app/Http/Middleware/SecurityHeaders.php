@@ -34,7 +34,7 @@ class SecurityHeaders
         $headers->set('X-Frame-Options', 'DENY');
         $headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
         $headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=()');
-        $headers->set('Content-Security-Policy', self::CSP);
+        $headers->set('Content-Security-Policy', $this->contentSecurityPolicy());
         $headers->remove('Content-Security-Policy-Report-Only');
 
         if ($request->isSecure()) {
@@ -44,5 +44,39 @@ class SecurityHeaders
         }
 
         return $response;
+    }
+
+    /** Con Pay-me apagado la política es exactamente self::CSP. */
+    private function contentSecurityPolicy(): string
+    {
+        if (! config('payments.payme_enabled')) {
+            return self::CSP;
+        }
+
+        $origin = (string) config('payments.payme.environments.'.config('payments.payme.env').'.flex_origin');
+        $extra = ['script-src' => [$origin], 'style-src' => [$origin]];
+        foreach ((array) config('payments.payme.csp') as $directive => $sources) {
+            $extra[$directive] = array_merge($extra[$directive] ?? [], $sources);
+        }
+
+        $policy = [];
+        foreach (explode('; ', self::CSP) as $part) {
+            [$directive, $value] = explode(' ', $part, 2);
+            $policy[$directive] = $value;
+        }
+
+        foreach ($extra as $directive => $sources) {
+            // Solo orígenes https concretos: nada de comodines sueltos ni texto que abra otra directiva.
+            $sources = preg_grep('#^https://(\*\.)?[a-z0-9-]+(\.[a-z0-9-]+)+(:\d+)?$#Di', $sources);
+            if ($sources !== []) {
+                $policy[$directive] = ($policy[$directive] ?? "'self'").' '.implode(' ', $sources);
+            }
+        }
+
+        return implode('; ', array_map(
+            fn (string $directive, string $value): string => "$directive $value",
+            array_keys($policy),
+            $policy,
+        ));
     }
 }
