@@ -713,31 +713,6 @@ body.market-reference-home .portada-benefit strong { font-size: calc(15px * var(
 body.market-reference-home .portada-benefit small { color: #3f4852; font-size: calc(13px * var(--a11y-text-scale, 1)); }
 body.market-reference-home .portada-catalogue { margin-top: 0; }
 
-/* El launcher existente conserva su comportamiento y se presenta como el botón del diseño. */
-body.market-reference-home .undc-assistant-launcher { width: auto !important; min-width: 170px; height: 48px !important; padding: 0 18px !important; border-radius: 999px !important; background: #064226 !important; color: #fff !important; }
-body.market-reference-home .undc-assistant-launcher::after { content: "¿Necesitas ayuda?  ›"; font: 600 14px/1.2 Inter, sans-serif; white-space: nowrap; }
-body.market-reference-home .undc-assistant-launcher-art { display: none !important; }
-body.market-reference-home .undc-assistant-launcher-stack {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-}
-body.market-reference-home .portada-otia-pinguino {
-    z-index: 1;
-    display: block;
-    width: 138px;
-    height: auto;
-    margin-bottom: -34px;
-    object-fit: contain;
-    pointer-events: none;
-    transition: opacity .2s ease, visibility .2s ease;
-}
-body.market-reference-home .undc-assistant:has(.undc-assistant-window:not([hidden])) .portada-otia-pinguino { visibility: hidden; opacity: 0; }
-
-@media (max-width: 600px) {
-    body.market-reference-home .portada-otia-pinguino { width: 88px; margin-bottom: -22px; }
-}
-
 /* Footer compartido. La capa del edificio queda preparada para la imagen institucional. */
 .undc-footer {
     --undc-footer-building: linear-gradient(90deg, #063d25 0%, #075532 42%, rgb(7 85 50 / 78%) 67%, rgb(7 85 50 / 42%) 100%), url('/assets/portada/footer-campus.webp');
