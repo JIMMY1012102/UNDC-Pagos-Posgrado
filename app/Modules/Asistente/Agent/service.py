@@ -20,10 +20,10 @@ class _ModelUnavailable(RuntimeError):
     """A model answered without usable content; try the next configured model."""
 
 
-def _model_chain() -> list[str]:
-    primary = os.getenv("GEMINI_MODEL", "").strip()
-    backups = [item.strip() for item in os.getenv("GEMINI_FALLBACK_MODELS", "").split(",") if item.strip()]
-    legacy = os.getenv("GEMINI_FALLBACK_MODEL", "").strip()
+def _model_chain(prefix: str = "GEMINI") -> list[str]:
+    primary = os.getenv(f"{prefix}_MODEL", "").strip()
+    backups = [item.strip() for item in os.getenv(f"{prefix}_FALLBACK_MODELS", "").split(",") if item.strip()]
+    legacy = os.getenv("GEMINI_FALLBACK_MODEL", "").strip() if prefix == "GEMINI" else ""
     return list(dict.fromkeys(item for item in [primary, *backups, legacy] if item))
 
 
@@ -100,6 +100,29 @@ def _guide_instruction() -> str:
     return GUIDE_RULES + "\n\nGUÍA DE USO DE LA PÁGINA:\n" + guide
 
 
+def _system_instruction() -> str:
+    """Prompt del sistema, el mismo para cualquier proveedor de IA."""
+    return (
+        "Eres el asistente virtual de la Escuela de Posgrado de la UNDC. "
+        "Responde siempre en español, de forma directa, breve y natural. "
+        "Usa texto plano: nunca uses Markdown, asteriscos, doble asterisco, "
+        "encabezados con #, bloques de código, tablas ni HTML. "
+        "Responde en 1 a 3 frases cortas y, si son varios datos, pon cada dato "
+        "en una línea sin viñetas. Responde solo lo que preguntaron. No uses "
+        "introducciones largas, conclusiones, repeticiones ni explicaciones "
+        "largas. Amplía únicamente si el usuario pide detalles. "
+        "Cuando pregunten por oficinas, servicios, códigos, importes o requisitos, "
+        "consulta las herramientas MCP y basa la respuesta en sus datos. "
+        "Muestra importes con S/ y conserva exactamente el valor del catálogo; "
+        "llámalos importes de referencia cuando corresponda. No inventes precios, "
+        "disponibilidad, requisitos, códigos ni datos que no aparezcan. Si falta "
+        "un dato, dilo brevemente. Distingue siempre información del catálogo "
+        "de una operación de pago: no afirmes que creaste pedidos, modificaste "
+        "datos ni procesaste pagos, porque las herramientas son solo de consulta. "
+        "Si la pregunta es ambigua, haz una sola pregunta breve para aclararla. "
+    ) + TONE_RULES + SECURITY_RULES + _guide_instruction()
+
+
 def _function_declarations(mcp_tools: list[Any]) -> list[types.FunctionDeclaration]:
     declarations = []
     for tool in mcp_tools:
@@ -114,12 +137,23 @@ def _function_declarations(mcp_tools: list[Any]) -> list[types.FunctionDeclarati
 
 class AssistantAgent:
     def __init__(self) -> None:
+        self.provider = os.getenv("ASSISTANT_PROVIDER", "").strip().lower() or "gemini"
         self.api_key = os.getenv("GEMINI_API_KEY", "").strip()
         self.models = _model_chain()
         self.max_tool_rounds = int(os.getenv("ASSISTANT_MAX_TOOL_ROUNDS", "5"))
 
     async def reply(self, message: str) -> str:
-        if not self.api_key or not self.models:
+        external = None
+        if self.provider == "openai_compatible":
+            from .openai_provider import OpenAICompatibleProvider
+
+            external = OpenAICompatibleProvider(self.max_tool_rounds)
+            if not external.is_configured():
+                raise RuntimeError("OpenAI-compatible agent is not configured")
+        elif self.provider != "gemini":
+            # Un valor mal escrito no debe enviar las consultas a Google sin querer.
+            raise RuntimeError("Unknown ASSISTANT_PROVIDER")
+        elif not self.api_key or not self.models:
             raise RuntimeError("Gemini agent is not configured")
 
         async with stdio_client(StdioServerParameters(
@@ -130,6 +164,8 @@ class AssistantAgent:
             async with ClientSession(read_stream, write_stream) as session:
                 await session.initialize()
                 available = await session.list_tools()
+                if external is not None:
+                    return await external.generate(session, message, available.tools)
                 declarations = _function_declarations(available.tools)
                 client = genai.Client(api_key=self.api_key)
                 try:
@@ -187,25 +223,7 @@ class AssistantAgent:
                 config=types.GenerateContentConfig(
                     tools=tools,
                     temperature=0.2,
-                    system_instruction=(
-                        "Eres el asistente virtual de la Escuela de Posgrado de la UNDC. "
-                        "Responde siempre en español, de forma directa, breve y natural. "
-                        "Usa texto plano: nunca uses Markdown, asteriscos, doble asterisco, "
-                        "encabezados con #, bloques de código, tablas ni HTML. "
-                        "Responde en 1 a 3 frases cortas y, si son varios datos, pon cada dato "
-                        "en una línea sin viñetas. Responde solo lo que preguntaron. No uses "
-                        "introducciones largas, conclusiones, repeticiones ni explicaciones "
-                        "largas. Amplía únicamente si el usuario pide detalles. "
-                        "Cuando pregunten por oficinas, servicios, códigos, importes o requisitos, "
-                        "consulta las herramientas MCP y basa la respuesta en sus datos. "
-                        "Muestra importes con S/ y conserva exactamente el valor del catálogo; "
-                        "llámalos importes de referencia cuando corresponda. No inventes precios, "
-                        "disponibilidad, requisitos, códigos ni datos que no aparezcan. Si falta "
-                        "un dato, dilo brevemente. Distingue siempre información del catálogo "
-                        "de una operación de pago: no afirmes que creaste pedidos, modificaste "
-                        "datos ni procesaste pagos, porque las herramientas son solo de consulta. "
-                        "Si la pregunta es ambigua, haz una sola pregunta breve para aclararla. "
-                    ) + TONE_RULES + SECURITY_RULES + _guide_instruction(),
+                    system_instruction=_system_instruction(),
                 ),
             )
             candidate = response.candidates[0] if response.candidates else None
