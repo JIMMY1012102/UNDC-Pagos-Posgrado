@@ -569,46 +569,17 @@ body.market-reference-home .portada-slide-action:hover {
     box-shadow: 0 14px 30px rgba(0, 0, 0, .22);
 }
 
-/* Portada institucional T092 */
-body.market-reference-home .portada-institution-bar {
-    background: #064226;
-    color: #fff;
-}
-body.market-reference-home .portada-institution-inner {
-    box-sizing: border-box;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    max-width: 1600px;
-    min-height: 42px;
-    margin: 0 auto;
-    padding: 0 clamp(20px, 3.3vw, 56px);
-    font-size: calc(14px * var(--a11y-text-scale, 1));
-}
-body.market-reference-home .portada-institution-inner > a,
-body.market-reference-home .portada-institution-inner nav,
-body.market-reference-home .portada-institution-inner nav a {
-    display: flex;
-    align-items: center;
-}
-body.market-reference-home .portada-institution-inner > a { gap: 10px; text-decoration: none; }
-body.market-reference-home .portada-institution-inner > a svg { width: 28px; height: 28px; fill: #fff; }
-body.market-reference-home .portada-institution-inner nav { gap: 20px; }
-body.market-reference-home .portada-institution-inner nav a { gap: 8px; color: #fff; text-decoration: none; }
-body.market-reference-home .portada-institution-inner nav a span { color: #ffd21a; font-size: 18px; }
-body.market-reference-home .portada-institution-inner nav i { width: 1px; height: 20px; background: rgba(255,255,255,.8); }
-
 body.market-reference-home .portada-header { position: relative; top: auto; border: 0; }
 body.market-reference-home .portada-header-inner {
     max-width: 1600px;
-    min-height: 92px;
+    min-height: 72px;
     gap: clamp(16px, 2.2vw, 36px);
     padding: 0 clamp(20px, 3.3vw, 56px);
 }
 body.market-reference-home .portada-nav { margin-left: auto; gap: 8px; }
 body.market-reference-home .portada-nav a {
     align-self: center;
-    min-height: 48px;
+    min-height: 40px;
     padding: 0 18px;
     gap: 9px;
     border-radius: 999px;
@@ -626,7 +597,7 @@ body.market-reference-home .portada-header-search {
     align-items: center;
     gap: 10px;
     width: clamp(190px, 17vw, 250px);
-    height: 48px;
+    height: 40px;
     padding: 0 16px;
     border: 1px solid #d7dce0;
     border-radius: 999px;
@@ -635,9 +606,9 @@ body.market-reference-home .portada-header-search {
 body.market-reference-home .portada-header-search svg { width: 21px; height: 21px; flex: none; fill: none; stroke: #162231; stroke-width: 2; }
 body.market-reference-home .portada-header-search input { width: 100%; min-width: 0; border: 0; outline: 0; color: #263442; background: transparent; }
 body.market-reference-home .portada-header-search input::placeholder { color: #58616d; }
-body.market-reference-home .portada-login { width: 48px; min-width: 48px; height: 48px; padding: 0; justify-content: center; border: 1px solid #d7dce0; background: #f5f7f7; color: #064226; }
+body.market-reference-home .portada-login { width: 40px; min-width: 40px; height: 40px; padding: 0; justify-content: center; border: 1px solid #d7dce0; background: #f5f7f7; color: #064226; }
 body.market-reference-home .portada-login span { display: none; }
-body.market-reference-home .portada-cart { min-height: 48px; padding: 0 18px; background: #064226; }
+body.market-reference-home .portada-cart { min-height: 40px; padding: 0 14px; background: #064226; }
 
 body.market-reference-home .portada-hero-wrap { width: 100%; max-width: none; padding: 0; }
 body.market-reference-home .portada-hero {
@@ -831,9 +802,6 @@ body.market-reference-home .portada-catalogue { margin-top: 0; }
     body.market-reference-home .portada-benefit:nth-child(n+3) { border-top: 1px solid #cdd2d6; }
 }
 @media (max-width: 760px) {
-    body.market-reference-home .portada-institution-inner { min-height: 36px; justify-content: center; padding: 0 12px; font-size: 12px; }
-    body.market-reference-home .portada-institution-inner > a svg { width: 22px; height: 22px; }
-    body.market-reference-home .portada-institution-inner nav { display: none; }
     body.market-reference-home .portada-header-inner { min-height: 68px; }
     body.market-reference-home .portada-cart-label { display: inline; }
     body.market-reference-home .portada-hero { border-radius: 0; }
@@ -2059,8 +2027,8 @@ body.market-reference-home .portada-menu-toggle { order: 2; }
 body.market-reference-home .portada-a11y {
     display: grid;
     place-items: center;
-    width: 44px;
-    height: 44px;
+    width: 40px;
+    height: 40px;
     flex: none;
     padding: 0;
     border: 1px solid var(--ux-line);
@@ -2131,10 +2099,43 @@ body.market-reference-home .portada-hero-wrap { max-width: none !important; padd
 body.market-reference-home .portada-hero { border-radius: 0 !important; }
 body.market-reference-home .portada-header.is-scrolled { box-shadow: none; }
 @media (min-width: 901px) {
-    body.market-reference-home .portada-header-inner { max-width: 1600px; min-height: 92px; }
+    body.market-reference-home .portada-header-inner { max-width: 1600px; min-height: 72px; }
     body.market-reference-home .portada-hero { height: clamp(510px, 59vh, 600px); }
     body.market-reference-home .portada-hero-wrap { max-width: none !important; }
     body.market-reference-home .portada-catalogue { margin-top: 0; }
+}
+body.market-reference-home .portada-brand img { width: 44px; height: 44px; }
+body.market-reference-home .portada-language .language-button { min-height: 36px; }
+@media (max-width: 900px) {
+    body.market-reference-home .portada-header-inner {
+        flex-wrap: nowrap;
+        min-height: 72px;
+        gap: 8px;
+        padding: 0 16px;
+    }
+    body.market-reference-home .portada-brand { gap: 10px; margin-right: auto; }
+    body.market-reference-home .portada-brand img { width: 44px; height: 44px; }
+    body.market-reference-home .portada-nav,
+    body.market-reference-home .portada-actions > .portada-language,
+    body.market-reference-home .portada-actions > .portada-login { display: none; }
+    body.market-reference-home .portada-actions { gap: 8px; }
+    body.market-reference-home .portada-cart { min-height: 40px; padding: 0 12px; }
+    body.market-reference-home .portada-menu-toggle { display: flex; width: 40px; height: 40px; }
+    body.market-reference-home .portada-mobile-menu:not([hidden]) {
+        position: absolute;
+        top: 100%;
+        right: 0;
+        left: 0;
+        display: block;
+        padding: 8px 16px 20px;
+        border-bottom: 1px solid var(--ux-line);
+        background: var(--ux-white);
+        box-shadow: 0 18px 32px rgba(20, 83, 45, .14);
+    }
+    body.market-reference-home .portada-mobile-actions { display: flex; align-items: center; gap: 12px; padding-top: 12px; }
+    body.market-reference-home .portada-mobile-actions .portada-language,
+    body.market-reference-home .portada-mobile-actions .portada-login { display: inline-flex; }
+    body.market-reference-home .portada-mobile-actions .portada-login { flex: 1; min-height: 40px; border-radius: 12px; background: var(--ux-green); color: var(--ux-on); }
 }
 @media (max-width: 900px) {
     body.market-reference-home .portada-hero { display: block !important; height: 590px !important; }
@@ -2158,4 +2159,10 @@ body.market-reference-home .portada-header.is-scrolled { box-shadow: none; }
     body.market-reference-home .portada-hero { height: 610px !important; }
     body.market-reference-home .portada-benefits { grid-template-columns: 1fr; }
     body.market-reference-home .portada-benefit + .portada-benefit { border-top: 1px solid #cdd2d6; border-left: 0; }
+}
+
+@media (max-width: 760px) {
+    body.market-reference-home .portada-header-inner { min-height: 72px; }
+    body.market-reference-home .portada-cart { min-height: 40px; }
+    body.market-reference-home .portada-cart-label { display: inline; }
 }

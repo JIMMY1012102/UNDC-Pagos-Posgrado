@@ -7,13 +7,6 @@
 @section('heroes')
 <link rel="stylesheet" href="{{ asset('css/undc-portada.css') }}?v={{ filemtime(public_path('css/undc-portada.css')) }}">
 
-<div class="portada-institution-bar">
-    <div class="portada-institution-inner">
-        <a href="{{ route('inicio') }}" aria-label="Universidad Nacional de Cañete, inicio"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m2 11 14-7 14 7-14 7L2 11Zm5 4v8c5 4 13 4 18 0v-8l-9 5-9-5Z"/></svg><span>Universidad Nacional de Cañete</span></a>
-        <nav aria-label="Enlaces institucionales"><a href="mailto:oficina.oti@undc.edu.pe"><span aria-hidden="true">◉</span> Soporte</a><i aria-hidden="true"></i><a href="https://web.undc.edu.pe/"> <span aria-hidden="true">ⓘ</span> Acerca de</a><i aria-hidden="true"></i><a href="mailto:tramite@undc.edu.pe"><span aria-hidden="true">▣</span> Contáctanos</a></nav>
-    </div>
-</div>
-
 @php
     $portadaSlides = [
         [

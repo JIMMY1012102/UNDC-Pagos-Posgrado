@@ -12,6 +12,8 @@ class HomePageTest extends TestCase
 
         $response->assertOk()
             ->assertSee('class="portada-header"', false)
+            ->assertDontSee('portada-institution-bar', false)
+            ->assertDontSee('Enlaces institucionales')
             ->assertSee('data-portada-carousel', false)
             ->assertSee('Catálogo de <span>trámites</span>', false)
             ->assertSee('data-portada-featured-prev', false)
