@@ -11,8 +11,7 @@ class MarketHomeNavigationTest extends TestCase
         $this->get('/tienda')->assertOk()
             ->assertSee('data-portada-carousel', false)
             ->assertSee('Tus metas avanzan.')
-            ->assertSee('class="portada-search"', false)
-            ->assertSee('name="q"', false)
+            ->assertDontSee('class="portada-search"', false)
             ->assertSee('data-portada-categoria="servicios_administrativos"', false)
             ->assertSee(route('tienda.catalogo'));
     }
