@@ -308,34 +308,7 @@
     </section>
 </main>
 
-<footer class="portada-footer">
-    <div class="portada-footer-grid">
-        <div class="portada-footer-brand">
-            <a href="{{ route('inicio') }}" aria-label="UNDC Market Posgrado, inicio">
-                <img src="{{ asset('assets/portada/escudo-undc-104.webp') }}" width="44" height="44" alt="Escudo de la Universidad Nacional de Cañete">
-                <span><strong>UNDC Market</strong><small>Escuela de Posgrado</small></span>
-            </a>
-            <p>Tienda virtual de trámites de la Escuela de Posgrado de la Universidad Nacional de Cañete.</p>
-        </div>
-        <nav class="portada-footer-links" aria-label="Información">
-            <h2>Información</h2>
-            <a href="mailto:oficina.oti@undc.edu.pe">Centro de ayuda</a>
-            <a href="https://www.transparencia.gob.pe/enlaces/pte_transparencia_enlaces.aspx?id_entidad=15357" target="_blank" rel="noopener noreferrer">Transparencia Estándar</a>
-            <a href="https://web.undc.edu.pe/transparencia-universitaria/" target="_blank" rel="noopener noreferrer">Transparencia Universitaria</a>
-            <a href="https://web.undc.edu.pe/terminos-y-condiciones/" target="_blank" rel="noopener noreferrer">Términos y condiciones</a>
-            <a href="https://web.undc.edu.pe/pdatospersonales/" target="_blank" rel="noopener noreferrer">Política de privacidad</a>
-            <a href="https://reclamos.servicios.gob.pe/?institution_id=234" target="_blank" rel="noopener noreferrer">Libro de Reclamaciones</a>
-        </nav>
-        <address class="portada-footer-contact">
-            <h2>Universidad Nacional de Cañete</h2>
-            <span>RUC 20491363402</span>
-            <span>Jr. San Agustín 124, San Vicente de Cañete</span>
-            <a href="tel:+51993573589">(+51) 993 573 589</a>
-            <a href="mailto:tramite@undc.edu.pe">tramite@undc.edu.pe</a>
-        </address>
-    </div>
-    <div class="portada-footer-bottom">Universidad Nacional de Cañete · Escuela de Posgrado</div>
-</footer>
+
 
 <script src="{{ asset('js/undc-portada.js') }}?v={{ filemtime(public_path('js/undc-portada.js')) }}" defer></script>
 @endsection

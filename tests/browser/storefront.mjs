@@ -339,7 +339,7 @@ async function responsiveHome(viewport) {
       return candidates.find(node => node.getClientRects().length && getComputedStyle(node).visibility !== 'hidden')?.className || '';
     });
     assert.equal(firstFocusable, 'skip', 'El primer control de portada debe ser un enlace de salto');
-    assert.equal(await page.locator('.portada-footer-links a[href="https://reclamos.servicios.gob.pe/?institution_id=234"]').count(), 1,
+    assert.equal(await page.locator('.undc-footer-info a[href="https://reclamos.servicios.gob.pe/?institution_id=234"]').count(), 1,
       'El enlace debe abrir el Libro de Reclamaciones de la UNDC');
     const floatingA11y = page.locator('#accessibilityHeaderButton');
     await floatingA11y.waitFor();
@@ -471,10 +471,10 @@ async function responsiveWelcome(viewport) {
       && geometry.catalog <= viewport.width, 'El diseño debe caber en el viewport');
     assert.ok(geometry.scrollWidth <= viewport.width + 2, 'La portada raíz no debe desbordarse horizontalmente');
     assert.equal(await page.locator('[data-portada-slide]').count(), 5);
-    assert.equal(await page.locator('.portada-footer-links a[href*="terminos-y-condiciones"]').count(), 1);
-    assert.equal(await page.locator('.portada-footer-links a[href*="pdatospersonales"]').count(), 1);
-    assert.equal(await page.locator('.portada-footer-links a[href$="/tienda/accesibilidad"]').count(), 0);
-    assert.equal(await page.locator('.portada-footer-links a[href*="reclamos.servicios.gob.pe"][href*="institution_id=234"]').count(), 1);
+    assert.equal(await page.locator('.undc-footer-info a[href*="terminos-y-condiciones"]').count(), 1);
+    assert.equal(await page.locator('.undc-footer-info a[href*="pdatospersonales"]').count(), 1);
+    assert.equal(await page.locator('.undc-footer-info a[href$="/tienda/accesibilidad"]').count(), 0);
+    assert.equal(await page.locator('.undc-footer-info a[href*="reclamos.servicios.gob.pe"][href*="institution_id=234"]').count(), 1);
     const accessibility = await page.goto(origin + '/tienda/accesibilidad', { waitUntil: 'domcontentloaded' });
     assert.equal(accessibility?.status(), 200, 'La declaración de accesibilidad debe responder HTTP 200');
     await page.locator('#accessibilityStatementTitle').waitFor();

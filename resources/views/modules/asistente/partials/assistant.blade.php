@@ -1,5 +1,6 @@
 <aside class="undc-assistant" data-undc-assistant data-avatar="{{ asset('assets/asistente/otia-avatar.webp') }}">
     <button class="undc-assistant-launcher" type="button" aria-label="Abrir asistente de ayuda" title="Abrir asistente de ayuda" aria-expanded="false" aria-controls="undcAssistantWindow">
+        <img class="portada-otia-pinguino" src="{{ asset('assets/portada/otia-pinguino-160.webp') }}" srcset="{{ asset('assets/portada/otia-pinguino-160.webp') }} 160w, {{ asset('assets/portada/otia-pinguino-320.webp') }} 320w" sizes="140px" alt="" aria-hidden="true" width="160" height="171" loading="lazy">
         <span class="undc-assistant-launcher-art" aria-hidden="true">
             <img src="{{ asset('assets/asistente/otia-avatar.webp') }}" alt="" loading="lazy">
         </span>
