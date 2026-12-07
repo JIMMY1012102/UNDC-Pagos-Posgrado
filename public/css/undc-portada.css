@@ -715,7 +715,6 @@ body.market-reference-home .portada-catalogue { margin-top: 0; }
 
 /* Footer compartido. La capa del edificio queda preparada para la imagen institucional. */
 .undc-footer {
-    --undc-footer-building: linear-gradient(90deg, #063d25 0%, #075532 42%, rgb(7 85 50 / 78%) 67%, rgb(7 85 50 / 42%) 100%), url('/assets/portada/footer-campus.webp');
     position: relative;
     overflow: hidden;
     color: #fff;
@@ -727,9 +726,20 @@ body.market-reference-home .portada-catalogue { margin-top: 0; }
     position: relative;
     isolation: isolate;
     padding: 70px clamp(22px, 4vw, 64px) 42px;
-    background-image: var(--undc-footer-building), linear-gradient(110deg, #063d25 0%, #075532 58%, #087144 100%);
-    background-position: center, right center, center;
-    background-size: 100% 100%, auto 100%, cover;
+    background: linear-gradient(110deg, #063d25 0%, #075532 58%, #087144 100%);
+}
+.undc-footer-main::after {
+    position: absolute;
+    z-index: -1;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 60%;
+    background: url('/assets/portada/footer-campus.webp') right center / cover no-repeat;
+    filter: blur(3px) saturate(.7);
+    opacity: .35;
+    mask-image: linear-gradient(90deg, transparent 0%, #000 60%);
+    content: "";
 }
 .undc-footer-main::before {
     position: absolute;
@@ -764,7 +774,7 @@ body.market-reference-home .portada-catalogue { margin-top: 0; }
 .undc-footer-social a { display: grid; width: 48px; height: 48px; place-items: center; border: 2px solid rgb(255 255 255 / 68%); border-radius: 50%; transition: background-color .15s ease, transform .15s ease; }
 .undc-footer-social a:hover { transform: translateY(-2px); background: rgb(255 255 255 / 14%); }
 .undc-footer-social svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.undc-footer-grid h2 { display: flex; align-items: center; gap: 14px; margin: 0 0 20px; font-size: clamp(19px, 1.5vw, 25px); line-height: 1.3; }
+.undc-footer-grid h2 { display: flex; align-items: center; gap: 14px; margin: 0 0 20px; color: #fff; font-size: clamp(19px, 1.5vw, 25px); line-height: 1.3; }
 .undc-footer-grid h2 svg { width: 28px; height: 28px; flex: 0 0 28px; fill: currentColor; }
 .undc-footer-grid h2 .undc-footer-pin { color: #f6d200; }
 .undc-footer-info ul { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
@@ -790,8 +800,7 @@ body.market-reference-home .portada-catalogue { margin-top: 0; }
     .undc-footer-grid > * + * { border-top: 1px solid rgb(255 255 255 / 38%); border-left: 0; }
 }
 @media (max-width: 600px) {
-    .undc-footer { --undc-footer-building: linear-gradient(90deg, #063d25, #075532); }
-    .undc-footer-main { padding: 48px 22px 24px; background-position: center, center; background-size: cover, cover; }
+    .undc-footer-main { padding: 48px 22px 24px; }
     .undc-footer-brand-lockup img { width: 68px; height: 68px; }
     .undc-footer-brand-lockup { gap: 14px; }
     .undc-footer-bottom { align-items: flex-start; flex-direction: column; gap: 8px; padding: 14px 22px; }
