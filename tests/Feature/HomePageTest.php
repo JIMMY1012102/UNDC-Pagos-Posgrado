@@ -12,6 +12,8 @@ class HomePageTest extends TestCase
 
         $response->assertOk()
             ->assertSee('class="portada-header"', false)
+            ->assertSee('name="q"', false)
+            ->assertSee('id="cartBadge"', false)
             ->assertDontSee('portada-institution-bar', false)
             ->assertDontSee('Enlaces institucionales')
             ->assertSee('data-portada-carousel', false)
@@ -23,6 +25,7 @@ class HomePageTest extends TestCase
             ->assertSee('aria-label="Mi carrito, 0 trámites"', false)
             ->assertDontSee('En horario de oficina')
             ->assertDontSee('Soporte 24/7')
+            ->assertSee('Una cuenta.')
             ->assertDontSee('24/7')
             ->assertSee('data-portada-status', false)
             ->assertSee('data-portada-retry', false)

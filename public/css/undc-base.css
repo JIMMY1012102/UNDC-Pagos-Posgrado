@@ -40,56 +40,6 @@ body.ux-page :focus-visible{outline:3px solid var(--ux-green)!important;outline-
 .ux-btn-outline{background:var(--ux-white);color:var(--ux-green)}
 .ux-btn-outline:hover{background:var(--ux-green);color:var(--ux-on)}
 
-/* ---------- Cabecera ---------- */
-.ux-header{position:sticky;top:0;z-index:60;background:var(--ux-white);border-bottom:1px solid var(--ux-line);transition:box-shadow .2s}
-.ux-header.is-scrolled{box-shadow:var(--ux-shadow)}
-.ux-header-inner{display:flex;align-items:center;gap:24px;max-width:var(--ux-max);min-height:80px;margin:0 auto;padding:0 28px 0 68px}
-.ux-brand{display:flex;align-items:center;gap:14px;color:var(--ux-ink);text-decoration:none;flex:none}
-.ux-brand img{width:52px;height:52px;object-fit:contain}
-.ux-brand-divider{width:1px;height:40px;background:var(--ux-line)}
-.ux-brand-name{display:flex;flex-direction:column;line-height:1.1}
-.ux-brand-name strong{font-size:calc(21px * var(--a11y-text-scale, 1));font-weight:800;color:var(--ux-green);letter-spacing:-.01em}
-.ux-brand-name small{font-size:calc(13px * var(--a11y-text-scale, 1));font-weight:600;color:var(--ux-green)}
-.ux-nav{display:flex;align-self:stretch;gap:4px;margin-left:24px}
-.ux-nav a{display:flex;align-items:center;padding:0 14px;border-bottom:3px solid transparent;color:var(--ux-ink);font-weight:600;font-size:calc(15px * var(--a11y-text-scale, 1));text-decoration:none}
-.ux-nav a:hover{color:var(--ux-green)}
-.ux-nav a[aria-current="page"]{border-bottom-color:var(--ux-green);color:var(--ux-green)}
-.ux-actions{display:flex;align-items:center;gap:16px;margin-left:auto}
-.ux-lang{display:inline-flex;gap:2px;padding:4px;border:1px solid var(--ux-line);border-radius:var(--ux-radius-pill);background:var(--ux-white)}
-.ux-lang button{min-width:44px;min-height:38px;border:0;border-radius:var(--ux-radius-pill);background:transparent;color:var(--ux-ink);font:700 calc(13px * var(--a11y-text-scale, 1))/1 var(--ux-font);cursor:pointer}
-.ux-lang button[aria-pressed="true"]{background:var(--ux-green);color:var(--ux-on)}
-.ux-login,.ux-header .account-menu>summary{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 6px;color:var(--ux-ink);font-weight:600;font-size:calc(15px * var(--a11y-text-scale, 1));text-decoration:none;cursor:pointer;list-style:none;background:none;border:0}
-.ux-header .account-menu>summary::-webkit-details-marker{display:none}
-.ux-login svg,.ux-header .account-menu>summary svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8}
-.ux-header .account-menu{position:relative}
-.ux-header .account-name{max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ux-header .account-dropdown{position:absolute;right:0;top:calc(100% + 8px);z-index:70;display:grid;min-width:200px;padding:8px;border:1px solid var(--ux-line);border-radius:14px;background:var(--ux-white);box-shadow:var(--ux-shadow)}
-.ux-header .account-dropdown a,.ux-header .account-dropdown button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border:0;border-radius:10px;background:none;color:var(--ux-ink);font:600 calc(14px * var(--a11y-text-scale, 1))/1 var(--ux-font);text-decoration:none;cursor:pointer;text-align:left}
-.ux-header .account-dropdown a:hover,.ux-header .account-dropdown button:hover{background:var(--ux-soft)}
-.ux-header .account-dropdown svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}
-.ux-cart{display:inline-flex;align-items:center;gap:10px;min-height:46px;padding:0 14px 0 16px;border:0;border-radius:var(--ux-radius-btn);background:var(--ux-green);color:var(--ux-on);font:700 calc(16px * var(--a11y-text-scale, 1))/1 var(--ux-font);cursor:pointer;text-decoration:none}
-.ux-cart:hover{background:var(--ux-green-hover)}
-.ux-cart svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8}
-body.ux-page #cartBadge,body.ux-page .ux-cart-count{position:static;display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 6px;border-radius:999px;background:var(--ux-white);color:var(--ux-green);font-size:calc(13px * var(--a11y-text-scale, 1));font-weight:800}
-.ux-cart-count.is-bump{animation:ux-bump .4s ease}
-@keyframes ux-bump{40%{transform:scale(1.3)}}
-.ux-menu-toggle{display:none;place-items:center;width:44px;height:44px;border:1px solid var(--ux-line);border-radius:var(--ux-radius-btn);background:var(--ux-white);color:var(--ux-green);cursor:pointer}
-.ux-menu-toggle svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2}
-
-/* Panel móvil */
-.ux-drawer{width:min(360px,100vw);max-width:100vw;height:100dvh;max-height:100dvh;margin:0 0 0 auto;padding:20px;border:0;background:var(--ux-white);color:var(--ux-ink);font-family:var(--ux-font)}
-.ux-drawer::backdrop{background:rgba(10,59,34,.4)}
-.ux-drawer-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
-.ux-drawer-close{width:44px;height:44px;border:1px solid var(--ux-line);border-radius:var(--ux-radius-btn);background:var(--ux-white);color:var(--ux-green);font-size:calc(26px * var(--a11y-text-scale, 1));cursor:pointer}
-.ux-drawer nav{display:grid;gap:4px;margin-bottom:16px}
-.ux-drawer nav a,.ux-drawer .drawer-row{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 12px;border:0;border-radius:12px;background:none;color:var(--ux-ink);font:600 calc(16px * var(--a11y-text-scale, 1))/1 var(--ux-font);text-decoration:none;cursor:pointer;width:100%;text-align:left}
-.ux-drawer nav a[aria-current="page"]{background:var(--ux-soft);color:var(--ux-green)}
-.ux-drawer .drawer-row svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8}
-.ux-drawer .ux-lang{margin:8px 12px 16px}
-.ux-drawer .account-dropdown{display:grid;gap:4px;padding-left:12px}
-.ux-drawer .account-dropdown a,.ux-drawer .account-dropdown button{display:flex;align-items:center;gap:8px;min-height:44px;border:0;background:none;color:var(--ux-ink);font:600 calc(15px * var(--a11y-text-scale, 1))/1 var(--ux-font);text-decoration:none;cursor:pointer}
-.ux-drawer .account-dropdown svg{width:18px;height:18px;fill:none;stroke:currentColor}
-
 /* ---------- Pie ---------- */
 .ux-footer{margin-top:0;background:var(--ux-green);color:var(--ux-on);font-family:var(--ux-font)}
 .ux-footer a{color:var(--ux-on);text-decoration:none}
@@ -118,26 +68,12 @@ body.ux-page .reveal,body.ux-page [data-reveal],body.ux-page .screen.visible{opa
 
 /* ---------- Puntos de quiebre (§3) ---------- */
 @media (max-width:1100px){
- .ux-header-inner{padding:0 20px;gap:16px}
- .ux-login span,.ux-header .account-name,.ux-cart-label{display:none}
- .ux-nav{margin-left:8px}
  .ux-footer-grid{grid-template-columns:repeat(2,minmax(0,1fr));padding:48px 28px 32px}
  .ux-footer-bottom{padding:16px 28px 20px}
 }
 @media (min-width:761px) and (max-width:900px){
- .ux-header-inner{flex-wrap:wrap;row-gap:0;padding-top:8px}
- .ux-nav{order:3;width:100%;margin:0;min-height:48px;justify-content:center}
 }
 @media (max-width:760px){
- .ux-header-inner{min-height:64px;padding:0 12px;gap:10px}
- .ux-brand{gap:10px;min-width:0}
- .ux-brand img{width:40px;height:40px}
- .ux-brand-divider{display:none}
- .ux-brand-name strong{font-size:calc(18px * var(--a11y-text-scale, 1))}
- .ux-nav,.ux-actions .ux-lang,.ux-actions .ux-login,.ux-actions .account-menu{display:none}
- .ux-actions{gap:8px}
- .ux-cart{min-height:44px;padding:0 10px}
- .ux-menu-toggle{display:grid}
  .ux-footer-grid{grid-template-columns:1fr;gap:28px;padding:40px 16px 28px}
  .ux-footer-bottom{padding:16px}
  .ux-main{padding:24px 16px 40px}
@@ -149,12 +85,3 @@ body[data-ux-theme="dark"]{--ux-soft:#06261D;--ux-white:#0B3B2E;--ux-ink:#FFFFFF
 body[data-ux-theme="contrast"]{--ux-soft:#000000;--ux-white:#000000;--ux-ink:#FFFFFF;--ux-muted:#FFFFFF;--ux-green:#FFFFFF;--ux-green-hover:#FFFFFF;--ux-on:#000000;--ux-line:#FFFFFF;--ux-card-band:#000000;--ux-card-band-2:#000000;--ux-danger:#FFB4AB;--ux-ok:#FFFFFF;background:var(--ux-soft);color:var(--ux-ink)}
 body[data-ux-theme="yellow"]{--ux-soft:#000000;--ux-white:#000000;--ux-ink:#FFE500;--ux-muted:#FFE500;--ux-green:#FFE500;--ux-green-hover:#FFE500;--ux-on:#000000;--ux-line:#FFE500;--ux-card-band:#000000;--ux-card-band-2:#000000;--ux-danger:#FFE500;--ux-ok:#FFE500;background:var(--ux-soft);color:var(--ux-ink)}
 body:is([data-ux-theme="contrast"],[data-ux-theme="yellow"]) :is(button,a,input,select,textarea,[class*="card"]){border-color:var(--ux-line)}
-
-/* La cabecera nunca es transparente (reglas viejas del carrito/pedidos la dejaban sin fondo). */
-body.ux-page > .ux-header.site-header{background:var(--ux-white)!important;z-index:60}
-
-/* Accesibilidad en la cabecera (antes era un botón flotante). */
-.ux-a11y{display:grid;place-items:center;width:44px;height:44px;flex:none;padding:0;border:1px solid var(--ux-line);border-radius:50%;background:var(--ux-white);color:var(--ux-green);cursor:pointer;transition:border-color .15s,background .15s}
-.ux-a11y:hover,.ux-a11y[aria-expanded="true"]{border-color:var(--ux-green);background:var(--ux-soft)}
-.ux-a11y svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-@media(max-width:359px){.ux-a11y{display:none}}

@@ -17,18 +17,13 @@
 <link rel="stylesheet" href="{{ asset('css/undc-orders.css') }}?v={{ filemtime(public_path('css/undc-orders.css')) }}">
 <link rel="stylesheet" href="{{ asset('css/undc-assistant.css') }}?v={{ filemtime(public_path('css/undc-assistant.css')) }}">
 <link rel="stylesheet" href="{{ asset('css/undc-base.css') }}?v={{ filemtime(public_path('css/undc-base.css')) }}">
+<link rel="stylesheet" href="{{ asset('css/undc-portada.css') }}?v={{ filemtime(public_path('css/undc-portada.css')) }}">
 @stack('styles')
 </head>
 <body class="{{ $isReferenceMarketHome ? '' : 'ux-page light-mode' }} @yield('bodyClass')" data-market-page="@yield('marketPage', 'catalog')">
-@if($isReferenceMarketHome)
-<a class="skip" href="#contenido">Saltar al contenido principal</a>
-<a class="skip" href="#pagos">Saltar al catálogo de trámites</a>
-@include('layouts.partials.accessibility')
-@else
 <a class="ux-skip" href="#contenido">Saltar al contenido</a>
-@include('layouts.partials.site-header')
+@include('layouts.partials.market-header')
 @include('layouts.partials.accessibility')
-@endif
 @include('modules.asistente.partials.assistant')
 @yield('heroes')
 @unless($isReferenceMarketHome)
@@ -40,7 +35,6 @@
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script src="{{ asset('js/undc-tienda.js') }}?v={{ filemtime(public_path('js/undc-tienda.js')) }}" defer></script>
 <script src="{{ asset('js/undc-assistant.js') }}?v={{ filemtime(public_path('js/undc-assistant.js')) }}" defer></script>
-@unless($isReferenceMarketHome)
 <script src="{{ asset('js/undc-base.js') }}?v={{ filemtime(public_path('js/undc-base.js')) }}" defer></script>
-@endunless
+<script src="{{ asset('js/undc-portada.js') }}?v={{ filemtime(public_path('js/undc-portada.js')) }}" defer></script>
 </body></html>
