@@ -7,6 +7,13 @@
 @section('heroes')
 <link rel="stylesheet" href="{{ asset('css/undc-portada.css') }}?v={{ filemtime(public_path('css/undc-portada.css')) }}">
 
+<div class="portada-institution-bar">
+    <div class="portada-institution-inner">
+        <a href="{{ route('inicio') }}" aria-label="Universidad Nacional de Cañete, inicio"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m2 11 14-7 14 7-14 7L2 11Zm5 4v8c5 4 13 4 18 0v-8l-9 5-9-5Z"/></svg><span>Universidad Nacional de Cañete</span></a>
+        <nav aria-label="Enlaces institucionales"><a href="mailto:oficina.oti@undc.edu.pe"><span aria-hidden="true">◉</span> Soporte</a><i aria-hidden="true"></i><a href="https://web.undc.edu.pe/"> <span aria-hidden="true">ⓘ</span> Acerca de</a><i aria-hidden="true"></i><a href="mailto:tramite@undc.edu.pe"><span aria-hidden="true">▣</span> Contáctanos</a></nav>
+    </div>
+</div>
+
 @php
     $portadaSlides = [
         [
@@ -85,12 +92,13 @@
         </a>
 
         <nav class="portada-nav" aria-label="Navegación principal">
-            <a href="{{ route('inicio') }}" aria-current="page">Inicio</a>
-            <a href="{{ route('tienda.catalogo') }}">Explorar trámites</a>
-            @auth<a href="{{ route('tienda.pedidos') }}">Mis pedidos</a>@endauth
+            <a href="{{ route('inicio') }}" aria-current="page"><span aria-hidden="true">⌂</span>Inicio</a>
+            <a href="{{ route('tienda.catalogo') }}"><span aria-hidden="true">◉</span>Explorar trámites</a>
+            @auth<a href="{{ route('tienda.pedidos') }}"><span aria-hidden="true">▥</span>Mis trámites</a>@endauth
         </nav>
 
         <div class="portada-actions">
+            <form class="portada-header-search" role="search" action="{{ route('tienda.catalogo') }}" method="get"><label class="portada-visually-hidden" for="portadaHeaderSearch">Buscar trámites</label><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg><input id="portadaHeaderSearch" type="search" name="q" placeholder="Buscar trámites…"></form>
             <button id="accessibilityHeaderButton" class="portada-a11y" type="button" data-accessibility-toggle aria-expanded="false" aria-controls="accessibilityPanel" aria-label="Abrir accesibilidad" title="Accesibilidad"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="4" r="2"/><path d="M4 8h16m-8 0v6m0 0-5 7m5-7 5 7"/></svg></button>
             <div class="portada-language" data-language-picker>
                 <button class="language-button" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Cambiar idioma">
@@ -227,6 +235,12 @@
                 </button>
                 <span class="portada-carousel-count" data-portada-count>1 de 5</span>
             </div>
+        </section>
+        <section class="portada-benefits" aria-label="Beneficios de UNDC Market">
+            <div class="portada-benefit"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m16 2 12 5v8c0 8-5 13-12 16C9 28 4 23 4 15V7l12-5Zm-2 18 10-10-2-2-8 8-4-4-2 2 6 6Z"/></svg><span><strong>Seguro y confiable</strong><small>Tus datos protegidos</small></span></div>
+            <div class="portada-benefit"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M18 1 5 18h9l-1 13 14-19h-9V1Z"/></svg><span><strong>Rápido y fácil</strong><small>Realiza tus trámites en minutos</small></span></div>
+            <div class="portada-benefit"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 16a11 11 0 0 1 22 0v8h-6v-9h5a10 10 0 0 0-20 0h5v9H5v-8Zm9 11h6v3h-6z"/></svg><span><strong>Soporte 24/7</strong><small>Estamos para ayudarte</small></span></div>
+            <div class="portada-benefit"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 12 16 3l14 9H2Zm3 2h4v12H5zm9 0h4v12h-4zm9 0h4v12h-4zM2 28h28v3H2z"/></svg><span><strong>UNDC</strong><small>Comprometidos con tu formación</small></span></div>
         </section>
     </div>
 
