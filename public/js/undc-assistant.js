@@ -3,6 +3,7 @@
     if (!root) return;
 
     const launcher = root.querySelector('.undc-assistant-launcher');
+    const penguin = root.querySelector('.portada-otia-pinguino');
     const panel = root.querySelector('#undcAssistantWindow');
     const closeButton = root.querySelector('[data-assistant-close]');
     const messages = root.querySelector('[data-assistant-messages]');
@@ -214,6 +215,7 @@
     };
 
     launcher.addEventListener('click', () => setOpen(panel.hidden));
+    penguin?.addEventListener('click', () => launcher.click());
     const closeAssistant = () => {
         setOpen(false);
         launcher.focus();
