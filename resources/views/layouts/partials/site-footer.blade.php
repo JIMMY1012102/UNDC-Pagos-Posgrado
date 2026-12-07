@@ -1,11 +1,13 @@
 @php
     $footerInfoLinks = [
-        ['mailto:oficina.oti@undc.edu.pe', 'Centro de ayuda', false],
         ['https://www.transparencia.gob.pe/enlaces/pte_transparencia_enlaces.aspx?id_entidad=15357', 'Transparencia Estándar', true],
         ['https://web.undc.edu.pe/transparencia-universitaria/', 'Transparencia Universitaria', true],
         ['https://web.undc.edu.pe/terminos-y-condiciones/', 'Términos y condiciones', true],
         ['https://web.undc.edu.pe/pdatospersonales/', 'Política de privacidad', true],
         ['https://reclamos.servicios.gob.pe/?institution_id=234', 'Libro de Reclamaciones', true],
+        ['mailto:oficina.oti@undc.edu.pe', 'Soporte', false],
+        ['https://web.undc.edu.pe/', 'Acerca de', true],
+        ['mailto:tramite@undc.edu.pe', 'Contáctanos', false],
     ];
     $footerSocialLinks = [
         ['https://www.facebook.com/Unicanete.peru', 'Facebook de la UNDC', 'facebook'],
