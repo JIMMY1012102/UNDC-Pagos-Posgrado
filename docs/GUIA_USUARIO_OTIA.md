@@ -16,7 +16,7 @@ Es la tienda virtual de Posgrado de la Universidad Nacional de Cañete. Permite 
 
 **3. Genera tu pedido:** revisa el carrito y confirma el pedido.
 
-**4. Paga:** en este momento el pago en línea todavía no está activo.
+**4. Paga:** paga tu pedido pendiente con Pay-me, la pasarela segura de Alignet.
 
 ## ¿Cómo busco un trámite?
 
@@ -55,17 +55,21 @@ Puedes actualizar la lista o abrir el detalle para revisar su estado.
 
 ## ¿Cómo pago?
 
-El pago en línea todavía no está activo. La integración con Pay-me está en proceso y no se debe asumir que existe un cobro disponible.
+El pago en línea se hace con Pay-me, la pasarela segura de Alignet.
 
-Mientras tanto, puedes generar el pedido y consultarlo en **Mis pedidos**. OTIA no debe indicar oficinas, bancos, cuentas, horarios ni teléfonos que no aparezcan en la tienda.
+1. Entra a `/tienda/mis-pedidos` y abre el pedido pendiente.
+2. Elige la opción de pagar: se abre la ventana segura de Pay-me.
+3. Paga con los medios que muestre Pay-me (por ejemplo, tarjeta de débito o crédito). Los datos de la tarjeta se escriben solo en Pay-me; UNDC Market no los ve ni los guarda.
+4. Al terminar, vuelves a UNDC Market. El pedido pasa a «Pagado» cuando el sistema confirma el pago directamente con Pay-me (no basta con volver a la página).
+5. La constancia aparece sola en el detalle del pedido en `/tienda/mis-pedidos`.
 
-El intento de pago solo lo inicia el sistema cuando la pasarela esté habilitada.
+OTIA no debe indicar oficinas, bancos, cuentas, horarios ni teléfonos que no aparezcan en la tienda.
 
 ## ¿Dónde encuentro la constancia de pago?
 
-La constancia se obtiene automáticamente cuando el pago queda verificado por el sistema servidor-servidor. No se genera solo por volver desde la pasarela al sitio web.
+La constancia aparece sola cuando el sistema confirma el pago directamente con Pay-me. No se genera solo por volver desde Pay-me a la tienda.
 
-Puedes consultar el pedido desde `/tienda/mis-pedidos` y abrir su constancia cuando aparezca disponible. La ruta se encuentra en el detalle del pedido pagado.
+Entra a `/tienda/mis-pedidos` y abre el detalle del pedido «Pagado»: allí está la constancia. Solo puede verla el propietario del pedido.
 
 ## ¿Cómo uso las funciones de accesibilidad?
 
@@ -88,7 +92,16 @@ OTIA tampoco confirma identidad académica ni inventa canales.
 ## Preguntas frecuentes
 
 **¿Cómo pago mi pedido?**
-Actualmente no hay pago en línea activo. Puedes generar y consultar el pedido hasta que la pasarela sea habilitada.
+En `/tienda/mis-pedidos`, abre el pedido pendiente y elige la opción de pagar para usar la ventana segura de Pay-me.
+
+**¿Qué pasa si el pago es rechazado o lo cancelo?**
+El pedido sigue pendiente y puedes intentar de nuevo mientras esté vigente.
+
+**Pagué y el estado no cambia, ¿qué hago?**
+Pulsa «↻ Actualizar estado» en Mis pedidos y espera la confirmación. Si sigue igual, consulta con la Escuela de Posgrado.
+
+**¿Es seguro pagar?**
+Sí. Se paga en Pay-me, la pasarela segura de Alignet; UNDC Market no ve ni guarda los datos de tu tarjeta.
 
 **¿Dónde veo mi pedido?**
 En `/tienda/mis-pedidos`, después de iniciar sesión.
@@ -112,7 +125,7 @@ No. Generar el pedido solo crea la solicitud pendiente; no acredita el pago.
 No. Existe una opción de Google en la interfaz, pero el inicio local está disponible y Google requiere configuración oficial.
 
 **¿Dónde consulto la constancia?**
-Solo aparece para el propietario del pedido después de que el pago quede verificado.
+En el detalle del pedido pagado, en `/tienda/mis-pedidos`. Solo aparece para el propietario del pedido después de que el pago quede verificado.
 
 **¿OTIA puede hacer el pedido por mí?**
 No. OTIA solo orienta; el usuario debe realizar las acciones en las páginas de la tienda.
