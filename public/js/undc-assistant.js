@@ -245,11 +245,14 @@
         const pending = addTyping();
 
         try {
+            const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
             const response = await fetch('/api/v1/asistente/mensajes', {
                 method: 'POST',
+                credentials: 'same-origin',
                 headers: {
                     'Accept': 'application/json',
                     'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': csrf,
                 },
                 body: JSON.stringify({ message }),
             });

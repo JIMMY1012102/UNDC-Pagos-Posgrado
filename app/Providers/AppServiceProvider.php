@@ -52,10 +52,13 @@ class AppServiceProvider extends ServiceProvider
         });
 
         RateLimiter::for('asistente-mensajes', function (Request $request) {
+            // Con sesión cuenta cada cuenta; los visitantes siguen limitados por IP.
+            $who = $request->user() ? 'u:'.$request->user()->getAuthIdentifier() : 'ip:'.$request->ip();
+
             return [
-                Limit::perMinute(20)->by('asistente-min:'.$request->ip()),
+                Limit::perMinute(20)->by('asistente-min:'.$who),
                 Limit::perDay(max(1, (int) config('services.asistente.limite_diario', 100)))
-                    ->by('asistente-dia:'.$request->ip()),
+                    ->by('asistente-dia:'.$who),
             ];
         });
 

@@ -8,7 +8,8 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Cabeceras de seguridad globales (hallazgos T050).
- * La CSP se emite en modo Report-Only hasta validar que no rompe ninguna vista.
+ * La CSP se emite en modo real (T082). Las vistas de login y registro tienen un <script> en línea,
+ * por eso script-src conserva 'unsafe-inline'; nunca se permite 'unsafe-eval' ni comodines.
  */
 class SecurityHeaders
 {
@@ -33,7 +34,8 @@ class SecurityHeaders
         $headers->set('X-Frame-Options', 'DENY');
         $headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
         $headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=()');
-        $headers->set('Content-Security-Policy-Report-Only', self::CSP);
+        $headers->set('Content-Security-Policy', self::CSP);
+        $headers->remove('Content-Security-Policy-Report-Only');
 
         if ($request->isSecure()) {
             $headers->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
