@@ -717,25 +717,30 @@ body.market-reference-home .portada-catalogue { margin-top: 0; }
 body.market-reference-home .undc-assistant-launcher { width: auto !important; min-width: 170px; height: 48px !important; padding: 0 18px !important; border-radius: 999px !important; background: #064226 !important; color: #fff !important; }
 body.market-reference-home .undc-assistant-launcher::after { content: "¿Necesitas ayuda?  ›"; font: 600 14px/1.2 Inter, sans-serif; white-space: nowrap; }
 body.market-reference-home .undc-assistant-launcher-art { display: none !important; }
-body.market-reference-home .undc-assistant-launcher { position: relative; }
+body.market-reference-home .undc-assistant-launcher-stack {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
 body.market-reference-home .portada-otia-pinguino {
-    position: absolute;
-    right: -7px;
-    bottom: 34px;
     z-index: 1;
     display: block;
     width: 138px;
     height: auto;
+    margin-bottom: -34px;
+    object-fit: contain;
     pointer-events: none;
+    transition: opacity .2s ease, visibility .2s ease;
 }
+body.market-reference-home .undc-assistant:has(.undc-assistant-window:not([hidden])) .portada-otia-pinguino { visibility: hidden; opacity: 0; }
 
 @media (max-width: 600px) {
-    body.market-reference-home .portada-otia-pinguino { right: -3px; bottom: 33px; width: 96px; }
+    body.market-reference-home .portada-otia-pinguino { width: 88px; margin-bottom: -22px; }
 }
 
 /* Footer compartido. La capa del edificio queda preparada para la imagen institucional. */
 .undc-footer {
-    --undc-footer-building: linear-gradient(90deg, transparent, transparent);
+    --undc-footer-building: linear-gradient(90deg, #063d25 0%, #075532 42%, rgb(7 85 50 / 78%) 67%, rgb(7 85 50 / 42%) 100%), url('/assets/portada/footer-campus.webp');
     position: relative;
     overflow: hidden;
     color: #fff;
@@ -748,8 +753,8 @@ body.market-reference-home .portada-otia-pinguino {
     isolation: isolate;
     padding: 70px clamp(22px, 4vw, 64px) 42px;
     background-image: var(--undc-footer-building), linear-gradient(110deg, #063d25 0%, #075532 58%, #087144 100%);
-    background-position: center, center;
-    background-size: cover;
+    background-position: center, right center, center;
+    background-size: 100% 100%, auto 100%, cover;
 }
 .undc-footer-main::before {
     position: absolute;
@@ -810,7 +815,8 @@ body.market-reference-home .portada-otia-pinguino {
     .undc-footer-grid > * + * { border-top: 1px solid rgb(255 255 255 / 38%); border-left: 0; }
 }
 @media (max-width: 600px) {
-    .undc-footer-main { padding: 48px 22px 24px; }
+    .undc-footer { --undc-footer-building: linear-gradient(90deg, #063d25, #075532); }
+    .undc-footer-main { padding: 48px 22px 24px; background-position: center, center; background-size: cover, cover; }
     .undc-footer-brand-lockup img { width: 68px; height: 68px; }
     .undc-footer-brand-lockup { gap: 14px; }
     .undc-footer-bottom { align-items: flex-start; flex-direction: column; gap: 8px; padding: 14px 22px; }

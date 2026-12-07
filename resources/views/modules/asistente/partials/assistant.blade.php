@@ -1,14 +1,16 @@
-<aside class="undc-assistant" data-undc-assistant data-avatar="{{ asset('assets/asistente/otia-avatar.webp') }}">
-    <button class="undc-assistant-launcher" type="button" aria-label="Abrir asistente de ayuda" title="Abrir asistente de ayuda" aria-expanded="false" aria-controls="undcAssistantWindow">
+<aside class="undc-assistant" data-undc-assistant data-avatar="{{ asset('assets/asistente/mascota-chat-avatar.webp') }}">
+    <div class="undc-assistant-launcher-stack">
         <img class="portada-otia-pinguino" src="{{ asset('assets/portada/otia-pinguino-160.webp') }}" srcset="{{ asset('assets/portada/otia-pinguino-160.webp') }} 160w, {{ asset('assets/portada/otia-pinguino-320.webp') }} 320w" sizes="140px" alt="" aria-hidden="true" width="160" height="171" loading="lazy">
-        <span class="undc-assistant-launcher-art" aria-hidden="true">
-            <img src="{{ asset('assets/asistente/otia-avatar.webp') }}" alt="" loading="lazy">
-        </span>
-    </button>
+        <button class="undc-assistant-launcher" type="button" aria-label="Abrir asistente de ayuda" title="Abrir asistente de ayuda" aria-expanded="false" aria-controls="undcAssistantWindow">
+            <span class="undc-assistant-launcher-art" aria-hidden="true">
+                <img src="{{ asset('assets/asistente/mascota-chat-avatar.webp') }}" alt="" loading="lazy">
+            </span>
+        </button>
+    </div>
 
     <section class="undc-assistant-window" id="undcAssistantWindow" role="dialog" aria-labelledby="undcAssistantTitle" hidden>
         <header class="undc-assistant-header">
-            <span class="undc-assistant-avatar" aria-hidden="true"><img src="{{ asset('assets/asistente/otia-avatar.webp') }}" alt=""><i></i></span>
+            <span class="undc-assistant-avatar" aria-hidden="true"><img src="{{ asset('assets/asistente/mascota-chat-avatar.webp') }}" alt=""><i></i></span>
             <span class="undc-assistant-title">
                 <span class="undc-assistant-title-row"><strong id="undcAssistantTitle">OTIA</strong><em>IA</em></span>
                 <small>En línea</small>
@@ -28,7 +30,7 @@
             <div class="undc-assistant-welcome">
                 <div class="undc-assistant-welcome-head">
                     <div class="undc-assistant-welcome-halo">
-                        <img class="undc-assistant-welcome-art" src="{{ asset('assets/asistente/mascota-undc.webp') }}" alt="Mascota de la UNDC: pingüino con polera verde y laptop">
+                        <img class="undc-assistant-welcome-art" src="{{ asset('assets/asistente/mascota-chat-bienvenida.webp') }}" alt="Mascota de la UNDC: pingüino con birrete y laptop">
                     </div>
                     <h3>¡Hola! Soy <span>OTIA</span></h3>
                     <p class="undc-assistant-welcome-sub">¿En qué trámite te ayudo hoy?</p>
