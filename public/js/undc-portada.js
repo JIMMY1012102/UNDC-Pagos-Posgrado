@@ -47,6 +47,15 @@
     const catalogueRetry = document.querySelector('[data-portada-retry]');
     const cartCount = document.querySelector('[data-portada-cart-count]');
     const liveMessage = document.querySelector('[data-portada-live]');
+    const featuredPrevious = document.querySelector('[data-portada-featured-prev]');
+    const featuredNext = document.querySelector('[data-portada-featured-next]');
+    const scrollFeatured = direction => {
+        if (!catalogueList) return;
+        const card = catalogueList.querySelector('.portada-featured-card');
+        catalogueList.scrollBy({ left: direction * (card?.getBoundingClientRect().width + 20 || catalogueList.clientWidth), behavior: 'smooth' });
+    };
+    featuredPrevious?.addEventListener('click', () => scrollFeatured(-1));
+    featuredNext?.addEventListener('click', () => scrollFeatured(1));
     const categories = [
         { slug: 'admision', label: 'Admisión', aliases: ['admision', 'admission'] },
         { slug: 'matricula_pensiones', label: 'Matrícula y pensiones', aliases: ['matricula_pensiones', 'tuition'] },
@@ -235,7 +244,7 @@
         addButton.type = 'button';
         addButton.dataset.portadaAdd = '';
         addButton.dataset.catalogItemId = String(item.id);
-        addButton.textContent = '+ Agregar';
+        addButton.innerHTML = '<span aria-hidden="true">🛒</span> + Agregar';
         addButton.setAttribute('aria-label', `Agregar ${item.name} al carrito`);
         addButton.setAttribute('aria-pressed', 'false');
         if (item.orderable === false) {
@@ -342,13 +351,13 @@
             flyToCart(button);
             paintCartCount(cart);
             bumpCartCount();
-            button.textContent = 'Agregado';
+            button.innerHTML = '<span aria-hidden="true">✓</span> Agregado';
             button.setAttribute('aria-pressed', 'true');
             button.setAttribute('aria-label', 'Trámite agregado al carrito');
             announce('¡Trámite agregado al carrito!');
         } catch (error) {
             button.disabled = false;
-            button.textContent = '+ Agregar';
+            button.innerHTML = '<span aria-hidden="true">🛒</span> + Agregar';
             announce(`No se pudo agregar el trámite al carrito. ${error.message}`, true);
         }
     });
