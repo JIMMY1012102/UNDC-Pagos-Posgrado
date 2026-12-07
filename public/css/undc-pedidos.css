@@ -76,7 +76,6 @@ body.ux-orders-page .btn:disabled,body.ux-orders-page #sideContinue:disabled,bod
 body.ux-orders-page #generateOrder::after{display:none}
 body.ux-orders-page #generateOrder svg{width:20px;height:20px}
 body.ux-orders-page .payment-modify{justify-self:center}
-body.ux-orders-page .payment-gateway-note{margin:0;color:var(--ux-muted);font-size:calc(13px * var(--a11y-text-scale, 1));text-align:center}
 body.ux-orders-page .payment-review-footer{margin:24px 0 0;padding:14px 18px;border:1px solid var(--ux-line);border-radius:14px;background:var(--ux-soft);color:var(--ux-muted);font-size:calc(14px * var(--a11y-text-scale, 1));animation:none}
 body.ux-orders-page .payment-review-footer p{display:flex;align-items:center;gap:8px;margin:0 0 4px;color:var(--ux-ink)}
 body.ux-orders-page .payment-review-footer svg{width:18px;height:18px}
