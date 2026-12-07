@@ -18,7 +18,7 @@
 <p id="orderQuoteMessage" class="payment-quote-message" role="status" aria-live="polite">Verificando las tarifas vigentes…</p>
 <button class="btn block" id="generateOrder" type="button" disabled><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Generar pedido</button>
 <button class="payment-text-button payment-modify" type="button" data-go="cart">Modificar selección</button>
-</aside><p class="payment-gateway-note"><span aria-hidden="true">ⓘ</span> La pasarela de pago aún no está habilitada.</p></div>
+</aside></div>
 </div>
 <div class="payment-review-footer"><p><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg><strong>Vigencia del pedido: 24 horas</strong></p><span>Generar un pedido no realiza un cobro ni inicia un trámite académico.</span></div>
 </section>

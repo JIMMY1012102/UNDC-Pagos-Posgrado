@@ -56,7 +56,7 @@ async function detail(code){
  summary.append(node('h2','Resumen del pedido'),node('span',labels[order.status]||order.status,'order-status'));
  const total=node('div',undefined,'payment-total-block');total.append(node('p','Total del pedido'),node('strong',money(order.total_amount),'payment-preview-total'));summary.append(total);
  if(order.status==='pending'){
-  summary.append(node('p','El pago en línea aún no está disponible. Tu pedido queda registrado hasta su fecha de vencimiento.','payment-quote-message'));
+  summary.append(node('p','Paga tu pedido de forma segura con Pay-me antes de su fecha de vencimiento.','payment-quote-message'));
  }else summary.append(node('p',order.status==='payment_in_review'?'Estamos verificando tu pago; no inicies otro cobro':order.status==='expired'?'Este pedido venció. Puedes volver al catálogo para realizar una nueva selección.':'Consulta el seguimiento para conocer el estado de tu pedido.','payment-quote-message'));
  if(order.status==='paid'){const receipt=node('a','Ver constancia de pago','btn block');receipt.href='/tienda/mis-pedidos/'+encodeURIComponent(code)+'/constancia';summary.append(receipt);}
  if(order.can_modify){
