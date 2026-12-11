@@ -167,3 +167,12 @@ body[data-ux-theme]:not([data-ux-theme="light"]) .undc-assistant{
 /* Permite que el navegador desplace los controles enfocados fuera de la zona flotante. */
 :where(a,button,input,select,textarea,[tabindex]):focus{scroll-margin-block:88px}
 @media(max-width:520px){:where(a,button,input,select,textarea,[tabindex]):focus{scroll-margin-block:72px}}
+
+/* T104: preguntas frecuentes (botones). Usan las variables --as-*, por lo que sirven en modo claro y oscuro. */
+.undc-assistant-faq{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.undc-assistant-faq[hidden]{display:none}
+.undc-assistant-faq button[hidden]{display:none}
+.undc-assistant-message.undc-assistant-faq{margin-top:0;align-self:flex-start;max-width:92%}
+.undc-assistant-faq-button,.undc-assistant-faq-more{min-height:40px;padding:8px 14px;border:1px solid var(--as-line-strong);border-radius:18px;background:var(--as-card);color:var(--as-ink);font:inherit;font-size:13.5px;line-height:1.35;text-align:left;cursor:pointer;transition:background .15s,border-color .15s}
+.undc-assistant-faq-button:hover,.undc-assistant-faq-more:hover{background:var(--as-halo);border-color:var(--as-primary)}
+.undc-assistant-faq-more{border-style:dashed;color:var(--as-primary);font-weight:600}

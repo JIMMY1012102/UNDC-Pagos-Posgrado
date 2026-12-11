@@ -48,6 +48,7 @@
                     </button>
                     @endforeach
                 </div>
+                <div class="undc-assistant-faq" data-assistant-faq role="group" aria-label="Preguntas frecuentes" hidden></div>
             </div>
         </div>
 

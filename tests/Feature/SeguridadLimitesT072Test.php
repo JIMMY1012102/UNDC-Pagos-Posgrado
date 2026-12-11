@@ -75,7 +75,9 @@ class SeguridadLimitesT072Test extends TestCase
         for ($i = 0; $i < 3; $i++) {
             $this->postJson('/api/v1/asistente/mensajes', ['message' => 'Hola'])->assertOk();
         }
-        $this->postJson('/api/v1/asistente/mensajes', ['message' => 'Hola'])->assertStatus(429);
+        // T104: el tope diario ya no es un 429; responde el respaldo con las preguntas frecuentes.
+        $this->postJson('/api/v1/asistente/mensajes', ['message' => 'Hola'])
+            ->assertOk()->assertJsonStructure(['data' => ['answer', 'faq']]);
 
         config(['services.asistente.limite_diario' => 1000]);
         $this->limpiarContadoresAsistente();

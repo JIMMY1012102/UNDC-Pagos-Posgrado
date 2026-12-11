@@ -53,13 +53,13 @@ class AsistenteLimitePorCuentaT081Test extends TestCase
         $this->iniciarSesion($a);
         $this->preguntar()->assertOk();
         $this->preguntar()->assertOk();
-        $this->preguntar()->assertStatus(429);
+        $this->assertRespaldo($this->preguntar());
 
         // Otra cuenta, misma IP: contador propio.
         $this->iniciarSesion($b);
         $this->preguntar()->assertOk();
         $this->preguntar()->assertOk();
-        $this->preguntar()->assertStatus(429);
+        $this->assertRespaldo($this->preguntar());
 
         // Visitante sin sesión: no consumió nada de las cuentas y se limita por IP.
         $this->flushSession();
@@ -67,7 +67,16 @@ class AsistenteLimitePorCuentaT081Test extends TestCase
         $this->assertGuest();
         $this->preguntar()->assertOk();
         $this->preguntar()->assertOk();
-        $this->preguntar()->assertStatus(429);
+        $this->assertRespaldo($this->preguntar());
+    }
+
+    /** T104: al agotar el tope diario no hay 429; responde el respaldo con las preguntas frecuentes (sin IA). */
+    private function assertRespaldo(\Illuminate\Testing\TestResponse $response): void
+    {
+        $response->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('data.answer', \App\Modules\Asistente\Services\AssistantFaq::FALLBACK)
+            ->assertJsonStructure(['data' => ['faq' => [['id', 'pregunta']]]]);
     }
 
     public function test_la_ruta_exige_csrf_y_responde_419_sin_token(): void

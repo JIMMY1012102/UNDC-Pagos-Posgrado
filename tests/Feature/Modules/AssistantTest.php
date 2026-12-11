@@ -129,8 +129,9 @@ class AssistantTest extends TestCase
         ]);
 
         $this->postJson('/api/v1/asistente/mensajes', ['message' => 'Hola'])
-            ->assertStatus(503)
-            ->assertJsonPath('success', false);
+            ->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonStructure(['data' => ['answer', 'faq']]);
 
         Http::assertSentCount(1);
     }
@@ -153,9 +154,10 @@ class AssistantTest extends TestCase
         });
 
         $this->postJson('/api/v1/asistente/mensajes', ['message' => 'Hola'])
-            ->assertStatus(503)
-            ->assertJsonPath('success', false)
-            ->assertJsonPath('message', 'No se pudo conectar con el servicio del asistente. Comprueba la conexión e inténtalo nuevamente.');
+            ->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('data.answer', \App\Modules\Asistente\Services\AssistantFaq::FALLBACK)
+            ->assertJsonStructure(['data' => ['faq']]);
 
         $this->assertSame(1, $attempts);
     }
@@ -189,9 +191,10 @@ class AssistantTest extends TestCase
         ]);
 
         $this->postJson('/api/v1/asistente/mensajes', ['message' => 'Hola'])
-            ->assertStatus(503)
-            ->assertJsonPath('success', false)
-            ->assertJsonPath('message', 'El asistente no está disponible en este momento. Inténtalo nuevamente más tarde.')
+            ->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('data.answer', \App\Modules\Asistente\Services\AssistantFaq::FALLBACK)
+            ->assertJsonStructure(['data' => ['faq']])
             ->assertDontSee('private provider detail');
 
         Http::assertSentCount(3);
@@ -208,8 +211,9 @@ class AssistantTest extends TestCase
         Http::fake();
 
         $this->postJson('/api/v1/asistente/mensajes', ['message' => 'Hola'])
-            ->assertStatus(503)
-            ->assertJsonPath('success', false);
+            ->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonStructure(['data' => ['answer', 'faq']]);
 
         Http::assertNothingSent();
     }
@@ -433,7 +437,7 @@ class AssistantTest extends TestCase
         ]);
 
         $body = $this->postJson('/api/v1/asistente/mensajes', ['message' => 'hola'])
-            ->assertStatus(503)
+            ->assertOk()
             ->getContent();
 
         $this->assertStringNotContainsString('secret-key-123', $body);
