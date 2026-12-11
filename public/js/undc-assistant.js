@@ -167,7 +167,7 @@
     const setOpen = (open) => {
         panel.hidden = !open;
         launcher.setAttribute('aria-expanded', String(open));
-        if (open) window.setTimeout(() => closeButton.focus(), 0);
+        if (open) { showWelcomeFaq(); window.setTimeout(() => closeButton.focus(), 0); }
         else { stopSpeaking(); if (listening) recognizer?.stop(); }
     };
 
@@ -232,9 +232,79 @@
         }
     });
 
-    form.addEventListener('submit', async (event) => {
-        event.preventDefault();
-        const message = input.value.trim();
+    // ---- Preguntas frecuentes: respuestas de la guía, sin IA ----
+    const FAQ_VISIBLE = 6;
+    let faqList = null;
+    let faqLoading = null;
+
+    const loadFaq = () => {
+        if (faqList) return Promise.resolve(faqList);
+        if (!faqLoading) {
+            faqLoading = fetch('/api/v1/asistente/preguntas', {
+                credentials: 'same-origin',
+                headers: { 'Accept': 'application/json' },
+            })
+                .then((response) => (response.ok ? response.json() : null))
+                .then((payload) => {
+                    faqList = Array.isArray(payload?.data) ? payload.data : [];
+                    return faqList;
+                })
+                .catch(() => [])
+                .finally(() => { faqLoading = null; });
+        }
+        return faqLoading;
+    };
+
+    // Dibuja los botones (máx. 6 visibles y «Ver más») dentro de `container`.
+    const renderFaq = (container, items) => {
+        container.textContent = '';
+        if (!items.length) { container.hidden = true; return; }
+        container.hidden = false;
+        const buttons = items.map((item, index) => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'undc-assistant-faq-button';
+            button.textContent = item.pregunta;
+            button.hidden = index >= FAQ_VISIBLE;
+            button.addEventListener('click', () => sendMessage({ text: item.pregunta, faqId: item.id }));
+            container.appendChild(button);
+            return button;
+        });
+        if (items.length > FAQ_VISIBLE) {
+            const more = document.createElement('button');
+            more.type = 'button';
+            more.className = 'undc-assistant-faq-more';
+            more.setAttribute('aria-expanded', 'false');
+            more.textContent = 'Ver más';
+            more.addEventListener('click', () => {
+                const expanded = more.getAttribute('aria-expanded') !== 'true';
+                buttons.forEach((button, index) => { if (index >= FAQ_VISIBLE) button.hidden = !expanded; });
+                more.setAttribute('aria-expanded', String(expanded));
+                more.textContent = expanded ? 'Ver menos' : 'Ver más';
+            });
+            container.appendChild(more);
+        }
+    };
+
+    const welcomeFaq = root.querySelector('[data-assistant-faq]');
+    const showWelcomeFaq = () => {
+        if (welcomeFaq) loadFaq().then((items) => renderFaq(welcomeFaq, items));
+    };
+
+    // Botones de preguntas frecuentes bajo un mensaje del asistente.
+    const addFaqUnder = (item, items) => {
+        const container = document.createElement('div');
+        // «undc-assistant-message» hace que «Nueva conversación» también lo borre.
+        container.className = 'undc-assistant-message undc-assistant-faq';
+        container.setAttribute('role', 'group');
+        container.setAttribute('aria-label', 'Preguntas frecuentes');
+        item.after(container);
+        renderFaq(container, items);
+        messages.scrollTop = messages.scrollHeight;
+    };
+
+    const sendMessage = async ({ text, faqId = null }) => {
+        const message = String(text || '').trim();
         if (!message || sendButton.disabled) return;
         if (listening) recognizer?.stop();
         stopSpeaking();
@@ -256,22 +326,30 @@
                     'Content-Type': 'application/json',
                     'X-CSRF-TOKEN': csrf,
                 },
-                body: JSON.stringify({ message }),
+                body: JSON.stringify(faqId ? { faq_id: faqId } : { message }),
             });
             const payload = await response.json().catch(() => null);
             if (!response.ok || !payload || payload.success !== true || !payload.data?.answer) {
                 throw new Error(payload?.message || 'No pude procesar tu consulta. Inténtalo nuevamente.');
             }
             pending.remove();
-            addMessage(payload.data.answer, 'bot');
+            const bubble = addMessage(payload.data.answer, 'bot');
+            if (Array.isArray(payload.data.faq) && payload.data.faq.length) addFaqUnder(bubble, payload.data.faq);
             if (autoRead) speakText(payload.data.answer);
         } catch (error) {
             pending.remove();
-            addMessage(error.message || 'No se pudo conectar con el asistente. Inténtalo nuevamente.', 'bot', 'is-error');
+            const bubble = addMessage(error.message || 'No se pudo conectar con el asistente. Inténtalo nuevamente.', 'bot', 'is-error');
+            // Sin respuesta del servidor: igual se ofrecen las preguntas frecuentes si ya están cargadas.
+            if (faqList && faqList.length) addFaqUnder(bubble, faqList);
         } finally {
             sendButton.disabled = false;
             input.focus();
         }
+    };
+
+    form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        sendMessage({ text: input.value });
     });
 
     // Preguntas sugeridas: usan el mismo envío que el campo de texto.
