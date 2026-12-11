@@ -75,8 +75,6 @@
     ];
 @endphp
 
-@include('layouts.partials.market-header')
-
 <main id="contenido" class="portada-main" tabindex="-1">
     <div class="portada-hero-wrap">
         <section class="portada-hero" aria-roledescription="carrusel" aria-label="Destacados de la Escuela de Posgrado" tabindex="0" data-portada-carousel>
