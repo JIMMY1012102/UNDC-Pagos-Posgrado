@@ -2309,3 +2309,138 @@ body.market-reference-home {
 .market-account-dropdown a:hover,.market-account-dropdown button:hover { background: var(--ux-soft); }
 .market-account-dropdown form { margin: 0; }
 @media (max-width: 760px) { .market-account-dropdown { right: 0; } }
+/* T103: en móvil cada diapositiva fluye como foto, panel y controles. */
+@media (max-width: 900px) {
+    body.market-reference-home .portada-hero {
+        display: flex !important;
+        flex-direction: column;
+        height: auto !important;
+        min-height: 0;
+        overflow: hidden;
+    }
+    body.market-reference-home .portada-slides {
+        position: relative !important;
+        inset: auto !important;
+        display: grid !important;
+        flex: 0 0 auto;
+        width: 100%;
+    }
+    body.market-reference-home .portada-slide {
+        position: relative !important;
+        inset: auto !important;
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: clamp(190px, 44vw, 360px) auto;
+        grid-area: 1 / 1;
+        width: 100%;
+        height: auto !important;
+        min-width: 0;
+    }
+    body.market-reference-home .portada-slide:not(.is-active) {
+        position: absolute !important;
+        top: 0 !important;
+        right: 0 !important;
+        left: 0 !important;
+        visibility: hidden;
+        pointer-events: none;
+    }
+    body.market-reference-home .portada-slide-picture {
+        position: relative !important;
+        inset: auto !important;
+        grid-column: 1;
+        grid-row: 1;
+        width: 100%;
+        height: 100%;
+        min-height: 0;
+        aspect-ratio: auto !important;
+        overflow: hidden;
+    }
+    body.market-reference-home .portada-slide-picture img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center 58% !important;
+    }
+    body.market-reference-home .portada-picture-estandarte img { object-position: center 68% !important; }
+    body.market-reference-home .portada-picture-estudiantes img,
+    body.market-reference-home .portada-picture-edificio img { object-position: center 62% !important; }
+    body.market-reference-home .portada-picture-grupo img { object-position: center 54% !important; }
+    body.market-reference-home .portada-veil,
+    body.market-reference-home .portada-veil.is-strong {
+        position: relative !important;
+        z-index: 1;
+        inset: auto !important;
+        grid-column: 1;
+        grid-row: 1;
+        align-self: end;
+        width: 100%;
+        height: 42%;
+        background: linear-gradient(180deg, transparent 0%, #064226 100%) !important;
+        pointer-events: none;
+    }
+    body.market-reference-home .portada-slide-copy {
+        position: relative !important;
+        inset: auto !important;
+        z-index: 2;
+        grid-column: 1;
+        grid-row: 2;
+        box-sizing: border-box;
+        width: 100% !important;
+        max-width: none;
+        height: auto !important;
+        margin: 0;
+        padding: 14px 24px 18px !important;
+        background: #064226;
+        color: #fff;
+    }
+    body.market-reference-home .portada-slide-title { color: #fff; }
+    body.market-reference-home .portada-slide-title span { color: #ffd21f; }
+    body.market-reference-home .portada-description p { color: #fff; }
+    body.market-reference-home .portada-slide-action { margin-bottom: 0; }
+    body.market-reference-home .portada-steps {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+    body.market-reference-home .portada-steps li {
+        min-width: 0;
+        white-space: normal;
+        line-height: 1.25;
+    }
+    body.market-reference-home .portada-carousel-controls {
+        position: relative !important;
+        inset: auto !important;
+        z-index: 4;
+        align-self: stretch;
+        justify-content: center;
+        max-width: none;
+        margin: 0 !important;
+        padding: 8px 12px 12px;
+        border-radius: 0;
+        background: #064226;
+        box-shadow: none;
+    }
+}
+
+@media (max-width: 600px) {
+    body.market-reference-home .portada-slide { grid-template-rows: clamp(170px, 46vw, 250px) auto; }
+    body.market-reference-home .portada-slide-copy { padding: 12px 20px 16px !important; }
+    body.market-reference-home .portada-carousel-controls { padding: 6px 8px 10px; }
+    body.market-reference-home .undc-assistant {
+        top: 80px;
+        right: 8px;
+        bottom: auto;
+    }
+    body.market-reference-home .undc-assistant .portada-otia-pinguino { display: none; }
+    body.market-reference-home .undc-assistant .undc-assistant-launcher {
+        width: 42px !important;
+        min-width: 42px !important;
+        height: 42px !important;
+        padding: 0 !important;
+        overflow: hidden;
+        border: 2px solid #fff;
+        box-shadow: 0 2px 8px rgb(0 0 0 / 24%);
+    }
+    body.market-reference-home .undc-assistant .undc-assistant-launcher::after { content: "?"; font-size: 20px; }
+}
