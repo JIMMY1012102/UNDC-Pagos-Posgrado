@@ -25,3 +25,10 @@ test('OTIA mantiene el idioma español y alterna/recuerda el tema', () => {
     assert.doesNotMatch(js, /What can we solve|O que vamos resolver/);
     assert.match(js, /pendingRequest\.abort\(\)/);
 });
+
+test('reiniciar el chat conserva el contenedor de bienvenida al reemplazar grupos', () => {
+    const js = read('public/js/undc-assistant.js');
+    assert.match(js, /messages\.querySelectorAll\('\.undc-assistant-message\.undc-assistant-faq'\)\.forEach\(\(old\) => old\.remove\(\)\)/);
+    assert.match(js, /const welcomeFaq = root\.querySelector\('\[data-assistant-faq\]'\)/);
+    assert.match(js, /const showWelcomeFaq = \(\) => \{[\s\S]*?renderMenu\(welcomeFaq, node, false\)/);
+});
