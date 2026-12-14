@@ -15,6 +15,20 @@ test('home benefits and public contact use the approved storefront content',()=>
  assert.match(accessibility,/mailto:tramite@undc\.edu\.pe/);
  assert.doesNotMatch(accessibility,/oficina\.oti@undc\.edu\.pe/);
 });
+test('portada shares a wide-screen container and crops mobile slide photos to the right',()=>{
+ const css=read('public/css/undc-portada.css');
+ const container=css.slice(css.indexOf('/* T098 final cascade:'),css.indexOf('@media (max-width: 900px)',css.indexOf('/* T098 final cascade:')));
+ assert.match(container,/--portada-max:\s*1440px/);
+ assert.match(container,/--portada-gutter:\s*clamp\(20px,\s*4vw,\s*64px\)/);
+ for(const selector of ['.portada-header-inner','body.market-reference-home .portada-catalogue-inner','body.market-reference-home .undc-footer-grid']) assert.ok(container.includes(selector),`${selector} must use the shared container`);
+ assert.match(container,/width:\s*min\(100%,\s*calc\(var\(--portada-max\)\s*\+\s*2\s*\*\s*var\(--portada-gutter\)\)\)/);
+ assert.doesNotMatch(container,/undc-footer-grid\s*\{[^}]*padding-inline:\s*0/);
+ const mobile=css.slice(css.lastIndexOf('/* T103b:'));
+ assert.match(mobile,/@media\s*\(max-width:\s*640px\)/);
+ assert.match(mobile,/grid-template-rows:\s*clamp\(190px,\s*44vw,\s*360px\)\s+auto/);
+ assert.match(mobile,/width:\s*118%[\s\S]*object-fit:\s*cover[\s\S]*object-position:\s*right\s+center[\s\S]*translateX\(-15%\)/);
+ assert.doesNotMatch(mobile,/hero-art/);
+});
 function expand(text){return text.replace(/@include\('([^']+)'\)/g,(_,name)=>expand(read('resources/views/'+name.replaceAll('.','/')+'.blade.php')))}
 class Element {
  constructor(){this.dataset={};this.listeners={};this.style={setProperty(){}};this.classList={add(){},toggle(){},remove(){},contains(){return false}};this.content='csrf';this.value='';this.hidden=true;this.children=[];this.attrs={};}

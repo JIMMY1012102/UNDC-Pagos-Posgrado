@@ -2444,3 +2444,22 @@ body.market-reference-home {
     }
     body.market-reference-home .undc-assistant .undc-assistant-launcher::after { content: "?"; font-size: 20px; }
 }
+
+/* T103b: las fotos móviles llevan el arco incrustado a la izquierda; encuadrar
+   hacia la derecha con un zoom leve, sin cambiar el tamaño de la caja ni el texto. */
+@media (max-width: 640px) {
+    body.market-reference-home .portada-slide {
+        grid-template-rows: clamp(190px, 44vw, 360px) auto !important;
+    }
+    body.market-reference-home .portada-slide-picture {
+        overflow: hidden !important;
+    }
+    body.market-reference-home .portada-slide-picture img {
+        width: 118% !important;
+        max-width: none !important;
+        height: 100% !important;
+        object-fit: cover !important;
+        object-position: right center !important;
+        transform: translateX(-15%) !important;
+    }
+}
