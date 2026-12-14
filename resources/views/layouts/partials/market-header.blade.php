@@ -3,8 +3,7 @@
     <div class="portada-header-inner">
         <a class="portada-brand" href="{{ route('inicio') }}" aria-label="UNDC Market Posgrado, inicio">
             <img src="{{ asset('assets/portada/escudo-undc-104.webp') }}" width="52" height="52" alt="Escudo de la Universidad Nacional de Cañete">
-            <span class="portada-brand-divider" aria-hidden="true"></span>
-            <span class="portada-brand-name"><strong>UNDC Market</strong><span>Posgrado</span></span>
+            <span class="portada-brand-name"><strong>UNDC Market</strong><span>Escuela de Posgrado</span></span>
         </a>
 
         <nav class="portada-nav" aria-label="Navegación principal">
@@ -14,20 +13,20 @@
         </nav>
 
         <div class="portada-actions">
-            <form class="portada-header-search" role="search" action="{{ route('tienda.catalogo') }}" method="get"><label class="portada-visually-hidden" for="portadaHeaderSearch">Buscar trámites</label><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg><input id="portadaHeaderSearch" type="search" name="q" value="{{ request('q') }}" placeholder="Buscar trámites…"></form>
+            <form class="portada-header-search" role="search" action="{{ route('tienda.catalogo') }}" method="get"><label class="portada-visually-hidden" for="portadaHeaderSearch">Buscar trámites</label><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg><input id="portadaHeaderSearch" type="search" name="q" value="{{ request('q') }}" placeholder="Buscar trámites…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="portadaHeaderSuggestions"><div id="portadaHeaderSuggestions" class="search-suggestions market-header-suggestions" role="listbox" aria-label="Trámites sugeridos" hidden></div></form>
             <button id="accessibilityHeaderButton" class="portada-a11y" type="button" data-accessibility-toggle aria-expanded="false" aria-controls="accessibilityPanel" aria-label="Abrir accesibilidad" title="Accesibilidad"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="4" r="2"/><path d="M4 8h16m-8 0v6m0 0-5 7m5-7 5 7"/></svg></button>
             @auth
             <details class="market-account-menu">
                 <summary class="portada-login" title="{{ auth()->user()->name }}" aria-label="Menú de {{ auth()->user()->name }}">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg>
-                    <span>{{ \Illuminate\Support\Str::limit(auth()->user()->name, 18) }}</span>
+                    <span>Mi cuenta</span>
                 </summary>
                 <div class="market-account-dropdown"><a href="{{ route('tienda.pedidos') }}">Mis pedidos</a><a href="/tienda/perfil">Mi perfil</a><form method="POST" action="{{ route('auth.logout') }}" data-logout-form>@csrf<button type="submit">Cerrar sesión</button></form></div>
             </details>
             @else
             <a class="portada-login" data-login-trigger href="{{ route('tienda.login') }}">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg>
-                <span>Inicia sesión</span>
+                <span>Mi cuenta</span>
             </a>
             @endauth
             <a class="portada-cart" href="{{ route('tienda.carrito') }}" aria-label="Mi carrito, 0 trámites">
@@ -43,7 +42,7 @@
     </div>
 
     <div class="portada-mobile-menu" id="portada-mobile-menu" hidden>
-        <form class="market-header-mobile-search" role="search" action="{{ route('tienda.catalogo') }}" method="get"><label class="portada-visually-hidden" for="portadaMobileSearch">Buscar trámites</label><input id="portadaMobileSearch" type="search" name="q" value="{{ request('q') }}" placeholder="Buscar trámites…"><button type="submit">Buscar</button></form>
+        <form class="market-header-mobile-search" role="search" action="{{ route('tienda.catalogo') }}" method="get"><label class="portada-visually-hidden" for="portadaMobileSearch">Buscar trámites</label><input id="portadaMobileSearch" type="search" name="q" value="{{ request('q') }}" placeholder="Buscar trámites…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="portadaMobileSuggestions"><div id="portadaMobileSuggestions" class="search-suggestions market-header-suggestions" role="listbox" aria-label="Trámites sugeridos" hidden></div><button type="submit">Buscar</button></form>
         <nav aria-label="Navegación principal">
             <a href="{{ route('inicio') }}" @if($marketCurrent === 'inicio') aria-current="page" @endif>Inicio</a>
             <a href="{{ route('tienda.catalogo') }}" @if($marketCurrent === 'catalogo') aria-current="page" @endif>Explorar trámites</a>
