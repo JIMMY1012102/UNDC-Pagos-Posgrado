@@ -2312,7 +2312,11 @@ body.market-reference-home .portada-header-inner {
 .portada-header .search-suggestion small { color: var(--header-muted-ink); opacity: 1; }
 .portada-header .search-suggestion:hover, .portada-header .search-suggestion[aria-selected="true"] { background: var(--ux-soft, #ebf3ed); outline-color: var(--header-green); }
 body.ux-page:not(.light-mode) .portada-header { --header-surface: var(--undc-bg-secondary, #013425); --header-ink: var(--undc-text, #f8fffd); --header-muted-ink: var(--undc-muted, #baeadc); --header-border: var(--undc-card-border, #13785a); --header-green: var(--undc-mint, #66e6c0); --ux-soft: var(--undc-card, #064230); }
-body.ux-page:not(.light-mode) .portada-header .portada-cart { color: #fff; }
+/* T113b: «Mi carrito» legible en todos los temas: texto/icono = color «sobre verde» (blanco en claro, oscuro si el verde es menta/claro). */
+.portada-header { --cart-on: var(--ux-on, #fff); }
+body.ux-page:not(.light-mode) .portada-header { --cart-on: #06261d; }
+.portada-header .portada-cart, .portada-header .portada-cart:is(:hover, :focus-visible), .portada-header .portada-cart .portada-cart-label, .portada-header .portada-cart svg { color: var(--cart-on); }
+.portada-header .portada-cart .portada-cart-count { background: var(--cart-on); color: var(--header-green); }
 body[data-accessibility-color] .portada-header { --header-surface: var(--a11y-surface); --header-ink: var(--a11y-ink); --header-muted-ink: var(--a11y-ink); --header-border: var(--a11y-border); --header-green: var(--a11y-ink); }
 .market-header-mobile-search { position: relative; }
 .market-header-mobile-search .market-header-suggestions { top: auto; right: 58px; bottom: calc(100% - 8px); left: 0; }
