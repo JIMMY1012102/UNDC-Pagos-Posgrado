@@ -317,6 +317,7 @@
         if (!options.length && node.id === ROOT) { container.hidden = true; return; }
         container.hidden = false;
         container.dataset.nivel = String(node.nivel);
+        if (container === welcomeFaq) welcomeFaq.closest('.undc-assistant-welcome')?.classList.toggle('has-guided-menu', node.nivel > 0);
         const breadcrumb = document.createElement('nav');
         breadcrumb.className = 'undc-assistant-faq-breadcrumb';
         breadcrumb.setAttribute('aria-label', 'Ruta del menú');
@@ -340,6 +341,9 @@
             breadcrumb.appendChild(part);
         });
         container.appendChild(breadcrumb);
+        const optionList = document.createElement('div');
+        optionList.className = 'undc-assistant-faq-options';
+        container.appendChild(optionList);
         const optionLevel = String(node.hijos.length ? node.nivel + 1 : node.nivel);
         options.forEach((option) => {
             const button = menuButton(option.etiqueta, 'undc-assistant-faq-button', () => pick(option, container, inChat));
@@ -352,7 +356,7 @@
                 icon.innerHTML = topicIcon(option.etiqueta);
                 button.prepend(icon);
             }
-            container.appendChild(button);
+            optionList.appendChild(button);
         });
         if (node.id !== ROOT) {
             const go = (id) => () => loadNode(id).then((target) => { if (target) show(target, container, inChat); });
@@ -397,6 +401,7 @@
         container.setAttribute('aria-label', 'Preguntas frecuentes');
         messages.appendChild(container);
         renderMenu(container, node, true);
+        container.querySelector('.undc-assistant-faq-options').scrollLeft = 0;
         messages.scrollTop = messages.scrollHeight;
     };
 

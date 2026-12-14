@@ -233,6 +233,18 @@ body[data-ux-theme]:not([data-ux-theme="light"]) .undc-assistant{--as-header:var
 .undc-assistant-faq-button,.undc-assistant-icon-button,.undc-assistant-composer button{min-width:44px;min-height:44px}
 .undc-assistant :is(button,textarea):focus-visible{outline-color:var(--ux-focus,var(--as-focus))}
 .undc-assistant-disclaimer{font-size:12px}
+/* El menú inicial mantiene las preguntas completas en una lista debajo del título. */
+.undc-assistant-welcome.has-guided-menu{margin-block:0;align-self:stretch}
+.undc-assistant-welcome .undc-assistant-faq[data-nivel]:not([data-nivel="0"]){display:flex;flex-direction:column;flex-wrap:nowrap;max-width:100%;overflow:visible;padding:0;scroll-padding-inline:0}
+.undc-assistant-welcome .undc-assistant-faq[data-nivel]:not([data-nivel="0"]) .undc-assistant-faq-breadcrumb{flex:none;width:100%;margin:0 0 2px}
+.undc-assistant-faq-options{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;min-width:0}
+.undc-assistant-welcome .undc-assistant-faq[data-nivel]:not([data-nivel="0"]) .undc-assistant-faq-options{display:flex;flex-direction:column;gap:8px;width:100%}
+.undc-assistant-welcome .undc-assistant-faq[data-nivel]:not([data-nivel="0"]) .undc-assistant-faq-options .undc-assistant-faq-button{flex:0 1 auto;width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere}
+/* Solo los chips de seguimiento del chat forman una fila horizontal desplazable. */
+.undc-assistant-message.undc-assistant-faq{max-width:100%}
+.undc-assistant-message.undc-assistant-faq[data-nivel]:not([data-nivel="0"]){display:flex;flex-direction:column;gap:6px;padding:2px 0 8px}
+.undc-assistant-message.undc-assistant-faq[data-nivel]:not([data-nivel="0"]) .undc-assistant-faq-options{display:flex;flex-direction:row;flex-wrap:nowrap;gap:8px;width:100%;overflow-x:auto;overflow-y:hidden;padding:2px 12px 6px;scroll-padding-inline:12px;scrollbar-width:thin;overscroll-behavior-inline:contain}
+.undc-assistant-message.undc-assistant-faq[data-nivel]:not([data-nivel="0"]) .undc-assistant-faq-options .undc-assistant-faq-button{flex:0 0 auto;width:auto;min-width:0;white-space:normal;max-width:min(280px,78vw)}
 @media(max-width:420px){.undc-assistant-header{gap:2px;padding-inline:10px 5px}.undc-assistant-icon-button{width:42px;height:42px}.undc-assistant-welcome h3{font-size:27px}.undc-assistant-messages{padding:14px 12px 8px}}
 @media(max-height:640px){.undc-assistant-welcome-halo{width:64px;height:64px}.undc-assistant-welcome-art{width:60px;height:62px}.undc-assistant-welcome h3{margin-top:8px;font-size:22px}}
 @media(prefers-reduced-motion:reduce){.undc-assistant .undc-assistant-window,.undc-assistant .undc-assistant-welcome *,.undc-assistant .undc-assistant-message{animation:none!important;transition:none!important}}
