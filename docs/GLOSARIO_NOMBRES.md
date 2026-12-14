@@ -259,19 +259,21 @@ Los nombres propuestos son equivalencias para aprobación, no renombres. Se incl
 | Módulo | Nombre actual | Nombre propuesto | Qué hace |
 |---|---|---|---|
 | Catalogo | `CatalogController` | `ControladorCatalogo` | Recibe las consultas HTTP del catálogo. |
-| | `CatalogController::offices()` | `listarOficinas()` | Devuelve oficinas con catálogo disponible. |
+| | `CatalogController::offices()` | `responderOficinasDelCatalogo` | Responde la solicitud HTTP con las oficinas que tienen catálogo disponible. |
 | | `CatalogController::__invoke()` | `__invoke()` | Atiende la consulta de publicaciones por oficina. |
 | | `CatalogService` | `ServicioCatalogo` | Arma referencias y publicaciones del catálogo. |
-| | `CatalogService::pricingStatus()` | `estadoDePrecios()` | Devuelve estado de precios y habilitación de pago. |
-| | `CatalogService::referencesFor()` | `obtenerReferencias()` | Obtiene nombre e importe referencial para IDs. |
-| | `CatalogService::offices()` | `listarOficinas()` | Lista oficinas disponibles, con caché. |
-| | `CatalogService::forOffice()` | `listarParaOficina()` | Devuelve publicaciones de una oficina. |
-| | `PricingPolicy::status()` | `estadoDePrecios()` | Determina el estado de precios y disponibilidad de cobro. |
-| | `CatalogImages::urlFor()` | `urlParaNombre()` | Elige la URL de imagen según el nombre del concepto. |
-| | `OrderQuoteService` / `OrderQuoter` | `CotizadorDePedidos` / `CotizadorDePedidosContrato` | Calcula importes de líneas con precios consultados por el servidor. |
-| | `OrderQuoteService::line()` / `lines()` / `linesForItems()` | `cotizarLinea()` / `cotizarLineas()` / `cotizarItemsLeidos()` | Cotiza una línea, varios IDs o publicaciones ya leídas. |
-| | `CatalogItemLookup` / `CatalogItemLookupService` | `ConsultaDisponibilidadItem` / `ServicioDisponibilidadItem` | Contrato y servicio para comprobar si un concepto está disponible. |
-| | `CatalogItemLookup::isAvailable()` | `estaDisponible()` | Comprueba disponibilidad para un ID de publicación. |
+| | `CatalogReferences::pricingStatus()` / `CatalogService::pricingStatus()` | `consultarEstadoDePrecios` | Contrato y servicio que devuelven el estado de precios y la habilitación del checkout. |
+| | `CatalogReferences::referencesFor()` / `CatalogService::referencesFor()` | `obtenerReferenciasDelCatalogo` | Contrato y servicio que buscan nombre e importe referencial para los conceptos solicitados. |
+| | `CatalogService::offices()` | `listarOficinasDisponibles` | Lista las oficinas publicadas, usando caché. |
+| | `CatalogService::forOffice()` | `listarPublicacionesDeOficina` | Devuelve las publicaciones de la oficina indicada con su precio y disponibilidad. |
+| | `PricingPolicy::status()` | `calcularEstadoDePrecios` | Determina el estado de precios y si el checkout está habilitado. |
+| | `CatalogImages::urlFor()` | `obtenerUrlDeImagenPorNombre` | Elige la URL de imagen según el nombre del concepto. |
+| | `OrderQuoteService` / `OrderQuoter` | `ServicioCotizadorDePedidos` / `CotizadorDePedidos` | Servicio y rol de cotizador que calculan importes con precios consultados por el servidor. |
+| | `OrderQuoter::line()` / `OrderQuoteService::line()` | `cotizarLinea` | Cotiza una publicación y cantidad; devuelve vacío si no hay importe válido. |
+| | `OrderQuoter::lines()` / `OrderQuoteService::lines()` | `cotizarLineas` | Cotiza varias publicaciones por sus identificadores. |
+| | `OrderQuoter::linesForItems()` / `OrderQuoteService::linesForItems()` | `cotizarConceptosLeidos` | Cotiza publicaciones cuyos datos ya fueron consultados. |
+| | `CatalogItemLookup` / `CatalogItemLookupService` | `ConsultaDeDisponibilidad` / `ServicioDeDisponibilidad` | Rol y servicio que comprueban si un concepto de catálogo está disponible para pedir. |
+| | `CatalogItemLookup::isAvailable()` / `CatalogItemLookupService::isAvailable()` | `comprobarDisponibilidadDelConcepto` | Contrato y servicio que verifican si el concepto se puede cotizar y agregar. |
 | | `CatalogReferences` | `ReferenciasDelCatalogo` | Contrato para referencias y estado de precios. |
 | | `PrepararCategoriasPosgrado` | Sin cambio | Nombre ya en español; prepara categorías del catálogo. |
 | Sispagos | `PublishedCatalogQuery` | `ConsultaDePublicacionesDelCatalogo` | Lee oficinas, publicaciones y referencias del catálogo usando los maestros históricos en modo de solo lectura. |
@@ -280,7 +282,7 @@ Los nombres propuestos son equivalencias para aprobación, no renombres. Se incl
 | | `PublishedCatalogQuery::referencesFor()` | `buscarReferenciasDePublicaciones` | Obtiene nombre e importe referencial para los identificadores solicitados. |
 | | `PublishedCatalogQuery::quoteItems()` | `buscarPublicacionesParaCotizar` | Obtiene los datos de las publicaciones que se usarán para cotizar. |
 | | `PosgradoOfficesQuery` | `ConsultaDeOficinasDePosgrado` | Consulta los identificadores de oficinas cuyo nombre corresponde a Posgrado/Postgrado. |
-| | `PosgradoOfficesQuery::ids()` | `obtenerIdentificadoresDeOficinasDePosgrado` | Devuelve la colección de identificadores de esas oficinas. |
+| | `PosgradoOfficesQuery::ids()` | `listarIdsDeOficinasDePosgrado` | Devuelve los identificadores de las oficinas cuyo nombre corresponde a Posgrado/Postgrado. |
 | Usuarios | `AccountController` | `ControladorDeCuenta` | Atiende formularios de registro, inicio de sesión y perfil web. |
 | | `AccountController::registerForm()` | `mostrarFormularioDeRegistro` | Presenta el formulario de creación de cuenta. |
 | | `AccountController::register()` | `registrarCuentaCompradora` | Valida y registra la cuenta compradora. |
@@ -301,7 +303,7 @@ Los nombres propuestos son equivalencias para aprobación, no renombres. Se incl
 | | `BuyerProfileService` | `ServicioDePerfilComprador` | Consulta, valida y guarda el perfil de la cuenta compradora. |
 | | `BuyerProfileService::find()` | `buscarPerfilPorCuenta` | Busca el perfil relacionado con el identificador de cuenta. |
 | | `BuyerProfileService::isComplete()` | `comprobarSiElPerfilEstaCompleto` | Comprueba si están completos los datos obligatorios del perfil. |
-| | `BuyerProfileService::isCheckoutReady()` | `comprobarSiElPerfilPermiteLaPrecompra` | Comprueba si el perfil contiene los datos requeridos para continuar. |
+| | `BuyerProfileService::isCheckoutReady()` | `comprobarPerfilListoParaPrecompra` | Comprueba si el perfil contiene dirección y teléfono requeridos para continuar al checkout. |
 | | `BuyerProfileService::save()` | `guardarDatosDelPerfil` | Normaliza y guarda los datos recibidos para el perfil. |
 | | `GoogleIdentityService` | `ServicioDeIdentidadDeGoogle` | Vincula una identidad devuelta por Google con una cuenta web. |
 | | `GoogleIdentityService::resolve()` | `validarYResolverCuentaDeGoogle` | Comprueba la identidad verificada y devuelve la cuenta vinculada o registra una nueva; no acredita identidad académica. |
@@ -312,27 +314,27 @@ Los nombres propuestos son equivalencias para aprobación, no renombres. Se incl
 | | `BuyerProfileRules::rulesWith()` | `combinarReglasDeValidacionDelPerfil` | Combina las reglas del perfil con reglas adicionales del punto de entrada. |
 | | `BuyerProfileRules::rules()` | `obtenerReglasDeValidacionDelPerfil` | Construye las reglas según el tipo de documento y los campos recibidos. |
 | Pedidos | `CartController` | `ControladorDeCarrito` | Atiende las operaciones HTTP disponibles para el carrito. |
-| | `CartController::create()` | `crearCarrito` | Crea un carrito y devuelve su acceso inicial. |
-| | `CartController::show()` | `mostrarCarrito` | Devuelve el carrito asociado a la solicitud. |
-| | `CartController::add()` | `agregarConceptoAlCarrito` | Añade o actualiza una línea del carrito. |
-| | `CartController::remove()` | `quitarLineaDelCarrito` | Quita del carrito la línea indicada. |
+| | `CartController::create()` | `responderCreacionDeCarrito` | Crea el carrito y responde con sus datos de acceso inicial. |
+| | `CartController::show()` | `responderConsultaDeCarrito` | Valida el acceso y responde con el carrito asociado a la solicitud. |
+| | `CartController::add()` | `responderAgregadoAlCarrito` | Valida la solicitud, agrega o actualiza una línea y responde con el carrito. |
+| | `CartController::remove()` | `responderRetiroDeLinea` | Retira del carrito la línea indicada y responde con el estado resultante. |
 | | `OrderController` | `ControladorDePedidos` | Atiende la cotización, creación, consulta y modificación de pedidos. |
-| | `OrderController::quote()` | `cotizarCarritoParaPedido` | Devuelve la cotización del carrito indicado. |
-| | `OrderController::store()` | `crearPedidoDesdeCarrito` | Crea un pedido a partir del carrito validado. |
-| | `OrderController::modify()` | `modificarPedidoPendiente` | Modifica un pedido mediante el código público recibido. |
-| | `OrderController::index()` | `listarPedidosDeLaCuenta` | Lista los pedidos de la cuenta autenticada. |
-| | `OrderController::show()` | `mostrarPedidoPorCodigo` | Consulta el pedido solicitado por su código público. |
+| | `OrderController::quote()` | `responderCotizacionDeCarrito` | Valida el carrito y responde con sus importes cotizados. |
+| | `OrderController::store()` | `responderCreacionDePedido` | Crea un pedido a partir del carrito validado y devuelve el resultado. |
+| | `OrderController::modify()` | `responderModificacionDePedido` | Solicita reemplazar el pedido pendiente por un carrito editable. |
+| | `OrderController::index()` | `responderListadoDePedidos` | Valida la paginación y responde con los pedidos de la cuenta. |
+| | `OrderController::show()` | `responderConsultaDePedido` | Consulta y responde con el pedido de la cuenta identificado por su código. |
 | | `PrepurchaseController` | `ControladorDePrecompra` | Atiende la vinculación de carrito y el resumen previo a comprar. |
-| | `PrepurchaseController::claim()` | `vincularCarritoConLaCuenta` | Asocia a la cuenta el carrito temporal recibido. |
+| | `PrepurchaseController::claim()` | `recibirVinculacionDeCarrito` | Recibe la solicitud autenticada para vincular el carrito temporal a la cuenta. |
 | | `PrepurchaseController::summary()` | `resumirDatosDePrecompra` | Devuelve el estado del perfil, carrito y política de precios. |
 | | `ActiveCartQuery::make()` | `construirConsultaDeCarritoActivo` | Construye una consulta que excluye carritos vencidos o inactivos. |
 | | `CartService` | `ServicioDeCarrito` | Crea y administra carritos, sus líneas, acceso y vencimiento. |
 | | `CartService::__construct()` | `__construct()` | Recibe los contratos para comprobar publicaciones y obtener referencias. |
 | | `CartService::create()` | `crearCarrito` | Crea un carrito y devuelve sus datos de acceso. |
-| | `CartService::find()` | `buscarCarritoPorAccesoOCuenta` | Busca un carrito usando su token o el identificador de cuenta. |
-| | `CartService::claim()` | `vincularCarritoConLaCuenta` | Vincula un carrito anónimo con la cuenta del comprador. |
+| | `CartService::find()` | `buscarCarritoPorTokenOCuenta` | Busca el carrito activo mediante su token o el identificador de cuenta. |
+| | `CartService::claim()` | `asociarCarritoAnonimoConCuenta` | Vincula el carrito anónimo a la cuenta o combina sus líneas con el carrito activo. |
 | | `CartService::expireDue()` | `caducarCarritosVencidos` | Marca como vencidos los carritos cuyo plazo terminó. |
-| | `CartService::forBuyer()` | `buscarCarritoActivoDelComprador` | Busca el carrito activo de la cuenta indicada. |
+| | `CartService::forBuyer()` | `buscarCarritoActivoDeCuenta` | Busca el carrito activo de la cuenta indicada. |
 | | `CartService::add()` | `agregarConceptoAlCarrito` | Valida y añade una publicación, cantidad y cuenta opcional. |
 | | `CartService::remove()` | `quitarLineaDelCarrito` | Elimina la línea identificada del carrito autorizado. |
 | | `OrderService` | `ServicioDePedidos` | Cotiza, crea, consulta, modifica y vence pedidos. |
@@ -340,7 +342,7 @@ Los nombres propuestos son equivalencias para aprobación, no renombres. Se incl
 | | `OrderService::quote()` | `cotizarCarritoParaPedido` | Calcula importes del carrito desde referencias y tarifas consultadas. |
 | | `OrderService::money()` | `formatearCentavosComoImporte` | Convierte centavos a una cadena de importe con dos decimales. |
 | | `OrderService::create()` | `crearPedidoDesdeCarrito` | Crea un pedido con las líneas y datos del comprador actuales. |
-| | `OrderService::modify()` | `prepararCarritoParaModificarPedido` | Crea un carrito nuevo con las líneas del pedido pendiente y marca el pedido original como cancelado. |
+| | `OrderService::modify()` | `recrearCarritoDePedidoPendiente` | Crea un carrito editable con las líneas del pedido pendiente y cancela el pedido original. |
 | | `OrderService::show()` | `consultarPedidoPorCodigo` | Devuelve un pedido de la cuenta junto con sus líneas e historial. |
 | | `OrderService::listing()` | `listarPedidosDeLaCuenta` | Devuelve una página de pedidos de la cuenta indicada. |
 | | `OrderService::expireDue()` | `caducarPedidosVencidos` | Marca los pedidos que vencieron y pueden caducar según su estado de pago. |
@@ -348,20 +350,20 @@ Los nombres propuestos son equivalencias para aprobación, no renombres. Se incl
 | | `CatalogItemUnavailable::__construct()` | `__construct()` | Construye la excepción de publicación no disponible. |
 | | `QuantityLimitExceeded` | `LimiteDeCantidadSuperado` | Excepción usada cuando la cantidad pedida excede el límite permitido. |
 | | `QuantityLimitExceeded::__construct()` | `__construct()` | Construye la excepción del límite de cantidad. |
-| Pagos | `PaymentGateway` | `ContratoDeProveedorDePago` | Define las operaciones comunes de los adaptadores de pago. |
-| | `PaymentGateway::name()` | `identificarProveedorDePago` | Devuelve el nombre técnico del proveedor configurado. |
+| Pagos | `PaymentGateway` | `ProveedorDePago` | Define el rol de un proveedor capaz de crear sesiones, consultar pagos y procesar avisos. |
+| | `PaymentGateway::name()` | `obtenerIdentificadorDelProveedor` | Devuelve el identificador técnico del proveedor configurado. |
 | | `PaymentGateway::createSession()` | `crearSesionDePago` | Solicita al proveedor una sesión para iniciar el pago. |
-| | `PaymentGateway::queryStatus()` | `consultarEstadoDelPagoConProveedor` | Consulta el estado del pago al proveedor, no a la redirección del navegador. |
-| | `PaymentGateway::parseNotification()` | `interpretarNotificacionDelProveedor` | Convierte el contenido recibido en una referencia de notificación reconocible. |
-| | `EmbeddedCheckoutGateway` | `ContratoDePagoIntegradoEnLaPagina` | Extiende el contrato del proveedor con operaciones de checkout embebido. |
-| | `EmbeddedCheckoutGateway::refreshSession()` | `renovarSesionDePago` | Actualiza los datos de checkout de una sesión existente. |
-| | `EmbeddedCheckoutGateway::parseRawNotification()` | `interpretarNotificacionSinProcesar` | Interpreta el cuerpo original y cabeceras de una notificación. |
-| | `OrderPaymentStatus` | `ContratoDeEstadoDePagoDelPedido` | Define comprobaciones de bloqueos y pagos sin resolver que afectan pedidos. |
-| | `OrderPaymentStatus::blockedOrderIds()` | `buscarIdentificadoresDePedidosBloqueados` | Obtiene los identificadores de pedidos que no pueden modificarse por pago. |
-| | `OrderPaymentStatus::unresolvedOrderIds()` | `buscarIdentificadoresDePedidosConPagoSinResolver` | Obtiene los pedidos cuyo resultado de pago sigue sin resolverse. |
-| | `OrderPaymentStatus::canModify()` | `comprobarSiElPedidoPuedeModificarse` | Indica si el estado de pago permite modificar el pedido. |
-| | `OrderPaymentStatus::hasUnresolvedPayment()` | `comprobarSiElPedidoTienePagoSinResolver` | Indica si el pedido tiene un pago pendiente de confirmación. |
-| | `OrderPaymentStatus::excludeOrdersWithUnresolvedPayments()` | `excluirPedidosConPagosSinResolver` | Filtra pedidos cuyo pago todavía no tiene resultado final. |
+| | `PaymentGateway::queryStatus()` | `consultarPagoEnProveedor` | Consulta el estado del pago al proveedor servidor-servidor, no a la redirección del navegador. |
+| | `PaymentGateway::parseNotification()` | `extraerReferenciaDeAviso` | Intenta obtener de la notificación una referencia que pueda procesarse. |
+| | `EmbeddedCheckoutGateway` | `ProveedorDePagoIntegrado` | Identifica el rol de proveedor que prepara datos para un checkout integrado en la página. |
+| | `EmbeddedCheckoutGateway::refreshSession()` | `prepararDatosDeSesionDePago` | Actualiza los datos de checkout asociados a una sesión existente. |
+| | `EmbeddedCheckoutGateway::parseRawNotification()` | `extraerReferenciaDelAvisoOriginal` | Lee el cuerpo original y las cabeceras para extraer y validar la referencia recibida. |
+| | `OrderPaymentStatus` | `EstadoDePagoDelPedido` | Define consultas para saber si hay evidencia de pago que afecte al pedido. |
+| | `OrderPaymentStatus::blockedOrderIds()` | `listarPedidosBloqueadosPorPago` | Obtiene pedidos con registros de pago que impiden modificarlos. |
+| | `OrderPaymentStatus::unresolvedOrderIds()` | `listarPedidosQueRequierenRevision` | Obtiene pedidos con intentos o transacciones no finales, además de pedidos con pago aplicado que tampoco deben caducar. |
+| | `OrderPaymentStatus::canModify()` | `permiteModificarPorPago` | Indica si no hay registros de pago que bloqueen la modificación. |
+| | `OrderPaymentStatus::hasUnresolvedPayment()` | `requiereRevisionDePago` | Comprueba si la evidencia de pago mantiene el pedido fuera de la caducidad automática. |
+| | `OrderPaymentStatus::excludeOrdersWithUnresolvedPayments()` | `excluirPedidosQueRequierenRevision` | Filtra pedidos con intentos o transacciones no finales, o con pago aplicado, para evitar su caducidad. |
 | | `PaymentSession` | `SesionDePago` | Agrupa la referencia del proveedor y los datos para presentar el checkout. |
 | | `PaymentSession::__construct()` | `__construct()` | Recibe la referencia de sesión y los datos de checkout. |
 | | `PaymentSessionRequest` | `SolicitudDeSesionDePago` | Agrupa los datos enviados al adaptador para solicitar una sesión. |
@@ -371,54 +373,54 @@ Los nombres propuestos son equivalencias para aprobación, no renombres. Se incl
 | | `NotificationReference` | `ReferenciaDeNotificacionDePago` | Representa los identificadores extraídos de una notificación. |
 | | `NotificationReference::__construct()` | `__construct()` | Inicializa los datos identificados en la notificación. |
 | | `AttemptStatus` | `EstadoDelIntentoDePago` | Enumera los estados internos de un intento de pago. |
-| | `AttemptStatus::isTerminal()` | `comprobarSiElIntentoTieneEstadoFinal` | Indica si el estado del intento es uno de los terminales conocidos. |
+| | `AttemptStatus::isTerminal()` | `esEstadoFinalDelIntento` | Indica si el estado del intento es uno de los terminales conocidos. |
 | | `AttemptStatus::terminalValues()` | `listarEstadosFinalesDelIntento` | Devuelve los valores de estado terminal definidos. |
 | | `TransactionStatus` | `EstadoDeLaTransaccionDePago` | Enumera los estados internos de una transacción observada. |
-| | `TransactionStatus::isPayable()` | `comprobarSiLaTransaccionPuedeAplicarse` | Indica si el estado permite aplicar el pago al pedido. |
-| | `TransactionStatus::isTerminal()` | `comprobarSiLaTransaccionTieneEstadoFinal` | Indica si el estado de la transacción es terminal. |
-| | `TransactionStatus::terminalValues()` | `listarEstadosFinalesDeLaTransaccion` | Devuelve los valores de estado terminal definidos. |
+| | `TransactionStatus::isPayable()` | `permiteAplicarTransaccion` | Indica si el estado permite aplicar el pago al pedido. |
+| | `TransactionStatus::isTerminal()` | `esEstadoFinalDeTransaccion` | Indica si el estado de la transacción es terminal. |
+| | `TransactionStatus::terminalValues()` | `listarEstadosFinalesDeTransaccion` | Devuelve los valores de estado terminal definidos. |
 | | `IncidentKind` | `TipoDeIncidenciaDePago` | Enumera los tipos de incidencias de pago reconocidos. |
 | | `PaymentGatewayUnavailable` | `ProveedorDePagoNoDisponible` | Excepción para señalar que el adaptador de pago no está disponible. |
 | | `PaymentNotAllowed` | `PagoNoPermitido` | Excepción para una operación de pago no autorizada por su estado. |
 | | `PaymentNotAllowed::__construct()` | `__construct()` | Recibe el motivo por el que la operación de pago no está permitida. |
 | | `PaymentsDisabled` | `PagosDeshabilitados` | Excepción que informa que el inicio de pagos está deshabilitado. |
 | Pagos | `PaymentAttemptController` | `ControladorDeIntentosDePago` | Atiende la solicitud HTTP de inicio de intento de pago. |
-| | `PaymentAttemptController::store()` | `iniciarIntentoDePagoDesdeSolicitud` | Solicita iniciar un intento para el pedido indicado. |
+| | `PaymentAttemptController::store()` | `solicitarInicioDePago` | Valida la solicitud e inicia el intento para el pedido indicado. |
 | | `PaymentNotificationController` | `ControladorDeNotificacionesDePago` | Recibe una notificación del adaptador de pago. |
 | | `PaymentNotificationController::store()` | `procesarNotificacionDePago` | Procesa la notificación recibida y relaciona su referencia con el intento. |
 | | `PaymentReceiptController` | `ControladorDeConstanciaDePago` | Presenta la constancia de un pedido que tiene un pago aplicado. |
-| | `PaymentReceiptController::show()` | `mostrarConstanciaDePagoAplicado` | Comprueba que el pedido esté pagado y tenga una aplicación registrada antes de mostrar la constancia. |
-| | `ApplyVerifiedPaymentService` | `ServicioDeAplicacionDePagoVerificado` | Aplica una transacción previamente verificada al pedido o registra una incidencia. |
+| | `PaymentReceiptController::show()` | `mostrarConstanciaDePago` | Comprueba que el pedido esté pagado y tenga una aplicación registrada antes de mostrar la constancia. |
+| | `ApplyVerifiedPaymentService` | `AplicadorDePagoVerificado` | Aplica una transacción previamente verificada al pedido o registra una incidencia. |
 | | `ApplyVerifiedPaymentService::__construct()` | `__construct()` | Recibe el servicio de registro de auditoría. |
-| | `ApplyVerifiedPaymentService::apply()` | `aplicarTransaccionVerificadaAlPedido` | Comprueba transacción, pedido, importe y moneda antes de aplicar el pago. |
-| | `ApplyVerifiedPaymentService::toCents()` | `convertirImporteDecimalACentavos` | Convierte un importe decimal a una cantidad entera de centavos. |
-| | `OrderPaymentGuard` | `ProteccionDePedidosAntePagos` | Implementa las comprobaciones de modificación y pagos no resueltos. |
-| | `OrderPaymentGuard::blockedOrderIds()` | `buscarIdentificadoresDePedidosBloqueados` | Busca pedidos con transacciones o pagos aplicados que impiden cambios. |
-| | `OrderPaymentGuard::unresolvedOrderIds()` | `buscarIdentificadoresDePedidosConPagoSinResolver` | Busca pedidos con intentos o transacciones que aún no son terminales. |
-| | `OrderPaymentGuard::canModify()` | `comprobarSiElPedidoPuedeModificarse` | Comprueba que no haya bloqueos ni pagos sin resolver para el pedido. |
-| | `OrderPaymentGuard::hasUnresolvedPayment()` | `comprobarSiElPedidoTienePagoSinResolver` | Comprueba si el pedido conserva un resultado de pago incierto. |
-| | `OrderPaymentGuard::excludeOrdersWithUnresolvedPayments()` | `excluirPedidosConPagosSinResolver` | Excluye de una consulta los pedidos con pagos no resueltos. |
+| | `ApplyVerifiedPaymentService::apply()` | `aplicarTransaccionVerificada` | Comprueba la verificación, el pedido, el importe y la moneda antes de aplicar el pago o registrar una incidencia. |
+| | `ApplyVerifiedPaymentService::toCents()` | `convertirImporteACentavos` | Convierte un importe decimal en texto a una cantidad entera de centavos. |
+| | `OrderPaymentGuard` | `BloqueoDePedidosPorPago` | Implementa las comprobaciones que bloquean cambios o caducidad ante evidencia de pago. |
+| | `OrderPaymentGuard::blockedOrderIds()` | `listarPedidosBloqueadosPorPago` | Busca pedidos con intentos, transacciones o pagos aplicados que impiden cambios. |
+| | `OrderPaymentGuard::unresolvedOrderIds()` | `listarPedidosQueRequierenRevision` | Busca pedidos con intentos o transacciones no finales, además de pagos aplicados. |
+| | `OrderPaymentGuard::canModify()` | `permiteModificarPorPago` | Comprueba que no haya registros de pago asociados al pedido. |
+| | `OrderPaymentGuard::hasUnresolvedPayment()` | `requiereRevisionDePago` | Comprueba si hay intentos o transacciones no finales, o un pago aplicado que requiere revisión antes de caducar. |
+| | `OrderPaymentGuard::excludeOrdersWithUnresolvedPayments()` | `excluirPedidosQueRequierenRevision` | Excluye pedidos con evidencia de pago que impide su caducidad. |
 | | `PaymeFlexGateway` | `AdaptadorDePagoPaymeFlex` | Implementa las llamadas y conversiones previstas para Pay-me Flex; su existencia no significa que el cobro esté habilitado. |
-| | `PaymeFlexGateway::name()` | `identificarProveedorPaymeFlex` | Devuelve el identificador técnico del proveedor. |
-| | `PaymeFlexGateway::createSession()` | `solicitarSesionDePagoPaymeFlex` | Envía la solicitud de creación de checkout al proveedor. |
-| | `PaymeFlexGateway::refreshSession()` | `renovarSesionDePagoPaymeFlex` | Solicita al proveedor actualizar una sesión de checkout. |
-| | `PaymeFlexGateway::queryStatus()` | `consultarEstadoDePagoPaymeFlex` | Consulta el estado de la sesión en el proveedor. |
-| | `PaymeFlexGateway::parseNotification()` | `interpretarNotificacionPaymeFlex` | Valida y convierte los datos recibidos a una referencia interna. |
-| | `PaymeFlexGateway::parseRawNotification()` | `interpretarNotificacionSinProcesarPaymeFlex` | Procesa el cuerpo y las cabeceras originales de la notificación. |
+| | `PaymeFlexGateway::name()` | `obtenerIdentificadorDelProveedor` | Devuelve el identificador técnico `payme`. |
+| | `PaymeFlexGateway::createSession()` | `crearSesionDePago` | Prepara los datos de sesión de checkout para iniciar el pago. |
+| | `PaymeFlexGateway::refreshSession()` | `prepararDatosDeSesionDePago` | Prepara los datos de checkout para la referencia de sesión recibida. |
+| | `PaymeFlexGateway::queryStatus()` | `consultarPagoEnProveedor` | Consulta el estado de la transacción en Pay-me mediante una llamada al servidor del proveedor. |
+| | `PaymeFlexGateway::parseNotification()` | `extraerReferenciaDeAviso` | No puede extraer una referencia de los datos separados; requiere el cuerpo original. |
+| | `PaymeFlexGateway::parseRawNotification()` | `extraerReferenciaDelAvisoOriginal` | Lee el cuerpo original, comprueba los identificadores y valida la firma del aviso. |
 | | `UnavailablePaymentGateway` | `AdaptadorDePagoNoDisponible` | Implementa el contrato con respuestas de proveedor no disponible. |
-| | `UnavailablePaymentGateway::name()` | `identificarProveedorNoDisponible` | Devuelve el identificador del adaptador deshabilitado. |
-| | `UnavailablePaymentGateway::createSession()` | `rechazarCreacionDeSesionDePago` | Lanza una excepción porque no hay proveedor configurado para crear una sesión. |
-| | `UnavailablePaymentGateway::queryStatus()` | `rechazarConsultaDeEstadoDePago` | Lanza una excepción porque no hay proveedor configurado para consultar el pago. |
-| | `UnavailablePaymentGateway::parseNotification()` | `indicarQueNoHayNotificacionInterpretable` | Devuelve `null` porque este adaptador no interpreta notificaciones. |
-| | `StartPaymentAttemptService` | `ServicioDeInicioDeIntentoDePago` | Registra un intento y solicita la sesión al adaptador configurado. |
+| | `UnavailablePaymentGateway::name()` | `obtenerIdentificadorDelProveedor` | Devuelve el identificador técnico `unavailable`. |
+| | `UnavailablePaymentGateway::createSession()` | `crearSesionDePago` | Lanza una excepción porque no hay proveedor configurado para crear una sesión. |
+| | `UnavailablePaymentGateway::queryStatus()` | `consultarPagoEnProveedor` | Lanza una excepción porque no hay proveedor configurado para consultar el pago. |
+| | `UnavailablePaymentGateway::parseNotification()` | `extraerReferenciaDeAviso` | Devuelve `null` porque este adaptador no procesa notificaciones. |
+| | `StartPaymentAttemptService` | `IniciadorDeIntentosDePago` | Registra un intento y solicita la sesión al adaptador configurado. |
 | | `StartPaymentAttemptService::__construct()` | `__construct()` | Recibe el contrato del proveedor de pago configurado. |
 | | `StartPaymentAttemptService::start()` | `iniciarIntentoDePago` | Crea o reutiliza un intento y prepara los datos de checkout. |
-| | `VerifyPaymentService` | `ServicioDeVerificacionDePago` | Consulta y registra el resultado del proveedor con controles de concurrencia. |
+| | `VerifyPaymentService` | `VerificadorDePagos` | Consulta al proveedor y registra el resultado con controles de concurrencia. |
 | | `VerifyPaymentService::__construct()` | `__construct()` | Recibe el adaptador de pago y los servicios de aplicación necesarios. |
-| | `VerifyPaymentService::verify()` | `verificarIntentoDePagoConProveedor` | Consulta al proveedor y registra el estado observado del intento. |
-| | `ReconcilePaymentAttemptsService` | `ServicioDeRevisionDeIntentosDePago` | Ejecuta la revisión de intentos pendientes mediante el servicio verificador. |
+| | `VerifyPaymentService::verify()` | `verificarPagoEnProveedor` | Consulta al proveedor y registra el estado observado del intento. |
+| | `ReconcilePaymentAttemptsService` | `RevisorDeIntentosPendientes` | Selecciona intentos antiguos y delega su verificación al servicio correspondiente. |
 | | `ReconcilePaymentAttemptsService::__construct()` | `__construct()` | Recibe el servicio que verifica cada intento. |
-| | `ReconcilePaymentAttemptsService::run()` | `revisarIntentosDePagoPendientes` | Consulta intentos antiguos iniciados, pendientes o inciertos y cuenta los resultados de la verificación. |
+| | `ReconcilePaymentAttemptsService::run()` | `verificarIntentosPendientes` | Reconsulta intentos antiguos iniciados, pendientes o inciertos y cuenta los resultados obtenidos. |
 | Tesoreria | `TreasuryPanelController` | `ControladorDelPanelDeTesoreria` | Compone la respuesta del panel a partir de consultas internas. |
 | | `TreasuryPanelController::__invoke()` | `__invoke()` | Obtiene el resumen y las métricas para presentar el panel existente. |
 | | `TreasuryOverviewQuery` | `ConsultaDeResumenDeTesoreria` | Consulta pedidos y pagos aplicados para el resumen interno. |
@@ -432,26 +434,26 @@ Los nombres propuestos son equivalencias para aprobación, no renombres. Se incl
 | Seguridad | No hay clases, interfaces, enums ni métodos propios en `app/Modules/Seguridad/` | Sin símbolos propios que proponer | El módulo solo contiene `routes.php`, con un comentario; no registra rutas ni declara código ejecutable. |
 | Asistente | `AssistantController` | `ControladorDelAsistente` | Atiende el endpoint de mensajes y la consulta de preguntas frecuentes. |
 | | `AssistantController::__invoke()` | `__invoke()` | Valida la solicitud y devuelve la respuesta del servicio conversacional. |
-| | `AssistantController::faq()` | `listarPreguntasFrecuentes` | Devuelve las preguntas frecuentes disponibles para el endpoint. |
+| | `AssistantController::faq()` | `responderPreguntasFrecuentes` | Responde la solicitud HTTP con las preguntas frecuentes disponibles. |
 | | `AssistantThrottle` | `LimitadorDeFrecuenciaDelAsistente` | Aplica el límite de solicitudes y las reglas de frecuencia al asistente. |
 | | `AssistantThrottle::__construct()` | `__construct()` | Recibe el servicio que carga las preguntas frecuentes. |
 | | `AssistantThrottle::handle()` | `limitarFrecuenciaDeMensajes` | Comprueba el límite y continúa o rechaza la solicitud HTTP. |
-| | `AssistantProvider` | `ContratoDeProveedorDelAsistente` | Define cómo generar una respuesta para un mensaje. |
-| | `AssistantProvider::generate()` | `generarRespuestaDelAsistente` | Contrato para generar una respuesta a partir del mensaje recibido. |
+| | `AssistantProvider` | `ProveedorDelAsistente` | Define el rol que genera una respuesta a partir del mensaje recibido. |
+| | `AssistantProvider::generate()` | `generarRespuestaDelAsistente` | Define cómo generar una respuesta a partir del mensaje recibido. |
 | | `AssistantUnavailable` | `AsistenteNoDisponible` | Excepción que representa una indisponibilidad del proveedor conversacional. |
 | | `AssistantService` | `ServicioDeConversacionDelAsistente` | Coordina la respuesta a través del proveedor configurado. |
 | | `AssistantService::__construct()` | `__construct()` | Recibe el contrato del proveedor conversacional. |
 | | `AssistantService::reply()` | `responderConsultaDelUsuario` | Envía el mensaje al proveedor y devuelve la respuesta. |
 | | `AgentAssistantProvider` | `AdaptadorLaravelDelAgenteAsistente` | Conecta Laravel con el agente FastAPI y conserva el proveedor anterior como respaldo. |
 | | `AgentAssistantProvider::__construct()` | `__construct()` | Recibe el proveedor Gemini heredado para compatibilidad. |
-| | `AgentAssistantProvider::generate()` | `generarRespuestaConElAgente` | Genera la respuesta usando el agente configurado o la compatibilidad anterior. |
+| | `AgentAssistantProvider::generate()` | `generarRespuestaDelAsistente` | Genera la respuesta usando el agente configurado o el proveedor anterior como respaldo. |
 | | `GeminiAssistantProvider` | `ProveedorGeminiDelAsistente` | Genera respuestas con Gemini y sus modelos de respaldo configurados. |
 | | `GeminiAssistantProvider::__construct()` | `__construct()` | Inicializa la configuración del proveedor Gemini. |
-| | `GeminiAssistantProvider::generate()` | `generarRespuestaConGemini` | Solicita una respuesta a Gemini con el mensaje recibido. |
+| | `GeminiAssistantProvider::generate()` | `generarRespuestaDelAsistente` | Solicita a Gemini una respuesta para el mensaje recibido. |
 | | `AssistantFaq` | `PreguntasFrecuentesDelAsistente` | Lee y prepara las preguntas y respuestas frecuentes desde el archivo de guía. |
 | | `AssistantFaq::__construct()` | `__construct()` | Recibe opcionalmente la ubicación del archivo de preguntas frecuentes. |
 | | `AssistantFaq::list()` | `listarPreguntasFrecuentes` | Devuelve las preguntas disponibles sin sus respuestas completas. |
-| | `AssistantFaq::answer()` | `buscarRespuestaFrecuentePorIdentificador` | Devuelve la respuesta correspondiente al identificador recibido, si existe. |
+| | `AssistantFaq::answer()` | `obtenerRespuestaFrecuente` | Devuelve la respuesta correspondiente al identificador recibido, si existe. |
 | | `AssistantGuideContext` | `ContextoDeGuiaDelAsistente` | Carga el texto de la guía de uso que orienta las respuestas. |
 | | `AssistantGuideContext::__construct()` | `__construct()` | Recibe opcionalmente la ruta del archivo de guía. |
 | | `AssistantGuideContext::build()` | `construirContextoDeLaGuia` | Devuelve el contenido de guía preparado para el asistente. |
@@ -466,12 +468,12 @@ Los nombres propuestos son equivalencias para aprobación, no renombres. Se incl
 | | `messages()` (Python) | `responderMensajeConElAgente` | Ejecuta la respuesta del agente para la solicitud autenticada. |
 | | `AssistantAgent` (Python) | `AgenteConversacional` | Coordina el proveedor de lenguaje y las herramientas MCP de lectura. |
 | | `AssistantAgent::__init__()` | `__init__()` | Carga proveedor, modelos y límite de rondas desde el entorno. |
-| | `AssistantAgent::reply()` | `responderMensaje` | Consulta las herramientas disponibles y solicita la respuesta al modelo configurado. |
+| | `AssistantAgent::reply()` | `responderMensajeDelUsuario` | Consulta las herramientas disponibles y solicita al modelo una respuesta al mensaje. |
 | | `_ModelUnavailable` (Python) | `ModeloSinRespuestaUtilizable` | Excepción interna cuando un modelo no produce una respuesta aprovechable. |
 | | `OpenAICompatibleProvider` (Python) | `ProveedorCompatibleConOpenAI` | Consulta un servidor de modelos compatible y ejecuta herramientas MCP permitidas. |
 | | `OpenAICompatibleProvider::__init__()` | `__init__()` | Carga URL, modelos, límites, transporte y configuración TLS. |
 | | `OpenAICompatibleProvider::is_configured()` | `comprobarConfiguracionDelProveedor` | Comprueba que haya URL base y al menos un modelo configurado. |
-| | `OpenAICompatibleProvider::generate()` | `generarRespuestaConProveedorCompatible` | Solicita respuesta y atiende llamadas a herramientas de lectura. |
+| | `OpenAICompatibleProvider::generate()` | `generarRespuestaConProveedor` | Solicita respuesta al proveedor y atiende llamadas a herramientas de lectura. |
 | | `_ModelError` (Python) | `ErrorDeRespuestaDelModelo` | Excepción interna que conserva el estado HTTP devuelto por el servidor de modelos. |
 | | `_ModelError::__init__()` | `__init__()` | Construye el error con el estado HTTP de la respuesta. |
 | | `listar_oficinas_catalogo()` (MCP) | `listarOficinasDelCatalogo` | Herramienta MCP que consulta las oficinas con catálogo público. |
@@ -567,3 +569,11 @@ La documentación consultada para T110 describe las respuestas de catálogo y ca
 - `docs/NOMBRES_TABLAS_ESPANOL.md` y `docs/BASE_DE_DATOS.md`.
 - `docs/API_CATALOGO.md`, `docs/API_CARRITO.md`, `docs/MAPA_PANTALLAS_API.md`.
 - `app/Modules/*/` y rutas de los módulos para las clases, contratos y operaciones descritas.
+
+## Nombres ajustados en esta revisión
+
+- `PaymentGateway` → `ProveedorDePago` y `OrderPaymentStatus` → `EstadoDePagoDelPedido`: nombran el rol de la interfaz, no “Contrato”.
+- `queryStatus()` → `consultarPagoEnProveedor` y `blockedOrderIds()` → `listarPedidosBloqueadosPorPago`: dicen la operación y eliminan nombres extensos o vagos.
+- Unifiqué los nombres de métodos compartidos entre interfaces e implementaciones; por ejemplo, `consultarPagoEnProveedor` y `permiteModificarPorPago`.
+- Diferencié los manejadores HTTP, como `responderCreacionDeCarrito`, de la operación interna `crearCarrito`, para no repetir nombres entre controlador y servicio.
+- `ReconcilePaymentAttemptsService::run()` → `verificarIntentosPendientes`: el método reconsulta intentos y registra resultados; el aviso de Pay-me requiere el cuerpo original para validar su firma.
