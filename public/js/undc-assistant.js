@@ -13,34 +13,36 @@
     const resetButton = root.querySelector('[data-assistant-reset]');
     const avatarUrl = root.dataset.avatar || '';
 
-    const assistantCopy = {
-        es: { welcome: '¿Qué resolvemos<br><span>hoy?</span>', theme: 'Cambiar tema claro u oscuro', sound: 'Activar o silenciar sonido' },
-        en: { welcome: 'What can we solve<br><span>today?</span>', theme: 'Switch light or dark theme', sound: 'Turn sound on or off' },
-        pt: { welcome: 'O que vamos resolver<br><span>hoje?</span>', theme: 'Alternar tema claro ou escuro', sound: 'Ativar ou silenciar o som' },
-    };
     const themeButton = root.querySelector('[data-theme-toggle]');
-    const welcomeTitle = root.querySelector('[data-assistant-welcome]');
-    const translateAssistant = () => {
-        const language = String(document.documentElement.lang || 'es').toLowerCase().slice(0, 2);
-        const copy = assistantCopy[language] || assistantCopy.es;
-        if (welcomeTitle) welcomeTitle.innerHTML = copy.welcome;
-        if (themeButton) {
-            themeButton.setAttribute('aria-label', copy.theme);
-            themeButton.title = copy.theme;
-        }
-        const soundButton = root.querySelector('[data-assistant-autoread]');
-        if (soundButton) {
-            soundButton.setAttribute('aria-label', copy.sound);
-            soundButton.title = copy.sound;
-        }
-    };
-    translateAssistant();
-    if ('MutationObserver' in window) {
-        new MutationObserver(translateAssistant).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
-    }
+    if (themeButton) { themeButton.setAttribute('aria-label', 'Cambiar tema claro u oscuro'); themeButton.title = 'Cambiar tema claro u oscuro'; }
+    const soundControl = root.querySelector('[data-assistant-autoread]');
+    if (soundControl) { soundControl.setAttribute('aria-label', 'Activar o silenciar sonido'); soundControl.title = 'Activar o silenciar sonido'; }
 
     // Evita errores cuando una vista incluye el contenedor parcial del asistente.
     if (!launcher || !panel || !closeButton || !messages || !form || !input || !sendButton) return;
+
+    // Sin preferencia guardada, el panel sigue el tema activo del sitio.
+    const siteThemeIsLight = () => document.body.dataset.uxTheme === 'light' || document.documentElement.dataset.uxTheme === 'light';
+    let savedTheme = null;
+    try { savedTheme = localStorage.getItem('undc-assistant-theme'); } catch (e) { /* sin almacenamiento */ }
+    const paintTheme = (light) => {
+        root.classList.toggle('light', light);
+        themeButton?.setAttribute('aria-pressed', String(light));
+        if (themeButton) themeButton.title = light ? 'Cambiar a tema oscuro' : 'Cambiar a tema claro';
+        if (themeButton) themeButton.setAttribute('aria-label', themeButton.title);
+    };
+    paintTheme(savedTheme ? savedTheme === 'light' : siteThemeIsLight());
+    themeButton?.addEventListener('click', () => {
+        const light = !root.classList.contains('light');
+        paintTheme(light);
+        savedTheme = light ? 'light' : 'dark';
+        try { localStorage.setItem('undc-assistant-theme', savedTheme); } catch (e) { /* sin almacenamiento */ }
+    });
+    if ('MutationObserver' in window) {
+        new MutationObserver(() => {
+            if (!savedTheme) paintTheme(siteThemeIsLight());
+        }).observe(document.body, { attributes: true, attributeFilter: ['data-ux-theme'] });
+    }
 
     // En la portada, calcula la elevación desde la posición natural del lanzador.
     // Se restaura la elevación aplicada antes de medir para evitar realimentación entre scrolls.

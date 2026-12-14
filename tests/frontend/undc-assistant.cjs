@@ -1,0 +1,27 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const root = path.resolve(__dirname, '../..');
+const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
+
+test('OTIA reproduce la superficie y los temas de la referencia', () => {
+    const css = read('public/css/undc-assistant.css');
+    const view = read('resources/views/modules/asistente/partials/assistant.blade.php');
+    for (const token of ['--bg:#07130d', '--glass:rgba(255,255,255,.06)', '--a1:rgba(111,220,180,.28)', '--a2:rgba(242,193,78,.16)', 'width:400px;height:680px', 'border-radius:32px', '0 30px 70px -20px', 'otia-drift 12s', 'otia-spin 5s']) assert.ok(css.includes(token), `${token} debe conservar la referencia`);
+    assert.match(css, /@media\(max-width:760px\)\{\.undc-assistant-window\{position:fixed!important;inset:0/);
+    assert.ok(css.includes('@media(prefers-reduced-motion:reduce)'));
+    assert.ok(css.includes('.undc-assistant-avatar-ring{animation:none!important}'));
+    assert.match(view, /assets\/asistente\/otia-avatar\.webp/);
+    assert.match(view, /data-assistant-reset/);
+    assert.match(view, /data-assistant-autoread/);
+});
+
+test('OTIA mantiene el idioma español y alterna/recuerda el tema', () => {
+    const js = read('public/js/undc-assistant.js');
+    assert.match(js, /localStorage\.getItem\('undc-assistant-theme'\)/);
+    assert.match(js, /localStorage\.setItem\('undc-assistant-theme'/);
+    assert.match(js, /Cambiar tema claro u oscuro/);
+    assert.doesNotMatch(js, /What can we solve|O que vamos resolver/);
+    assert.match(js, /pendingRequest\.abort\(\)/);
+});
