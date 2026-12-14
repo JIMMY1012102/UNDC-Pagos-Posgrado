@@ -2504,3 +2504,30 @@ body[data-accessibility-color] .portada-header { --header-surface: var(--a11y-su
         transform: translateX(-37.5%) !important;
     }
 }
+
+/* T113c: la cabecera compartida se ve igual en todas las páginas (sin depender de body.market-reference-home). */
+.portada-header {
+    --portada-max: 1440px;
+    --portada-gutter: clamp(20px, 4vw, 64px);
+}
+.portada-header .portada-visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+@media (min-width: 901px) {
+    body .portada-header .portada-header-inner {
+        box-sizing: border-box;
+        width: min(100%, calc(var(--portada-max) + 2 * var(--portada-gutter)));
+        max-width: calc(var(--portada-max) + 2 * var(--portada-gutter));
+        min-height: 76px;
+        margin-inline: auto;
+        padding: 12px var(--portada-gutter);
+    }
+}
