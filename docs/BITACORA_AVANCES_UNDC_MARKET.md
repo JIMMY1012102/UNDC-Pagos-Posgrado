@@ -1,6 +1,6 @@
 # Bitácora de avances - UNDC MARKET
 
-Registro acumulativo de avances; última entrada: **25 de noviembre de 2026**. Proyecto OTI - Universidad Nacional de Cañete.
+Registro acumulativo de avances; última entrada: **14 de diciembre de 2026**. Proyecto OTI - Universidad Nacional de Cañete.
 
 Este registro reúne avances de distintas ramas y conversaciones; no representa una única rama ni un estado de despliegue.
 
@@ -290,3 +290,14 @@ Esta bitácora añade las horas verificables de Git; no modifica retroactivament
 ## 2026-12-03 — Cambio de destino de despliegue
 
 Se definió como destino el servidor de la Universidad Nacional de Cañete administrado por OTI, en pre-producción. El dueño realizará el despliegue mediante Dokploy; los detalles del servidor quedan por confirmar con OTI. La instancia Oracle fue un entorno personal de pruebas anterior y deja de ser el destino. Los cobros reales permanecen deshabilitados hasta integrar y validar Pay-me/Alignet.
+
+## 2026-12-14 — Portada, OTIA y decisiones del dueño
+
+- **T098 y T103b/c:** la portada usa una columna de hasta 1440 px con márgenes adaptables para cabecera, hero, beneficios, catálogo, tarjetas y pie. En celulares de hasta 640 px, las fotos del carrusel se amplían al 160 % y se encuadran a la derecha porque el arco verde está dibujado en la imagen.
+- **T105, T105b y T106:** OTIA navega un menú de preguntas en árbol (máximo tres toques hasta la respuesta); las preguntas elegidas se contestan sin IA. Se retiraron los tres botones fijos de sugerencias y «Nueva conversación» borra el chat y aborta la petición en curso desde el navegador.
+- **T111:** el chat adoptó el nuevo diseño con panel de referencia 400 × 680 px, modos claro y oscuro y la imagen real del pingüino. La revisión visual final del dueño sigue pendiente.
+- **T102:** el selector ES/EN/PT se implementó y luego se revirtió por decisión del dueño: la tienda queda **solo en español**.
+- **Decisión de rama:** al cierre, el dueño indicará «pasa a main» para llevar `integracion/final` a `main`; no se realiza ese paso antes de su indicación.
+- **Gemini:** se usa temporalmente la clave del dueño. Cambiar a una clave institucional con facturación configurada queda pendiente para el cierre final.
+- **Pay-me (T107):** la afiliación espera coordinación con Giancarlo; no se da por contratada ni habilitada.
+- **Nombres en español (T110/T109):** primero se prepara un glosario completo y aprobable por el dueño; después se plantea Catálogo como piloto de renombrado. Ninguno se presenta como decisión aprobada o cambio completado.
