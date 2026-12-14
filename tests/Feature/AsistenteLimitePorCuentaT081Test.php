@@ -76,7 +76,7 @@ class AsistenteLimitePorCuentaT081Test extends TestCase
         $response->assertOk()
             ->assertJsonPath('success', true)
             ->assertJsonPath('data.answer', \App\Modules\Asistente\Services\AssistantFaq::FALLBACK)
-            ->assertJsonStructure(['data' => ['faq' => [['id', 'pregunta']]]]);
+            ->assertJsonStructure(['data' => ['menu' => [['id', 'etiqueta']]]]);
     }
 
     public function test_la_ruta_exige_csrf_y_responde_419_sin_token(): void

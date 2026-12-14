@@ -3,6 +3,7 @@
 namespace App\Modules\Asistente\Http\Middleware;
 
 use App\Modules\Asistente\Services\AssistantFaq;
+use App\Modules\Asistente\Services\AssistantMenu;
 use Closure;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\Request;
@@ -18,7 +19,7 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final class AssistantThrottle
 {
-    public function __construct(private readonly AssistantFaq $faq)
+    public function __construct(private readonly AssistantMenu $menu)
     {
     }
 
@@ -34,7 +35,7 @@ final class AssistantThrottle
                     'success' => true,
                     'data' => [
                         'answer' => AssistantFaq::FALLBACK,
-                        'faq' => $this->faq->list(),
+                        'menu' => $this->menu->root(),
                     ],
                     'message' => 'Respuesta de respaldo.',
                 ])->header('Cache-Control', 'no-store');
