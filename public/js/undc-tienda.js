@@ -308,6 +308,22 @@ async function loadOffices(){
   await loadCatalog();
  }catch(e){catalogLoading=false;catalogFailed=true;renderTusneCatalog();catalogMessage(localized('No se pudieron cargar las oficinas. Reintenta.','Could not load offices. Retry.'),true)}
 }
+async function loadHeaderSuggestionsCatalog(){
+ if(!headerSearchInputs.length||$('catalogOffice'))return;
+ try{
+  const offices=await api('/api/v1/tienda/catalogo/oficinas');
+  if(!Array.isArray(offices))throw new Error('Respuesta de oficinas no válida.');
+  const requested=state.office||sessionStorage.getItem('undc_office_id')||'';
+  const selected=offices.find(item=>String(item.id)===String(requested));
+  const targets=selected?[selected]:offices;
+  if(!targets.length){catalogLoading=false;tusneConcepts=[];renderSearchSuggestions();return;}
+  const catalogs=await Promise.all(targets.map(office=>api('/api/v1/tienda/catalogo?office_id='+encodeURIComponent(office.id))));
+  if(catalogs.some(items=>!Array.isArray(items)))throw new Error('Respuesta de catálogo no válida.');
+  const items=catalogs.flat();
+  tusneConcepts=items.filter(item=>Number.isSafeInteger(item.id)&&item.id>0).map(item=>({...item,id:String(item.id),name:displayName(item.name),en:displayName(item.name),category:String(item.category||'').trim(),category_name:String(item.category_name||'').trim(),descriptionEn:item.description,price:catalogReferencePrice(item)}));
+  rebuildCatalogCategories(tusneConcepts);catalogLoading=false;catalogFailed=false;renderSearchSuggestions();
+ }catch(_){catalogLoading=false;catalogFailed=true;renderSearchSuggestions();}
+}
 $('catalogOffice')?.addEventListener('change',()=>{state.office=$('catalogOffice').value;sessionStorage.setItem('undc_office_id',state.office);loadCatalog()});
 $('catalogRetry')?.addEventListener('click',loadOffices);
 function ensureCart(){
@@ -404,15 +420,17 @@ if(state.authenticated&&sessionStorage.getItem('undc_resume_purchase')==='1'){if
 }catch(e){toast(e.message,true)}}
 
 const searchInput=$('search'),searchSuggestions=$('searchSuggestions');
+const headerSearchInputs=[[$('portadaHeaderSearch'),$('portadaHeaderSuggestions')],[$('portadaMobileSearch'),$('portadaMobileSuggestions')]].filter(([input,list])=>input&&list);
 // Una sola lógica de sugerencias para el buscador de la cabecera y el grande de la portada.
 const suggestBoxes=[];
 function createSuggestBox(input,list,onInput){
  if(!input||!list)return null;
  const box={input,list,items:[],active:-1};
+ const floatingHomeSearch=isMarketHome&&input.id==='heroSearchInput';
  // Float suggestions outside the hero's clipped decorative box.
- if(isMarketHome){document.body.append(list);list.classList.add('home-search-overlay');}
+ if(floatingHomeSearch){document.body.append(list);list.classList.add('home-search-overlay');}
  box.position=()=>{
-  if(!isMarketHome||list.hidden)return;
+  if(!floatingHomeSearch||list.hidden)return;
   const rect=input.closest('form').getBoundingClientRect();
   const below=window.innerHeight-rect.bottom-16,above=rect.top-16;
   const up=below<150&&above>below,height=Math.min(280,Math.max(80,up?above:below));
@@ -424,13 +442,13 @@ function createSuggestBox(input,list,onInput){
   input.removeAttribute('aria-activedescendant');
   if(!input.value.trim()){box.close();return}
   if(catalogLoading||catalogFailed){list.textContent=localized(catalogFailed?'No se pudo cargar el catálogo. Reintenta.':'Cargando trámites…',catalogFailed?'Could not load the catalogue. Retry.':'Loading services…');list.hidden=false;input.setAttribute('aria-expanded','true');box.position();return;}
-  list.innerHTML=box.items.length?box.items.map((item,index)=>'<div class="search-suggestion" id="'+list.id+'Option'+index+'" role="option" aria-selected="false" data-search-suggestion="'+index+'"><strong>'+esc(localized(item.name,item.en))+'</strong><small>'+esc(categoryForItem(item).name)+' · '+esc(item.price)+'</small></div>').join(''):'<div class="search-no-results">'+esc(localized('No encontramos productos. Prueba otro nombre.','No products found. Try another name.'))+'</div>';
+  list.innerHTML=box.items.length?box.items.map((item,index)=>'<div class="search-suggestion" id="'+list.id+'Option'+index+'" role="option" aria-selected="false" data-search-suggestion="'+index+'"><strong>'+esc(localized(item.name,item.en))+'</strong><small>'+esc(item.code?'Cód. '+item.code:'Cód. '+item.id)+' · '+esc(item.price||catalogReferencePrice(item))+'</small></div>').join(''):'<div class="search-no-results" role="status">Sin resultados</div>';
   list.hidden=false;input.setAttribute('aria-expanded','true');box.position();
  };
  box.choose=index=>{
   const item=box.items[index];if(!item)return;
   input.value=localized(item.name,item.en);closeSearchSuggestions();
-  if(input===searchInput)searchCatalog(true);else window.location.assign('/tienda/catalogo?q='+encodeURIComponent(input.value.trim()));
+  window.location.assign('/tienda/catalogo?q='+encodeURIComponent(input.value.trim()));
  };
  input.addEventListener('focus',box.render);
  input.addEventListener('keydown',event=>{
@@ -470,6 +488,7 @@ function catalogSuggestions(query){
  }).slice(0,6);
 }
 createSuggestBox(searchInput,searchSuggestions,()=>{if(!isMarketHome)searchCatalog();});
+headerSearchInputs.forEach(([input,list])=>createSuggestBox(input,list));
 createSuggestBox($('heroSearchInput'),$('heroSearchSuggestions'));
 $('homeFeaturedCards')?.addEventListener('click',async event=>{
  const button=event.target.closest('[data-store-cart]');
@@ -516,7 +535,7 @@ $('editPaymentBuyer')?.addEventListener('click',()=>{
 });
 $('profileForm')?.addEventListener('submit',async event=>{event.preventDefault();const form=new FormData(event.currentTarget);
 try{await api('/api/v1/acceso/perfil','PUT',Object.fromEntries(form.entries()));await refreshReview();toast('Tus datos quedaron guardados para próximas compras.')}catch(e){let msg=e.message;if(e.errors){msg=Object.values(e.errors).flat().join(' ')}toast(msg,true)}});
-renderTusneCatalog();loadOffices();restore();
+renderTusneCatalog();loadOffices();loadHeaderSuggestionsCatalog();restore();
 
 /* Accessibility panel: browser-native speech, local preferences, keyboard access. */
 const accessibilityPanel=$('accessibilityPanel');
