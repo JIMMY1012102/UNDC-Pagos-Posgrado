@@ -131,7 +131,7 @@ class AssistantTest extends TestCase
         $this->postJson('/api/v1/asistente/mensajes', ['message' => 'Hola'])
             ->assertOk()
             ->assertJsonPath('success', true)
-            ->assertJsonStructure(['data' => ['answer', 'faq']]);
+            ->assertJsonStructure(['data' => ['answer', 'menu']]);
 
         Http::assertSentCount(1);
     }
@@ -157,7 +157,7 @@ class AssistantTest extends TestCase
             ->assertOk()
             ->assertJsonPath('success', true)
             ->assertJsonPath('data.answer', \App\Modules\Asistente\Services\AssistantFaq::FALLBACK)
-            ->assertJsonStructure(['data' => ['faq']]);
+            ->assertJsonStructure(['data' => ['menu']]);
 
         $this->assertSame(1, $attempts);
     }
@@ -194,7 +194,7 @@ class AssistantTest extends TestCase
             ->assertOk()
             ->assertJsonPath('success', true)
             ->assertJsonPath('data.answer', \App\Modules\Asistente\Services\AssistantFaq::FALLBACK)
-            ->assertJsonStructure(['data' => ['faq']])
+            ->assertJsonStructure(['data' => ['menu']])
             ->assertDontSee('private provider detail');
 
         Http::assertSentCount(3);
@@ -213,7 +213,7 @@ class AssistantTest extends TestCase
         $this->postJson('/api/v1/asistente/mensajes', ['message' => 'Hola'])
             ->assertOk()
             ->assertJsonPath('success', true)
-            ->assertJsonStructure(['data' => ['answer', 'faq']]);
+            ->assertJsonStructure(['data' => ['answer', 'menu']]);
 
         Http::assertNothingSent();
     }

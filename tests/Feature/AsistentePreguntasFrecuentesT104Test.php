@@ -20,18 +20,11 @@ class AsistentePreguntasFrecuentesT104Test extends TestCase
         }
     }
 
-    public function test_la_lista_sale_de_la_guia(): void
+    public function test_la_raiz_lista_los_temas_del_menu(): void
     {
-        $respuesta = $this->getJson('/api/v1/asistente/preguntas')->assertOk()
+        $this->getJson('/api/v1/asistente/preguntas')->assertOk()
             ->assertJsonPath('success', true)
-            ->assertJsonStructure(['data' => [['id', 'pregunta']]]);
-
-        $preguntas = collect($respuesta->json('data'))->pluck('pregunta');
-        $this->assertContains('¿Cómo pago?', $preguntas);
-        $this->assertContains('¿Dónde veo mis pedidos?', $preguntas);
-        $this->assertNotContains('Preguntas frecuentes', $preguntas);
-        $this->assertSame($preguntas->unique()->count(), $preguntas->count());
-        $this->assertArrayNotHasKey('respuesta', $respuesta->json('data.0'));
+            ->assertJsonStructure(['data' => ['id', 'etiqueta', 'hijos' => [['id', 'etiqueta']]]]);
     }
 
     public function test_faq_id_responde_con_la_guia_sin_llamar_a_la_ia_ni_gastar_el_tope(): void
@@ -40,13 +33,12 @@ class AsistentePreguntasFrecuentesT104Test extends TestCase
         config(['services.asistente.limite_diario' => 1]);
         Http::fake(['*' => Http::response(['candidates' => [['content' => ['parts' => [['text' => 'respuesta IA']]]]]])]);
 
-        $id = collect($this->getJson('/api/v1/asistente/preguntas')->json('data'))
-            ->firstWhere('pregunta', '¿Cómo pago?')['id'];
+        $id = 'pagar-como';
 
         foreach (range(1, 3) as $_) {
             $this->postJson('/api/v1/asistente/mensajes', ['faq_id' => $id])->assertOk()
                 ->assertJsonPath('success', true)
-                ->assertJsonMissingPath('data.faq')
+                ->assertJsonMissingPath('data.menu')
                 ->assertSee('Pay-me', false);
         }
         Http::assertNothingSent();
@@ -63,7 +55,7 @@ class AsistentePreguntasFrecuentesT104Test extends TestCase
         Http::fake(['*' => Http::response(['candidates' => [['content' => ['parts' => [['text' => 'hola desde IA']]]]]])]);
 
         $this->postJson('/api/v1/asistente/mensajes', ['message' => 'Hola'])
-            ->assertOk()->assertJsonPath('data.answer', 'hola desde IA')->assertJsonMissingPath('data.faq');
+            ->assertOk()->assertJsonPath('data.answer', 'hola desde IA')->assertJsonMissingPath('data.menu');
         Http::assertSentCount(1);
     }
 
@@ -76,7 +68,7 @@ class AsistentePreguntasFrecuentesT104Test extends TestCase
             ->assertOk()
             ->assertJsonPath('success', true)
             ->assertJsonPath('data.answer', AssistantFaq::FALLBACK)
-            ->assertJsonStructure(['data' => ['faq' => [['id', 'pregunta']]]]);
+            ->assertJsonStructure(['data' => ['menu' => [['id', 'etiqueta']]]]);
     }
 
     public function test_faq_id_inexistente_responde_422(): void

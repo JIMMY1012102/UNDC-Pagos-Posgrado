@@ -233,73 +233,90 @@
     });
 
     // ---- Preguntas frecuentes: respuestas de la guía, sin IA ----
-    const FAQ_VISIBLE = 6;
-    let faqList = null;
-    let faqLoading = null;
+    // Menú guiado en árbol (docs/OTIA_MENU.json): tema → preguntas → respuesta corta.
+    const ROOT = 'inicio';
+    const nodeCache = new Map();
 
-    const loadFaq = () => {
-        if (faqList) return Promise.resolve(faqList);
-        if (!faqLoading) {
-            faqLoading = fetch('/api/v1/asistente/preguntas', {
-                credentials: 'same-origin',
-                headers: { 'Accept': 'application/json' },
+    const loadNode = (id = ROOT) => {
+        if (nodeCache.has(id)) return Promise.resolve(nodeCache.get(id));
+        const url = '/api/v1/asistente/preguntas' + (id === ROOT ? '' : '?nodo=' + encodeURIComponent(id));
+        return fetch(url, { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
+            .then((response) => (response.ok ? response.json() : null))
+            .then((payload) => {
+                const node = payload?.data && Array.isArray(payload.data.hijos) ? payload.data : null;
+                if (node) nodeCache.set(id, node);
+                return node;
             })
-                .then((response) => (response.ok ? response.json() : null))
-                .then((payload) => {
-                    faqList = Array.isArray(payload?.data) ? payload.data : [];
-                    return faqList;
-                })
-                .catch(() => [])
-                .finally(() => { faqLoading = null; });
-        }
-        return faqLoading;
+            .catch(() => null);
     };
 
-    // Dibuja los botones (máx. 6 visibles y «Ver más») dentro de `container`.
-    const renderFaq = (container, items) => {
+    const rootNode = (options) => ({ id: ROOT, nivel: 0, padre: null, respuesta: null, hijos: options, relacionados: [] });
+    const optionsOf = (node) => (node.hijos.length ? node.hijos : (node.relacionados || []));
+
+    const menuButton = (label, className, onClick) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = className;
+        button.textContent = label;
+        button.addEventListener('click', onClick);
+        return button;
+    };
+
+    // Dibuja las opciones del nodo y los botones «← Volver» e «Inicio» dentro de `container`.
+    // `inChat` indica si se navega dentro de la conversación (agrega mensajes) o en la bienvenida (se redibuja).
+    const renderMenu = (container, node, inChat) => {
         container.textContent = '';
-        if (!items.length) { container.hidden = true; return; }
+        const options = optionsOf(node);
+        if (!options.length && node.id === ROOT) { container.hidden = true; return; }
         container.hidden = false;
-        const buttons = items.map((item, index) => {
-            const button = document.createElement('button');
-            button.type = 'button';
-            button.className = 'undc-assistant-faq-button';
-            button.textContent = item.pregunta;
-            button.hidden = index >= FAQ_VISIBLE;
-            button.addEventListener('click', () => sendMessage({ text: item.pregunta, faqId: item.id }));
+        container.dataset.nivel = String(node.nivel);
+        const optionLevel = String(node.hijos.length ? node.nivel + 1 : node.nivel);
+        options.forEach((option) => {
+            const button = menuButton(option.etiqueta, 'undc-assistant-faq-button', () => pick(option, container, inChat));
+            button.dataset.nivel = optionLevel;
             container.appendChild(button);
-            return button;
         });
-        if (items.length > FAQ_VISIBLE) {
-            const more = document.createElement('button');
-            more.type = 'button';
-            more.className = 'undc-assistant-faq-more';
-            more.setAttribute('aria-expanded', 'false');
-            more.textContent = 'Ver más';
-            more.addEventListener('click', () => {
-                const expanded = more.getAttribute('aria-expanded') !== 'true';
-                buttons.forEach((button, index) => { if (index >= FAQ_VISIBLE) button.hidden = !expanded; });
-                more.setAttribute('aria-expanded', String(expanded));
-                more.textContent = expanded ? 'Ver menos' : 'Ver más';
-            });
-            container.appendChild(more);
+        if (node.id !== ROOT) {
+            const go = (id) => () => loadNode(id).then((target) => { if (target) show(target, container, inChat); });
+            const back = menuButton('← Volver', 'undc-assistant-faq-button', go(node.padre || ROOT));
+            back.dataset.accion = 'volver';
+            const home = menuButton('Inicio', 'undc-assistant-faq-button', go(ROOT));
+            home.dataset.accion = 'inicio';
+            container.append(back, home);
         }
+    };
+
+    // Muestra un nodo: en la bienvenida redibuja el mismo contenedor; en el chat agrega un grupo nuevo.
+    const show = (node, container, inChat) => {
+        if (!inChat) { renderMenu(container, node, false); return; }
+        addMenuGroup(node);
+    };
+
+    // Un tema abre sus hijos; una pregunta con respuesta se envía por faq_id (sin IA).
+    const pick = (option, container, inChat) => {
+        if (sendButton.disabled) return;
+        loadNode(option.id).then((node) => {
+            if (!node || node.respuesta) { sendMessage({ text: option.etiqueta, faqId: option.id }); return; }
+            if (inChat) addMessage(option.etiqueta, 'user');
+            show(node, container, inChat);
+        });
     };
 
     const welcomeFaq = root.querySelector('[data-assistant-faq]');
     const showWelcomeFaq = () => {
-        if (welcomeFaq) loadFaq().then((items) => renderFaq(welcomeFaq, items));
+        if (welcomeFaq) loadNode(ROOT).then((node) => { if (node) renderMenu(welcomeFaq, node, false); });
     };
 
-    // Botones de preguntas frecuentes bajo un mensaje del asistente.
-    const addFaqUnder = (item, items) => {
+    // Botones del menú al final de la conversación (reemplaza el grupo anterior).
+    const addMenuGroup = (node) => {
+        messages.querySelectorAll('.undc-assistant-faq').forEach((old) => old.remove());
         const container = document.createElement('div');
         // «undc-assistant-message» hace que «Nueva conversación» también lo borre.
         container.className = 'undc-assistant-message undc-assistant-faq';
         container.setAttribute('role', 'group');
         container.setAttribute('aria-label', 'Preguntas frecuentes');
-        item.after(container);
-        renderFaq(container, items);
+        messages.appendChild(container);
+        renderMenu(container, node, true);
         messages.scrollTop = messages.scrollHeight;
     };
 
@@ -334,13 +351,14 @@
             }
             pending.remove();
             const bubble = addMessage(payload.data.answer, 'bot');
-            if (Array.isArray(payload.data.faq) && payload.data.faq.length) addFaqUnder(bubble, payload.data.faq);
+            if (payload.data.nodo) addMenuGroup(payload.data.nodo);
+            else if (Array.isArray(payload.data.menu) && payload.data.menu.length) addMenuGroup(rootNode(payload.data.menu));
             if (autoRead) speakText(payload.data.answer);
         } catch (error) {
             pending.remove();
             const bubble = addMessage(error.message || 'No se pudo conectar con el asistente. Inténtalo nuevamente.', 'bot', 'is-error');
-            // Sin respuesta del servidor: igual se ofrecen las preguntas frecuentes si ya están cargadas.
-            if (faqList && faqList.length) addFaqUnder(bubble, faqList);
+            // Sin respuesta del servidor: igual se ofrece la raíz del menú si ya está cargada.
+            if (nodeCache.has(ROOT)) addMenuGroup(nodeCache.get(ROOT));
         } finally {
             sendButton.disabled = false;
             input.focus();
