@@ -3,7 +3,7 @@
 **Para quién:** OTI, soporte y responsables que deban localizar datos o evaluar una futura normalización de nombres.  
 **Qué responde:** qué significan los nombres actuales, qué nombre español se propone y qué términos deben conservarse por compatibilidad.
 
-> Esta es una propuesta para revisión del dueño; no renombra código, tablas, columnas ni JSON. Se basa en las migraciones, el diccionario de columnas y las descripciones técnicas disponibles. `❓` identifica un nombre cuyo uso exacto debe confirmarse antes de aprobar una equivalencia.
+> Esta es una propuesta para revisión del dueño; no renombra código, tablas, columnas ni JSON. Se basa en las migraciones y en el código actual. Las equivalencias describen los nombres para el soporte, pero no autorizan cambiar contratos ni estructuras.
 
 ## Reglas para proponer nombres
 
@@ -11,21 +11,21 @@
 - En identificadores PHP y nombres de archivo se propone español sin tildes ni eñes. Se conservan las convenciones del lenguaje y del framework (`class`, `function`, `Controller`, `Request`, `Cache`, entre otras).
 - Los nombres históricos `tm_*` y sus columnas son de SISPAGOS: no se renombran ni modifican.
 - Los valores de estado, códigos externos, monedas, rutas y llaves del JSON son contratos vigentes; las equivalencias de este documento no autorizan cambiarlos.
-- Las tablas y columnas que ya están en español se conservan. `id`, `slug`, `created_at`, `updated_at` y los identificadores técnicos de integración no se traducen en esta propuesta.
+- `Sin cambio` se reserva para nombres ya escritos en español, `tm_*`, `id`, `slug` y contratos externos que deban conservarse (por ejemplo, estados, códigos de proveedor y rutas). Para los demás nombres se propone una equivalencia en español, aunque el código conserve su identificador actual.
 - `tienda_categorias` también es una tabla propia, aunque se añadió después del grupo inicial de 23 tablas.
 
 ## Columnas por tabla
 
-Las columnas de negocio listadas son el nombre físico actual y, entre paréntesis, el nombre previo cuando la migración lo renombró. La propuesta conserva el nombre físico español. Los campos técnicos que permanecen en inglés se muestran como “sin cambio” y se explican en la tabla de excepciones.
+Las columnas de negocio listadas son el nombre físico actual y, entre paréntesis, el nombre previo cuando la migración lo renombró. La propuesta en español es orientativa; las columnas, incluidas las convenciones de Laravel, conservan sus nombres físicos hasta que el dueño apruebe cualquier cambio.
 
 | Tabla | Columna actual | Nombre propuesto | Qué guarda |
 |---|---|---|---|
-| `tienda_configuracion_oficinas` | `legacy_office_id` | Sin cambio | ID de oficina del maestro SISPAGOS relacionado. |
+| `tienda_configuracion_oficinas` | `legacy_office_id` | `identificador_oficina_historica` | ID de oficina del maestro SISPAGOS relacionado. |
 | | `slug` | Sin cambio | Identificador legible usado en la URL o referencia de la oficina. |
 | | `catalogo_habilitado` (`catalog_enabled`) | `catalogo_habilitado` | Indica si se habilitó el catálogo de esa oficina. |
 | | `nombre_visible` (`display_name`) | `nombre_visible` | Nombre alternativo para mostrar en la tienda. |
-| `tienda_conceptos_catalogo` | `legacy_concept_id` | Sin cambio | ID del concepto del maestro `tm_conceptos`. |
-| | `legacy_office_id` | Sin cambio | ID de la oficina del maestro `tm_oficina`. |
+| `tienda_conceptos_catalogo` | `legacy_concept_id` | `identificador_concepto_historico` | ID del concepto del maestro `tm_conceptos`. |
+| | `legacy_office_id` | `identificador_oficina_historica` | ID de la oficina del maestro `tm_oficina`. |
 | | `slug` | Sin cambio | Identificador legible de la publicación. |
 | | `descripcion` (`description`) | `descripcion` | Descripción pública del concepto. |
 | | `requisitos` (`requirements`) | `requisitos` | Requisitos informados para el concepto. |
@@ -55,7 +55,7 @@ Las columnas de negocio listadas son el nombre físico actual y, entre paréntes
 | | `codigo_pais_telefono` (`phone_country_code`) | `codigo_pais_telefono` | Prefijo telefónico internacional. |
 | `tienda_identidades_oauth` | `usuario_id` (`user_id`) | `usuario_id` | Cuenta web vinculada con la identidad externa. |
 | | `proveedor` (`provider`) | `proveedor` | Identifica el proveedor de identidad. |
-| | `provider_subject` | Sin cambio | Identificador de la cuenta asignado por el proveedor OAuth. |
+| | `provider_subject` | `identificador_de_cuenta_del_proveedor` | Identificador de la cuenta asignado por el proveedor OAuth. |
 | `tienda_beneficiarios` | `perfil_comprador_id` (`customer_profile_id`) | `perfil_comprador_id` | Perfil comprador al que pertenece el beneficiario. |
 | | `nombres` (`first_names`) | `nombres` | Nombres del beneficiario. |
 | | `apellidos` (`last_names`) | `apellidos` | Apellidos del beneficiario. |
@@ -64,7 +64,7 @@ Las columnas de negocio listadas son el nombre físico actual y, entre paréntes
 | | `correo` (`email`) | `correo` | Correo del beneficiario, si se registró. |
 | | `telefono` (`phone`) | `telefono` | Teléfono del beneficiario, si se registró. |
 | `tienda_carritos` | `usuario_id` (`user_id`) | `usuario_id` | Propietario web vinculado, si el carrito no es anónimo. |
-| | `token_hash` | Sin cambio | Hash de acceso del carrito anónimo; no es el token en texto claro. |
+| | `token_hash` | `huella_del_token_del_carrito` | Hash de acceso del carrito anónimo; no es el token en texto claro. |
 | | `moneda` (`currency`) | `moneda` | Código de moneda del carrito. |
 | | `estado` (`status`) | `estado` | Estado almacenado del carrito; sus valores no se traducen. |
 | | `vence_en` (`expires_at`) | `vence_en` | Fecha y hora de caducidad, si aplica. |
@@ -97,8 +97,8 @@ Las columnas de negocio listadas son el nombre físico actual y, entre paréntes
 | | `comprador_codigo_pais_telefono` (`buyer_phone_country_code`) | `comprador_codigo_pais_telefono` | Prefijo telefónico internacional en la instantánea. |
 | `tienda_detalles_pedido` | `pedido_id` (`order_id`) | `pedido_id` | Pedido al que pertenece la línea. |
 | | `concepto_catalogo_id` (`catalog_item_id`) | `concepto_catalogo_id` | Publicación que originó la línea. |
-| | `legacy_concept_id` | Sin cambio | ID del concepto histórico conservado en la instantánea. |
-| | `legacy_office_id` | Sin cambio | ID de la oficina histórica conservado en la instantánea. |
+| | `legacy_concept_id` | `identificador_concepto_historico` | ID del concepto histórico conservado en la instantánea. |
+| | `legacy_office_id` | `identificador_oficina_historica` | ID de la oficina histórica conservado en la instantánea. |
 | | `beneficiario_id` (`beneficiary_id`) | `beneficiario_id` | Beneficiario relacionado, si existe. |
 | | `codigo_concepto` (`concept_code`) | `codigo_concepto` | Código del concepto guardado al crear la línea. |
 | | `concepto_nombre` (`concept_name`) | `concepto_nombre` | Nombre del concepto guardado al crear la línea. |
@@ -121,7 +121,7 @@ Las columnas de negocio listadas son el nombre físico actual y, entre paréntes
 | | `proveedor` (`provider`) | `proveedor` | Proveedor de pago asociado; no implica que esté activo. |
 | | `estado` (`status`) | `estado` | Estado del intento; conservar el valor del sistema. |
 | | `referencia_sesion_proveedor` (`provider_session_reference`) | `referencia_sesion_proveedor` | Referencia de sesión devuelta por el proveedor. |
-| | `idempotency_key` | Sin cambio | Clave técnica que evita iniciar dos veces la misma operación. |
+| | `idempotency_key` | `clave_para_evitar_intentos_duplicados` | Clave técnica que evita iniciar dos veces la misma operación. |
 | | `monto_solicitado` (`requested_amount`) | `monto_solicitado` | Importe solicitado al proveedor. |
 | | `moneda` (`currency`) | `moneda` | Código de moneda solicitado. |
 | | `iniciado_en` (`started_at`) | `iniciado_en` | Fecha y hora de inicio. |
@@ -138,7 +138,7 @@ Las columnas de negocio listadas son el nombre físico actual y, entre paréntes
 | | `observado_en` (`observed_at`) | `observado_en` | Fecha y hora en que se observó. |
 | | `verificado_en` (`verified_at`) | `verificado_en` | Fecha y hora de verificación, si existe. |
 | | `liquidado_en` (`settled_at`) | `liquidado_en` | Fecha y hora de liquidación, si existe. |
-| | `evidence_digest` | Sin cambio | Resumen criptográfico de evidencia; no es la evidencia original. |
+| | `evidence_digest` | `huella_criptografica_de_evidencia` | Resumen criptográfico de evidencia; no es la evidencia original. |
 | `tienda_pagos_aplicados_pedidos` | `pedido_id` (`order_id`) | `pedido_id` | Pedido al que se aplica la transacción. |
 | | `transaccion_pago_id` (`payment_transaction_id`) | `transaccion_pago_id` | Transacción asociada al pedido. |
 | | `aplicado_en` (`claimed_at`) | `aplicado_en` | Fecha y hora de aplicación del pago al pedido. |
@@ -175,7 +175,7 @@ Las columnas de negocio listadas son el nombre físico actual y, entre paréntes
 | | `total_reportado` (`reported_total`) | `total_reportado` | Total indicado por la fuente. |
 | | `moneda` (`currency`) | `moneda` | Código de moneda del lote. |
 | | `conciliado_en` (`reconciled_at`) | `conciliado_en` | Fecha y hora de conciliación, si consta. |
-| | `legacy_importer_id` | Sin cambio | Identificador de personal importador en `tm_usuario`. |
+| | `legacy_importer_id` | `identificador_del_importador_historico` | Identificador de personal importador en `tm_usuario`. |
 | `tienda_detalles_conciliacion` | `lote_conciliacion_id` (`reconciliation_batch_id`) | `lote_conciliacion_id` | Lote al que pertenece la fila. |
 | | `numero_fila` (`row_number`) | `numero_fila` | Número de fila de origen. |
 | | `transaccion_pago_id` (`payment_transaction_id`) | `transaccion_pago_id` | Transacción relacionada, si existe. |
@@ -190,8 +190,8 @@ Las columnas de negocio listadas son el nombre físico actual y, entre paréntes
 | | `estado` (`status`) | `estado` | Estado asignado a la fila de conciliación. |
 | | `operacion_bancaria_en` (`bank_operation_at`) | `operacion_bancaria_en` | Fecha/hora de operación bancaria si la fuente la proporciona. |
 | | `conciliado_en` (`matched_at`) | `conciliado_en` | Fecha y hora en que se relacionó con un registro, si existe. |
-| | `legacy_result_id` | Sin cambio | ID de resultado de `tm_resultado`, si se identificó. |
-| | `legacy_recaudacion_id` | Sin cambio | ID de recaudación de `tm_recaudacion`, si se identificó. |
+| | `legacy_result_id` | `identificador_de_resultado_historico` | ID de resultado de `tm_resultado`, si se identificó. |
+| | `legacy_recaudacion_id` | `identificador_de_recaudacion_historica` | ID de recaudación de `tm_recaudacion`, si se identificó. |
 | `tienda_vinculos_sistemas_externos` | `codigo_sistema` (`system_code`) | `codigo_sistema` | Código del sistema externo. |
 | | `entidad_externa` (`external_entity`) | `entidad_externa` | Tipo de entidad en el sistema externo. |
 | | `clave_registro_externo` (`external_record_key`) | `clave_registro_externo` | Clave del registro externo. |
@@ -205,7 +205,7 @@ Las columnas de negocio listadas son el nombre físico actual y, entre paréntes
 | | `referencia_evidencia` (`evidence_reference`) | `referencia_evidencia` | Referencia de la evidencia revisada. |
 | | `motivo_decision` (`decision_reason`) | `motivo_decision` | Motivo de la decisión registrada. |
 | | `revisado_en` (`reviewed_at`) | `revisado_en` | Fecha y hora de revisión. |
-| | `legacy_reviewer_id` | Sin cambio | Identificador del revisor en `tm_usuario`. |
+| | `legacy_reviewer_id` | `identificador_del_revisor_historico` | Identificador del revisor en `tm_usuario`. |
 | `tienda_constancias_validacion` | `validacion_pago_id` (`payment_validation_id`) | `validacion_pago_id` | Validación a la que corresponde la constancia. |
 | | `pedido_id` (`order_id`) | `pedido_id` | Pedido relacionado. |
 | | `codigo_constancia` (`certificate_code`) | `codigo_constancia` | Código identificador de constancia. |
@@ -213,17 +213,17 @@ Las columnas de negocio listadas son el nombre físico actual y, entre paréntes
 | | `emitido_en` (`issued_at`) | `emitido_en` | Fecha y hora de emisión, si se emitió. |
 | | `revocado_en` (`revoked_at`) | `revocado_en` | Fecha y hora de revocación, si se revocó. |
 | | `motivo_revocacion` (`revocation_reason`) | `motivo_revocacion` | Motivo de revocación, si existe. |
-| | `legacy_issuer_id` / `legacy_revoker_id` | Sin cambio | Identificadores de personal emisor/revocador en `tm_usuario`. |
-| | `token_digest` ❓ | Sin cambio ❓ | El diccionario describe una preparación de token/QR; confirmar el nombre físico exacto del campo antes de aprobar. |
+| | `legacy_issuer_id` / `legacy_revoker_id` | `identificador_del_emisor_historico` / `identificador_del_revocador_historico` | Identificadores de personal emisor/revocador en `tm_usuario`. |
+| | `verification_token_hash` | `huella_del_token_de_verificacion` | Columna única de hash de 64 caracteres prevista para el token de verificación de la constancia; no almacena el token en texto claro. |
 | `tienda_eventos_auditoria` | `usuario_comprador_actor_id` (`actor_buyer_user_id`) | `usuario_comprador_actor_id` | Cuenta web que realizó el evento, si el actor es comprador. |
-| | `legacy_staff_id` | Sin cambio | Identificador de personal actor en `tm_usuario`, si aplica. |
+| | `legacy_staff_id` | `identificador_del_personal_historico` | Identificador de personal actor en `tm_usuario`, si aplica. |
 | | `nombre_evento` (`event_name`) | `nombre_evento` | Nombre del evento auditado. |
 | | `tipo_sujeto` (`subject_type`) | `tipo_sujeto` | Tipo de entidad afectada. |
 | | `sujeto_id` (`subject_id`) | `sujeto_id` | Identificador de la entidad afectada. |
 | | `correlacion_id` (`correlation_id`) | `correlacion_id` | Identificador técnico para relacionar operaciones. |
 | | `contexto_seguro` (`safe_context`) | `contexto_seguro` | Contexto filtrado del evento; no debe contener secretos. |
 | | `ocurrido_en` (`occurred_at`) | `ocurrido_en` | Fecha y hora del evento. |
-| `tienda_categorias` | `legacy_office_id` | Sin cambio | Oficina propietaria de la categoría. |
+| `tienda_categorias` | `legacy_office_id` | `identificador_oficina_historica` | Oficina propietaria de la categoría. |
 | | `codigo` | `codigo` | Código de categoría. |
 | | `nombre` | `nombre` | Nombre de categoría. |
 | | `orden` | `orden` | Orden usado para presentar categorías. |
@@ -233,27 +233,28 @@ Las columnas de negocio listadas son el nombre físico actual y, entre paréntes
 | Tabla/columna actual | Nombre propuesto | Qué guarda |
 |---|---|---|
 | Tablas `tienda_*`: `id` | Sin cambio | Identificador interno de la fila, donde la migración lo define. |
-| Tablas con timestamps: `created_at`, `updated_at` | Sin cambio | Fechas técnicas de creación y actualización. No asumir que están en todas las tablas. |
-| `idempotency_key` | Sin cambio | Clave técnica de idempotencia; no se traduce sin revisar integraciones. |
-| `provider_subject` | Sin cambio | Identificador de usuario en el proveedor OAuth. |
-| `token_hash`, `evidence_digest` y otros hashes/digests | Sin cambio | Resúmenes o hashes técnicos; nunca son el secreto original. |
-| Columnas `legacy_*` | Sin cambio | Referencias a registros históricos de SISPAGOS; no son nombres traducibles de tablas `tm_*`. |
-| `users.name`, `users.email`, `users.email_verified_at`, `users.password`, `users.remember_token`, `users.created_at`, `users.updated_at` | Sin cambio | Cuenta y autenticación web de compradores. No sustituye a `tm_usuario`. |
-| `password_reset_tokens.email`, `token`, `created_at` | Sin cambio | Correo, token de recuperación y fecha de creación. |
-| `sessions.id`, `user_id`, `ip_address`, `user_agent`, `payload`, `last_activity` | Sin cambio | Identificador, propietario opcional, metadatos y datos de sesión/última actividad. |
-| `cache.key`, `value`, `expiration`; `cache_locks.key`, `owner`, `expiration` | Sin cambio | Claves y valores de caché, expiración y propietario de bloqueo. |
-| `jobs.id`, `queue`, `payload`, `attempts`, `reserved_at`, `available_at`, `created_at` | Sin cambio | Trabajo en cola, contenido, intentos y tiempos de ejecución. |
-| `job_batches.id`, `name`, `total_jobs`, `pending_jobs`, `failed_jobs`, `failed_job_ids`, `options`, `cancelled_at`, `created_at`, `finished_at` | Sin cambio | Lote de trabajos y contadores/fechas de su procesamiento. |
-| `failed_jobs.id`, `uuid`, `connection`, `queue`, `payload`, `exception`, `failed_at` | Sin cambio | Trabajo fallido, origen, excepción y fecha del fallo. |
-| `migrations.id`, `migration`, `batch` | Sin cambio | Registro de migraciones ejecutadas y su grupo. |
-| `permissions`: `id`, `name`, `guard_name`, timestamps; `roles`: mismos campos | Sin cambio | Permisos/roles de Spatie. Confirmar configuración vigente antes de planificar cambios. |
-| `model_has_permissions`: `permission_id`, `model_type`, `model_id`; `model_has_roles`: `role_id`, `model_type`, `model_id`; `role_has_permissions`: `permission_id`, `role_id` | Sin cambio | Relaciones polimórficas y asignaciones de permisos/roles de Spatie. |
+| Tablas `tienda_*`: `created_at`, `updated_at` | `creado_en`, `actualizado_en` | Fechas técnicas de creación y actualización; no asumir que están en todas las tablas. |
+| `idempotency_key` | `clave_para_evitar_intentos_duplicados` | Clave técnica que impide repetir una operación de pago. |
+| `provider_subject` | `identificador_de_cuenta_del_proveedor` | Identificador de la cuenta asignado por el proveedor OAuth. |
+| `token_hash`, `verification_token_hash` | `huella_del_token_del_carrito`, `huella_del_token_de_verificacion` | Huellas de los tokens del carrito y de verificación; no contienen el token original. |
+| `evidence_digest` y otros campos `*_digest` | `huella_criptografica_de_evidencia` o `huella_criptografica_del_archivo` según su uso | Resumen criptográfico, no el contenido original. |
+| Columnas `legacy_*_id` | `identificador_<entidad>_historico` | Referencias a filas de maestros históricos como `tm_usuario`, `tm_oficina` o `tm_resultado`; las tablas `tm_*` no se renombran. |
+| `users.name`, `email`, `email_verified_at`, `password`, `remember_token`, `created_at`, `updated_at` | `nombre`, `correo`, `correo_verificado_en`, `clave_cifrada`, `token_de_sesion_recordada`, `creado_en`, `actualizado_en` | Nombre, acceso y fechas de la cuenta web compradora; no sustituye a `tm_usuario`. |
+| `password_reset_tokens.email`, `token`, `created_at` | `correo`, `token_de_recuperacion`, `creado_en` | Correo asociado, token de recuperación y fecha de creación. |
+| `sessions.id`, `user_id`, `ip_address`, `user_agent`, `payload`, `last_activity` | `id` (sin cambio), `usuario_id`, `direccion_ip`, `agente_de_usuario`, `datos_de_sesion`, `ultima_actividad` | Identificador, propietario opcional, metadatos y datos de la sesión. |
+| `cache.key`, `value`, `expiration`; `cache_locks.key`, `owner`, `expiration` | `clave`, `valor`, `vencimiento`; `clave`, `propietario`, `vencimiento` | Claves, valores, expiración y propietario del bloqueo de caché. |
+| `jobs.id`, `queue`, `payload`, `attempts`, `reserved_at`, `available_at`, `created_at` | `id` (sin cambio), `cola`, `contenido_del_trabajo`, `intentos`, `reservado_en`, `disponible_en`, `creado_en` | Trabajo en cola, su contenido, reintentos y fechas de ejecución. |
+| `job_batches.id`, `name`, `total_jobs`, `pending_jobs`, `failed_jobs`, `failed_job_ids`, `options`, `cancelled_at`, `created_at`, `finished_at` | `id` (sin cambio), `nombre_del_lote`, `cantidad_total_de_trabajos`, `trabajos_pendientes`, `trabajos_fallidos`, `ids_de_trabajos_fallidos`, `opciones`, `cancelado_en`, `creado_en`, `finalizado_en` | Lote de trabajos y contadores/fechas de su procesamiento. |
+| `failed_jobs.id`, `uuid`, `connection`, `queue`, `payload`, `exception`, `failed_at` | `id` (sin cambio), `identificador_universal`, `conexion`, `cola`, `contenido_del_trabajo`, `error_de_ejecucion`, `fallido_en` | Trabajo fallido, origen, excepción y fecha del fallo. |
+| `migrations.id`, `migration`, `batch` | `id` (sin cambio), `nombre_de_migracion`, `lote_de_ejecucion` | Registro de migraciones ejecutadas y su grupo. |
+| `permissions`: `id`, `name`, `guard_name`, `created_at`, `updated_at`; `roles`: mismos campos | `id` (sin cambio), `nombre`, `nombre_del_guardia`, `creado_en`, `actualizado_en` | Permisos y roles de Spatie. |
+| `model_has_permissions`: `permission_id`, `model_type`, `model_id`; `model_has_roles`: `role_id`, `model_type`, `model_id`; `role_has_permissions`: `permission_id`, `role_id` | `permiso_id`, `tipo_de_modelo`, `modelo_id`; `rol_id`, `tipo_de_modelo`, `modelo_id`; `permiso_id`, `rol_id` | Relaciones de permisos/roles con modelos y asignaciones entre roles y permisos. |
 
 Las tablas `tm_oficina`, `tm_rol`, `tm_usuario`, `tm_conceptos`, `tm_recaudacion` y `tm_resultado` son maestros históricos y de solo lectura para esta aplicación. Sus columnas no forman parte de una propuesta de renombrado.
 
 ## Clases, contratos y métodos por módulo
 
-Los nombres propuestos son solo equivalencias para aprobación. Se mantienen `Controller`, `Request`, `__invoke`, `__construct` y términos propios de PHP/Laravel. Se listan los símbolos públicos identificables en las referencias del código consultadas; `❓` indica que hace falta validar el inventario exacto o el propósito antes de aprobar un renombre.
+Los nombres propuestos son equivalencias para aprobación, no renombres. Se incluyen las clases declaradas y los métodos públicos propios de los siete módulos solicitados, además del catálogo ya documentado. Los métodos especiales `__construct` y `__invoke` se conservan por convención de PHP/Laravel. Los métodos heredados del framework no son parte del inventario del proyecto.
 
 | Módulo | Nombre actual | Nombre propuesto | Qué hace |
 |---|---|---|---|
@@ -273,34 +274,212 @@ Los nombres propuestos son solo equivalencias para aprobación. Se mantienen `Co
 | | `CatalogItemLookup::isAvailable()` | `estaDisponible()` | Comprueba disponibilidad para un ID de publicación. |
 | | `CatalogReferences` | `ReferenciasDelCatalogo` | Contrato para referencias y estado de precios. |
 | | `PrepararCategoriasPosgrado` | Sin cambio | Nombre ya en español; prepara categorías del catálogo. |
-| Sispagos | `PublishedCatalogQuery` | `ConsultaCatalogoPublicado` | Consulta en modo lectura publicaciones y maestros históricos. |
-| | `PublishedCatalogQuery::offices()` / `forOffice()` | `listarOficinas()` / `listarParaOficina()` | Consulta oficinas y publicaciones por oficina. |
-| | `PublishedCatalogQuery::referencesFor()` / `quoteItems()` | `obtenerReferencias()` / `obtenerItemsParaCotizar()` | Lee referencias para carrito y elementos para cotizar. |
-| | `PosgradoOfficesQuery::ids()` | `obtenerIds()` ❓ | Obtiene IDs de oficinas cuyo nombre coincide con Posgrado/Postgrado; validar si la consulta sigue en uso. |
-| Usuarios | `AccountController`, `BuyerProfileController`, `GoogleAuthController` | `ControladorCuenta`, `ControladorPerfilComprador`, `ControladorAutenticacionGoogle` | Controladores de cuenta, perfil y autenticación externa. |
-| | `AccountService`, `BuyerProfileService`, `GoogleIdentityService` | `ServicioCuenta`, `ServicioPerfilComprador`, `ServicioIdentidadGoogle` | Servicios de cuenta, datos del perfil e identidad OAuth. |
-| | Métodos públicos de los controladores/servicios anteriores | ❓ | Confirmar nombre y responsabilidad de cada método en el código antes de proponer renombres individuales. |
-| Pedidos | `CartController`, `OrderController`, `PrepurchaseController` | `ControladorCarrito`, `ControladorPedidos`, `ControladorPrecompra` | Atienden operaciones HTTP de carrito, pedidos y precompra. |
-| | `CartService`, `OrderService`, `ActiveCartQuery` | `ServicioCarrito`, `ServicioPedidos`, `ConsultaCarritoActivo` | Operaciones de carrito/pedido y consulta del carrito activo. |
-| | Métodos públicos de controladores/servicios/consulta | ❓ | Verificar las firmas actuales antes de asignar equivalencias método por método. |
-| Pagos | `PaymentGateway` | `PasarelaDePago` | Contrato de sesión, consulta servidor-servidor y notificaciones. |
-| | `PaymentGateway::name()` / `createSession()` / `queryStatus()` / `parseNotification()` | `nombre()` / `crearSesion()` / `consultarEstado()` / `interpretarNotificacion()` | Identifica proveedor, crea sesión, consulta estado y analiza notificación. |
-| | `EmbeddedCheckoutGateway::refreshSession()` / `parseRawNotification()` | `renovarSesion()` / `interpretarNotificacionCruda()` | Renueva formulario embebido o analiza el cuerpo crudo firmado. |
-| | `OrderPaymentStatus` | `EstadoPagoPedido` | Contrato para bloqueos y pagos no resueltos de pedidos. |
-| | `blockedOrderIds()` / `unresolvedOrderIds()` / `canModify()` / `hasUnresolvedPayment()` / `excludeOrdersWithUnresolvedPayments()` | `obtenerPedidosBloqueados()` / `obtenerPedidosNoResueltos()` / `puedeModificar()` / `tienePagoNoResuelto()` / `excluirPedidosConPagosNoResueltos()` | Consulta los bloqueos y pagos inciertos relevantes para los pedidos. |
-| | `StartPaymentAttemptService::start()` | `iniciar()` | Registra o reutiliza un intento y solicita sesión al adaptador configurado. No implica cobro real activo. |
-| | `VerifyPaymentService::verify()` | `verificar()` | Consulta el estado del proveedor y registra el resultado observado. |
-| | Métodos públicos restantes en servicios/controladores de Pagos | ❓ | Revisar firmas completas antes de aprobar un inventario de renombres. |
-| Tesoreria | `TreasuryPanelController`, `TreasuryOverviewQuery`, `TreasuryMetricsQuery`, `AuditLog` | `ControladorPanelTesoreria`, `ConsultaResumenTesoreria`, `ConsultaMetricasTesoreria`, `RegistroAuditoria` | Estructura de panel, consultas y registro interno. No se infieren endpoints disponibles. |
-| | Métodos públicos de las clases anteriores | ❓ | Confirmar firmas y estado de uso; el módulo aún requiere validación institucional. |
-| Seguridad | Clases y contratos del módulo | ❓ | La documentación describe roles/permisos y soporte Laravel, pero el inventario de símbolos requiere confirmación directa antes de proponer equivalencias. |
-| Asistente | `AssistantController::__invoke()` / `faq()` | `__invoke()` / `listarPreguntasFrecuentes()` | Recibe mensajes o entrega preguntas frecuentes; `__invoke` es convención del framework. |
-| | `AssistantProvider::generate()` | `generarRespuesta()` | Contrato para generar una respuesta a partir del mensaje. |
-| | `AssistantService::reply()` | `responder()` | Delega la respuesta al proveedor configurado. |
-| | `AssistantFaq::answer()` / `list()` | `responder()` / `listar()` | Busca una respuesta frecuente o lista las preguntas disponibles. |
-| | Clases públicas restantes del agente PHP/Python | ❓ | Confirmar inventario y si pertenecen a la API PHP o al proceso Python independiente. |
+| Sispagos | `PublishedCatalogQuery` | `ConsultaDePublicacionesDelCatalogo` | Lee oficinas, publicaciones y referencias del catálogo usando los maestros históricos en modo de solo lectura. |
+| | `PublishedCatalogQuery::offices()` | `listarOficinasConCatalogo` | Obtiene las oficinas que tienen publicaciones disponibles. |
+| | `PublishedCatalogQuery::forOffice()` | `listarPublicacionesDeUnaOficina` | Obtiene las publicaciones de una oficina, con el límite indicado. |
+| | `PublishedCatalogQuery::referencesFor()` | `buscarReferenciasDePublicaciones` | Obtiene nombre e importe referencial para los identificadores solicitados. |
+| | `PublishedCatalogQuery::quoteItems()` | `buscarPublicacionesParaCotizar` | Obtiene los datos de las publicaciones que se usarán para cotizar. |
+| | `PosgradoOfficesQuery` | `ConsultaDeOficinasDePosgrado` | Consulta los identificadores de oficinas cuyo nombre corresponde a Posgrado/Postgrado. |
+| | `PosgradoOfficesQuery::ids()` | `obtenerIdentificadoresDeOficinasDePosgrado` | Devuelve la colección de identificadores de esas oficinas. |
+| Usuarios | `AccountController` | `ControladorDeCuenta` | Atiende formularios de registro, inicio de sesión y perfil web. |
+| | `AccountController::registerForm()` | `mostrarFormularioDeRegistro` | Presenta el formulario de creación de cuenta. |
+| | `AccountController::register()` | `registrarCuentaCompradora` | Valida y registra la cuenta compradora. |
+| | `AccountController::login()` | `iniciarSesionCompradora` | Autentica a la cuenta y determina si puede continuar con la precompra. |
+| | `AccountController::profileForm()` | `mostrarFormularioDePerfil` | Presenta el formulario de datos del perfil. |
+| | `AccountController::saveProfile()` | `guardarPerfilComprador` | Valida y guarda los datos enviados del perfil. |
+| | `BuyerProfileController` | `ControladorDePerfilComprador` | Expone la consulta y actualización del perfil mediante la API. |
+| | `BuyerProfileController::show()` | `mostrarPerfilComprador` | Devuelve los datos del perfil asociado a la cuenta autenticada. |
+| | `BuyerProfileController::state()` | `consultarEstadoDelPerfil` | Indica si el perfil está completo y listo para la operación. |
+| | `BuyerProfileController::update()` | `actualizarPerfilComprador` | Valida y guarda los cambios del perfil. |
+| | `GoogleAuthController` | `ControladorDeAccesoConGoogle` | Atiende la redirección, retorno y cierre de sesión de Google OAuth. |
+| | `GoogleAuthController::redirect()` | `redirigirAlInicioDeSesionConGoogle` | Inicia la redirección al proveedor de identidad. |
+| | `GoogleAuthController::callback()` | `completarAccesoConGoogle` | Resuelve la identidad devuelta por Google e inicia la sesión local. |
+| | `GoogleAuthController::logout()` | `cerrarSesionCompradora` | Cierra la sesión web de la cuenta actual. |
+| | `AccountService` | `ServicioDeCuentaCompradora` | Coordina el registro de la cuenta y la creación inicial de su perfil. |
+| | `AccountService::__construct()` | `__construct()` | Recibe el servicio que administra el perfil comprador. |
+| | `AccountService::register()` | `crearCuentaCompradora` | Crea una cuenta web y su perfil comprador relacionado. |
+| | `BuyerProfileService` | `ServicioDePerfilComprador` | Consulta, valida y guarda el perfil de la cuenta compradora. |
+| | `BuyerProfileService::find()` | `buscarPerfilPorCuenta` | Busca el perfil relacionado con el identificador de cuenta. |
+| | `BuyerProfileService::isComplete()` | `comprobarSiElPerfilEstaCompleto` | Comprueba si están completos los datos obligatorios del perfil. |
+| | `BuyerProfileService::isCheckoutReady()` | `comprobarSiElPerfilPermiteLaPrecompra` | Comprueba si el perfil contiene los datos requeridos para continuar. |
+| | `BuyerProfileService::save()` | `guardarDatosDelPerfil` | Normaliza y guarda los datos recibidos para el perfil. |
+| | `GoogleIdentityService` | `ServicioDeIdentidadDeGoogle` | Vincula una identidad devuelta por Google con una cuenta web. |
+| | `GoogleIdentityService::resolve()` | `validarYResolverCuentaDeGoogle` | Comprueba la identidad verificada y devuelve la cuenta vinculada o registra una nueva; no acredita identidad académica. |
+| | `BuyerProfileRules` | `ReglasDeValidacionDelPerfil` | Centraliza normalización, reglas y mensajes de validación del perfil. |
+| | `BuyerProfileRules::normalize()` | `normalizarDatosDelPerfil` | Recorta campos, normaliza mayúsculas y limpia el número telefónico. |
+| | `BuyerProfileRules::isIsoCountry()` | `comprobarCodigoDePaisIso` | Comprueba si el código corresponde a un país ISO admitido. |
+| | `BuyerProfileRules::messages()` | `obtenerMensajesDeValidacion` | Devuelve mensajes personalizados para algunos campos. |
+| | `BuyerProfileRules::rulesWith()` | `combinarReglasDeValidacionDelPerfil` | Combina las reglas del perfil con reglas adicionales del punto de entrada. |
+| | `BuyerProfileRules::rules()` | `obtenerReglasDeValidacionDelPerfil` | Construye las reglas según el tipo de documento y los campos recibidos. |
+| Pedidos | `CartController` | `ControladorDeCarrito` | Atiende las operaciones HTTP disponibles para el carrito. |
+| | `CartController::create()` | `crearCarrito` | Crea un carrito y devuelve su acceso inicial. |
+| | `CartController::show()` | `mostrarCarrito` | Devuelve el carrito asociado a la solicitud. |
+| | `CartController::add()` | `agregarConceptoAlCarrito` | Añade o actualiza una línea del carrito. |
+| | `CartController::remove()` | `quitarLineaDelCarrito` | Quita del carrito la línea indicada. |
+| | `OrderController` | `ControladorDePedidos` | Atiende la cotización, creación, consulta y modificación de pedidos. |
+| | `OrderController::quote()` | `cotizarCarritoParaPedido` | Devuelve la cotización del carrito indicado. |
+| | `OrderController::store()` | `crearPedidoDesdeCarrito` | Crea un pedido a partir del carrito validado. |
+| | `OrderController::modify()` | `modificarPedidoPendiente` | Modifica un pedido mediante el código público recibido. |
+| | `OrderController::index()` | `listarPedidosDeLaCuenta` | Lista los pedidos de la cuenta autenticada. |
+| | `OrderController::show()` | `mostrarPedidoPorCodigo` | Consulta el pedido solicitado por su código público. |
+| | `PrepurchaseController` | `ControladorDePrecompra` | Atiende la vinculación de carrito y el resumen previo a comprar. |
+| | `PrepurchaseController::claim()` | `vincularCarritoConLaCuenta` | Asocia a la cuenta el carrito temporal recibido. |
+| | `PrepurchaseController::summary()` | `resumirDatosDePrecompra` | Devuelve el estado del perfil, carrito y política de precios. |
+| | `ActiveCartQuery::make()` | `construirConsultaDeCarritoActivo` | Construye una consulta que excluye carritos vencidos o inactivos. |
+| | `CartService` | `ServicioDeCarrito` | Crea y administra carritos, sus líneas, acceso y vencimiento. |
+| | `CartService::__construct()` | `__construct()` | Recibe los contratos para comprobar publicaciones y obtener referencias. |
+| | `CartService::create()` | `crearCarrito` | Crea un carrito y devuelve sus datos de acceso. |
+| | `CartService::find()` | `buscarCarritoPorAccesoOCuenta` | Busca un carrito usando su token o el identificador de cuenta. |
+| | `CartService::claim()` | `vincularCarritoConLaCuenta` | Vincula un carrito anónimo con la cuenta del comprador. |
+| | `CartService::expireDue()` | `caducarCarritosVencidos` | Marca como vencidos los carritos cuyo plazo terminó. |
+| | `CartService::forBuyer()` | `buscarCarritoActivoDelComprador` | Busca el carrito activo de la cuenta indicada. |
+| | `CartService::add()` | `agregarConceptoAlCarrito` | Valida y añade una publicación, cantidad y cuenta opcional. |
+| | `CartService::remove()` | `quitarLineaDelCarrito` | Elimina la línea identificada del carrito autorizado. |
+| | `OrderService` | `ServicioDePedidos` | Cotiza, crea, consulta, modifica y vence pedidos. |
+| | `OrderService::__construct()` | `__construct()` | Recibe los servicios y contratos para cotizar, validar y registrar operaciones. |
+| | `OrderService::quote()` | `cotizarCarritoParaPedido` | Calcula importes del carrito desde referencias y tarifas consultadas. |
+| | `OrderService::money()` | `formatearCentavosComoImporte` | Convierte centavos a una cadena de importe con dos decimales. |
+| | `OrderService::create()` | `crearPedidoDesdeCarrito` | Crea un pedido con las líneas y datos del comprador actuales. |
+| | `OrderService::modify()` | `prepararCarritoParaModificarPedido` | Crea un carrito nuevo con las líneas del pedido pendiente y marca el pedido original como cancelado. |
+| | `OrderService::show()` | `consultarPedidoPorCodigo` | Devuelve un pedido de la cuenta junto con sus líneas e historial. |
+| | `OrderService::listing()` | `listarPedidosDeLaCuenta` | Devuelve una página de pedidos de la cuenta indicada. |
+| | `OrderService::expireDue()` | `caducarPedidosVencidos` | Marca los pedidos que vencieron y pueden caducar según su estado de pago. |
+| | `CatalogItemUnavailable` | `ConceptoDeCatalogoNoDisponible` | Excepción usada cuando una publicación no se puede agregar al carrito. |
+| | `CatalogItemUnavailable::__construct()` | `__construct()` | Construye la excepción de publicación no disponible. |
+| | `QuantityLimitExceeded` | `LimiteDeCantidadSuperado` | Excepción usada cuando la cantidad pedida excede el límite permitido. |
+| | `QuantityLimitExceeded::__construct()` | `__construct()` | Construye la excepción del límite de cantidad. |
+| Pagos | `PaymentGateway` | `ContratoDeProveedorDePago` | Define las operaciones comunes de los adaptadores de pago. |
+| | `PaymentGateway::name()` | `identificarProveedorDePago` | Devuelve el nombre técnico del proveedor configurado. |
+| | `PaymentGateway::createSession()` | `crearSesionDePago` | Solicita al proveedor una sesión para iniciar el pago. |
+| | `PaymentGateway::queryStatus()` | `consultarEstadoDelPagoConProveedor` | Consulta el estado del pago al proveedor, no a la redirección del navegador. |
+| | `PaymentGateway::parseNotification()` | `interpretarNotificacionDelProveedor` | Convierte el contenido recibido en una referencia de notificación reconocible. |
+| | `EmbeddedCheckoutGateway` | `ContratoDePagoIntegradoEnLaPagina` | Extiende el contrato del proveedor con operaciones de checkout embebido. |
+| | `EmbeddedCheckoutGateway::refreshSession()` | `renovarSesionDePago` | Actualiza los datos de checkout de una sesión existente. |
+| | `EmbeddedCheckoutGateway::parseRawNotification()` | `interpretarNotificacionSinProcesar` | Interpreta el cuerpo original y cabeceras de una notificación. |
+| | `OrderPaymentStatus` | `ContratoDeEstadoDePagoDelPedido` | Define comprobaciones de bloqueos y pagos sin resolver que afectan pedidos. |
+| | `OrderPaymentStatus::blockedOrderIds()` | `buscarIdentificadoresDePedidosBloqueados` | Obtiene los identificadores de pedidos que no pueden modificarse por pago. |
+| | `OrderPaymentStatus::unresolvedOrderIds()` | `buscarIdentificadoresDePedidosConPagoSinResolver` | Obtiene los pedidos cuyo resultado de pago sigue sin resolverse. |
+| | `OrderPaymentStatus::canModify()` | `comprobarSiElPedidoPuedeModificarse` | Indica si el estado de pago permite modificar el pedido. |
+| | `OrderPaymentStatus::hasUnresolvedPayment()` | `comprobarSiElPedidoTienePagoSinResolver` | Indica si el pedido tiene un pago pendiente de confirmación. |
+| | `OrderPaymentStatus::excludeOrdersWithUnresolvedPayments()` | `excluirPedidosConPagosSinResolver` | Filtra pedidos cuyo pago todavía no tiene resultado final. |
+| | `PaymentSession` | `SesionDePago` | Agrupa la referencia del proveedor y los datos para presentar el checkout. |
+| | `PaymentSession::__construct()` | `__construct()` | Recibe la referencia de sesión y los datos de checkout. |
+| | `PaymentSessionRequest` | `SolicitudDeSesionDePago` | Agrupa los datos enviados al adaptador para solicitar una sesión. |
+| | `PaymentSessionRequest::__construct()` | `__construct()` | Inicializa los datos de la solicitud de sesión de pago. |
+| | `ProviderStatusResult` | `ResultadoDeConsultaDePago` | Representa el estado e información devueltos por el proveedor. |
+| | `ProviderStatusResult::__construct()` | `__construct()` | Inicializa el resultado de estado del proveedor. |
+| | `NotificationReference` | `ReferenciaDeNotificacionDePago` | Representa los identificadores extraídos de una notificación. |
+| | `NotificationReference::__construct()` | `__construct()` | Inicializa los datos identificados en la notificación. |
+| | `AttemptStatus` | `EstadoDelIntentoDePago` | Enumera los estados internos de un intento de pago. |
+| | `AttemptStatus::isTerminal()` | `comprobarSiElIntentoTieneEstadoFinal` | Indica si el estado del intento es uno de los terminales conocidos. |
+| | `AttemptStatus::terminalValues()` | `listarEstadosFinalesDelIntento` | Devuelve los valores de estado terminal definidos. |
+| | `TransactionStatus` | `EstadoDeLaTransaccionDePago` | Enumera los estados internos de una transacción observada. |
+| | `TransactionStatus::isPayable()` | `comprobarSiLaTransaccionPuedeAplicarse` | Indica si el estado permite aplicar el pago al pedido. |
+| | `TransactionStatus::isTerminal()` | `comprobarSiLaTransaccionTieneEstadoFinal` | Indica si el estado de la transacción es terminal. |
+| | `TransactionStatus::terminalValues()` | `listarEstadosFinalesDeLaTransaccion` | Devuelve los valores de estado terminal definidos. |
+| | `IncidentKind` | `TipoDeIncidenciaDePago` | Enumera los tipos de incidencias de pago reconocidos. |
+| | `PaymentGatewayUnavailable` | `ProveedorDePagoNoDisponible` | Excepción para señalar que el adaptador de pago no está disponible. |
+| | `PaymentNotAllowed` | `PagoNoPermitido` | Excepción para una operación de pago no autorizada por su estado. |
+| | `PaymentNotAllowed::__construct()` | `__construct()` | Recibe el motivo por el que la operación de pago no está permitida. |
+| | `PaymentsDisabled` | `PagosDeshabilitados` | Excepción que informa que el inicio de pagos está deshabilitado. |
+| Pagos | `PaymentAttemptController` | `ControladorDeIntentosDePago` | Atiende la solicitud HTTP de inicio de intento de pago. |
+| | `PaymentAttemptController::store()` | `iniciarIntentoDePagoDesdeSolicitud` | Solicita iniciar un intento para el pedido indicado. |
+| | `PaymentNotificationController` | `ControladorDeNotificacionesDePago` | Recibe una notificación del adaptador de pago. |
+| | `PaymentNotificationController::store()` | `procesarNotificacionDePago` | Procesa la notificación recibida y relaciona su referencia con el intento. |
+| | `PaymentReceiptController` | `ControladorDeConstanciaDePago` | Presenta la constancia de un pedido que tiene un pago aplicado. |
+| | `PaymentReceiptController::show()` | `mostrarConstanciaDePagoAplicado` | Comprueba que el pedido esté pagado y tenga una aplicación registrada antes de mostrar la constancia. |
+| | `ApplyVerifiedPaymentService` | `ServicioDeAplicacionDePagoVerificado` | Aplica una transacción previamente verificada al pedido o registra una incidencia. |
+| | `ApplyVerifiedPaymentService::__construct()` | `__construct()` | Recibe el servicio de registro de auditoría. |
+| | `ApplyVerifiedPaymentService::apply()` | `aplicarTransaccionVerificadaAlPedido` | Comprueba transacción, pedido, importe y moneda antes de aplicar el pago. |
+| | `ApplyVerifiedPaymentService::toCents()` | `convertirImporteDecimalACentavos` | Convierte un importe decimal a una cantidad entera de centavos. |
+| | `OrderPaymentGuard` | `ProteccionDePedidosAntePagos` | Implementa las comprobaciones de modificación y pagos no resueltos. |
+| | `OrderPaymentGuard::blockedOrderIds()` | `buscarIdentificadoresDePedidosBloqueados` | Busca pedidos con transacciones o pagos aplicados que impiden cambios. |
+| | `OrderPaymentGuard::unresolvedOrderIds()` | `buscarIdentificadoresDePedidosConPagoSinResolver` | Busca pedidos con intentos o transacciones que aún no son terminales. |
+| | `OrderPaymentGuard::canModify()` | `comprobarSiElPedidoPuedeModificarse` | Comprueba que no haya bloqueos ni pagos sin resolver para el pedido. |
+| | `OrderPaymentGuard::hasUnresolvedPayment()` | `comprobarSiElPedidoTienePagoSinResolver` | Comprueba si el pedido conserva un resultado de pago incierto. |
+| | `OrderPaymentGuard::excludeOrdersWithUnresolvedPayments()` | `excluirPedidosConPagosSinResolver` | Excluye de una consulta los pedidos con pagos no resueltos. |
+| | `PaymeFlexGateway` | `AdaptadorDePagoPaymeFlex` | Implementa las llamadas y conversiones previstas para Pay-me Flex; su existencia no significa que el cobro esté habilitado. |
+| | `PaymeFlexGateway::name()` | `identificarProveedorPaymeFlex` | Devuelve el identificador técnico del proveedor. |
+| | `PaymeFlexGateway::createSession()` | `solicitarSesionDePagoPaymeFlex` | Envía la solicitud de creación de checkout al proveedor. |
+| | `PaymeFlexGateway::refreshSession()` | `renovarSesionDePagoPaymeFlex` | Solicita al proveedor actualizar una sesión de checkout. |
+| | `PaymeFlexGateway::queryStatus()` | `consultarEstadoDePagoPaymeFlex` | Consulta el estado de la sesión en el proveedor. |
+| | `PaymeFlexGateway::parseNotification()` | `interpretarNotificacionPaymeFlex` | Valida y convierte los datos recibidos a una referencia interna. |
+| | `PaymeFlexGateway::parseRawNotification()` | `interpretarNotificacionSinProcesarPaymeFlex` | Procesa el cuerpo y las cabeceras originales de la notificación. |
+| | `UnavailablePaymentGateway` | `AdaptadorDePagoNoDisponible` | Implementa el contrato con respuestas de proveedor no disponible. |
+| | `UnavailablePaymentGateway::name()` | `identificarProveedorNoDisponible` | Devuelve el identificador del adaptador deshabilitado. |
+| | `UnavailablePaymentGateway::createSession()` | `rechazarCreacionDeSesionDePago` | Lanza una excepción porque no hay proveedor configurado para crear una sesión. |
+| | `UnavailablePaymentGateway::queryStatus()` | `rechazarConsultaDeEstadoDePago` | Lanza una excepción porque no hay proveedor configurado para consultar el pago. |
+| | `UnavailablePaymentGateway::parseNotification()` | `indicarQueNoHayNotificacionInterpretable` | Devuelve `null` porque este adaptador no interpreta notificaciones. |
+| | `StartPaymentAttemptService` | `ServicioDeInicioDeIntentoDePago` | Registra un intento y solicita la sesión al adaptador configurado. |
+| | `StartPaymentAttemptService::__construct()` | `__construct()` | Recibe el contrato del proveedor de pago configurado. |
+| | `StartPaymentAttemptService::start()` | `iniciarIntentoDePago` | Crea o reutiliza un intento y prepara los datos de checkout. |
+| | `VerifyPaymentService` | `ServicioDeVerificacionDePago` | Consulta y registra el resultado del proveedor con controles de concurrencia. |
+| | `VerifyPaymentService::__construct()` | `__construct()` | Recibe el adaptador de pago y los servicios de aplicación necesarios. |
+| | `VerifyPaymentService::verify()` | `verificarIntentoDePagoConProveedor` | Consulta al proveedor y registra el estado observado del intento. |
+| | `ReconcilePaymentAttemptsService` | `ServicioDeRevisionDeIntentosDePago` | Ejecuta la revisión de intentos pendientes mediante el servicio verificador. |
+| | `ReconcilePaymentAttemptsService::__construct()` | `__construct()` | Recibe el servicio que verifica cada intento. |
+| | `ReconcilePaymentAttemptsService::run()` | `revisarIntentosDePagoPendientes` | Consulta intentos antiguos iniciados, pendientes o inciertos y cuenta los resultados de la verificación. |
+| Tesoreria | `TreasuryPanelController` | `ControladorDelPanelDeTesoreria` | Compone la respuesta del panel a partir de consultas internas. |
+| | `TreasuryPanelController::__invoke()` | `__invoke()` | Obtiene el resumen y las métricas para presentar el panel existente. |
+| | `TreasuryOverviewQuery` | `ConsultaDeResumenDeTesoreria` | Consulta pedidos y pagos aplicados para el resumen interno. |
+| | `TreasuryOverviewQuery::orders()` | `listarPedidosPorEstado` | Obtiene pedidos que corresponden al estado solicitado. |
+| | `TreasuryOverviewQuery::creditedPayments()` | `listarPagosAplicados` | Consulta pagos registrados como aplicados. |
+| | `TreasuryMetricsQuery` | `ConsultaDeMetricasDeTesoreria` | Calcula métricas de pedidos, conceptos y actividad por fecha. |
+| | `TreasuryMetricsQuery::summary()` | `resumirMetricasDeTesoreria` | Devuelve el resumen de métricas para la vista del panel. |
+| | `AuditLog` | `RegistroDeAuditoria` | Registra eventos con sujeto, actor y contexto permitido. |
+| | `AuditLog::record()` | `registrarEventoDeAuditoria` | Guarda el evento de auditoría con su actor y contexto. |
+| | `AuditLog::recordOnce()` | `registrarEventoDeAuditoriaUnaVez` | Registra el evento evitando duplicarlo para el mismo sujeto y tipo. |
+| Seguridad | No hay clases, interfaces, enums ni métodos propios en `app/Modules/Seguridad/` | Sin símbolos propios que proponer | El módulo solo contiene `routes.php`, con un comentario; no registra rutas ni declara código ejecutable. |
+| Asistente | `AssistantController` | `ControladorDelAsistente` | Atiende el endpoint de mensajes y la consulta de preguntas frecuentes. |
+| | `AssistantController::__invoke()` | `__invoke()` | Valida la solicitud y devuelve la respuesta del servicio conversacional. |
+| | `AssistantController::faq()` | `listarPreguntasFrecuentes` | Devuelve las preguntas frecuentes disponibles para el endpoint. |
+| | `AssistantThrottle` | `LimitadorDeFrecuenciaDelAsistente` | Aplica el límite de solicitudes y las reglas de frecuencia al asistente. |
+| | `AssistantThrottle::__construct()` | `__construct()` | Recibe el servicio que carga las preguntas frecuentes. |
+| | `AssistantThrottle::handle()` | `limitarFrecuenciaDeMensajes` | Comprueba el límite y continúa o rechaza la solicitud HTTP. |
+| | `AssistantProvider` | `ContratoDeProveedorDelAsistente` | Define cómo generar una respuesta para un mensaje. |
+| | `AssistantProvider::generate()` | `generarRespuestaDelAsistente` | Contrato para generar una respuesta a partir del mensaje recibido. |
+| | `AssistantUnavailable` | `AsistenteNoDisponible` | Excepción que representa una indisponibilidad del proveedor conversacional. |
+| | `AssistantService` | `ServicioDeConversacionDelAsistente` | Coordina la respuesta a través del proveedor configurado. |
+| | `AssistantService::__construct()` | `__construct()` | Recibe el contrato del proveedor conversacional. |
+| | `AssistantService::reply()` | `responderConsultaDelUsuario` | Envía el mensaje al proveedor y devuelve la respuesta. |
+| | `AgentAssistantProvider` | `AdaptadorLaravelDelAgenteAsistente` | Conecta Laravel con el agente FastAPI y conserva el proveedor anterior como respaldo. |
+| | `AgentAssistantProvider::__construct()` | `__construct()` | Recibe el proveedor Gemini heredado para compatibilidad. |
+| | `AgentAssistantProvider::generate()` | `generarRespuestaConElAgente` | Genera la respuesta usando el agente configurado o la compatibilidad anterior. |
+| | `GeminiAssistantProvider` | `ProveedorGeminiDelAsistente` | Genera respuestas con Gemini y sus modelos de respaldo configurados. |
+| | `GeminiAssistantProvider::__construct()` | `__construct()` | Inicializa la configuración del proveedor Gemini. |
+| | `GeminiAssistantProvider::generate()` | `generarRespuestaConGemini` | Solicita una respuesta a Gemini con el mensaje recibido. |
+| | `AssistantFaq` | `PreguntasFrecuentesDelAsistente` | Lee y prepara las preguntas y respuestas frecuentes desde el archivo de guía. |
+| | `AssistantFaq::__construct()` | `__construct()` | Recibe opcionalmente la ubicación del archivo de preguntas frecuentes. |
+| | `AssistantFaq::list()` | `listarPreguntasFrecuentes` | Devuelve las preguntas disponibles sin sus respuestas completas. |
+| | `AssistantFaq::answer()` | `buscarRespuestaFrecuentePorIdentificador` | Devuelve la respuesta correspondiente al identificador recibido, si existe. |
+| | `AssistantGuideContext` | `ContextoDeGuiaDelAsistente` | Carga el texto de la guía de uso que orienta las respuestas. |
+| | `AssistantGuideContext::__construct()` | `__construct()` | Recibe opcionalmente la ruta del archivo de guía. |
+| | `AssistantGuideContext::build()` | `construirContextoDeLaGuia` | Devuelve el contenido de guía preparado para el asistente. |
+| | `AssistantCatalogContext` | `ContextoDeCatalogoDelAsistente` | Obtiene información de catálogo para el contexto conversacional. |
+| | `AssistantCatalogContext::__construct()` | `__construct()` | Recibe el servicio de consultas del catálogo. |
+| | `AssistantCatalogContext::build()` | `construirContextoDelCatalogo` | Construye el texto contextual con los datos del catálogo consultado. |
+| | `AssistantInstructions` | `InstruccionesDelAsistente` | Agrupa instrucciones estáticas del asistente; no declara métodos públicos. |
+| | `MessageRequest` (Python) | `SolicitudDeMensaje` | Modelo de entrada FastAPI; contiene un mensaje de 1 a 4000 caracteres. |
+| | `MessageResponse` (Python) | `RespuestaDeMensaje` | Modelo de salida FastAPI; contiene el texto de respuesta. |
+| | `verify_internal_token()` (Python) | `validarTokenInterno` | Comprueba el token Bearer interno y rechaza solicitudes no autorizadas. |
+| | `health()` (Python) | `comprobarDisponibilidadDelAgente` | Devuelve el estado de salud del proceso FastAPI. |
+| | `messages()` (Python) | `responderMensajeConElAgente` | Ejecuta la respuesta del agente para la solicitud autenticada. |
+| | `AssistantAgent` (Python) | `AgenteConversacional` | Coordina el proveedor de lenguaje y las herramientas MCP de lectura. |
+| | `AssistantAgent::__init__()` | `__init__()` | Carga proveedor, modelos y límite de rondas desde el entorno. |
+| | `AssistantAgent::reply()` | `responderMensaje` | Consulta las herramientas disponibles y solicita la respuesta al modelo configurado. |
+| | `_ModelUnavailable` (Python) | `ModeloSinRespuestaUtilizable` | Excepción interna cuando un modelo no produce una respuesta aprovechable. |
+| | `OpenAICompatibleProvider` (Python) | `ProveedorCompatibleConOpenAI` | Consulta un servidor de modelos compatible y ejecuta herramientas MCP permitidas. |
+| | `OpenAICompatibleProvider::__init__()` | `__init__()` | Carga URL, modelos, límites, transporte y configuración TLS. |
+| | `OpenAICompatibleProvider::is_configured()` | `comprobarConfiguracionDelProveedor` | Comprueba que haya URL base y al menos un modelo configurado. |
+| | `OpenAICompatibleProvider::generate()` | `generarRespuestaConProveedorCompatible` | Solicita respuesta y atiende llamadas a herramientas de lectura. |
+| | `_ModelError` (Python) | `ErrorDeRespuestaDelModelo` | Excepción interna que conserva el estado HTTP devuelto por el servidor de modelos. |
+| | `_ModelError::__init__()` | `__init__()` | Construye el error con el estado HTTP de la respuesta. |
+| | `listar_oficinas_catalogo()` (MCP) | `listarOficinasDelCatalogo` | Herramienta MCP que consulta las oficinas con catálogo público. |
+| | `consultar_catalogo_oficina()` (MCP) | `consultarPublicacionesDeUnaOficina` | Herramienta MCP de lectura que consulta publicaciones por oficina, sin crear pedidos ni pagos. |
 
-**Alcance pendiente de validar antes de ejecutar renombres:** los símbolos marcados `❓` no deben tratarse como nombres aprobados ni como evidencia de una función pública existente. La existencia de una tabla o clase tampoco prueba que el proceso institucional correspondiente esté habilitado.
+El inventario de Asistente corresponde a las clases y funciones de ejecución PHP/Python; `Agent/tests/` contiene clases y métodos de prueba, no operaciones de la aplicación para el soporte. Seguridad no declara clases ni métodos propios. Tesorería tiene clases de consulta y panel, pero su documentación indica que no se deben inferir endpoints administrativos habilitados.
+
+Que una clase o método esté documentado no significa que exista una ruta pública, que Tesorería tenga habilitación institucional ni que haya cobros reales activos.
 
 ## Llaves del JSON de la API
 
@@ -312,7 +491,7 @@ Los nombres de la columna “actual” son el contrato publicado en la documenta
 | `data` | `datos` | Contenedor del resultado en catálogo y carrito. |
 | `message` | `mensaje` | Texto de resultado de ambas APIs. |
 | `errors` | `errores` | Detalle de validación de `office_id` en catálogo. |
-| `id` | `identificador` | Publicación, oficina, carrito y línea del carrito. |
+| `id` | Sin cambio | Identificador de publicación, oficina, carrito o línea. |
 | `slug` | Sin cambio | Identificador legible de publicación. |
 | `code` | `codigo` | Código de concepto en la respuesta de catálogo. |
 | `name` | `nombre` | Nombre de concepto/oficina en catálogo. |
@@ -322,21 +501,21 @@ Los nombres de la columna “actual” son el contrato publicado en la documenta
 | `office` | `oficina` | Objeto de oficina de una publicación. |
 | `reference_amount` | `monto_referencial` | Precio oficial de referencia expuesto por catálogo. |
 | `orderable` | `se_puede_pedir` | Indica si la publicación puede agregarse a precompra. |
-| `orderable_reason` | `motivo_no_disponibilidad` ❓ | Razón de indisponibilidad, si existe; confirmar si el nombre propuesto expresa todos sus valores. |
+| `orderable_reason` | `motivo_por_el_que_no_se_puede_pedir` | Explica por qué el concepto no se puede añadir a un pedido; actualmente contiene `eligibility_required`, `invalid_or_ambiguous_price` o `null` cuando sí se puede pedir. |
 | `requires_eligibility_check` | `requiere_verificacion_elegibilidad` | Indica validación académica pendiente o requerida. |
 | `pricing_status` | `estado_de_precios` | Estado de política de precios. |
 | `checkout_enabled` | `pago_en_linea_habilitado` | Indica si el checkout está habilitado; no confirma que la pasarela esté contratada. |
-| `token` | Sin cambio | Credencial bearer de carrito anónimo; no registrar ni compartir. |
+| `token` | `credencial_temporal_del_carrito` | Credencial bearer para acceder al carrito anónimo; no registrar ni compartir. |
 | `cart` | `carrito` | Objeto de carrito en la respuesta de creación. |
 | `status` | `estado` | Estado del carrito; los valores como `active` no se traducen. |
 | `currency` | `moneda` | Código monetario, por ejemplo `PEN`. |
 | `items` | `lineas` | Líneas contenidas en el carrito. |
 | `catalog_item_id` | `concepto_catalogo_id` | ID del concepto de catálogo de una línea. |
 | `quantity` | `cantidad` | Unidades de una línea. |
-| `items_count` | `cantidad_lineas` ❓ | El nombre aparece en el contrato de carrito; validar si cuenta líneas o unidades antes de aprobar. |
+| `items_count` | `cantidad_total_de_unidades` | Suma las unidades indicadas en todas las líneas del carrito; no cuenta las líneas distintas. |
 | `total_amount` | `monto_total` | Total expuesto; el contrato documentado puede devolver `null` antes de cotización definitiva. |
 
-La documentación consultada para T110 describe las respuestas de catálogo y carrito. No se propone aquí traducir llaves de otros endpoints cuyas respuestas no están especificadas en esos contratos. Los estados (`active`, `pending`, etc.), códigos (`PEN`) y valores de `orderable_reason` permanecen literales.
+La documentación consultada para T110 describe las respuestas de catálogo y carrito. No se propone aquí traducir llaves de otros endpoints cuyas respuestas no están especificadas en esos contratos. Los estados (`active`, `pending`, etc.), códigos (`PEN`), rutas y valores de `orderable_reason` permanecen literales; la propuesta solo documenta qué significan.
 
 ## Palabras de PHP/Laravel que no se traducen
 
@@ -374,12 +553,13 @@ La documentación consultada para T110 describe las respuestas de catálogo y ca
 | “¿Qué dato corresponde al usuario de Tesorería?” | Los IDs `legacy_*` apuntan a maestros `tm_*` (por ejemplo, `legacy_reviewer_id` a `tm_usuario`). Esos maestros no se renombraron. |
 | “¿Dónde están los items de una precompra?” | `tienda_carritos` contiene la cabecera; `tienda_detalles_carrito` contiene las líneas asociadas por `carrito_id`. |
 
-### Relacionar nombres antiguos con los actuales
+### Relacionar nombres actuales con los propuestos
 
-1. Buscar el nombre antiguo indicado entre paréntesis en la tabla de columnas; la misma fila muestra la columna física española.
+1. Buscar el identificador de columna actual en la tabla; entre paréntesis puede figurar su nombre anterior y la tercera columna indica la propuesta en español.
 2. Para tablas, consultar [NOMBRES_TABLAS_ESPANOL.md](./NOMBRES_TABLAS_ESPANOL.md); la migración incremental cambia los nombres `store_*` por `tienda_*`.
-3. Para columnas de negocio, consultar también [DICCIONARIO_COLUMNAS.md](./modelo-datos/DICCIONARIO_COLUMNAS.md), que documenta excepciones y nombres técnicos conservados.
-4. No aplicar estas equivalencias a `tm_*`, valores almacenados, llaves JSON ni rutas: son contratos distintos y requieren una decisión explícita.
+3. Para columnas de negocio, consultar también [DICCIONARIO_COLUMNAS.md](./modelo-datos/DICCIONARIO_COLUMNAS.md), que documenta el significado y las excepciones.
+4. Para clases y métodos, buscar el nombre actual en la tabla de módulos; la fila relacionada muestra la propuesta y su responsabilidad.
+5. Las propuestas no autorizan cambios en tablas `tm_*`, valores almacenados, llaves JSON ni rutas; cualquier ajuste de esos contratos requiere una decisión explícita.
 
 ## Referencias consultadas
 
