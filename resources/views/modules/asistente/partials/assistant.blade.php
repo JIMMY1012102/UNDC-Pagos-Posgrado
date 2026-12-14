@@ -10,11 +10,12 @@
 
     <section class="undc-assistant-window" id="undcAssistantWindow" role="dialog" aria-labelledby="undcAssistantTitle" hidden>
         <header class="undc-assistant-header">
-            <span class="undc-assistant-avatar" aria-hidden="true"><img src="{{ asset('assets/asistente/mascota-chat-avatar.webp') }}" alt=""><i></i></span>
+            <span class="undc-assistant-avatar" aria-hidden="true"><span class="undc-assistant-avatar-ring"><img src="{{ asset('assets/asistente/otia-avatar.webp') }}" alt=""></span><i></i></span>
             <span class="undc-assistant-title">
                 <span class="undc-assistant-title-row"><strong id="undcAssistantTitle">OTIA</strong><em>IA</em></span>
-                <small>En línea</small>
+                <small><i aria-hidden="true"></i>En línea</small>
             </span>
+            <span class="undc-assistant-toolbar">
             <button type="button" class="undc-assistant-icon-button undc-assistant-theme" data-theme-toggle aria-pressed="false" aria-label="" title="">
                 <svg class="as-theme-light" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M19 5l-1.5 1.5M6.5 17.5 5 19"/></svg>
                 <svg class="as-theme-dark" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z"/></svg>
@@ -28,6 +29,7 @@
             <button type="button" class="undc-assistant-icon-button undc-assistant-close" data-assistant-close aria-label="Cerrar OTIA" title="Cerrar">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
             </button>
+            </span>
         </header>
 
         <div class="undc-assistant-messages" data-assistant-messages role="log" aria-live="polite" aria-relevant="additions">
@@ -36,7 +38,7 @@
                     <div class="undc-assistant-welcome-halo">
                         <img class="undc-assistant-welcome-art" src="{{ asset('assets/asistente/mascota-chat-bienvenida.webp') }}" alt="Mascota de la UNDC: pingüino con birrete y laptop">
                     </div>
-                    <h3 data-assistant-welcome></h3>
+                    <h3 data-assistant-welcome>¿Qué resolvemos <span>hoy?</span></h3>
                 </div>
                 <div class="undc-assistant-faq" data-assistant-faq role="group" aria-label="Preguntas frecuentes" hidden></div>
             </div>
