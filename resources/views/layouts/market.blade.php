@@ -33,7 +33,6 @@
 @include('layouts.partials.legal-footer', ['compact' => false])
 @endunless
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
-<script src="{{ asset('js/undc-i18n.js') }}?v={{ filemtime(public_path('js/undc-i18n.js')) }}" defer></script>
 <script src="{{ asset('js/undc-tienda.js') }}?v={{ filemtime(public_path('js/undc-tienda.js')) }}" defer></script>
 <script src="{{ asset('js/undc-assistant.js') }}?v={{ filemtime(public_path('js/undc-assistant.js')) }}" defer></script>
 <script src="{{ asset('js/undc-base.js') }}?v={{ filemtime(public_path('js/undc-base.js')) }}" defer></script>

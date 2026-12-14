@@ -40,7 +40,7 @@ const fixture=[
  {id:13,code:'MAT',name:'Matrícula de Maestría',category:'matricula_pensiones',category_name:'Matrícula y pensiones',office:{id:7,name:'Oficina de prueba'},description:'Concepto de prueba',image_url:null}
 ];
 async function boot(page,{owned=false,authenticated=false,complete=true,resume=false,local=new Map(),catalog=fixture,failCatalog=false,officeList=[{id:7,name:'Oficina de prueba'}],cart={items:[],items_count:0},search='',profile={first_names:'Ana',last_names:'Torres',document_type:'DNI',document_number:'12345678',contact_email:'ana@example.test'}}={}){
- const file={home:'paginas/inicio',catalog:'modules/catalogo/catalogo',cart:'modules/pedidos/cart',login:'modules/usuarios/login'}[page];
+ const file={catalog:'modules/catalogo/catalogo',cart:'modules/pedidos/cart',login:'modules/usuarios/login'}[page];
  const html=expand(read('resources/views/'+file+'.blade.php'))+expand(read('resources/views/layouts/market.blade.php'));
  const ids=new Map([...html.matchAll(/\bid="([^"]+)"/g)].map(m=>[m[1],new Element()]));
  if(page==='catalog')ids.delete('marketHome'); // This harness exercises /tienda/catalogo, not the discovery home.
@@ -67,8 +67,8 @@ async function boot(page,{owned=false,authenticated=false,complete=true,resume=f
   else data=cart;
   return {status:200,ok:true,json:async()=>({success:true,data})};
  };
- const context=vm.createContext({Node:{TEXT_NODE:3,ELEMENT_NODE:1,DOCUMENT_NODE:9},NodeFilter:{SHOW_TEXT:4},document,window:{addEventListener(){},location:{search,assign:u=>assigned.push(u)},scrollTo(){},getSelection(){return null}},localStorage:store(local),sessionStorage:store(storage),CustomEvent:class{constructor(type,options){this.type=type;this.detail=options.detail}},URLSearchParams,Intl,MutationObserver:class{observe(){}},setTimeout:()=>0,clearTimeout(){},fetch});
- const source=read('public/js/undc-tienda.js').replace(/\}\)\(\);\s*$/, 'globalThis.marketTest={setLanguage,get currentLanguage(){return currentLanguage},translatedValue,openConceptDetail,selectCatalogCategory,screen,renderCart,renderTusneCatalog,addItem,removeItem,loadCatalog,loadOffices,showPaymentPreview,get tusneConcepts(){return tusneConcepts},get tusneCategories(){return tusneCategories},catalogSuggestions,chooseSearchSuggestion:index=>suggestBoxes[0].choose(index)};})();');
+ const context=vm.createContext({document,window:{addEventListener(){},location:{search,assign:u=>assigned.push(u)},scrollTo(){},getSelection(){return null}},localStorage:store(local),sessionStorage:store(storage),CustomEvent:class{constructor(type,options){this.type=type;this.detail=options.detail}},URLSearchParams,Intl,MutationObserver:class{observe(){}},setTimeout:()=>0,clearTimeout(){},fetch});
+ const source=read('public/js/undc-tienda.js').replace(/\}\)\(\);\s*$/, 'globalThis.marketTest={openConceptDetail,selectCatalogCategory,screen,renderCart,renderTusneCatalog,addItem,removeItem,loadCatalog,loadOffices,showPaymentPreview,get tusneConcepts(){return tusneConcepts},get tusneCategories(){return tusneCategories},catalogSuggestions,chooseSearchSuggestion:index=>suggestBoxes[0].choose(index)};})();');
  vm.runInContext(source,context);await new Promise(resolve=>setImmediate(resolve));
  return {ids,assigned,storage,context,html,calls};
 }
@@ -361,24 +361,4 @@ test('home page has no duplicated ids and keeps only the header search',()=>{
  assert.doesNotMatch(read('public/css/undc-portada.css'),/portada-search/);
  assert.match(read('resources/views/modules/catalogo/catalogo.blade.php'),/id="search"[^>]*placeholder="Buscar por nombre o código"/);
  assert.doesNotMatch(html,/Cada trámite muestra la información disponible/);
-});
-
-test('the home and catalogue interface has English and Brazilian Portuguese coverage and can switch back',async()=>{
- const home=await boot('home'),catalog=await boot('catalog');
- const keyTexts=['Tus metas avanzan.','Explorar trámites','Seguro y confiable','Catálogo de trámites','Buscar por nombre o código'];
- const expected={en:['Your goals move forward.','Explore services','Safe and reliable','Services catalogue','Search by name or code'],pt:['Suas metas avançam.','Explorar serviços','Seguro e confiável','Catálogo de serviços','Buscar por nome ou código']};
- for(const app of [home,catalog]){
-  app.context.marketTest.setLanguage('en');assert.equal(app.context.document.documentElement.lang,'en');
-  assert.deepEqual(keyTexts.map(text=>app.context.marketTest.translatedValue(text)),expected.en);
-  app.context.marketTest.setLanguage('pt');assert.equal(app.context.document.documentElement.lang,'pt-BR');
-  assert.deepEqual(keyTexts.map(text=>app.context.marketTest.translatedValue(text)),expected.pt);
-  app.context.marketTest.setLanguage('es');assert.equal(app.context.document.documentElement.lang,'es');
-  assert.deepEqual(keyTexts.map(text=>app.context.marketTest.translatedValue(text)),keyTexts);
- }
-});
-test('language audit lists untranslated fixed interface phrases from the home and catalogue',()=>{
- const source=read('public/js/undc-tienda.js');
- const phrases=['Tus metas avanzan.','Explorar trámites','Seguro y confiable','Catálogo de trámites','Buscar por nombre o código'];
- const missing=phrases.filter(phrase=>!source.includes("'"+phrase+"':"));
- assert.deepEqual(missing,[],'Spanish interface phrases without an i18n entry: '+missing.join(', '));
 });

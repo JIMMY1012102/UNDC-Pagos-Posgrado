@@ -362,7 +362,47 @@
         }
     });
     catalogueRetry?.addEventListener('click', loadCatalogue);
-    // El desplegable de idioma (ES/EN/PT) lo maneja undc-tienda.js; aquí no se duplica.
+    const updateLanguageCode = () => {
+        const language = document.documentElement.lang === 'en' ? 'en' : 'es';
+        document.querySelectorAll('.portada-language').forEach(picker => {
+            const code = picker.querySelector('.portada-language-code');
+            const button = picker.querySelector('.language-button');
+            const menu = picker.querySelector('.language-menu');
+            if (code) code.textContent = language.toUpperCase();
+            if (button) button.setAttribute('aria-label', language === 'en' ? 'Change language' : 'Cambiar idioma');
+            if (menu) menu.hidden = true;
+        });
+    };
+    document.querySelectorAll('[data-language-picker]').forEach(picker => {
+        const button = picker.querySelector('.language-button');
+        const menu = picker.querySelector('.language-menu');
+        if (!button || !menu) return;
+        button.setAttribute('aria-pressed', String(document.documentElement.lang === 'en'));
+        button.addEventListener('click', () => {
+            const opening = menu.hidden;
+            menu.hidden = !opening;
+            button.setAttribute('aria-expanded', String(opening));
+        });
+        menu.querySelectorAll('[data-language]').forEach(option => {
+            option.setAttribute('aria-pressed', String(option.dataset.language === document.documentElement.lang));
+            option.addEventListener('click', () => {
+                const language = option.dataset.language === 'en' ? 'en' : 'es';
+                document.documentElement.lang = language;
+                button.setAttribute('aria-pressed', String(language === 'en'));
+                menu.hidden = true;
+                button.setAttribute('aria-expanded', 'false');
+                picker.querySelectorAll('[data-language]').forEach(choice => {
+                    choice.setAttribute('aria-pressed', String(choice.dataset.language === language));
+                });
+                updateLanguageCode();
+            });
+        });
+    });
+    updateLanguageCode();
+    new MutationObserver(updateLanguageCode).observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['lang'],
+    });
     void readCart();
     void loadCatalogue();
 

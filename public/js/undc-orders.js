@@ -51,7 +51,7 @@ async function pay(code,button,container){
  try{
   const {checkout}=await api('pedidos/'+encodeURIComponent(code)+'/pago','POST');
   await loadAsset('link',checkout.flex_css);await loadAsset('script',checkout.flex_js);
-  const form=new FlexPaymentForms({nonce:checkout.nonce,payload:checkout.payload,settings:{display_result_screen:true,show_close_button:true},...(checkout.methods?{display_settings:{methods:checkout.methods}}:{}),i18n:{mode:'multi',default_language:document.documentElement.lang==='en'?'en':'es',languages:['es','en']}});
+  const form=new FlexPaymentForms({nonce:checkout.nonce,payload:checkout.payload,settings:{display_result_screen:true,show_close_button:true},...(checkout.methods?{display_settings:{methods:checkout.methods}}:{}),i18n:{mode:'multi',default_language:'es',languages:['es','en']}});
   message.textContent='';
   form.init(container,()=>refreshAfterPayment(code),()=>{},error=>{
    if(String(error?.message??error).toLowerCase().replace('cerró','cerro').includes('cerro el carrito')){
