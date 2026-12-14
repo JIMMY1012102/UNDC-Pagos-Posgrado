@@ -36,13 +36,32 @@ test('reiniciar el chat conserva el contenedor de bienvenida al reemplazar grupo
 test('las recomendaciones de conversación se muestran en tarjeta vertical y conservan navegación', () => {
     const css = read('public/css/undc-assistant.css');
     const js = read('public/js/undc-assistant.js');
-    assert.match(js, /container\.className = 'undc-assistant-message undc-assistant-faq is-recommendations'/);
+    assert.match(js, /const isRoot = node\.nivel === 0/);
+    assert.match(js, /'undc-assistant-message undc-assistant-faq ' \+ \(isRoot \? 'is-topics' : 'is-recommendations'\)/);
     assert.match(js, /container\.querySelector\('\.undc-assistant-faq-breadcrumb'\)\?\.remove\(\)/);
     assert.match(js, /Recomendaciones para ti/);
+    assert.match(js, /undc-assistant-recommendations-card/);
     assert.match(js, /undc-assistant-recommendation-chevron/);
-    assert.match(css, /\.undc-assistant-message\.undc-assistant-faq\.is-recommendations\{display:flex;flex-direction:column/);
-    assert.match(css, /\.undc-assistant-faq-options \.undc-assistant-faq-button:last-child\{border-bottom:0\}/);
-    assert.match(css, /\.undc-assistant-message\.undc-assistant-faq\.is-recommendations \.undc-assistant-faq-button:focus-visible/);
+    assert.match(css, /\.undc-assistant-recommendations-card\{display:flex;flex-direction:column/);
+    assert.match(css, /\.undc-assistant-recommendations-card \.undc-assistant-faq-button:last-child\{border-bottom:0\}/);
+    assert.match(css, /\.undc-assistant-recommendations-card \.undc-assistant-faq-button:focus-visible/);
     assert.match(js, /back\.dataset\.accion = 'volver'/);
     assert.match(js, /home\.dataset\.accion = 'inicio'/);
+});
+
+test('T111c: CSS del menú guiado en un solo bloque, sin scroll horizontal ni !important de más', () => {
+    const css = read('public/css/undc-assistant.css');
+    const faqRules = css.split('\n').filter((line) => /\.undc-assistant-faq|recommendations-card/.test(line) && !line.startsWith('@') && !line.startsWith('/*'));
+    assert.equal(css.split('T111c: menú guiado').length, 2, 'un único bloque T111c');
+    // Cada selector base se define una sola vez.
+    for (const selector of ['.undc-assistant-faq-button{', '.undc-assistant-faq-options{', '.undc-assistant-faq-breadcrumb{', '.undc-assistant-faq-icon{', '.undc-assistant-faq-button.is-topic{']) {
+        assert.equal(css.split('\n').filter((line) => line.startsWith(selector)).length, 1, selector);
+    }
+    const block = css.slice(css.indexOf('T111c: menú guiado'));
+    assert.doesNotMatch(block, /overflow-x:\s*auto|overflow-y:\s*hidden|flex-direction:row|flex-wrap:nowrap/);
+    assert.equal((block.match(/!important/g) || []).length, 4, '!important solo en movimiento reducido');
+    assert.match(block, /\.undc-assistant-faq\[data-nivel="0"\]>\.undc-assistant-faq-options\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)\}/);
+    assert.match(block, /\.undc-assistant-faq-options\{display:flex;flex-direction:column/);
+    assert.match(block, /\.undc-assistant-faq>\.is-navigation\{[^}]*min-height:44px[^}]*border-radius:999px/);
+    assert.ok(faqRules.length > 10);
 });

@@ -169,36 +169,6 @@ body[data-ux-theme]:not([data-ux-theme="light"]) .undc-assistant{
 :where(a,button,input,select,textarea,[tabindex]):focus{scroll-margin-block:88px}
 @media(max-width:520px){:where(a,button,input,select,textarea,[tabindex]):focus{scroll-margin-block:72px}}
 
-/* T104: preguntas frecuentes (botones). Usan las variables --as-*, por lo que sirven en modo claro y oscuro. */
-.undc-assistant-faq{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.undc-assistant-faq[hidden]{display:none}
-.undc-assistant-faq button[hidden]{display:none}
-.undc-assistant-message.undc-assistant-faq{margin-top:0;align-self:flex-start;max-width:92%}
-.undc-assistant-faq-button,.undc-assistant-faq-more{min-height:40px;padding:8px 14px;border:1px solid var(--as-line-strong);border-radius:18px;background:var(--as-card);color:var(--as-ink);font:inherit;font-size:13.5px;line-height:1.35;text-align:left;cursor:pointer;transition:background .15s,border-color .15s}
-.undc-assistant-faq-button:hover,.undc-assistant-faq-more:hover{background:var(--as-halo);border-color:var(--as-primary)}
-.undc-assistant-faq-more{border-style:dashed;color:var(--as-primary);font-weight:600}
-
-/* Menú guiado: temas en tarjetas y preguntas en chips legibles. */
-.undc-assistant-faq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px;animation:as-faq-enter .18s ease-out both}
-.undc-assistant-faq-breadcrumb{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:24px;margin:0 0 2px;color:var(--as-muted);font-size:calc(12px * var(--a11y-text-scale,1));line-height:1.4}
-.undc-assistant-faq-breadcrumb [aria-current="location"]{color:var(--as-ink);font-weight:700}
-.undc-assistant-faq-separator{color:var(--as-muted2);font-size:16px}
-.undc-assistant-faq-button{display:inline-flex;align-items:center;justify-content:flex-start;gap:9px;min-width:0;min-height:48px;padding:9px 11px;border:1px solid var(--as-line-strong);border-radius:14px;background:var(--as-card);color:var(--as-ink);font-family:inherit;font-size:calc(13px * var(--a11y-text-scale,1));font-weight:600;line-height:1.35;text-align:left;white-space:normal;overflow-wrap:anywhere;cursor:pointer;transition:background .15s,border-color .15s,transform .15s;animation:as-faq-enter .18s ease-out both}
-.undc-assistant-faq-button:hover{background:var(--as-halo);border-color:var(--as-primary)}
-.undc-assistant-faq-button:active{transform:scale(.98)}
-.undc-assistant-faq-button.is-topic{min-height:58px;border-radius:16px}
-.undc-assistant-faq-icon{display:grid;flex:none;place-items:center;width:32px;height:32px;border-radius:10px;background:var(--as-tint);color:var(--as-primary)}
-.undc-assistant-faq-icon svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.undc-assistant-faq[data-nivel="1"],.undc-assistant-faq[data-nivel="2"]{grid-template-columns:minmax(0,1fr)}
-.undc-assistant-faq-button[data-nivel="2"],.undc-assistant-faq-button[data-nivel="3"]{min-height:48px;border-radius:999px;padding-inline:15px}
-.undc-assistant-faq-button.is-navigation{grid-column:span 1;min-height:44px;padding-inline:10px;border-color:transparent;background:transparent;color:var(--as-primary);font-size:calc(12px * var(--a11y-text-scale,1));font-weight:700}
-.undc-assistant-faq-button.is-navigation:hover{background:var(--as-tint);border-color:var(--as-line)}
-.undc-assistant-faq-button:focus-visible{outline:3px solid var(--as-focus);outline-offset:2px}
-@keyframes as-faq-enter{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
-@media(max-width:380px){.undc-assistant-faq{gap:6px}.undc-assistant-faq-button{padding-inline:8px;font-size:calc(12px * var(--a11y-text-scale,1))}.undc-assistant-faq-icon{width:28px;height:28px}}
-@media(prefers-reduced-motion:reduce){.undc-assistant-faq,.undc-assistant-faq-button{animation:none!important;transition:none!important}}
-html[data-ux-motion="reduced"] .undc-assistant-faq,html[data-ux-motion="reduced"] .undc-assistant-faq-button,body[data-ux-motion="reduced"] .undc-assistant-faq,body[data-ux-motion="reduced"] .undc-assistant-faq-button{animation:none!important;transition:none!important}
-
 /* T111: bienvenida y conversación según los tableros OTIA, con las variables del tema activo. */
 .undc-assistant{--as-header:var(--ux-white,#fff);--as-header-on:var(--ux-ink,#13211a);--as-header-sub:var(--ux-muted,#4a5a51);--as-header-line:var(--ux-line,#dbe4de);--as-primary:var(--ux-green,#14532d);--as-on:var(--ux-on,#fff);--as-panel:var(--ux-white,#fff);--as-card:var(--ux-white,#fff);--as-bubble:var(--ux-soft,#ebf3ed);--as-line:var(--ux-line,#dbe4de);--as-line-strong:var(--ux-line,#dbe4de);--as-ink:var(--ux-ink,#13211a);--as-muted:var(--ux-muted,#4a5a51);--as-muted2:var(--ux-muted,#4a5a51);--as-tint:var(--ux-soft,#ebf3ed);--as-halo:var(--ux-card-band,#f5f7f6);--as-badge:var(--ux-soft,#ebf3ed);--as-badge-on:var(--ux-green,#14532d);--as-ring:var(--ux-green,#14532d);--as-fab:var(--ux-green,#14532d);--as-focus:var(--ux-green,#14532d);font-family:var(--ux-font,system-ui,sans-serif)}
 body[data-ux-theme]:not([data-ux-theme="light"]) .undc-assistant{--as-header:var(--ux-white);--as-header-on:var(--ux-ink);--as-header-sub:var(--ux-muted);--as-header-line:var(--ux-line);--as-header-btn:transparent;--as-panel:var(--ux-white);--as-card:var(--ux-white);--as-bubble:var(--ux-soft);--as-halo:var(--ux-card-band);--as-ring:var(--ux-green);--as-fab:var(--ux-green);--as-primary:var(--ux-green);--as-on:var(--ux-on);--as-line:var(--ux-line);--as-line-strong:var(--ux-line);--as-ink:var(--ux-ink);--as-muted:var(--ux-muted);--as-muted2:var(--ux-muted);--as-tint:var(--ux-soft);--as-badge:var(--ux-soft);--as-badge-on:var(--ux-green);--as-focus:var(--ux-green);--as-shadow:var(--ux-shadow,rgba(0,0,0,.28))}
@@ -216,13 +186,6 @@ body[data-ux-theme]:not([data-ux-theme="light"]) .undc-assistant{--as-header:var
 .undc-assistant-welcome h3{margin:12px 0 2px;font-size:28px;font-weight:800;line-height:1.08;letter-spacing:-.035em;animation:none}
 .undc-assistant-welcome h3 span{color:var(--as-primary)}
 .undc-assistant-welcome-sub{display:none}
-.undc-assistant-faq[data-nivel="0"]{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:0}
-.undc-assistant-faq[data-nivel="0"] .undc-assistant-faq-breadcrumb{font-size:12px;font-weight:700}
-.undc-assistant-faq-button.is-topic{min-height:68px;padding:9px 10px;border-radius:18px;background:color-mix(in srgb,var(--as-card) 82%,var(--as-tint));font-size:13px}
-.undc-assistant-faq-icon{width:34px;height:34px;border-radius:12px}
-.undc-assistant-faq[data-nivel]:not([data-nivel="0"]){display:flex;flex-wrap:wrap;max-width:100%;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:thin}
-.undc-assistant-faq[data-nivel]:not([data-nivel="0"]) .undc-assistant-faq-breadcrumb{flex:none;width:100%}
-.undc-assistant-faq[data-nivel]:not([data-nivel="0"]) .undc-assistant-faq-options .undc-assistant-faq-button{flex:none;min-height:44px;border-radius:999px;white-space:nowrap}
 .undc-assistant-message.is-user{border-radius:20px 20px 6px 20px}
 .undc-assistant-message.is-bot{display:grid;grid-template-columns:32px minmax(0,1fr);align-items:start;max-width:100%;gap:4px 9px}
 .undc-assistant-message.is-bot .undc-assistant-bot-avatar{grid-column:1;grid-row:1/3}
@@ -231,21 +194,9 @@ body[data-ux-theme]:not([data-ux-theme="light"]) .undc-assistant{--as-header:var
 .undc-assistant-message.is-pending .undc-assistant-bot-avatar{grid-row:1}
 .undc-assistant-message.is-bot p{padding:12px 14px;border:1px solid var(--as-line);border-radius:6px 20px 20px 20px;background:var(--as-card)}
 .undc-assistant-message.is-pending p{background:var(--as-bubble)}
-.undc-assistant-faq-button,.undc-assistant-icon-button,.undc-assistant-composer button{min-width:44px;min-height:44px}
+.undc-assistant-icon-button,.undc-assistant-composer button{min-width:44px;min-height:44px}
 .undc-assistant :is(button,textarea):focus-visible{outline-color:var(--ux-focus,var(--as-focus))}
 .undc-assistant-disclaimer{font-size:12px}
-/* El menú inicial mantiene las preguntas completas en una lista debajo del título. */
-.undc-assistant-welcome.has-guided-menu{margin-block:0;align-self:stretch}
-.undc-assistant-welcome .undc-assistant-faq[data-nivel]:not([data-nivel="0"]){display:flex;flex-direction:column;flex-wrap:nowrap;max-width:100%;overflow:visible;padding:0;scroll-padding-inline:0}
-.undc-assistant-welcome .undc-assistant-faq[data-nivel]:not([data-nivel="0"]) .undc-assistant-faq-breadcrumb{flex:none;width:100%;margin:0 0 2px}
-.undc-assistant-faq-options{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;min-width:0}
-.undc-assistant-welcome .undc-assistant-faq[data-nivel]:not([data-nivel="0"]) .undc-assistant-faq-options{display:flex;flex-direction:column;gap:8px;width:100%}
-.undc-assistant-welcome .undc-assistant-faq[data-nivel]:not([data-nivel="0"]) .undc-assistant-faq-options .undc-assistant-faq-button{flex:0 1 auto;width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere}
-/* Solo los chips de seguimiento del chat forman una fila horizontal desplazable. */
-.undc-assistant-message.undc-assistant-faq{max-width:100%}
-.undc-assistant-message.undc-assistant-faq[data-nivel]:not([data-nivel="0"]){display:flex;flex-direction:column;gap:6px;padding:2px 0 8px}
-.undc-assistant-message.undc-assistant-faq[data-nivel]:not([data-nivel="0"]) .undc-assistant-faq-options{display:flex;flex-direction:row;flex-wrap:nowrap;gap:8px;width:100%;overflow-x:auto;overflow-y:hidden;padding:2px 12px 6px;scroll-padding-inline:12px;scrollbar-width:thin;overscroll-behavior-inline:contain}
-.undc-assistant-message.undc-assistant-faq[data-nivel]:not([data-nivel="0"]) .undc-assistant-faq-options .undc-assistant-faq-button{flex:0 0 auto;width:auto;min-width:0;white-space:normal;max-width:min(280px,78vw)}
 @media(max-width:420px){.undc-assistant-header{gap:2px;padding-inline:10px 5px}.undc-assistant-icon-button{width:42px;height:42px}.undc-assistant-welcome h3{font-size:27px}.undc-assistant-messages{padding:14px 12px 8px}}
 @media(max-height:640px){.undc-assistant-welcome-halo{width:64px;height:64px}.undc-assistant-welcome-art{width:60px;height:62px}.undc-assistant-welcome h3{margin-top:8px;font-size:22px}}
 @media(prefers-reduced-motion:reduce){.undc-assistant .undc-assistant-window,.undc-assistant .undc-assistant-welcome *,.undc-assistant .undc-assistant-message{animation:none!important;transition:none!important}}
@@ -289,14 +240,6 @@ body[data-ux-theme]:not([data-ux-theme="light"]) .undc-assistant{--as-header:var
 .undc-assistant-welcome-art{width:68px;height:68px;margin:2px;animation:none}
 .undc-assistant-welcome h3{margin:0;font-size:32px;font-weight:800;line-height:35px;letter-spacing:-.035em;animation:none}
 .undc-assistant-welcome h3 span{color:var(--accent)}
-.undc-assistant-faq[data-nivel="0"]{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:0}
-.undc-assistant-faq[data-nivel="0"] .undc-assistant-faq-breadcrumb{font-size:12px;font-weight:700}
-.undc-assistant-faq-button.is-topic{min-height:68px;padding:10px 12px;border-radius:20px;background:var(--glass);font-size:14px;line-height:18px}
-.undc-assistant-faq-icon{width:34px;height:34px;border-radius:12px;background:var(--a1);color:var(--accent)}
-.undc-assistant-faq-button.is-topic:hover{transform:translateY(-3px);border-color:var(--accent);box-shadow:0 12px 28px -14px var(--accent)}
-.undc-assistant-faq[data-nivel]:not([data-nivel="0"]){display:flex;flex-wrap:nowrap;overflow-x:auto;gap:8px;padding:4px 2px 8px}
-.undc-assistant-faq[data-nivel]:not([data-nivel="0"]) .undc-assistant-faq-breadcrumb{flex:none;width:100%}
-.undc-assistant-faq[data-nivel]:not([data-nivel="0"]) .undc-assistant-faq-options .undc-assistant-faq-button{flex:none;min-height:44px;border-radius:999px;background:var(--glass);white-space:nowrap}
 .undc-assistant-message.is-user{background:var(--accent);color:var(--on)}
 .undc-assistant-message.is-bot p{border-radius:6px 20px 20px 20px;background:var(--glass)}
 .undc-assistant-form{padding:6px 12px 10px;background:transparent}
@@ -322,16 +265,6 @@ body[data-ux-theme]:not([data-ux-theme="light"]) .undc-assistant{--as-header:var
 .undc-assistant-header,.undc-assistant-form{flex:none}
 .undc-assistant-messages{flex:1 1 0%;min-height:0;overflow:auto;overscroll-behavior:contain}
 .undc-assistant-disclaimer{flex:none;overflow:visible}
-/* En niveles guiados, agrupa «Volver» e «Inicio» en una fila secundaria. */
-.undc-assistant-faq[data-nivel]:not([data-nivel="0"]):has(>.is-navigation){display:flex;flex-direction:row;flex-wrap:wrap;align-items:flex-start;gap:8px;overflow:visible}
-.undc-assistant-faq[data-nivel]:not([data-nivel="0"]):has(>.is-navigation)>.undc-assistant-faq-breadcrumb,
-.undc-assistant-faq[data-nivel]:not([data-nivel="0"]):has(>.is-navigation)>.undc-assistant-faq-options{flex:0 0 100%;width:100%;min-width:0}
-.undc-assistant-faq[data-nivel]:not([data-nivel="0"]):has(>.is-navigation)>.undc-assistant-faq-options{display:flex;flex-direction:row;flex-wrap:nowrap;gap:8px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-inline:contain}
-.undc-assistant-faq[data-nivel]:not([data-nivel="0"]):has(>.is-navigation)>.is-navigation{display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;gap:0;width:auto;min-width:0;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--glass);color:var(--ink);font-family:inherit;font-size:14px;font-weight:600;line-height:1.2;text-align:center;white-space:nowrap}
-.undc-assistant-faq[data-nivel]:not([data-nivel="0"]):has(>.is-navigation)>.is-navigation:first-letter{color:var(--accent)}
-.undc-assistant-faq[data-nivel]:not([data-nivel="0"]):has(>.is-navigation)>.is-navigation:hover{border-color:var(--accent)}
-.undc-assistant-faq[data-nivel]:not([data-nivel="0"]):has(>.is-navigation)>.is-navigation:focus-visible{outline:3px solid var(--ux-focus,var(--as-focus));outline-offset:2px}
-.undc-assistant-welcome .undc-assistant-faq[data-nivel]:not([data-nivel="0"]):has(>.is-navigation){flex-direction:row;flex-wrap:wrap}
 @media(max-width:760px){
  .undc-assistant-window{
   inset:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)!important;
@@ -342,14 +275,55 @@ body[data-ux-theme]:not([data-ux-theme="light"]) .undc-assistant{--as-header:var
  .undc-assistant-form{padding-bottom:10px}
 }
 
-/* Recomendaciones posteriores a una respuesta: tarjeta vertical sin desplazamiento lateral. */
-.undc-assistant-message.undc-assistant-faq.is-recommendations{display:flex;flex-direction:column;gap:0;width:100%;max-width:100%;min-width:0;overflow:visible;padding:10px 14px 8px;border:1px solid var(--line);border-radius:18px;background:color-mix(in srgb,var(--accent) 8%,var(--bg))}
-.undc-assistant-recommendations-heading{display:flex;align-items:center;gap:7px;width:100%;min-height:26px;margin-bottom:2px;color:var(--soft);font-size:12px;font-weight:600;line-height:1.3}
+/* T111c: menú guiado de OTIA (bloque único). Colores solo con variables del tema (--bg, --glass, --line, --ink, --soft, --accent), válidos en claro y oscuro.
+   Estructura: contenedor .undc-assistant-faq = cuadrícula de 3 columnas.
+   · migas / opciones / tarjeta ocupan toda la fila; «← Volver» e «Inicio» caen debajo, lado a lado, a la izquierda.
+   Contextos: A) bienvenida  .undc-assistant-welcome .undc-assistant-faq  (data-nivel 0..n)
+              B) chat        .undc-assistant-message.undc-assistant-faq   (.is-topics = raíz, .is-recommendations = tarjeta) */
+@keyframes as-faq-enter{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.undc-assistant-faq{display:grid;grid-template-columns:repeat(2,max-content) minmax(0,1fr);gap:8px;align-items:center;width:100%;min-width:0;max-width:100%;margin:0;animation:as-faq-enter .18s ease-out both}
+.undc-assistant-faq[hidden],.undc-assistant-faq button[hidden]{display:none}
+.undc-assistant-message.undc-assistant-faq{align-self:stretch;margin:0}
+.undc-assistant-faq>:is(.undc-assistant-faq-breadcrumb,.undc-assistant-faq-options,.undc-assistant-recommendations-card){grid-column:1/-1;min-width:0}
+
+/* Migas (solo bienvenida; en el chat se quitan por JS) */
+.undc-assistant-faq-breadcrumb{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:24px;color:var(--soft);font-size:calc(12px * var(--a11y-text-scale,1));line-height:1.4}
+.undc-assistant-faq-breadcrumb [aria-current="location"]{color:var(--ink);font-weight:700}
+.undc-assistant-faq-separator{font-size:16px}
+
+/* Lista de opciones: por defecto VERTICAL, filas de ancho completo. Nunca hay scroll horizontal. */
+.undc-assistant-faq-options{display:flex;flex-direction:column;gap:8px;width:100%;min-width:0;overflow:visible}
+.undc-assistant-faq-button{display:flex;align-items:center;justify-content:flex-start;gap:9px;box-sizing:border-box;width:100%;min-width:44px;min-height:48px;padding:9px 14px;border:1px solid var(--line);border-radius:16px;background:var(--glass);color:var(--ink);font-family:inherit;font-size:calc(14px * var(--a11y-text-scale,1));font-weight:600;line-height:1.35;text-align:left;white-space:normal;overflow-wrap:break-word;cursor:pointer;transition:background .15s,border-color .15s,transform .15s}
+.undc-assistant-faq-button:hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--glass))}
+.undc-assistant-faq-button:active{transform:scale(.98)}
+.undc-assistant-faq-button:focus-visible{outline:3px solid var(--ux-focus,var(--as-focus));outline-offset:2px}
+
+/* Nivel 0 (bienvenida y raíz dentro del chat): cuadrícula de 2 columnas con tarjetas de tema */
+.undc-assistant-faq[data-nivel="0"]>.undc-assistant-faq-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.undc-assistant-faq-button.is-topic{min-height:68px;padding:10px 12px;border-radius:20px;font-size:calc(14px * var(--a11y-text-scale,1));line-height:18px}
+.undc-assistant-faq-button.is-topic:hover{transform:translateY(-3px);box-shadow:0 12px 28px -14px var(--accent)}
+.undc-assistant-faq-icon{display:grid;flex:none;place-items:center;width:34px;height:34px;border-radius:12px;background:var(--a1);color:var(--accent)}
+.undc-assistant-faq-icon svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* «← Volver» / «Inicio»: botones secundarios, píldora de 44 px, lado a lado y alineados a la izquierda */
+.undc-assistant-faq>.is-navigation{justify-content:center;justify-self:start;width:auto;min-height:44px;padding:0 16px;border-radius:999px;font-size:calc(14px * var(--a11y-text-scale,1));line-height:1.2;white-space:nowrap}
+.undc-assistant-faq>.is-navigation:first-letter{color:var(--accent)}
+.undc-assistant-faq>.is-navigation:active{transform:none}
+
+/* A) Bienvenida con menú guiado: ocupa el ancho y apila las preguntas bajo el título */
+.undc-assistant-welcome.has-guided-menu{margin-block:0;align-self:stretch}
+
+/* B) Chat: tarjeta «Recomendaciones para ti» (encabezado + filas verticales con chevron y separador de 1px) */
+.undc-assistant-recommendations-card{display:flex;flex-direction:column;box-sizing:border-box;padding:10px 14px 4px;border:1px solid var(--line);border-radius:18px;background:color-mix(in srgb,var(--accent) 8%,var(--bg))}
+.undc-assistant-recommendations-heading{display:flex;align-items:center;gap:7px;min-height:26px;margin-bottom:2px;color:var(--soft);font-size:12px;font-weight:600;line-height:1.3}
 .undc-assistant-recommendations-heading svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.undc-assistant-message.undc-assistant-faq.is-recommendations>.undc-assistant-faq-options{display:flex;flex:0 0 100%;flex-direction:column;flex-wrap:nowrap;gap:0;width:100%;min-width:0;overflow:visible;padding:0;scroll-padding:0}
-.undc-assistant-message.undc-assistant-faq.is-recommendations .undc-assistant-faq-options .undc-assistant-faq-button{display:flex;flex:0 1 auto;align-items:center;justify-content:space-between;gap:12px;width:100%;max-width:none;min-width:0;min-height:44px;padding:9px 2px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;color:var(--accent);font-size:calc(13.5px * var(--a11y-text-scale,1));font-weight:700;line-height:1.4;text-align:left;white-space:normal;overflow-wrap:anywhere}
-.undc-assistant-message.undc-assistant-faq.is-recommendations .undc-assistant-faq-options .undc-assistant-faq-button:last-child{border-bottom:0}
-.undc-assistant-message.undc-assistant-faq.is-recommendations .undc-assistant-faq-options .undc-assistant-faq-button:hover{background:color-mix(in srgb,var(--accent) 7%,transparent);border-color:var(--line)}
+.undc-assistant-recommendations-card .undc-assistant-faq-options{gap:0}
+.undc-assistant-recommendations-card .undc-assistant-faq-button{justify-content:space-between;gap:12px;padding:9px 2px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;color:var(--accent);font-weight:700;line-height:1.4}
+.undc-assistant-recommendations-card .undc-assistant-faq-button:last-child{border-bottom:0}
+.undc-assistant-recommendations-card .undc-assistant-faq-button:hover{background:color-mix(in srgb,var(--accent) 7%,transparent);transform:none}
+.undc-assistant-recommendations-card .undc-assistant-faq-button:focus-visible{border-radius:6px;outline-offset:1px}
 .undc-assistant-recommendation-chevron{flex:none;color:var(--accent);font-size:24px;font-weight:400;line-height:1}
-.undc-assistant-message.undc-assistant-faq.is-recommendations .undc-assistant-faq-button:focus-visible{outline:3px solid var(--ux-focus,var(--as-focus));outline-offset:1px;border-radius:6px}
-.undc-assistant-message.undc-assistant-faq.is-recommendations>.is-navigation{min-height:44px}
+
+@media(max-width:380px){.undc-assistant-faq,.undc-assistant-faq-options{gap:6px}.undc-assistant-faq-button.is-topic{padding-inline:8px;font-size:calc(12.5px * var(--a11y-text-scale,1))}.undc-assistant-faq-icon{width:28px;height:28px}}
+@media(prefers-reduced-motion:reduce){.undc-assistant-faq,.undc-assistant-faq-button{animation:none!important;transition:none!important}}
+html[data-ux-motion="reduced"] .undc-assistant-faq,html[data-ux-motion="reduced"] .undc-assistant-faq-button,body[data-ux-motion="reduced"] .undc-assistant-faq,body[data-ux-motion="reduced"] .undc-assistant-faq-button{animation:none!important;transition:none!important}
