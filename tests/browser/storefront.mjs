@@ -300,10 +300,8 @@ async function responsiveHome(viewport) {
     assert.equal(await page.locator('[data-portada-item]').first().innerText().then(text => text.includes('S/ 300.00')), true);
     assert.equal(await page.locator('.portada-search input').getAttribute('name'), 'q');
     assert.equal(await page.locator('.portada-search').getAttribute('method'), 'get');
-    await page.locator('[data-language-picker]').first().locator('.language-button').click();
-    await page.locator('[data-language-picker]').first().locator('[data-language="en"]').click();
-    await page.waitForFunction(() => document.documentElement.lang === 'en');
-    assert.equal(await page.locator('.portada-language-code').first().innerText(), 'EN');
+    assert.equal(await page.locator('[data-language-picker]').count(), 0);
+    assert.equal(await page.evaluate(() => document.documentElement.lang), 'es');
     await page.locator('[data-portada-add]').first().click();
     await page.waitForFunction(() => document.querySelector('[data-portada-cart-count]').textContent === '1');
     assert.deepEqual(addPayload, { catalog_item_id: 12, quantity: 1 });

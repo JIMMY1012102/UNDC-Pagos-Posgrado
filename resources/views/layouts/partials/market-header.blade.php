@@ -16,22 +16,11 @@
         <div class="portada-actions">
             <form class="portada-header-search" role="search" action="{{ route('tienda.catalogo') }}" method="get"><label class="portada-visually-hidden" for="portadaHeaderSearch">Buscar trámites</label><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg><input id="portadaHeaderSearch" type="search" name="q" value="{{ request('q') }}" placeholder="Buscar trámites…"></form>
             <button id="accessibilityHeaderButton" class="portada-a11y" type="button" data-accessibility-toggle aria-expanded="false" aria-controls="accessibilityPanel" aria-label="Abrir accesibilidad" title="Accesibilidad"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="4" r="2"/><path d="M4 8h16m-8 0v6m0 0-5 7m5-7 5 7"/></svg></button>
-            <div class="portada-language" data-language-picker>
-                <button class="language-button" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Cambiar idioma">
-                    <span class="language-flag peru-flag" aria-hidden="true"><i></i></span>
-                    <span class="language-label">ESPAÑOL</span>
-                    <span class="portada-language-code" aria-hidden="true">ES</span>
-                </button>
-                <div class="language-menu" hidden>
-                    <button type="button" data-language="es">Español</button>
-                    <button type="button" data-language="en">English</button>
-                </div>
-            </div>
             @auth
             <details class="market-account-menu">
                 <summary class="portada-login" title="{{ auth()->user()->name }}" aria-label="Menú de {{ auth()->user()->name }}">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg>
-                    <span data-no-translate>{{ \Illuminate\Support\Str::limit(auth()->user()->name, 18) }}</span>
+                    <span>{{ \Illuminate\Support\Str::limit(auth()->user()->name, 18) }}</span>
                 </summary>
                 <div class="market-account-dropdown"><a href="{{ route('tienda.pedidos') }}">Mis pedidos</a><a href="/tienda/perfil">Mi perfil</a><form method="POST" action="{{ route('auth.logout') }}" data-logout-form>@csrf<button type="submit">Cerrar sesión</button></form></div>
             </details>
@@ -62,22 +51,11 @@
         </nav>
         <div class="portada-mobile-actions">
             <button class="portada-a11y portada-a11y-row" type="button" data-accessibility-toggle aria-expanded="false" aria-controls="accessibilityPanel"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="4" r="2"/><path d="M4 8h16m-8 0v6m0 0-5 7m5-7 5 7"/></svg><span>Accesibilidad</span></button>
-            <div class="portada-language" data-language-picker>
-                <button class="language-button" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Cambiar idioma">
-                    <span class="language-flag peru-flag" aria-hidden="true"><i></i></span>
-                    <span class="language-label">ESPAÑOL</span>
-                    <span class="portada-language-code" aria-hidden="true">ES</span>
-                </button>
-                <div class="language-menu" hidden>
-                    <button type="button" data-language="es">Español</button>
-                    <button type="button" data-language="en">English</button>
-                </div>
-            </div>
             @auth
             <details class="market-account-menu">
                 <summary class="portada-login" title="{{ auth()->user()->name }}" aria-label="Menú de {{ auth()->user()->name }}">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg>
-                    <span data-no-translate>{{ \Illuminate\Support\Str::limit(auth()->user()->name, 18) }}</span>
+                    <span>{{ \Illuminate\Support\Str::limit(auth()->user()->name, 18) }}</span>
                 </summary>
                 <div class="market-account-dropdown"><a href="{{ route('tienda.pedidos') }}">Mis pedidos</a><a href="/tienda/perfil">Mi perfil</a><form method="POST" action="{{ route('auth.logout') }}" data-logout-form>@csrf<button type="submit">Cerrar sesión</button></form></div>
             </details>

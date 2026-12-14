@@ -4,148 +4,10 @@ const marketPage=document.body.dataset.marketPage||'catalog';
 const isMarketHome=!!document.getElementById('marketHome');
 const marketRoutes={catalog:'/tienda/catalogo',cart:'/tienda/carrito',login:'/tienda/login'};
 const state={token:sessionStorage.getItem('undc_cart_token'),cart:null,owned:false,profile:null,office:sessionStorage.getItem('undc_office_id')||'',catalog:[],screen:marketPage,authenticated:false};
-let currentLanguage=localStorage.getItem('undc_language')==='en'?'en':'es';
-const languagePairs={
-"Tus metas avanzan.":"Your goals move forward.",
-"Tus trámites también.":"So do your procedures.",
-"Explorar trámites":"Explore services",
-"Pausar carrusel":"Pause carousel",
-"Reanudar carrusel":"Resume carousel",
-"Estándar":"Standard","Cálido":"Warm","Azul oscuro":"Dark blue","Alto contraste":"High contrast","Invertido":"Inverted","Pausar":"Pause","Reanudar":"Resume","Restablecer ajustes":"Reset settings",
-"Tienda virtual de pagos de la UNDC":"UNDC virtual payment store",
-"Asistente universitario UNDC con birrete y computadora":"UNDC university assistant with graduation cap and laptop",
-"Organiza tus trámites":"Organize your services",
-"Acceso a tu perfil":"Access your profile",
-"Consulta en línea":"Browse online",
-"Contraseña":"Password",
-"¿Olvidaste tu contraseña?":"Forgot your password?",
-"Iniciar sesión":"Sign in",
-"¿Aún no tienes una cuenta?":"Don't have an account yet?",
-"o":"or",
-"Resumen de tu selección":"Selection summary",
-"Tu carrito está vacío":"Your cart is empty",
-"Accesibilidad":"Accessibility",
-"Cerrar accesibilidad":"Close accessibility",
-"Tamaño del texto":"Text size",
-"Disminuir tamaño del texto":"Decrease text size",
-"Aumentar tamaño del texto":"Increase text size",
-"Tema de color":"Colour theme",
-"Tema claro":"Light theme",
-"Tema sepia":"Sepia theme",
-"Tema oscuro":"Dark theme",
-"Alto contraste blanco":"White high contrast",
-"Alto contraste amarillo":"Yellow high contrast",
-"Leer en voz alta":"Read aloud",
-"Selección":"Selection",
-"Página":"Page",
-"Detener":"Stop",
-"Voz":"Voice",
-"Velocidad de lectura":"Speech rate",
-'Escudo de la Universidad Nacional de Cañete':'National University of Cañete crest',
-'Configuraciones':'Settings',
-'Modo oscuro':'Dark mode',
-'Modo claro':'Light mode',
-'Abrir carrito':'Open cart',
-'Inicia sesión':'Sign in',
-'Abrir menú':'Open menu',
-'Navegación principal':'Main navigation',
-'Para ti':'For you',
-'Categorías':'Categories',
-'Buscar trámites':'Search services',
-'Buscar':'Search',
-'Configuraciones secundarias':'Secondary settings',
-'Consultar':'Search',
-'Revisa tu carrito':'Review your cart',
-'← Volver al carrito':'← Back to cart',
-'¡Ya casi terminamos!':'Almost done!',
-'Ingresar con tu cuenta Google':'Sign in with your Google account',
-'Continuar con Google →':'Continue with Google →',
-'La autenticación real estará disponible cuando OTI configure las credenciales y HTTPS.':'Authentication will be available when OTI configures the credentials and HTTPS.',
-'Solo te solicitamos estos datos en tu primer ingreso. Se conservarán en tu perfil para próximos trámites.':'We only request this information on your first sign-in. It will be saved in your profile for future procedures.',
-'Nombres *':'First names *',
-'Apellidos *':'Last names *',
-'Tipo de documento *':'Document type *',
-'Carné de extranjería':'Foreigner ID card',
-'Pasaporte':'Passport',
-'Número de documento *':'Document number *',
-'Teléfono':'Phone',
-'Correo de contacto':'Contact email',
-'Guardar y continuar →':'Save and continue →',
-'← Volver':'← Back',
-'Organiza tus trámites antes de continuar.':'Organize your services before continuing.',
-'Aún no has agregado trámites':'You have not added any services yet',
-'Universidad Nacional de Cañete · Oficina de Tecnologías de la Información · Versión de desarrollo de la tienda de Posgrado':'National University of Cañete · Information Technology Office · Graduate Store development version',
-'Quitar':'Remove',
-'¡Trámite agregado al carrito!':'Service added to cart!',
-'Trámite retirado.':'Service removed.',
-'No se pudo verificar la sesión.':'The session could not be verified.',
-'Agrega al menos un trámite para continuar.':'Add at least one service to continue.',
-'No hay trámites pendientes en tu carrito.':'There are no pending services in your cart.',
-'Tus datos quedaron guardados para próximas compras.':'Your information was saved for future purchases.',
-'No se pudo completar la operación.':'The operation could not be completed.',
-'Todos los trámites':'All services',
-'No encontramos trámites':'No procedures found',
-'Prueba otra búsqueda o vuelve a mostrar todas las categorías.':'Try another search or show all categories again.',
-'Limpiar filtros':'Clear filters',
-'Cerrar detalle':'Close details',
-};
-const englishPairs=Object.fromEntries(Object.entries(languagePairs).map(([es,en])=>[en,es]));
-function translatedValue(value,language=currentLanguage){
-const match=String(value).match(/^(\s*)([\s\S]*?)(\s*)$/);if(!match)return value;
-const [,before,core,after]=match,table=language==='en'?languagePairs:englishPairs;
-let translated=table[core]||core;
-if(translated===core&&language==='en'){
-translated=core.replace(/^(\d+) trámites publicados$/, '$1 published services').replace(/^(\d+) trámites$/, '$1 services').replace(/^Código (.+)$/, 'Code $1').replace(/^Cantidad: (.+)$/, 'Quantity: $1').replace(/^Trámite (.+)$/, 'Service $1');
-}else if(translated===core){
-translated=core.replace(/^(\d+) published services$/, '$1 trámites publicados').replace(/^(\d+) services$/, '$1 trámites').replace(/^Code (.+)$/, 'Código $1').replace(/^Quantity: (.+)$/, 'Cantidad: $1').replace(/^Service (.+)$/, 'Trámite $1');
-}
-return before+translated+after;
-}
-function translateNode(root){
-if(root.nodeType===Node.TEXT_NODE){if(!root.parentElement?.closest('[data-no-translate],script,style')){const next=translatedValue(root.nodeValue);if(next!==root.nodeValue)root.nodeValue=next}return}
-if(root.nodeType!==Node.ELEMENT_NODE&&root.nodeType!==Node.DOCUMENT_NODE)return;
-const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let node;
-while((node=walker.nextNode()))if(!node.parentElement?.closest('[data-no-translate],script,style')){const next=translatedValue(node.nodeValue);if(next!==node.nodeValue)node.nodeValue=next}
-if(root.querySelectorAll)root.querySelectorAll('[placeholder],[aria-label],[title]').forEach(element=>['placeholder','aria-label','title'].forEach(attribute=>{if(element.hasAttribute(attribute)&&!element.closest('[data-no-translate]')){const current=element.getAttribute(attribute),next=translatedValue(current);if(next!==current)element.setAttribute(attribute,next)}}));
-}
-Object.assign(languagePairs,{'Admisión':'Admission','Matrícula y pensiones':'Enrollment and tuition','Trámites académicos':'Academic procedures','Certificados y constancias':'Certificates and records','Tesis y grados':'Thesis and degrees','Servicios administrativos':'Administrative services','Buscar trámites...':'Search services...','Abrir buscador':'Open search','Cerrar buscador':'Close search'});
-function updateLanguageControls(){
-document.querySelectorAll('[data-language-picker]').forEach(picker=>{const flag=picker.querySelector('.language-flag'),label=picker.querySelector('.language-label');flag.classList.toggle('peru-flag',currentLanguage==='es');flag.classList.toggle('usa-flag',currentLanguage==='en');label.textContent=currentLanguage==='en'?'ENGLISH':'ESPAÑOL'});
-}
 const themeButtons=document.querySelectorAll('[data-theme-toggle]');
-function applyTheme(theme){const light=theme==='light';document.body.classList.toggle('light-mode',light);document.querySelectorAll('[data-theme-light-src][data-theme-dark-src]').forEach(image=>{const lightSrc=image.dataset.themeLightSrc,darkSrc=image.dataset.themeDarkSrc;image.onerror=()=>{image.onerror=null;image.src=lightSrc};image.src=light?lightSrc:darkSrc});themeButtons.forEach(button=>{button.setAttribute('aria-pressed',String(!light));const label=button.querySelector('.theme-label');if(label)label.textContent=currentLanguage==='en'?(light?'Light mode':'Dark mode'):(light?'Modo claro':'Modo oscuro')});}
+function applyTheme(theme){const light=theme==='light';document.body.classList.toggle('light-mode',light);document.querySelectorAll('[data-theme-light-src][data-theme-dark-src]').forEach(image=>{const lightSrc=image.dataset.themeLightSrc,darkSrc=image.dataset.themeDarkSrc;image.onerror=()=>{image.onerror=null;image.src=lightSrc};image.src=light?lightSrc:darkSrc});themeButtons.forEach(button=>{button.setAttribute('aria-pressed',String(!light));const label=button.querySelector('.theme-label');if(label)label.textContent=light?'Modo claro':'Modo oscuro'});}
 applyTheme(document.body.classList.contains('ux-page')||localStorage.getItem('undc_theme')==='light'?'light':'dark');
 themeButtons.forEach(button=>button.addEventListener('click',()=>{const theme=document.body.classList.contains('light-mode')?'dark':'light';localStorage.setItem('undc_theme',theme);applyTheme(theme)}));
-document.querySelectorAll('[data-language-picker]').forEach(picker=>{const button=picker.querySelector('.language-button'),menu=picker.querySelector('.language-menu');button.addEventListener('click',()=>{const opening=menu.hidden;document.querySelectorAll('.language-menu').forEach(item=>item.hidden=true);document.querySelectorAll('.language-button').forEach(item=>item.setAttribute('aria-expanded','false'));menu.hidden=!opening;button.setAttribute('aria-expanded',String(opening))});menu.querySelectorAll('[data-language]').forEach(option=>option.addEventListener('click',()=>{const next=option.dataset.language;if(next!==currentLanguage){currentLanguage=next;localStorage.setItem('undc_language',next);translateNode(document.body);document.title=translatedValue(document.title);const description=document.querySelector('meta[name="description"]');if(description)description.content=translatedValue(description.content);document.documentElement.lang=next;applyTheme(document.body.classList.contains('light-mode')?'light':'dark');renderTusneCatalog()}updateLanguageControls();menu.hidden=true;button.setAttribute('aria-expanded','false')}))});
-document.addEventListener('click',event=>{if(!event.target.closest('[data-language-picker]'))document.querySelectorAll('[data-language-picker]').forEach(picker=>{picker.querySelector('.language-menu').hidden=true;picker.querySelector('.language-button').setAttribute('aria-expanded','false')})});
-if(currentLanguage==='en'){translateNode(document.body);document.title=translatedValue(document.title);const description=document.querySelector('meta[name="description"]');if(description)description.content=translatedValue(description.content);document.documentElement.lang='en';applyTheme(document.body.classList.contains('light-mode')?'light':'dark')}
-updateLanguageControls();
-function syncLanguageOptions(){document.querySelectorAll('[data-lang-option]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.langOption===currentLanguage)));}
-document.querySelectorAll('[data-lang-option]').forEach(button=>button.addEventListener('click',()=>{
- const next=button.dataset.langOption;if(next===currentLanguage)return;
- currentLanguage=next;localStorage.setItem('undc_language',next);
- translateNode(document.body);document.title=translatedValue(document.title);
- const description=document.querySelector('meta[name="description"]');if(description)description.content=translatedValue(description.content);
- document.documentElement.lang=next;syncLanguageOptions();
- if(typeof renderTusneCatalog==='function')renderTusneCatalog();
-}));
-syncLanguageOptions();
-document.querySelectorAll('.export-lang').forEach(button=>{
- const sync=()=>{button.textContent=currentLanguage.toUpperCase();button.setAttribute('aria-label',currentLanguage==='es'?'Cambiar idioma a inglés':'Cambiar idioma a español');};
- sync();
- button.addEventListener('click',()=>{
-  currentLanguage=currentLanguage==='es'?'en':'es';
-  localStorage.setItem('undc_language',currentLanguage);
-  translateNode(document.body);
-  document.title=translatedValue(document.title);
-  const description=document.querySelector('meta[name="description"]');
-  if(description)description.content=translatedValue(description.content);
-  document.documentElement.lang=currentLanguage;
-  sync();
-  renderTusneCatalog();
- });
-});
-new MutationObserver(mutations=>mutations.forEach(mutation=>{if(mutation.type==='characterData')translateNode(mutation.target);else mutation.addedNodes.forEach(translateNode)})).observe(document.body,{childList:true,subtree:true,characterData:true});
 const toast=(message,error=false)=>{const node=$('toast');node.textContent=message;node.className='toast show'+(error?' error':'');clearTimeout(toast.timer);toast.timer=setTimeout(()=>node.classList.remove('show'),4700)};
 const api=async(path,method='GET',body=null,auth=false)=>{
 const headers={Accept:'application/json','X-CSRF-TOKEN':csrf,...(body?{'Content-Type':'application/json'}:{}),...(auth&&state.token?{Authorization:'Bearer '+state.token}:{})};
@@ -162,7 +24,7 @@ let tusneCategory='all';
 let catalogRequest=0;
 let cartRequest=null;
 const pendingItems=new Set();
-const localized=(es,en)=>currentLanguage==='en'?en:es;
+const localized=es=>es;
 const categoryById=id=>tusneCategories.find(category=>category.id===String(id||''))||null;
 const categoryForItem=item=>categoryById(item.category)||{id:'',name:'',en:'',color:'#6f8f77'};
 // Los nombres del catálogo institucional llegan en MAYÚSCULAS: se muestran en formato de oración.
@@ -173,13 +35,13 @@ function rebuildCatalogCategories(items){
  const palette=['#287a55','#276b91','#8060a8','#9a7130','#8b4f59','#527c80'];
  tusneCategories=Array.from(names,([id,name],index)=>({id,name,en:name,color:palette[index%palette.length]}));
 }
-function conceptDescription(item,category=categoryById(item.category)){const description=currentLanguage==='en'?(item.descriptionEn||item.description):(item.description||item.descriptionEn);return description||''}
+function conceptDescription(item,category=categoryById(item.category)){const description=item.description||item.descriptionEn;return description||''}
 function cartGlyph(){return '<svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="19" cy="20" r="1.5"/><path d="M3 4h2l2.5 11h11l2-8H6"/></svg>'}
 function catalogReferencePrice(item){
  const amount=item.reference_amount;
  if(typeof amount!=='string'||!/^\d+(?:\.\d{1,2})?$/.test(amount))return localized('Por confirmar','To be confirmed');
  const value=Number(amount);
- return Number.isFinite(value)?'S/ '+value.toLocaleString(currentLanguage==='en'?'en-US':'es-PE',{minimumFractionDigits:2,maximumFractionDigits:2}):localized('Por confirmar','To be confirmed');
+ return Number.isFinite(value)?'S/ '+value.toLocaleString('es-PE',{minimumFractionDigits:2,maximumFractionDigits:2}):localized('Por confirmar','To be confirmed');
 }
 const categoryArt={admision:'admision',admission:'admision',matricula_pensiones:'matricula-y-pensiones',tuition:'matricula-y-pensiones',tramites:'tramites-academicos',tramites_academicos:'tramites-academicos',transfers:'tramites-academicos',certificates:'certificados-y-constancias',degrees:'tesis-y-grados',administrative:'servicios-administrativos',certificados_constancias:'certificados-y-constancias',tesis_grados:'tesis-y-grados',servicios_administrativos:'servicios-administrativos'};
 const categoryIcons={admision:'M2 9l10-5 10 5-10 5zM6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5',matricula_pensiones:'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5',tramites:'M7 3h8l4 4v14H7zM15 3v4h4M10 12h6M10 16h6',certificados_constancias:'M12 3a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM8.5 12.5L7 21l5-3 5 3-1.5-8.5',tesis_grados:'M4 5.5C4 4.7 4.7 4 5.5 4H20v14H5.5A1.5 1.5 0 0 0 4 19.5zM4 19.5A1.5 1.5 0 0 0 5.5 21H20',servicios_administrativos:'M4 21V8l8-5 8 5v13zM9 21v-6h6v6'};
@@ -254,7 +116,7 @@ const visible=tusneConcepts.filter(item=>(tusneCategory==='all'||item.category==
 const groups=(tusneCategory==='all'?tusneCategories:[categoryById(tusneCategory)]).filter(Boolean).map(category=>({category,items:visible.filter(item=>item.category===category.id)})).filter(group=>group.items.length);
 const uncategorized=tusneCategory==='all'?visible.filter(item=>!categoryById(item.category)):[];
 // Solo se anima la entrada cuando cambia lo que se muestra (filtro, búsqueda, idioma); al agregar o quitar del carrito no.
-const resultsKey=[tusneCategory,query,currentLanguage,catalogLoading,catalogFailed,visible.map(item=>item.id).join(',')].join('|');
+const resultsKey=[tusneCategory,query,catalogLoading,catalogFailed,visible.map(item=>item.id).join(',')].join('|');
 $('tusneResults').classList.toggle('is-refresh',renderTusneCatalog.lastKey===resultsKey);renderTusneCatalog.lastKey=resultsKey;
 if($('tusneResults').classList.contains('is-refresh')&&$('tusneResults').children.length){
  // Mismo contenido: solo se actualiza el estado del botón de cada tarjeta, sin volver a crear imágenes (evita el parpadeo).
@@ -325,7 +187,7 @@ function setAmount(element,text){
  const parse=value=>{const match=/^S\/\s*([\d.,]+)$/.exec(String(value).trim());return match?Number(match[1].replace(/,/g,'')):null};
  const from=parse(element.textContent),to=parse(text);
  if(from===null||to===null||from===to||typeof requestAnimationFrame!=='function'||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){element.textContent=text;amountTweens.delete(element);return}
- const format=value=>'S/ '+value.toLocaleString(currentLanguage==='en'?'en-US':'es-PE',{minimumFractionDigits:2,maximumFractionDigits:2});
+ const format=value=>'S/ '+value.toLocaleString('es-PE',{minimumFractionDigits:2,maximumFractionDigits:2});
  const start=performance.now(),tween={frame:0};amountTweens.set(element,tween);
  const step=now=>{
   const progress=Math.min(1,(now-start)/700);
@@ -731,18 +593,18 @@ function updateSpeechRate(){
 }
 function setReadingState(value){
  const labels={inactive:['Lectura: inactiva','Reading: inactive'],active:['Lectura: activa','Reading: active'],paused:['Lectura: pausada','Reading: paused']};
- const badge=$('accessibilityReadingState');badge.textContent=labels[value][currentLanguage==='en'?1:0];badge.dataset.reading=value;
+ const badge=$('accessibilityReadingState');badge.textContent=labels[value][0];badge.dataset.reading=value;
  $('accessibilityPause').disabled=value==='inactive';
  $('accessibilityPause').setAttribute('aria-pressed',String(value==='paused'));
  $('accessibilityPauseLabel').textContent=localized(value==='paused'?'Reanudar':'Pausar',value==='paused'?'Resume':'Pause');
 }
-function speechStatus(es,en){$('accessibilityStatus').textContent=currentLanguage==='en'?en:es}
+function speechStatus(es){$('accessibilityStatus').textContent=es}
 function stopReading(announce=true){speechGeneration++;speechEngine?.cancel();speechUtterance=null;setReadingState('inactive');if(announce)speechStatus('Lectura detenida.','Reading stopped.')}
 function populateVoices(){
  const saved=voiceSelect.value||preference('undc_accessibility_voice','');
  speechVoices=speechEngine?.getVoices()||[];
  voiceSelect.replaceChildren();
- const automatic=document.createElement('option');automatic.value='';automatic.textContent=currentLanguage==='en'?'Automatic (page language)':'Automática (idioma de la página)';voiceSelect.append(automatic);
+ const automatic=document.createElement('option');automatic.value='';automatic.textContent='Automática (idioma de la página)';voiceSelect.append(automatic);
  speechVoices.forEach(voice=>{const option=document.createElement('option');option.value=voice.voiceURI;option.textContent=voice.name+' ('+voice.lang+')';voiceSelect.append(option)});
  voiceSelect.value=speechVoices.some(voice=>voice.voiceURI===saved)?saved:'';
 }
@@ -754,7 +616,7 @@ function readText(text){
  // Queue short utterances to avoid long-text truncation in speech engines.
  const chunks=clean.match(/.{1,180}(?:\s|$)|.{1,180}/g)||[clean];
  const generation=speechGeneration,chosen=speechVoices.find(voice=>voice.voiceURI===voiceSelect.value);
- const language=currentLanguage==='en'?'en':'es';
+ const language='es';
  const voice=chosen||speechVoices.find(item=>item.lang.toLowerCase().startsWith(language));
  let next=0;
  const speakNext=()=>{
@@ -797,7 +659,6 @@ if(speechAvailable){
  ['accessibilitySelection','accessibilityPage','accessibilityPause','accessibilityStop','accessibilityVoice','accessibilityRate'].forEach(id=>$(id).disabled=true);
  speechStatus('La lectura en voz alta no está disponible en este navegador.','Read aloud is not available in this browser.');
 }
-document.querySelectorAll('[data-language]').forEach(button=>button.addEventListener('click',()=>{stopReading(false);populateVoices();if(speechAvailable)$('accessibilityStatus').textContent=''}));
 }
 
 
