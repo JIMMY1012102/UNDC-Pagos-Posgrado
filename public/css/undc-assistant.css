@@ -197,3 +197,42 @@ body[data-ux-theme]:not([data-ux-theme="light"]) .undc-assistant{
 @media(max-width:380px){.undc-assistant-faq{gap:6px}.undc-assistant-faq-button{padding-inline:8px;font-size:calc(12px * var(--a11y-text-scale,1))}.undc-assistant-faq-icon{width:28px;height:28px}}
 @media(prefers-reduced-motion:reduce){.undc-assistant-faq,.undc-assistant-faq-button{animation:none!important;transition:none!important}}
 html[data-ux-motion="reduced"] .undc-assistant-faq,html[data-ux-motion="reduced"] .undc-assistant-faq-button,body[data-ux-motion="reduced"] .undc-assistant-faq,body[data-ux-motion="reduced"] .undc-assistant-faq-button{animation:none!important;transition:none!important}
+
+/* T111: bienvenida y conversación según los tableros OTIA, con las variables del tema activo. */
+.undc-assistant{--as-header:var(--ux-white,#fff);--as-header-on:var(--ux-ink,#13211a);--as-header-sub:var(--ux-muted,#4a5a51);--as-header-line:var(--ux-line,#dbe4de);--as-primary:var(--ux-green,#14532d);--as-on:var(--ux-on,#fff);--as-panel:var(--ux-white,#fff);--as-card:var(--ux-white,#fff);--as-bubble:var(--ux-soft,#ebf3ed);--as-line:var(--ux-line,#dbe4de);--as-line-strong:var(--ux-line,#dbe4de);--as-ink:var(--ux-ink,#13211a);--as-muted:var(--ux-muted,#4a5a51);--as-muted2:var(--ux-muted,#4a5a51);--as-tint:var(--ux-soft,#ebf3ed);--as-halo:var(--ux-card-band,#f5f7f6);--as-badge:var(--ux-soft,#ebf3ed);--as-badge-on:var(--ux-green,#14532d);--as-ring:var(--ux-green,#14532d);--as-fab:var(--ux-green,#14532d);--as-focus:var(--ux-green,#14532d);font-family:var(--ux-font,system-ui,sans-serif)}
+body[data-ux-theme]:not([data-ux-theme="light"]) .undc-assistant{--as-header:var(--ux-white);--as-header-on:var(--ux-ink);--as-header-sub:var(--ux-muted);--as-header-line:var(--ux-line);--as-header-btn:transparent;--as-panel:var(--ux-white);--as-card:var(--ux-white);--as-bubble:var(--ux-soft);--as-halo:var(--ux-card-band);--as-ring:var(--ux-green);--as-fab:var(--ux-green);--as-primary:var(--ux-green);--as-on:var(--ux-on);--as-line:var(--ux-line);--as-line-strong:var(--ux-line);--as-ink:var(--ux-ink);--as-muted:var(--ux-muted);--as-muted2:var(--ux-muted);--as-tint:var(--ux-soft);--as-badge:var(--ux-soft);--as-badge-on:var(--ux-green);--as-focus:var(--ux-green);--as-shadow:var(--ux-shadow,rgba(0,0,0,.28))}
+.undc-assistant-window{width:min(400px,calc(100vw - 32px));height:min(720px,calc(100dvh - 120px - var(--undc-assistant-lift,0px)));border:1px solid var(--as-line);border-radius:28px;box-shadow:0 24px 60px var(--as-shadow)}
+.undc-assistant-header{gap:6px;padding:12px 8px 12px 14px}
+.undc-assistant-avatar img{width:40px;height:40px}
+.undc-assistant-icon-button{border-radius:50%;background:transparent}
+.undc-assistant-icon-button svg{width:20px;height:20px}
+.undc-assistant-theme .as-theme-light,.undc-assistant-theme[aria-pressed="true"] .as-theme-dark{display:none}
+.undc-assistant-theme[aria-pressed="true"] .as-theme-light{display:block}
+.undc-assistant-welcome{gap:12px}
+.undc-assistant-welcome-halo{width:80px;height:80px;background:var(--as-tint);box-shadow:0 0 0 7px var(--as-halo);animation:none}
+.undc-assistant-welcome-halo::before,.undc-assistant-welcome-halo::after{content:none}
+.undc-assistant-welcome-art{width:74px;height:76px;margin:0;animation:none}
+.undc-assistant-welcome h3{margin:12px 0 2px;font-size:28px;font-weight:800;line-height:1.08;letter-spacing:-.035em;animation:none}
+.undc-assistant-welcome h3 span{color:var(--as-primary)}
+.undc-assistant-welcome-sub{display:none}
+.undc-assistant-faq[data-nivel="0"]{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:0}
+.undc-assistant-faq[data-nivel="0"] .undc-assistant-faq-breadcrumb{font-size:12px;font-weight:700}
+.undc-assistant-faq-button.is-topic{min-height:68px;padding:9px 10px;border-radius:18px;background:color-mix(in srgb,var(--as-card) 82%,var(--as-tint));font-size:13px}
+.undc-assistant-faq-icon{width:34px;height:34px;border-radius:12px}
+.undc-assistant-faq[data-nivel]:not([data-nivel="0"]){display:flex;flex-wrap:wrap;max-width:100%;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:thin}
+.undc-assistant-faq[data-nivel]:not([data-nivel="0"]) .undc-assistant-faq-breadcrumb{flex:0 0 100%;width:100%}
+.undc-assistant-faq[data-nivel]:not([data-nivel="0"]) .undc-assistant-faq-button{flex:none;min-height:44px;border-radius:999px;white-space:nowrap}
+.undc-assistant-message.is-user{border-radius:20px 20px 6px 20px}
+.undc-assistant-message.is-bot{display:grid;grid-template-columns:32px minmax(0,1fr);align-items:start;max-width:100%;gap:4px 9px}
+.undc-assistant-message.is-bot .undc-assistant-bot-avatar{grid-column:1;grid-row:1/3}
+.undc-assistant-message.is-bot p{grid-column:2;grid-row:1}
+.undc-assistant-message-meta{grid-column:2;display:flex;align-items:center;gap:6px;color:var(--as-muted);font-size:11px;line-height:1.2}
+.undc-assistant-message.is-pending .undc-assistant-bot-avatar{grid-row:1}
+.undc-assistant-message.is-bot p{padding:12px 14px;border:1px solid var(--as-line);border-radius:6px 20px 20px 20px;background:var(--as-card)}
+.undc-assistant-message.is-pending p{background:var(--as-bubble)}
+.undc-assistant-faq-button,.undc-assistant-icon-button,.undc-assistant-composer button{min-width:44px;min-height:44px}
+.undc-assistant :is(button,textarea):focus-visible{outline-color:var(--ux-focus,var(--as-focus))}
+.undc-assistant-disclaimer{font-size:12px}
+@media(max-width:420px){.undc-assistant-header{gap:2px;padding-inline:10px 5px}.undc-assistant-icon-button{width:42px;height:42px}.undc-assistant-welcome h3{font-size:27px}.undc-assistant-messages{padding:14px 12px 8px}}
+@media(max-height:640px){.undc-assistant-welcome-halo{width:64px;height:64px}.undc-assistant-welcome-art{width:60px;height:62px}.undc-assistant-welcome h3{margin-top:8px;font-size:22px}}
+@media(prefers-reduced-motion:reduce){.undc-assistant .undc-assistant-window,.undc-assistant .undc-assistant-welcome *,.undc-assistant .undc-assistant-message{animation:none!important;transition:none!important}}

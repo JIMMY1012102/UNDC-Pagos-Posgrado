@@ -15,7 +15,11 @@
                 <span class="undc-assistant-title-row"><strong id="undcAssistantTitle">OTIA</strong><em>IA</em></span>
                 <small>En línea</small>
             </span>
-            <button type="button" class="undc-assistant-icon-button" data-assistant-autoread aria-pressed="false" aria-label="Leer las respuestas en voz alta" title="Leer las respuestas en voz alta" hidden>
+            <button type="button" class="undc-assistant-icon-button undc-assistant-theme" data-theme-toggle aria-pressed="false" aria-label="" title="">
+                <svg class="as-theme-light" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M19 5l-1.5 1.5M6.5 17.5 5 19"/></svg>
+                <svg class="as-theme-dark" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z"/></svg>
+            </button>
+            <button type="button" class="undc-assistant-icon-button" data-assistant-autoread aria-pressed="false" aria-label="" title="" hidden>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="as-wave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="as-mute" d="M16 9l5 6M21 9l-5 6"/></svg>
             </button>
             <button type="button" class="undc-assistant-icon-button" data-assistant-reset aria-label="Nueva conversación" title="Nueva conversación">
@@ -32,8 +36,7 @@
                     <div class="undc-assistant-welcome-halo">
                         <img class="undc-assistant-welcome-art" src="{{ asset('assets/asistente/mascota-chat-bienvenida.webp') }}" alt="Mascota de la UNDC: pingüino con birrete y laptop">
                     </div>
-                    <h3>¡Hola! Soy <span>OTIA</span></h3>
-                    <p class="undc-assistant-welcome-sub">¿En qué trámite te ayudo hoy?</p>
+                    <h3 data-assistant-welcome></h3>
                 </div>
                 <div class="undc-assistant-faq" data-assistant-faq role="group" aria-label="Preguntas frecuentes" hidden></div>
             </div>
