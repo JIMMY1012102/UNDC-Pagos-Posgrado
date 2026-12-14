@@ -262,6 +262,16 @@
         return button;
     };
 
+    const topicIcon = (label) => {
+        const value = String(label || '').toLocaleLowerCase('es');
+        if (/pago|pagar/.test(value)) return '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h3"/></svg>';
+        if (/pedido|orden/.test(value)) return '<svg viewBox="0 0 24 24"><path d="M4 7h16l-1 13H5L4 7Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg>';
+        if (/constancia|comprobante/.test(value)) return '<svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/></svg>';
+        if (/cuenta|perfil|acceso/.test(value)) return '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>';
+        if (/catálogo|catalogo|trámite|tramite/.test(value)) return '<svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>';
+        return '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.6 2.6 0 1 1 4.5 1.8c-1.2 1.1-2 1.5-2 3M12 17.5h.01"/></svg>';
+    };
+
     // Dibuja las opciones del nodo y los botones «← Volver» e «Inicio» dentro de `container`.
     // `inChat` indica si se navega dentro de la conversación (agrega mensajes) o en la bienvenida (se redibuja).
     const renderMenu = (container, node, inChat) => {
@@ -270,18 +280,51 @@
         if (!options.length && node.id === ROOT) { container.hidden = true; return; }
         container.hidden = false;
         container.dataset.nivel = String(node.nivel);
+        const breadcrumb = document.createElement('nav');
+        breadcrumb.className = 'undc-assistant-faq-breadcrumb';
+        breadcrumb.setAttribute('aria-label', 'Ruta del menú');
+        const path = [];
+        let current = node;
+        while (current && current.id !== ROOT) {
+            path.unshift(current.etiqueta);
+            current = current.padre ? nodeCache.get(current.padre) : null;
+        }
+        ['Inicio', ...path].forEach((label, index, labels) => {
+            if (index) {
+                const separator = document.createElement('span');
+                separator.className = 'undc-assistant-faq-separator';
+                separator.setAttribute('aria-hidden', 'true');
+                separator.textContent = '›';
+                breadcrumb.appendChild(separator);
+            }
+            const part = document.createElement('span');
+            part.textContent = label;
+            if (index === labels.length - 1) part.setAttribute('aria-current', 'location');
+            breadcrumb.appendChild(part);
+        });
+        container.appendChild(breadcrumb);
         const optionLevel = String(node.hijos.length ? node.nivel + 1 : node.nivel);
         options.forEach((option) => {
             const button = menuButton(option.etiqueta, 'undc-assistant-faq-button', () => pick(option, container, inChat));
             button.dataset.nivel = optionLevel;
+            if (node.nivel === 0) {
+                button.classList.add('is-topic');
+                const icon = document.createElement('span');
+                icon.className = 'undc-assistant-faq-icon';
+                icon.setAttribute('aria-hidden', 'true');
+                icon.innerHTML = topicIcon(option.etiqueta);
+                button.prepend(icon);
+            }
             container.appendChild(button);
         });
         if (node.id !== ROOT) {
             const go = (id) => () => loadNode(id).then((target) => { if (target) show(target, container, inChat); });
             const back = menuButton('← Volver', 'undc-assistant-faq-button', go(node.padre || ROOT));
             back.dataset.accion = 'volver';
+            back.classList.add('is-navigation');
             const home = menuButton('Inicio', 'undc-assistant-faq-button', go(ROOT));
             home.dataset.accion = 'inicio';
+            home.classList.add('is-navigation');
             container.append(back, home);
         }
     };
