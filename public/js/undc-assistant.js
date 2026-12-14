@@ -320,6 +320,8 @@
         messages.scrollTop = messages.scrollHeight;
     };
 
+    let pendingRequest = null;
+
     const sendMessage = async ({ text, faqId = null }) => {
         const message = String(text || '').trim();
         if (!message || sendButton.disabled) return;
@@ -332,11 +334,14 @@
         input.style.height = '';
         sendButton.disabled = true;
         const pending = addTyping();
+        const controller = new AbortController();
+        pendingRequest = controller;
 
         try {
             const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
             const response = await fetch('/api/v1/asistente/mensajes', {
                 method: 'POST',
+                signal: controller.signal,
                 credentials: 'same-origin',
                 headers: {
                     'Accept': 'application/json',
@@ -356,12 +361,16 @@
             if (autoRead) speakText(payload.data.answer);
         } catch (error) {
             pending.remove();
+            if (error.name === 'AbortError' || controller.signal.aborted) return;
             const bubble = addMessage(error.message || 'No se pudo conectar con el asistente. Inténtalo nuevamente.', 'bot', 'is-error');
             // Sin respuesta del servidor: igual se ofrece la raíz del menú si ya está cargada.
             if (nodeCache.has(ROOT)) addMenuGroup(nodeCache.get(ROOT));
         } finally {
-            sendButton.disabled = false;
-            input.focus();
+            if (pendingRequest === controller) {
+                pendingRequest = null;
+                sendButton.disabled = false;
+                input.focus();
+            }
         }
     };
 
@@ -370,24 +379,18 @@
         sendMessage({ text: input.value });
     });
 
-    // Preguntas sugeridas: usan el mismo envío que el campo de texto.
-    root.querySelectorAll('[data-assistant-suggestion]').forEach((button) => {
-        button.addEventListener('click', () => {
-            if (sendButton.disabled) return;
-            input.value = (button.dataset.question || button.textContent).trim();
-            form.requestSubmit();
-        });
-    });
-
-    // Nueva conversación: borra el chat y vuelve a la bienvenida.
+    // Nueva conversación: funciona siempre; cancela la petición en curso,
+    // borra el chat y vuelve a la bienvenida con el menú raíz.
     resetButton?.addEventListener('click', () => {
-        if (sendButton.disabled) return;
+        if (pendingRequest) { pendingRequest.abort(); pendingRequest = null; }
+        sendButton.disabled = false;
         stopSpeaking();
         messages.querySelectorAll('.undc-assistant-message').forEach((item) => item.remove());
         root.classList.remove('has-conversation');
         input.value = '';
         input.style.height = '';
         messages.scrollTop = 0;
+        showWelcomeFaq();
         input.focus();
     });
 

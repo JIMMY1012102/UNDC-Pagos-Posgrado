@@ -35,19 +35,6 @@
                     <h3>¡Hola! Soy <span>OTIA</span></h3>
                     <p class="undc-assistant-welcome-sub">¿En qué trámite te ayudo hoy?</p>
                 </div>
-                <div class="undc-assistant-suggestions" role="group" aria-label="Preguntas sugeridas" data-assistant-suggestions>
-                    @foreach ([
-                        ['<circle cx="12" cy="9" r="6"/><path d="M9 14l-1 7 4-2 4 2-1-7"/>', 'Certificado de estudios', '¿Cuánto cuesta?', '¿Cuánto cuesta el certificado de estudios?'],
-                        ['<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 3 9 3 12 0v-5"/>', 'Admisión', 'Trámites disponibles', '¿Qué trámites hay para admisión?'],
-                        ['<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/>', 'Matrícula', 'Pagos y conceptos', '¿Qué pagos tiene la matrícula?'],
-                    ] as [$icon, $title, $hint, $question])
-                    <button type="button" class="undc-assistant-suggestion" data-assistant-suggestion data-question="{{ $question }}">
-                        <i aria-hidden="true"><svg viewBox="0 0 24 24">{!! $icon !!}</svg></i>
-                        <span class="undc-assistant-suggestion-text"><strong>{{ $title }}</strong><small>{{ $hint }}</small></span>
-                        <svg class="undc-assistant-suggestion-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
-                    </button>
-                    @endforeach
-                </div>
                 <div class="undc-assistant-faq" data-assistant-faq role="group" aria-label="Preguntas frecuentes" hidden></div>
             </div>
         </div>
