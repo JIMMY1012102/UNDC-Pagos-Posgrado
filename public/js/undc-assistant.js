@@ -13,6 +13,32 @@
     const resetButton = root.querySelector('[data-assistant-reset]');
     const avatarUrl = root.dataset.avatar || '';
 
+    const assistantCopy = {
+        es: { welcome: '¿Qué resolvemos<br><span>hoy?</span>', theme: 'Cambiar tema claro u oscuro', sound: 'Activar o silenciar sonido' },
+        en: { welcome: 'What can we solve<br><span>today?</span>', theme: 'Switch light or dark theme', sound: 'Turn sound on or off' },
+        pt: { welcome: 'O que vamos resolver<br><span>hoje?</span>', theme: 'Alternar tema claro ou escuro', sound: 'Ativar ou silenciar o som' },
+    };
+    const themeButton = root.querySelector('[data-theme-toggle]');
+    const welcomeTitle = root.querySelector('[data-assistant-welcome]');
+    const translateAssistant = () => {
+        const language = String(document.documentElement.lang || 'es').toLowerCase().slice(0, 2);
+        const copy = assistantCopy[language] || assistantCopy.es;
+        if (welcomeTitle) welcomeTitle.innerHTML = copy.welcome;
+        if (themeButton) {
+            themeButton.setAttribute('aria-label', copy.theme);
+            themeButton.title = copy.theme;
+        }
+        const soundButton = root.querySelector('[data-assistant-autoread]');
+        if (soundButton) {
+            soundButton.setAttribute('aria-label', copy.sound);
+            soundButton.title = copy.sound;
+        }
+    };
+    translateAssistant();
+    if ('MutationObserver' in window) {
+        new MutationObserver(translateAssistant).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+    }
+
     // Evita errores cuando una vista incluye el contenedor parcial del asistente.
     if (!launcher || !panel || !closeButton || !messages || !form || !input || !sendButton) return;
 
@@ -184,15 +210,24 @@
         const paragraph = document.createElement('p');
         paragraph.textContent = text;
         item.appendChild(paragraph);
-        if (role === 'bot' && !extraClass && speech) {
-            const speak = document.createElement('button');
-            speak.type = 'button';
-            speak.className = 'undc-assistant-speak';
-            speak.setAttribute('aria-label', 'Escuchar esta respuesta');
-            speak.title = 'Escuchar esta respuesta';
-            speak.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>';
-            speak.addEventListener('click', () => toggleSpeak(text, speak));
-            item.appendChild(speak);
+        if (role === 'bot' && !extraClass) {
+            const meta = document.createElement('span');
+            meta.className = 'undc-assistant-message-meta';
+            const time = document.createElement('time');
+            time.dateTime = new Date().toISOString();
+            time.textContent = new Intl.DateTimeFormat('es-PE', { hour: '2-digit', minute: '2-digit' }).format(new Date());
+            meta.appendChild(time);
+            if (speech) {
+                const speak = document.createElement('button');
+                speak.type = 'button';
+                speak.className = 'undc-assistant-speak';
+                speak.setAttribute('aria-label', 'Escuchar esta respuesta');
+                speak.title = 'Escuchar esta respuesta';
+                speak.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>';
+                speak.addEventListener('click', () => toggleSpeak(text, speak));
+                meta.appendChild(speak);
+            }
+            item.appendChild(meta);
         }
         messages.appendChild(item);
         messages.scrollTop = messages.scrollHeight;
