@@ -393,7 +393,7 @@
 
     // Botones del menú al final de la conversación (reemplaza el grupo anterior).
     const addMenuGroup = (node) => {
-        messages.querySelectorAll('.undc-assistant-faq').forEach((old) => old.remove());
+        messages.querySelectorAll('.undc-assistant-message.undc-assistant-faq').forEach((old) => old.remove());
         const container = document.createElement('div');
         // «undc-assistant-message» hace que «Nueva conversación» también lo borre.
         container.className = 'undc-assistant-message undc-assistant-faq';
