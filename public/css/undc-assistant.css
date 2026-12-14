@@ -294,3 +294,27 @@ body[data-ux-theme]:not([data-ux-theme="light"]) .undc-assistant{--as-header:var
 @media(max-width:760px){.undc-assistant-window{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;border-radius:0!important;animation:as-sheet .25s ease-out}.undc-assistant-header{padding-top:max(14px,env(safe-area-inset-top))}.undc-assistant-form{padding-bottom:calc(10px + env(safe-area-inset-bottom))}}
 @media(max-width:400px){.undc-assistant-header{gap:6px;padding-inline:10px 6px}.undc-assistant-toolbar .undc-assistant-icon-button{width:42px;height:42px}.undc-assistant-messages{padding-inline:12px}.undc-assistant-welcome h3{font-size:29px;line-height:33px}}
 @media(prefers-reduced-motion:reduce){.undc-assistant-window::before,.undc-assistant-window::after,.undc-assistant-avatar-ring{animation:none!important}}
+
+/* Ajuste T111: panel contenido en el viewport; solo el contenido central se desplaza. */
+.undc-assistant-window{
+ position:fixed;
+ right:20px;
+ bottom:calc(16px + env(safe-area-inset-bottom,0px));
+ box-sizing:border-box;
+ height:min(680px,calc(100vh - 32px));
+ max-height:min(680px,calc(100vh - 32px));
+ height:min(680px,calc(100dvh - 32px));
+ max-height:min(680px,calc(100dvh - 32px));
+}
+.undc-assistant-header,.undc-assistant-form{flex:none}
+.undc-assistant-messages{flex:1 1 0%;min-height:0;overflow:auto;overscroll-behavior:contain}
+.undc-assistant-disclaimer{flex:none;overflow:visible}
+@media(max-width:760px){
+ .undc-assistant-window{
+  inset:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)!important;
+  width:auto!important;height:auto!important;max-width:none!important;max-height:none!important;
+  border-radius:0!important;
+ }
+ .undc-assistant-header{padding-top:14px}
+ .undc-assistant-form{padding-bottom:10px}
+}
