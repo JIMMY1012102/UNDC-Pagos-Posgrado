@@ -321,6 +321,16 @@ body[data-ux-theme]:not([data-ux-theme="light"]) .undc-assistant{--as-header:var
 .undc-assistant-header,.undc-assistant-form{flex:none}
 .undc-assistant-messages{flex:1 1 0%;min-height:0;overflow:auto;overscroll-behavior:contain}
 .undc-assistant-disclaimer{flex:none;overflow:visible}
+/* En niveles guiados, agrupa «Volver» e «Inicio» en una fila secundaria. */
+.undc-assistant-faq[data-nivel]:not([data-nivel="0"]):has(>.is-navigation){display:flex;flex-direction:row;flex-wrap:wrap;align-items:flex-start;gap:8px;overflow:visible}
+.undc-assistant-faq[data-nivel]:not([data-nivel="0"]):has(>.is-navigation)>.undc-assistant-faq-breadcrumb,
+.undc-assistant-faq[data-nivel]:not([data-nivel="0"]):has(>.is-navigation)>.undc-assistant-faq-options{flex:0 0 100%;width:100%;min-width:0}
+.undc-assistant-faq[data-nivel]:not([data-nivel="0"]):has(>.is-navigation)>.undc-assistant-faq-options{display:flex;flex-direction:row;flex-wrap:nowrap;gap:8px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-inline:contain}
+.undc-assistant-faq[data-nivel]:not([data-nivel="0"]):has(>.is-navigation)>.is-navigation{display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;gap:0;width:auto;min-width:0;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--glass);color:var(--ink);font-family:inherit;font-size:14px;font-weight:600;line-height:1.2;text-align:center;white-space:nowrap}
+.undc-assistant-faq[data-nivel]:not([data-nivel="0"]):has(>.is-navigation)>.is-navigation:first-letter{color:var(--accent)}
+.undc-assistant-faq[data-nivel]:not([data-nivel="0"]):has(>.is-navigation)>.is-navigation:hover{border-color:var(--accent)}
+.undc-assistant-faq[data-nivel]:not([data-nivel="0"]):has(>.is-navigation)>.is-navigation:focus-visible{outline:3px solid var(--ux-focus,var(--as-focus));outline-offset:2px}
+.undc-assistant-welcome .undc-assistant-faq[data-nivel]:not([data-nivel="0"]):has(>.is-navigation){flex-direction:row;flex-wrap:wrap}
 @media(max-width:760px){
  .undc-assistant-window{
   inset:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)!important;
