@@ -176,3 +176,24 @@ body[data-ux-theme]:not([data-ux-theme="light"]) .undc-assistant{
 .undc-assistant-faq-button,.undc-assistant-faq-more{min-height:40px;padding:8px 14px;border:1px solid var(--as-line-strong);border-radius:18px;background:var(--as-card);color:var(--as-ink);font:inherit;font-size:13.5px;line-height:1.35;text-align:left;cursor:pointer;transition:background .15s,border-color .15s}
 .undc-assistant-faq-button:hover,.undc-assistant-faq-more:hover{background:var(--as-halo);border-color:var(--as-primary)}
 .undc-assistant-faq-more{border-style:dashed;color:var(--as-primary);font-weight:600}
+
+/* Menú guiado: temas en tarjetas y preguntas en chips legibles. */
+.undc-assistant-faq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px;animation:as-faq-enter .18s ease-out both}
+.undc-assistant-faq-breadcrumb{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:24px;margin:0 0 2px;color:var(--as-muted);font-size:calc(12px * var(--a11y-text-scale,1));line-height:1.4}
+.undc-assistant-faq-breadcrumb [aria-current="location"]{color:var(--as-ink);font-weight:700}
+.undc-assistant-faq-separator{color:var(--as-muted2);font-size:16px}
+.undc-assistant-faq-button{display:inline-flex;align-items:center;justify-content:flex-start;gap:9px;min-width:0;min-height:48px;padding:9px 11px;border:1px solid var(--as-line-strong);border-radius:14px;background:var(--as-card);color:var(--as-ink);font-family:inherit;font-size:calc(13px * var(--a11y-text-scale,1));font-weight:600;line-height:1.35;text-align:left;white-space:normal;overflow-wrap:anywhere;cursor:pointer;transition:background .15s,border-color .15s,transform .15s;animation:as-faq-enter .18s ease-out both}
+.undc-assistant-faq-button:hover{background:var(--as-halo);border-color:var(--as-primary)}
+.undc-assistant-faq-button:active{transform:scale(.98)}
+.undc-assistant-faq-button.is-topic{min-height:58px;border-radius:16px}
+.undc-assistant-faq-icon{display:grid;flex:none;place-items:center;width:32px;height:32px;border-radius:10px;background:var(--as-tint);color:var(--as-primary)}
+.undc-assistant-faq-icon svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.undc-assistant-faq[data-nivel="1"],.undc-assistant-faq[data-nivel="2"]{grid-template-columns:minmax(0,1fr)}
+.undc-assistant-faq-button[data-nivel="2"],.undc-assistant-faq-button[data-nivel="3"]{min-height:48px;border-radius:999px;padding-inline:15px}
+.undc-assistant-faq-button.is-navigation{grid-column:span 1;min-height:44px;padding-inline:10px;border-color:transparent;background:transparent;color:var(--as-primary);font-size:calc(12px * var(--a11y-text-scale,1));font-weight:700}
+.undc-assistant-faq-button.is-navigation:hover{background:var(--as-tint);border-color:var(--as-line)}
+.undc-assistant-faq-button:focus-visible{outline:3px solid var(--as-focus);outline-offset:2px}
+@keyframes as-faq-enter{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@media(max-width:380px){.undc-assistant-faq{gap:6px}.undc-assistant-faq-button{padding-inline:8px;font-size:calc(12px * var(--a11y-text-scale,1))}.undc-assistant-faq-icon{width:28px;height:28px}}
+@media(prefers-reduced-motion:reduce){.undc-assistant-faq,.undc-assistant-faq-button{animation:none!important;transition:none!important}}
+html[data-ux-motion="reduced"] .undc-assistant-faq,html[data-ux-motion="reduced"] .undc-assistant-faq-button,body[data-ux-motion="reduced"] .undc-assistant-faq,body[data-ux-motion="reduced"] .undc-assistant-faq-button{animation:none!important;transition:none!important}
