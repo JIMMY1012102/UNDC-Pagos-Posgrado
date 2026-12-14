@@ -2455,11 +2455,11 @@ body.market-reference-home {
         overflow: hidden !important;
     }
     body.market-reference-home .portada-slide-picture img {
-        width: 118% !important;
+        width: 160% !important;
         max-width: none !important;
         height: 100% !important;
         object-fit: cover !important;
         object-position: right center !important;
-        transform: translateX(-15%) !important;
+        transform: translateX(-37.5%) !important;
     }
 }
