@@ -396,12 +396,23 @@
         messages.querySelectorAll('.undc-assistant-message.undc-assistant-faq').forEach((old) => old.remove());
         const container = document.createElement('div');
         // «undc-assistant-message» hace que «Nueva conversación» también lo borre.
-        container.className = 'undc-assistant-message undc-assistant-faq';
+        container.className = 'undc-assistant-message undc-assistant-faq is-recommendations';
         container.setAttribute('role', 'group');
         container.setAttribute('aria-label', 'Preguntas frecuentes');
         messages.appendChild(container);
         renderMenu(container, node, true);
-        container.querySelector('.undc-assistant-faq-options').scrollLeft = 0;
+        container.querySelector('.undc-assistant-faq-breadcrumb')?.remove();
+        const heading = document.createElement('div');
+        heading.className = 'undc-assistant-recommendations-heading';
+        heading.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6m-5 3h4m-5-6.5a7 7 0 1 1 6 0c-.8.5-1 1-1 1.5h-4c0-.5-.2-1-1-1.5Z"/></svg><span>Recomendaciones para ti</span>';
+        container.prepend(heading);
+        container.querySelectorAll('.undc-assistant-faq-options .undc-assistant-faq-button').forEach((button) => {
+            const chevron = document.createElement('span');
+            chevron.className = 'undc-assistant-recommendation-chevron';
+            chevron.setAttribute('aria-hidden', 'true');
+            chevron.textContent = '›';
+            button.appendChild(chevron);
+        });
         messages.scrollTop = messages.scrollHeight;
     };
 
