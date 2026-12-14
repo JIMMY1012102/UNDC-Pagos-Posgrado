@@ -32,3 +32,17 @@ test('reiniciar el chat conserva el contenedor de bienvenida al reemplazar grupo
     assert.match(js, /const welcomeFaq = root\.querySelector\('\[data-assistant-faq\]'\)/);
     assert.match(js, /const showWelcomeFaq = \(\) => \{[\s\S]*?renderMenu\(welcomeFaq, node, false\)/);
 });
+
+test('las recomendaciones de conversación se muestran en tarjeta vertical y conservan navegación', () => {
+    const css = read('public/css/undc-assistant.css');
+    const js = read('public/js/undc-assistant.js');
+    assert.match(js, /container\.className = 'undc-assistant-message undc-assistant-faq is-recommendations'/);
+    assert.match(js, /container\.querySelector\('\.undc-assistant-faq-breadcrumb'\)\?\.remove\(\)/);
+    assert.match(js, /Recomendaciones para ti/);
+    assert.match(js, /undc-assistant-recommendation-chevron/);
+    assert.match(css, /\.undc-assistant-message\.undc-assistant-faq\.is-recommendations\{display:flex;flex-direction:column/);
+    assert.match(css, /\.undc-assistant-faq-options \.undc-assistant-faq-button:last-child\{border-bottom:0\}/);
+    assert.match(css, /\.undc-assistant-message\.undc-assistant-faq\.is-recommendations \.undc-assistant-faq-button:focus-visible/);
+    assert.match(js, /back\.dataset\.accion = 'volver'/);
+    assert.match(js, /home\.dataset\.accion = 'inicio'/);
+});
