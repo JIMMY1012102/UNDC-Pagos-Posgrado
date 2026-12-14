@@ -16,7 +16,7 @@ Es la tienda virtual de Posgrado de la Universidad Nacional de Cañete. Permite 
 
 **3. Genera tu pedido:** revisa el carrito y confirma el pedido.
 
-**4. Paga:** paga tu pedido pendiente con Pay-me, la pasarela segura de Alignet.
+**4. Pago:** la afiliación de Pay-me está pendiente de coordinación; no consideres disponible el pago en línea hasta que la Universidad confirme su habilitación.
 
 ## ¿Cómo busco un trámite?
 
@@ -53,23 +53,15 @@ Abre `/tienda/mis-pedidos`, que requiere sesión iniciada y muestra pedidos, imp
 
 Puedes actualizar la lista o abrir el detalle para revisar su estado.
 
-## ¿Cómo pago?
+## ¿Cómo está el pago en línea?
 
-El pago en línea se hace con Pay-me, la pasarela segura de Alignet.
-
-1. Entra a `/tienda/mis-pedidos` y abre el pedido pendiente.
-2. Elige la opción de pagar: se abre la ventana segura de Pay-me.
-3. Paga con los medios que muestre Pay-me (por ejemplo, tarjeta de débito o crédito). Los datos de la tarjeta se escriben solo en Pay-me; UNDC Market no los ve ni los guarda.
-4. Al terminar, vuelves a UNDC Market. El pedido pasa a «Pagado» cuando el sistema confirma el pago directamente con Pay-me (no basta con volver a la página).
-5. La constancia aparece sola en el detalle del pedido en `/tienda/mis-pedidos`.
-
-OTIA no debe indicar oficinas, bancos, cuentas, horarios ni teléfonos que no aparezcan en la tienda.
+Pay-me no está habilitado para realizar pagos en esta etapa. La afiliación y sus condiciones están pendientes de coordinación con Giancarlo (T107). Generar un pedido no inicia un cobro ni acredita un pago. La Universidad comunicará los pasos cuando la integración esté confirmada.
 
 ## ¿Dónde encuentro la constancia de pago?
 
-La constancia aparece sola cuando el sistema confirma el pago directamente con Pay-me. No se genera solo por volver desde Pay-me a la tienda.
+La emisión de constancias depende de que se confirme un pago. El pago en línea aún no está habilitado y volver desde una pasarela no acredita el pedido.
 
-Entra a `/tienda/mis-pedidos` y abre el detalle del pedido «Pagado»: allí está la constancia. Solo puede verla el propietario del pedido.
+Cuando la función esté disponible, consulta el detalle del pedido en `/tienda/mis-pedidos`.
 
 ## ¿Cómo uso las funciones de accesibilidad?
 
@@ -79,9 +71,11 @@ OTIA también puede dictar tu consulta con el botón de voz y leer una respuesta
 
 Puedes revisar la declaración en `/tienda/accesibilidad`.
 
-## ¿Qué puede hacer OTIA?
+## ¿Cómo uso OTIA?
 
-OTIA puede orientar sobre páginas, productos, carrito, registro, pedidos y estados. También puede explicar las preguntas frecuentes.
+En la portada o en el catálogo, abre el chat de OTIA. El menú guiado organiza los temas en un árbol: elige una categoría, sigue las opciones y lee la respuesta. Desde el inicio puedes llegar a una respuesta en un máximo de tres toques; usa **Volver** para regresar un nivel o **Inicio** para volver a la raíz. Las respuestas del menú salen de la guía y no requieren una consulta a Gemini.
+
+También puedes escribir una consulta libre, que se procesa con Gemini. La disponibilidad depende de que el servicio esté configurado. **Nueva conversación** borra el chat y vuelve al menú inicial; si había una solicitud en curso, la cancela desde el navegador. El chat ofrece modo claro y oscuro y muestra la mascota de OTIA.
 
 ## ¿Qué no hace OTIA?
 
@@ -92,16 +86,16 @@ OTIA tampoco confirma identidad académica ni inventa canales.
 ## Preguntas frecuentes
 
 **¿Cómo pago mi pedido?**
-En `/tienda/mis-pedidos`, abre el pedido pendiente y elige la opción de pagar para usar la ventana segura de Pay-me.
+El pago en línea no está habilitado actualmente. La afiliación de Pay-me está pendiente de coordinación; no ingreses datos de pago ni consideres un pedido como pagado por volver a una página.
 
 **¿Qué pasa si el pago es rechazado o lo cancelo?**
-El pedido sigue pendiente y puedes intentar de nuevo mientras esté vigente.
+No aplica mientras el pago en línea no esté habilitado.
 
 **Pagué y el estado no cambia, ¿qué hago?**
-Pulsa «↻ Actualizar estado» en Mis pedidos y espera la confirmación. Si sigue igual, consulta con la Escuela de Posgrado.
+Consulta con la Escuela de Posgrado por los canales institucionales. La tienda no debe marcar el pedido como pagado sin una integración y confirmación de pago habilitadas.
 
 **¿Es seguro pagar?**
-Sí. Se paga en Pay-me, la pasarela segura de Alignet; UNDC Market no ve ni guarda los datos de tu tarjeta.
+La tienda no tiene habilitado el pago en línea en esta etapa. No ingreses datos de tarjeta en la tienda.
 
 **¿Dónde veo mi pedido?**
 En `/tienda/mis-pedidos`, después de iniciar sesión.
@@ -125,7 +119,7 @@ No. Generar el pedido solo crea la solicitud pendiente; no acredita el pago.
 No. Existe una opción de Google en la interfaz, pero el inicio local está disponible y Google requiere configuración oficial.
 
 **¿Dónde consulto la constancia?**
-En el detalle del pedido pagado, en `/tienda/mis-pedidos`. Solo aparece para el propietario del pedido después de que el pago quede verificado.
+La disponibilidad de constancias depende de la confirmación del pago; la función de pago en línea todavía no está habilitada.
 
 **¿OTIA puede hacer el pedido por mí?**
 No. OTIA solo orienta; el usuario debe realizar las acciones en las páginas de la tienda.

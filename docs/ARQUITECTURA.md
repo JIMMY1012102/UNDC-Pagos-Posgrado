@@ -23,7 +23,7 @@
 4. **Pagos** tiene estructura de datos preparada, pero no hay cobro real Pay-me implementado.
 5. **Tesoreria** tiene estructura para conciliación, validación y constancias, todavía sin un flujo funcional institucional validado.
 6. **Seguridad** soporta permisos, sesiones, caché y colas sin introducir endpoints administrativos.
-7. **Asistente** expone `POST /api/v1/asistente/mensajes` desde el grupo API de Laravel (sin CSRF de sesión). Laravel valida el mensaje y delega en FastAPI mediante un token interno; el agente Python usa Gemini y un cliente MCP para ejecutar herramientas de lectura. El servidor MCP consulta el catálogo exclusivamente mediante la API pública de Catalogo. Si el agente no está configurado, se conserva el adaptador HTTP Gemini anterior para compatibilidad. No se accede directamente a tablas de otros módulos.
+7. **Asistente** expone `GET /api/v1/asistente/preguntas` para navegar el menú guiado y `POST /api/v1/asistente/mensajes` para texto libre o preguntas identificadas por `faq_id`. Las rutas usan el middleware web y la protección CSRF de Laravel. El menú se sirve desde `docs/OTIA_MENU.json`, sin IA; `faq_id` responde desde esa guía y no llama a Gemini. El texto libre pasa por Gemini mediante FastAPI/MCP cuando el agente está configurado, o por el adaptador HTTP de respaldo. El servidor MCP consulta el catálogo solo mediante la API pública de Catalogo; no accede directamente a tablas de otros módulos.
 
 Las vistas de módulos están agrupadas en `resources/views/modules/asistente`, `catalogo`, `pedidos`, `pagos` y `usuarios`. Las antiguas carpetas `acceso` y `tienda` ya no existen; no son módulos de backend.
 
@@ -39,7 +39,7 @@ Las vistas de módulos están agrupadas en `resources/views/modules/asistente`, 
 
 ## Asistente y evolución
 
-El módulo Asistente es stateless: no guarda conversaciones ni agrega tablas. Su código Laravel y Python se agrupa en `app/Modules/Asistente/`; FastAPI se ejecuta como proceso independiente. Laravel conserva la validación, el límite de frecuencia y el endpoint público; el agente Python coordina Gemini con el cliente MCP. La cadena de modelos usa `GEMINI_MODEL`, `GEMINI_FALLBACK_MODELS` y la variable singular heredada `GEMINI_FALLBACK_MODEL`. Las herramientas MCP iniciales son de solo lectura y llaman a `GET /api/v1/tienda/catalogo/oficinas` y `GET /api/v1/tienda/catalogo?office_id=N`. No acceden a MariaDB ni a `tm_*`, ni crean pedidos o procesan pagos. El servicio Python requiere `fastapi`, `uvicorn`, `google-genai`, `mcp` y `httpx`, aislados en su propio entorno virtual; no se agregan dependencias Composer. El proceso interno debe escuchar en loopback y exigir el token compartido `ASSISTANT_AGENT_TOKEN`. La guía operativa está en `app/Modules/Asistente/Agent/README.md`.
+El módulo Asistente es stateless: no guarda conversaciones ni agrega tablas. Su código Laravel y Python se agrupa en `app/Modules/Asistente/`; FastAPI se ejecuta como proceso independiente. Laravel conserva la validación, los límites de frecuencia y las rutas públicas. El menú del GET entrega en `data` un nodo con sus referencias `hijos`; el parámetro `?nodo={id}` permite recorrerlo. Un `faq_id` en POST devuelve la respuesta de la guía y su nodo sin invocar Gemini. El texto libre usa Gemini mediante FastAPI/MCP cuando está configurado, o el adaptador HTTP existente; cuando el proveedor no responde, se entrega una respuesta de respaldo con `data.menu` (temas raíz). La cadena de modelos usa `GEMINI_MODEL`, `GEMINI_FALLBACK_MODELS` y la variable singular heredada `GEMINI_FALLBACK_MODEL`. Las herramientas MCP iniciales son de solo lectura y llaman a `GET /api/v1/tienda/catalogo/oficinas` y `GET /api/v1/tienda/catalogo?office_id=N`. No acceden a MariaDB ni a `tm_*`, ni crean pedidos o procesan pagos. El servicio Python requiere `fastapi`, `uvicorn`, `google-genai`, `mcp` y `httpx`, aislados en su propio entorno virtual; no se agregan dependencias Composer. El proceso interno debe escuchar en loopback y exigir el token compartido `ASSISTANT_AGENT_TOKEN`. Por ahora Gemini usa la clave del dueño; el cambio a una clave institucional con facturación configurada queda pendiente para el cierre final. No se documentan ni versionan claves.
 
 Para la Fase 2, cualquier herramienta `consultar_tarifa` deberá reutilizar `Catalogo/Services/OrderQuoteService`, de modo que presente exactamente la misma cotización que Pedidos. No debe consultar `tm_*` ni duplicar reglas de precios.
 
@@ -51,8 +51,8 @@ Antes del merge o del despliegue del dueño con Dokploy en pre-producción, revi
 
 [Mapa general de 44 tablas y 8 módulos](./modelo-datos/00_MAPA_GENERAL_44_TABLAS.md) · [Diagramas específicos](./modelo-datos/README.md).
 
-## Convención de idioma
+## Convenciones de nombres y textos
 
 - Clases, métodos y variables: en inglés.
-- Tablas, columnas, rutas URL y textos de interfaz: en español.
+- Tablas, columnas, rutas URL y textos de interfaz: en español. La tienda se mantiene solo en español.
 - No se renombra nada existente.
