@@ -4,123 +4,66 @@ namespace App\Modules\Pagos\Http\Controllers;
 
 use App\Modules\Pagos\Contracts\EmbeddedCheckoutGateway;
 use App\Modules\Pagos\Contracts\PaymentGateway;
-use App\Modules\Pagos\Services\VerifyPaymentService;
+use App\Modules\Pagos\Services\ProcessPaymentNotificationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
+/**
+ * Recibe los avisos de pago que envía el proveedor (Pay-me) de servidor a servidor.
+ * Este controlador solo atiende la puerta: lee el aviso, comprueba la firma y responde.
+ * El trabajo con la base de datos lo hace ProcessPaymentNotificationService.
+ */
 final class PaymentNotificationController
 {
     public function store(
         Request $request,
         string $provider,
         PaymentGateway $gateway,
-        VerifyPaymentService $verifier,
+        ProcessPaymentNotificationService $notifications,
     ): JsonResponse {
+        // 1. Solo se atiende si el cobro está activo y el aviso es del proveedor configurado.
         if (! config('payments.payme_enabled') || $provider !== $gateway->name()) {
             return response()->json(['message' => 'No encontrado.'], 404);
         }
 
+        // 2. Leer el aviso. Pay-me firma el contenido tal como llega, por eso se lee sin transformar.
         $embedded = $gateway instanceof EmbeddedCheckoutGateway;
+        $rawBody = $request->getContent();
         $ref = $embedded
-            ? $gateway->parseRawNotification($request->getContent(), $request->headers->all())
+            ? $gateway->parseRawNotification($rawBody, $request->headers->all())
             : $gateway->parseNotification($request->all(), $request->headers->all());
 
         if ($ref === null) {
             return response()->json(['status' => 'invalid'], 400);
         }
 
-        // Firma inválida: no se reserva la clave del evento (así la notificación
-        // legítima posterior con la misma clave sí se procesa); solo se registra en el log.
+        // 3. Firma inválida: no se registra ni se acredita nada; solo queda en el log.
+        //    Así, si después llega el aviso legítimo con la misma clave, sí se procesa.
         if (! $ref->signatureValid) {
             Log::warning('Notificación de pago con firma inválida.', [
                 'proveedor' => $provider,
-                'payload_digest' => hash('sha256', $request->getContent()),
+                'payload_digest' => hash('sha256', $rawBody),
             ]);
 
             return response()->json(['status' => 'rejected'], 202);
         }
 
-        $attemptId = $ref->sessionReference === null
-            ? null
-            : DB::table('tienda_intentos_pago')
-                ->where('proveedor', $provider)
-                ->where('referencia_sesion_proveedor', $ref->sessionReference)
-                ->value('id');
-        $attemptId = $attemptId === null ? null : (int) $attemptId;
-        $now = now();
-        $inserted = DB::table('tienda_eventos_notificacion_pago')->insertOrIgnore([
-            'proveedor' => $provider,
-            'clave_evento' => $ref->eventKey,
-            'intento_pago_id' => $attemptId,
-            'estado_procesamiento' => 'received',
-            'firma_valida' => $ref->signatureValid,
-            'payload_digest' => hash('sha256', $request->getContent()),
-            'recibido_en' => $now,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
+        // 4. Procesar el aviso válido.
+        $status = $notifications->process($provider, $ref, $rawBody, retriesUnfinished: $embedded);
 
-        // Pay-me reintenta: un evento que no llegó a procesarse se vuelve a verificar.
-        $retry = $inserted === 0 && $embedded && in_array(DB::table('tienda_eventos_notificacion_pago')
-            ->where('proveedor', $provider)->where('clave_evento', $ref->eventKey)
-            ->value('estado_procesamiento'), ['received', 'failed'], true);
-
-        if ($inserted === 0 && ! $retry) {
-            return response()->json(['status' => 'duplicate'], 200);
-        }
-
-        if ($attemptId === null) {
-            $reason = 'unknown_session';
-            DB::table('tienda_eventos_notificacion_pago')
-                ->where('proveedor', $provider)
-                ->where('clave_evento', $ref->eventKey)
-                ->update([
-                    'estado_procesamiento' => 'rejected',
-                    'motivo_fallo' => $reason,
-                    'procesado_en' => now(),
-                    'updated_at' => now(),
-                ]);
-
-            return response()->json(['status' => 'rejected'], 202);
-        }
-
-        if ($ref->transactionReference !== null) {
-            $this->rememberTransaction($attemptId, $ref->transactionReference);
-        }
-
-        $res = $verifier->verify($attemptId, 'notification');
-        $unfinished = $embedded ? ['query_failed', 'busy'] : ['query_failed'];
-        $processingState = in_array($res['result'], $unfinished, true) ? 'failed' : 'processed';
-        DB::table('tienda_eventos_notificacion_pago')
-            ->where('proveedor', $provider)
-            ->where('clave_evento', $ref->eventKey)
-            ->update([
-                'estado_procesamiento' => $processingState,
-                'motivo_fallo' => $processingState === 'failed' ? 'query_failed' : null,
-                'procesado_en' => now(),
-                'updated_at' => now(),
-            ]);
-
-        // Pay-me espera 200; cualquier otro código provoca el reintento.
-        $httpStatus = $embedded ? ($processingState === 'processed' ? 200 : 503) : 202;
-
-        return response()->json(['status' => $processingState], $httpStatus);
+        // 5. Responder. Pay-me solo da por recibido un 200; con otro código reintenta.
+        return response()->json(['status' => $status], $this->httpStatus($status, $embedded));
     }
 
-    /** Solo desde notificaciones con firma válida: la consulta servidor-servidor necesita este dato. */
-    private function rememberTransaction(int $attemptId, string $transactionReference): void
+    private function httpStatus(string $status, bool $embedded): int
     {
-        DB::transaction(function () use ($attemptId, $transactionReference): void {
-            $attempt = DB::table('tienda_intentos_pago')->where('id', $attemptId)->lockForUpdate()->first();
-            $metadata = json_decode((string) $attempt?->metadatos_no_sensibles, true) ?: [];
-            $metadata['transaction_reference'] = $transactionReference;
-
-            DB::table('tienda_intentos_pago')->where('id', $attemptId)->update([
-                'metadatos_no_sensibles' => json_encode($metadata),
-                'updated_at' => now(),
-            ]);
-        });
+        return match (true) {
+            $status === 'duplicate' => 200,
+            $status === 'rejected' => 202,
+            ! $embedded => 202,
+            $status === 'processed' => 200,
+            default => 503, // 'failed': no se pudo confirmar todavía; Pay-me volverá a enviarlo.
+        };
     }
 }

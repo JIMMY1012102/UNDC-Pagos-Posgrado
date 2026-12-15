@@ -1,0 +1,132 @@
+<?php
+
+namespace App\Modules\Pagos\Services;
+
+use App\Modules\Pagos\Data\NotificationReference;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Procesa un aviso de pago que YA tiene la firma comprobada.
+ *
+ * Reglas de Pay-me que se respetan aquí:
+ * - Un mismo aviso puede llegar varias veces: se registra una sola vez (clave del evento).
+ * - El aviso no es la fuente de verdad: el pago se confirma consultando a Pay-me (VerifyPaymentService).
+ * - Si no se pudo terminar, se devuelve un estado que pide a Pay-me reintentar.
+ */
+final class ProcessPaymentNotificationService
+{
+    // Estados del aviso en tienda_eventos_notificacion_pago.
+    private const RECEIVED = 'received';
+    private const PROCESSED = 'processed';
+    private const FAILED = 'failed';
+    private const REJECTED = 'rejected';
+
+    public function __construct(private readonly VerifyPaymentService $verifier) {}
+
+    /**
+     * @param  bool  $retriesUnfinished  true si el proveedor reintenta los avisos no terminados (Pay-me Flex)
+     * @return 'duplicate'|'rejected'|'processed'|'failed'
+     */
+    public function process(string $provider, NotificationReference $ref, string $rawBody, bool $retriesUnfinished): string
+    {
+        // 1. ¿A qué intento de pago corresponde?
+        $attemptId = $this->findAttempt($provider, $ref->sessionReference);
+
+        // 2. Registrar el aviso una sola vez. Si ya existía, solo se repite si quedó sin terminar.
+        if (! $this->register($provider, $ref, $attemptId, $rawBody)
+            && ! ($retriesUnfinished && $this->isUnfinished($provider, $ref->eventKey))) {
+            return 'duplicate';
+        }
+
+        // 3. Aviso de un intento que no conocemos: se rechaza y queda anotado.
+        if ($attemptId === null) {
+            $this->finish($provider, $ref->eventKey, self::REJECTED, 'unknown_session');
+
+            return self::REJECTED;
+        }
+
+        // 4. Guardar el número de transacción: la consulta a Pay-me lo necesita.
+        if ($ref->transactionReference !== null) {
+            $this->rememberTransaction($attemptId, $ref->transactionReference);
+        }
+
+        // 5. Confirmar el pago consultando a Pay-me (servidor a servidor).
+        $result = $this->verifier->verify($attemptId, 'notification')['result'];
+        $unfinished = $retriesUnfinished ? ['query_failed', 'busy'] : ['query_failed'];
+        $state = in_array($result, $unfinished, true) ? self::FAILED : self::PROCESSED;
+
+        $this->finish($provider, $ref->eventKey, $state, $state === self::FAILED ? 'query_failed' : null);
+
+        return $state;
+    }
+
+    private function findAttempt(string $provider, ?string $sessionReference): ?int
+    {
+        if ($sessionReference === null) {
+            return null;
+        }
+
+        $id = DB::table('tienda_intentos_pago')
+            ->where('proveedor', $provider)
+            ->where('referencia_sesion_proveedor', $sessionReference)
+            ->value('id');
+
+        return $id === null ? null : (int) $id;
+    }
+
+    /** true si el aviso es nuevo; false si esa clave ya estaba registrada. */
+    private function register(string $provider, NotificationReference $ref, ?int $attemptId, string $rawBody): bool
+    {
+        $now = now();
+
+        return DB::table('tienda_eventos_notificacion_pago')->insertOrIgnore([
+            'proveedor' => $provider,
+            'clave_evento' => $ref->eventKey,
+            'intento_pago_id' => $attemptId,
+            'estado_procesamiento' => self::RECEIVED,
+            'firma_valida' => $ref->signatureValid,
+            // Solo una huella del contenido: no se guarda el aviso completo.
+            'payload_digest' => hash('sha256', $rawBody),
+            'recibido_en' => $now,
+            'created_at' => $now,
+            'updated_at' => $now,
+        ]) > 0;
+    }
+
+    private function isUnfinished(string $provider, string $eventKey): bool
+    {
+        return in_array($this->event($provider, $eventKey)->value('estado_procesamiento'), [self::RECEIVED, self::FAILED], true);
+    }
+
+    private function finish(string $provider, string $eventKey, string $state, ?string $reason): void
+    {
+        $this->event($provider, $eventKey)->update([
+            'estado_procesamiento' => $state,
+            'motivo_fallo' => $reason,
+            'procesado_en' => now(),
+            'updated_at' => now(),
+        ]);
+    }
+
+    private function event(string $provider, string $eventKey): \Illuminate\Database\Query\Builder
+    {
+        return DB::table('tienda_eventos_notificacion_pago')
+            ->where('proveedor', $provider)
+            ->where('clave_evento', $eventKey);
+    }
+
+    /** Solo se llama con avisos de firma válida. */
+    private function rememberTransaction(int $attemptId, string $transactionReference): void
+    {
+        DB::transaction(function () use ($attemptId, $transactionReference): void {
+            $attempt = DB::table('tienda_intentos_pago')->where('id', $attemptId)->lockForUpdate()->first();
+            $metadata = json_decode((string) $attempt?->metadatos_no_sensibles, true) ?: [];
+            $metadata['transaction_reference'] = $transactionReference;
+
+            DB::table('tienda_intentos_pago')->where('id', $attemptId)->update([
+                'metadatos_no_sensibles' => json_encode($metadata),
+                'updated_at' => now(),
+            ]);
+        });
+    }
+}
