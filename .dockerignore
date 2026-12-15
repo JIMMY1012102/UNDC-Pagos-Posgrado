@@ -32,7 +32,10 @@ exportaciones
 
 # Pruebas, documentación y herramientas de trabajo
 tests
-docs
+# docs no entra a la imagen, salvo los dos archivos que OTIA lee al funcionar (menú y guía).
+docs/*
+!docs/OTIA_MENU.json
+!docs/GUIA_USUARIO_OTIA.md
 phpunit.xml
 .phpunit.result.cache
 .phpunit.cache
