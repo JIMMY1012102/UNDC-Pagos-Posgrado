@@ -55,6 +55,10 @@ class AppServiceProvider extends ServiceProvider
             return $limits;
         });
 
+        // Menú de preguntas frecuentes (sin IA): límite por minuto propio, sin tope diario.
+        RateLimiter::for('asistente-faq', fn (Request $request) => Limit::perMinute(60)
+            ->by('asistente-faq:'.($request->user()?->getAuthIdentifier() ?? $request->ip())));
+
         RateLimiter::for('asistente-mensajes', function (Request $request) {
             // Con sesión cuenta cada cuenta; los visitantes siguen limitados por IP.
             $who = $request->user() ? 'u:'.$request->user()->getAuthIdentifier() : 'ip:'.$request->ip();
