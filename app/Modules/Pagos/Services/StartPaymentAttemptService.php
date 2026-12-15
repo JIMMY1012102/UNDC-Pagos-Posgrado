@@ -169,6 +169,7 @@ final class StartPaymentAttemptService
                 'phone_country_code' => $order->comprador_codigo_pais_telefono,
                 'phone' => $order->comprador_telefono,
                 'address_line_1' => $order->comprador_direccion_linea_1,
+                'address_line_2' => $order->comprador_direccion_linea_2,
                 'city' => $order->comprador_direccion_ciudad,
                 'region' => $order->comprador_direccion_region,
                 'country' => $order->comprador_direccion_pais,

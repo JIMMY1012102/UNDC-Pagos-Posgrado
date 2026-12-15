@@ -31,6 +31,7 @@ return [
             'phone_country_code' => env('PAYME_DEFAULT_PHONE_COUNTRY_CODE', '51'),
             'phone' => env('PAYME_DEFAULT_PHONE', '000000000'),
             'address_line_1' => env('PAYME_DEFAULT_ADDRESS', 'No especificado'),
+            'address_line_2' => env('PAYME_DEFAULT_ADDRESS_LINE_2', 'No especificado'),
             'city' => env('PAYME_DEFAULT_CITY', 'Cañete'),
             'region' => env('PAYME_DEFAULT_REGION', 'Lima'),
             'country' => env('PAYME_DEFAULT_COUNTRY', 'PE'),

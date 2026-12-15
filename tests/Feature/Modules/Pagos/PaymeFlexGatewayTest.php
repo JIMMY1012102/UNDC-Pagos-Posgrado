@@ -168,7 +168,9 @@ class PaymeFlexGatewayTest extends TestCase
         $this->assertSame('5020', $checkout['payload']['payment_details']['amount']);
         $this->assertSame('604', $checkout['payload']['payment_details']['currency']);
         $this->assertSame($code, $checkout['payload']['payment_details']['additional_fields']['external_id']);
-        $this->assertSame('51', $checkout['payload']['payment_details']['billing']['phone']['country_code']);
+        $this->assertSame('+51', $checkout['payload']['payment_details']['billing']['phone']['country_code']);
+        $this->assertSame('Peru', $checkout['payload']['payment_details']['billing']['location']['country']);
+        $this->assertNotEmpty($checkout['payload']['payment_details']['billing']['location']['line_2']);
         $this->assertStringContainsString('"payment_method":{}', $response->getContent());
         $this->assertSame('https://flex.dev.pay-me.cloud/flex-payment-forms.min.js', $checkout['flex_js']);
         $this->assertStringNotContainsString(self::SECRET, $response->getContent());

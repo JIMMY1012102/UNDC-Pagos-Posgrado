@@ -219,19 +219,34 @@ final class PaymeFlexGateway implements EmbeddedCheckoutGateway
                     'last_name' => $buyer('surnames'),
                     'email' => $buyer('email'),
                     'phone' => [
-                        'country_code' => ltrim($buyer('phone_country_code'), '+'),
+                        'country_code' => '+'.ltrim($buyer('phone_country_code'), '+'),
                         'subscriber' => $buyer('phone'),
                     ],
                     'location' => [
                         'line_1' => $buyer('address_line_1'),
+                        'line_2' => $buyer('address_line_2'),
                         'city' => $buyer('city'),
                         'state' => $buyer('region'),
-                        'country' => $buyer('country'),
+                        'country' => $this->countryName($buyer('country')),
                     ],
                 ],
                 'additional_fields' => ['external_id' => $request->orderCode],
             ],
         ];
+    }
+
+    /** Pay-me usa en sus ejemplos el nombre del país («Peru»), no el código de dos letras que guardamos. */
+    private function countryName(string $value): string
+    {
+        $code = strtoupper($value);
+
+        if ($code === 'PE') {
+            return 'Peru';
+        }
+
+        return strlen($code) === 2 && class_exists(\Locale::class)
+            ? \Locale::getDisplayRegion('-'.$code, 'en')
+            : $value;
     }
 
     private function requestNonce(): string
