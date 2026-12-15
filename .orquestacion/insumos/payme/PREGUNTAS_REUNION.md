@@ -32,10 +32,10 @@ Fecha de preparación: 2026-12-15. Tienda: UNDC Market, Escuela de Posgrado (`ma
 1. ¿Cómo y cuándo nos entregan las credenciales de sandbox (`client_id`, `client_secret`, `merchant_code`)?
 2. ¿Dónde se obtiene la **llave pública** para validar las notificaciones, por ambiente?
 3. ¿Desde qué **IPs** llegan las notificaciones? ¿Cuántos reintentos y en qué ventana de tiempo?
-4. ¿Se puede consultar un pago solo con `merchant_operation_number`, sin `transaction_id`? (Si la notificación no llega, no tenemos el `transaction_id`.)
+4. La consulta exige `transaction_id`. Si la notificación no llega, ¿cómo lo obtenemos? ¿Figura en su panel de comercio o hay reportes?
 5. Los estados: la documentación menciona 9 y lista 7. ¿Cuáles son **finales**?
 6. ¿El `merchant_operation_number` debe ser único para siempre? ¿Se puede reutilizar si el pago falla?
-7. Formatos de billing: ¿`line_2` es obligatorio? ¿`country` va como `PE` o `Peru`? ¿`country_code` como `51` o `+51`?
+7. Confirmar formatos de billing: enviamos `line_2`, `country` = `Peru` y `country_code` = `+51`. ¿Es correcto?
 8. Si la notificación llega con firma inválida, ¿basta con consultar la API y no acreditar?
 9. ¿Cómo se trata un `EXTORNADO` sobre un pedido ya pagado?
 10. Medios QR y PagoEfectivo: ¿hay datos de prueba en sandbox?
@@ -43,6 +43,7 @@ Fecha de preparación: 2026-12-15. Tienda: UNDC Market, Escuela de Posgrado (`ma
 
 ## 5. Pendientes de la UNDC (no de Pay-me)
 
-- RUC y razón social; cuenta bancaria a nombre de la universidad (Tesorería).
+- **Ficha RUC** en PDF (descargar de SUNAT). RUC 20491363402, Universidad Nacional de Cañete (ya figura en el pie de la web).
+- Cuenta bancaria a nombre de la universidad (Tesorería).
 - Persona responsable de la integración (nombre y contacto).
 - Volumen real de pagos (Tesorería).
