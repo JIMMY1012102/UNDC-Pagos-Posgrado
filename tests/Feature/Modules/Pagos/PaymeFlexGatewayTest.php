@@ -176,7 +176,12 @@ class PaymeFlexGatewayTest extends TestCase
         Http::assertSent(fn (Request $request) => $request->url() === 'https://auth.preprod.alignet.io/token'
             && $request->hasHeader('ALG-API-VERSION', '1709847567')
             && $request['grant_type'] === 'client_credentials'
-            && $request['audience'] === 'https://api.preprod.alignet.io');
+            && $request['audience'] === 'https://api.preprod.alignet.io/');
+        Http::assertSent(fn (Request $request) => $request->url() === 'https://auth.preprod.alignet.io/nonce'
+            && $request['action'] === 'create.nonce'
+            && $request['audience'] === 'https://api.preprod.alignet.io/'
+            && $request['scope'] === 'post:charges'
+            && filled($request['client_id']));
 
         // Reabrir: misma operación, nonce nuevo, token reutilizado.
         $again = $this->startPayment($code)->assertOk()->json('data.checkout');

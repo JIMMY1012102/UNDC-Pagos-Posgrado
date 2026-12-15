@@ -24,7 +24,7 @@ return [
         'methods' => $list((string) env('PAYME_METHODS', '')),
         // Segundos por llamada. Token + consulta deben caber en los 10 s del webhook.
         'timeout' => (int) env('PAYME_TIMEOUT', 4),
-        // El cuerpo de POST /nonce no está en el resumen: objeto JSON a enviar cuando Pay-me lo confirme.
+        // Opcional: JSON que reemplaza campos del cuerpo de POST /nonce (por defecto: action, audience, client_id y scope de la documentación).
         'nonce_body' => (string) env('PAYME_NONCE_BODY', ''),
         // Se usan solo cuando el comprador no registró el dato.
         'billing_defaults' => [

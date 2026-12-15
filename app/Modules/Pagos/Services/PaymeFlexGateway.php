@@ -236,9 +236,17 @@ final class PaymeFlexGateway implements EmbeddedCheckoutGateway
 
     private function requestNonce(): string
     {
+        // Cuerpo obligatorio según la documentación de Pay-me (Generar Nonce): cuatro campos.
+        // PAYME_NONCE_BODY, si se define, permite ajustar los valores sin cambiar el código.
         $configured = json_decode((string) config('payments.payme.nonce_body'), true);
-        $body = is_array($configured) && $configured !== [] ? $configured : (object) [];
-        $url = $this->environment('api').'/nonce';
+        $body = array_merge([
+            'action' => 'create.nonce',
+            'audience' => $this->audience(),
+            'client_id' => config('payments.payme.client_id'),
+            'scope' => 'post:charges',
+        ], is_array($configured) ? $configured : []);
+        // El nonce se pide al servidor de autenticación (auth), no al de la API.
+        $url = $this->environment('auth').'/nonce';
         $nonce = $this->authorized(fn (PendingRequest $http): Response => $http
             ->withBody(json_encode($body), 'application/json')->post($url))->json('nonce');
 
@@ -278,7 +286,7 @@ final class PaymeFlexGateway implements EmbeddedCheckoutGateway
         $response = $this->send(fn (): Response => $this->http()->post($this->environment('auth').'/token', [
             'action' => 'authorize',
             'grant_type' => 'client_credentials',
-            'audience' => $this->environment('api'),
+            'audience' => $this->audience(),
             'client_id' => config('payments.payme.client_id'),
             'client_secret' => config('payments.payme.client_secret'),
             'scope' => self::SCOPE,
@@ -295,6 +303,12 @@ final class PaymeFlexGateway implements EmbeddedCheckoutGateway
         }
 
         return $token;
+    }
+
+    /** Pay-me solo acepta el audience con barra final: https://api.preprod.alignet.io/ o https://api.alignet.io/. */
+    private function audience(): string
+    {
+        return rtrim((string) $this->environment('api'), '/').'/';
     }
 
     private function tokenCacheKey(): string
