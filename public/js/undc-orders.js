@@ -95,9 +95,12 @@ async function detail(code){
   summary.append(node('p','Paga tu pedido de forma segura con Pay-me antes de su fecha de vencimiento.','payment-quote-message'));
  }else summary.append(node('p',order.status==='payment_in_review'?'Estamos verificando tu pago; no inicies otro cobro':order.status==='expired'?'Este pedido venció. Puedes volver al catálogo para realizar una nueva selección.':'Consulta el seguimiento para conocer el estado de tu pedido.','payment-quote-message'));
  if(order.status==='paid'){const receipt=node('a','Ver constancia de pago','btn block');receipt.href='/tienda/mis-pedidos/'+encodeURIComponent(code)+'/constancia';summary.append(receipt);}
- if(order.status==='pending'&&order.payment_enabled===true){
+ if(order.status==='pending'){
   const button=node('button','Pagar con Pay-me','btn block'),container=node('div');button.type='button';container.id='paymeFlexContainer';
-  button.addEventListener('click',()=>pay(code,button,container));
+  button.addEventListener('click',()=>{
+   if(order.payment_enabled!==true){$('orderDetailMessage').textContent='El formulario de Pay-me no está disponible en este momento. Inténtalo más tarde.';return;}
+   pay(code,button,container);
+  });
   summary.append(button,container);
  }
  if(order.can_modify){
