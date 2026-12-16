@@ -27,6 +27,8 @@ body[data-ux-theme]:not([data-ux-theme="light"]) .undc-assistant{
 .undc-assistant-launcher-art{display:none!important}
 .undc-assistant-launcher-stack{display:flex;flex-direction:column;align-items:center}
 .portada-otia-pinguino{position:relative;z-index:1;display:block;width:104px;height:auto;margin-bottom:-5px;object-fit:contain;cursor:pointer;transition:opacity .2s ease,visibility .2s ease}
+/* En acceso y registro se conserva el botón de ayuda, sin el pingüino flotante. */
+body.market-login-view .portada-otia-pinguino{display:none}
 .undc-assistant:has(.undc-assistant-window:not([hidden])) .portada-otia-pinguino{visibility:hidden;opacity:0}
 @media(max-width:600px){.portada-otia-pinguino{width:70px;margin-bottom:-4px}}
 @keyframes as-beat{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--as-fab) 50%,transparent),0 10px 24px color-mix(in srgb,var(--as-fab) 35%,transparent)}70%,100%{box-shadow:0 0 0 14px transparent,0 10px 24px color-mix(in srgb,var(--as-fab) 35%,transparent)}}
