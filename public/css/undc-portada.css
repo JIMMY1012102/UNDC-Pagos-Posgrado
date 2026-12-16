@@ -2475,15 +2475,15 @@ body[data-accessibility-color] .portada-header { --header-surface: var(--a11y-su
     }
     body.market-reference-home .undc-assistant .portada-otia-pinguino { display: none; }
     body.market-reference-home .undc-assistant .undc-assistant-launcher {
-        width: 42px !important;
-        min-width: 42px !important;
-        height: 42px !important;
-        padding: 0 !important;
+        width: 56px !important;
+        min-width: 56px !important;
+        height: 56px !important;
+        padding: 3px !important;
         overflow: hidden;
-        border: 2px solid #fff;
+        border: 0;
         box-shadow: 0 2px 8px rgb(0 0 0 / 24%);
     }
-    body.market-reference-home .undc-assistant .undc-assistant-launcher::after { content: "?"; font-size: 20px; }
+    body.market-reference-home .undc-assistant .undc-assistant-launcher::after { content: none; }
 }
 
 /* T103b: las fotos móviles llevan el arco incrustado a la izquierda; encuadrar

@@ -5,6 +5,21 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '../..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 
+test('T116: la mascota es el lanzador accesible y conserva el botón en login', () => {
+    const css = read('public/css/undc-assistant.css');
+    const portada = read('public/css/undc-portada.css');
+    const view = read('resources/views/modules/asistente/partials/assistant.blade.php');
+    const js = read('public/js/undc-assistant.js');
+    assert.match(view, /<button class="undc-assistant-launcher"[^>]*aria-label="Abrir asistente de ayuda"[^>]*aria-expanded="false"/);
+    assert.match(view, /assets\/portada\/otia-pinguino-160\.webp/);
+    assert.doesNotMatch(view, /class="portada-otia-pinguino"/);
+    assert.match(css, /width:80px!important;min-width:80px!important;height:80px!important/);
+    assert.match(css, /@media\(max-width:600px\)\{\.undc-assistant-launcher\{width:56px!important/);
+    assert.match(css, /body\.market-login-view \.undc-assistant-launcher::after\{content:"¿Necesitas ayuda\?/);
+    assert.match(portada, /market-reference-home \.undc-assistant \.undc-assistant-launcher::after \{ content: none; \}/);
+    assert.match(js, /launcher\.addEventListener\('click', \(\) => setOpen\(panel\.hidden\)\)/);
+});
+
 test('OTIA reproduce la superficie y los temas de la referencia', () => {
     const css = read('public/css/undc-assistant.css');
     const view = read('resources/views/modules/asistente/partials/assistant.blade.php');

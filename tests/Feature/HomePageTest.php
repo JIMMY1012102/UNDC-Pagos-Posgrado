@@ -38,7 +38,7 @@ class HomePageTest extends TestCase
             ->assertSee('https://www.instagram.com/undc2026/')
             ->assertSee('https://www.youtube.com/@Unicanete')
             ->assertSee('otia-pinguino-160.webp')
-            ->assertSee('aria-hidden="true" width="160" height="171" loading="lazy"', false)
+            ->assertSee('alt="" width="160" height="171" loading="lazy"', false)
             // Decisión del dueño (2026-12-04): el carrusel anuncia Yape y Visa; el pago sigue sin habilitarse.
             ->assertSee('Paga con Yape o Visa.')
             ->assertSee('Paga en línea con un solo clic.')
