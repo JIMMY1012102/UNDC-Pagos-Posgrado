@@ -275,6 +275,17 @@ body[data-ux-theme]:not([data-ux-theme="light"]) .undc-assistant{--as-header:var
  .undc-assistant-form{padding-bottom:10px}
 }
 
+/* T116: la mascota forma parte del control real para conservar clic, teclado y foco. */
+.undc-assistant-launcher{box-sizing:border-box!important;width:80px!important;min-width:80px!important;height:80px!important;padding:3px!important;border:0!important;border-radius:50%!important;background:var(--as-fab)!important;color:transparent!important;box-shadow:0 8px 20px color-mix(in srgb,var(--as-fab) 32%,transparent)!important}
+.undc-assistant-launcher::after{content:none!important}
+.undc-assistant-launcher-art{display:block!important;width:100%;height:100%;padding:0;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #fff}
+.undc-assistant-launcher-art img{display:block;width:100%;height:100%;object-fit:contain}
+.undc-assistant-launcher:focus-visible{outline:3px solid var(--as-focus)!important;outline-offset:4px}
+@media(max-width:600px){.undc-assistant-launcher{width:56px!important;min-width:56px!important;height:56px!important}}
+body.market-login-view .undc-assistant-launcher{width:auto!important;min-width:146px!important;height:40px!important;padding:0 14px!important;border-radius:999px!important;background:#064226!important;color:#fff!important}
+body.market-login-view .undc-assistant-launcher::after{content:"¿Necesitas ayuda?  ›"!important;font:600 13px/1.2 Inter,sans-serif;white-space:nowrap}
+body.market-login-view .undc-assistant-launcher-art{display:none!important}
+
 /* T111c: menú guiado de OTIA (bloque único). Colores solo con variables del tema (--bg, --glass, --line, --ink, --soft, --accent), válidos en claro y oscuro.
    Estructura: contenedor .undc-assistant-faq = cuadrícula de 3 columnas.
    · migas / opciones / tarjeta ocupan toda la fila; «← Volver» e «Inicio» caen debajo, lado a lado, a la izquierda.
