@@ -18,11 +18,22 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 
 /**
- * Pay-me Checkout Web (Flex). Los errores nunca incluyen secreto, token ni cuerpos del proveedor.
+ * ──────────────────────────────────────────────────────────────────────
+ * Conector con Pay-me (formulario Flex)
+ * Archivo: PaymeFlexGateway.php
+ * ──────────────────────────────────────────────────────────────────────
+ * Es el «traductor» entre la tienda y Pay-me. Habla su idioma según su documentación:
+ * - Token: pide permiso a Pay-me con nuestras credenciales (se guarda cifrado un rato).
+ * - Nonce: pide un pase de un solo uso para cada formulario de pago.
+ * - Payload: arma los datos del cobro (monto, moneda, comprador).
+ * - Consulta: pregunta cómo quedó un cobro (la única fuente de verdad).
+ * - Avisos: lee lo que envía Pay-me y comprueba su firma digital (SHA512 con RSA).
+ * Los datos de la tarjeta nunca pasan por aquí: el comprador los escribe en el formulario
+ * de Pay-me. Los errores nunca incluyen claves, tokens ni respuestas completas de Pay-me.
  */
 final class PaymeFlexGateway implements EmbeddedCheckoutGateway
 {
-    /** Estado de Pay-me → estado propio. Lo que no esté aquí queda como incierto. */
+    /** Diccionario: estado de Pay-me → nuestro estado. Lo que no esté aquí queda como incierto. */
     private const STATES = [
         'REGISTRADO' => TransactionStatus::PendingVerification,
         'PENDIENTE' => TransactionStatus::PendingVerification,
@@ -36,9 +47,10 @@ final class PaymeFlexGateway implements EmbeddedCheckoutGateway
         'INVALIDO' => TransactionStatus::Invalid,
     ];
 
-    /** Moneda propia → código ISO numérico. */
+    /** Moneda → código numérico que pide Pay-me (soles = 604). */
     private const CURRENCIES = ['PEN' => '604'];
 
+    // Permisos que se piden al solicitar el token.
     private const SCOPE = 'create:token post:charges get:charges delete:charges';
 
     public function name(): string
@@ -46,12 +58,20 @@ final class PaymeFlexGateway implements EmbeddedCheckoutGateway
         return 'payme';
     }
 
+    /**
+     * Prepara un cobro nuevo con un número de operación al azar de 12 dígitos.
+     */
     public function createSession(PaymentSessionRequest $request): PaymentSession
     {
         // 12 dígitos aleatorios: único por intento (índice proveedor + referencia) sin depender del id local.
         return $this->refreshSession($request, (string) random_int(100_000_000_000, 999_999_999_999));
     }
 
+    /**
+     * Arma lo que el navegador necesita para mostrar el formulario Flex:
+     * nonce nuevo, datos del cobro y direcciones de la librería de Pay-me.
+     * Si se configuraron medios de pago (PAYME_METHODS), se indican cuáles mostrar.
+     */
     public function refreshSession(PaymentSessionRequest $request, string $sessionReference): PaymentSession
     {
         $payload = $this->payload($request, $sessionReference);
@@ -71,6 +91,11 @@ final class PaymeFlexGateway implements EmbeddedCheckoutGateway
         return new PaymentSession($sessionReference, $checkout);
     }
 
+    /**
+     * Pregunta a Pay-me cómo quedó un cobro (API de Consulta).
+     * Ruta: /charges/{código de comercio}/{número de operación}/{número de transacción}.
+     * Se decide con el estado de la transacción, nunca con el código general de la respuesta.
+     */
     public function queryStatus(string $sessionReference): ProviderStatusResult
     {
         $transactionId = $this->knownTransactionId($sessionReference);
@@ -111,12 +136,16 @@ final class PaymeFlexGateway implements EmbeddedCheckoutGateway
         );
     }
 
-    /** Sin el cuerpo crudo no hay firma que verificar. */
+    /** Pay-me no usa esta forma de leer avisos: sin el texto original no hay firma que comprobar. */
     public function parseNotification(array $payload, array $headers): ?NotificationReference
     {
         return null;
     }
 
+    /**
+     * Lee un aviso de Pay-me y lo resume (NotificationReference).
+     * Lo descarta si le faltan datos o si es de otro comercio.
+     */
     public function parseRawNotification(string $rawBody, array $headers): ?NotificationReference
     {
         $data = json_decode($rawBody, true);
@@ -140,6 +169,10 @@ final class PaymeFlexGateway implements EmbeddedCheckoutGateway
         );
     }
 
+    /**
+     * Comprueba que el aviso lo firmó Pay-me, con su llave pública (archivo PEM del ambiente).
+     * Si falta la firma o la llave, el aviso se considera no válido.
+     */
     private function signatureIsValid(string $rawBody, array $headers): bool
     {
         $header = array_change_key_case($headers)['signature'] ?? null;
@@ -157,16 +190,25 @@ final class PaymeFlexGateway implements EmbeddedCheckoutGateway
             && openssl_verify($rawBody, $signature, $publicKey, OPENSSL_ALGO_SHA512) === 1;
     }
 
+    /**
+     * ¿Es un número de operación o transacción con formato aceptable?
+     */
     private function isReference(mixed $value): bool
     {
         return (is_string($value) || is_int($value)) && preg_match('/^[A-Za-z0-9._-]{1,100}$/D', (string) $value) === 1;
     }
 
+    /**
+     * Pone el estado en mayúsculas y sin espacios, para buscarlo en el diccionario.
+     */
     private function normalizeState(string $state): string
     {
         return strtr(mb_strtoupper(trim($state)), ['Á' => 'A']);
     }
 
+    /**
+     * Traduce la moneda que informa Pay-me (604 o PEN) a la nuestra; si no la reconoce, devuelve null.
+     */
     private function currencyFromProvider(mixed $currency): ?string
     {
         foreach (self::CURRENCIES as $own => $numeric) {
@@ -178,7 +220,7 @@ final class PaymeFlexGateway implements EmbeddedCheckoutGateway
         return null;
     }
 
-    /** El identificador de transacción llega en la notificación firmada; sin él no se puede consultar. */
+    /** Recupera el número de transacción guardado del aviso firmado. Sin él no se puede consultar a Pay-me. */
     private function knownTransactionId(string $sessionReference): string
     {
         $metadata = DB::table('tienda_intentos_pago')
@@ -194,6 +236,11 @@ final class PaymeFlexGateway implements EmbeddedCheckoutGateway
         return $id;
     }
 
+    /**
+     * Arma los datos del cobro que se envían al formulario Flex:
+     * monto en céntimos como texto, moneda 604 y datos del comprador (billing).
+     * Si el comprador no registró un dato, se usa el valor por defecto de la configuración.
+     */
     private function payload(PaymentSessionRequest $request, string $sessionReference): array
     {
         $currency = self::CURRENCIES[$request->currency]
@@ -249,6 +296,9 @@ final class PaymeFlexGateway implements EmbeddedCheckoutGateway
             : $value;
     }
 
+    /**
+     * Pide a Pay-me un nonce: un pase de un solo uso, válido unos segundos, para abrir el formulario.
+     */
     private function requestNonce(): string
     {
         // Cuerpo obligatorio según la documentación de Pay-me (Generar Nonce): cuatro campos.
@@ -272,7 +322,7 @@ final class PaymeFlexGateway implements EmbeddedCheckoutGateway
         return $nonce;
     }
 
-    /** Llama con Bearer; ante un 401 descarta el token guardado y reintenta una sola vez. */
+    /** Hace una llamada con el token. Si Pay-me responde 401 (token vencido), pide otro y reintenta una sola vez. */
     private function authorized(\Closure $call): Response
     {
         $attempt = fn (): Response => $this->send(fn (): Response => $call($this->http()->withToken($this->token())));
@@ -290,6 +340,10 @@ final class PaymeFlexGateway implements EmbeddedCheckoutGateway
         return $response;
     }
 
+    /**
+     * Devuelve el token de acceso a Pay-me. Lo guarda cifrado en caché hasta 1 minuto
+     * antes de que venza, para no pedir uno nuevo en cada cobro.
+     */
     private function token(): string
     {
         $cached = Cache::get($this->tokenCacheKey());
@@ -326,11 +380,17 @@ final class PaymeFlexGateway implements EmbeddedCheckoutGateway
         return rtrim((string) $this->environment('api'), '/').'/';
     }
 
+    /**
+     * Nombre del espacio en caché donde se guarda el token (distinto por ambiente y credencial).
+     */
     private function tokenCacheKey(): string
     {
         return 'pagos:payme:token:'.hash('sha256', config('payments.payme.env').'|'.config('payments.payme.client_id'));
     }
 
+    /**
+     * Cliente HTTP con lo que Pay-me exige en cada llamada: JSON, tiempo máximo y versión de la API.
+     */
     private function http(): PendingRequest
     {
         $timeout = max(1, (int) config('payments.payme.timeout'));
@@ -339,6 +399,9 @@ final class PaymeFlexGateway implements EmbeddedCheckoutGateway
             ->withHeaders(['ALG-API-VERSION' => (string) config('payments.payme.api_version')]);
     }
 
+    /**
+     * Ejecuta la llamada y, si no hay conexión, lanza un error sin datos sensibles.
+     */
     private function send(\Closure $call): Response
     {
         try {
@@ -349,6 +412,9 @@ final class PaymeFlexGateway implements EmbeddedCheckoutGateway
         }
     }
 
+    /**
+     * Lee una dirección del ambiente elegido (preprod o production) desde config/payments.php.
+     */
     private function environment(string $key): string
     {
         return (string) config('payments.payme.environments.'.config('payments.payme.env').'.'.$key)

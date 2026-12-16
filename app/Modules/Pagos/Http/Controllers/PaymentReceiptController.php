@@ -8,10 +8,22 @@ use Illuminate\Http\Response;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\DB;
 
+/**
+ * ──────────────────────────────────────────────────────────────────────
+ * Entrega de la constancia de pago
+ * Archivo: PaymentReceiptController.php
+ * ──────────────────────────────────────────────────────────────────────
+ * Muestra la constancia de un pedido pagado. Antes de entregarla comprueba que:
+ * 1. El pedido exista y sea del comprador que lo pide.
+ * 2. Esté pagado de verdad (estado «paid» y fecha de pago).
+ * 3. Exista el pago aplicado y la transacción que lo respalda.
+ * Si algo falla, responde «no encontrado» (404) sin dar más pistas.
+ */
 class PaymentReceiptController extends Controller
 {
     public function show(Request $request, string $code, AuditLog $audit): Response
     {
+        // 1. Buscar el pedido, solo entre los del comprador con sesión iniciada.
         $order = DB::table('tienda_pedidos')
             ->where('codigo', $code)
             ->where('usuario_id', $request->user()->id)
@@ -21,6 +33,7 @@ class PaymentReceiptController extends Controller
             abort(404);
         }
 
+        // 2. Buscar el pago aplicado y la transacción que lo respalda.
         $applied = DB::table('tienda_pagos_aplicados_pedidos')->where('pedido_id', $order->id)->first();
         $transaction = $applied
             ? DB::table('tienda_transacciones_pago')->where('id', $applied->transaccion_pago_id)->first()
@@ -30,8 +43,10 @@ class PaymentReceiptController extends Controller
             abort(404);
         }
 
+        // 3. Anotar en la auditoría que se entregó la constancia (una sola vez).
         $audit->recordOnce(AuditLog::RECEIPT_ISSUED, 'pedido', (int) $order->id, (int) $request->user()->id);
 
+        // 4. Mostrar la constancia con el detalle del pedido. «no-store» evita que el navegador la guarde.
         $lines = DB::table('tienda_detalles_pedido')->where('pedido_id', $order->id)->orderBy('id')->get();
 
         return response()

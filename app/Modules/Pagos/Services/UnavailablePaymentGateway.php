@@ -9,6 +9,15 @@ use App\Modules\Pagos\Data\PaymentSessionRequest;
 use App\Modules\Pagos\Data\ProviderStatusResult;
 use App\Modules\Pagos\Exceptions\PaymentGatewayUnavailable;
 
+/**
+ * ──────────────────────────────────────────────────────────────────────
+ * Pasarela de reemplazo cuando el cobro está apagado
+ * Archivo: UnavailablePaymentGateway.php
+ * ──────────────────────────────────────────────────────────────────────
+ * Mientras Pay-me no esté activado, el sistema usa esta pasarela «de mentira».
+ * No cobra nada: si alguien intenta pagar, responde que no hay pasarela configurada,
+ * y los avisos que lleguen se ignoran. Así nunca se cobra por accidente.
+ */
 final class UnavailablePaymentGateway implements PaymentGateway
 {
     public function name(): string

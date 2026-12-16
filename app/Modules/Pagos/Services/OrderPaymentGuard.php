@@ -8,8 +8,19 @@ use App\Modules\Pagos\Enums\TransactionStatus;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
+/**
+ * ──────────────────────────────────────────────────────────────────────
+ * Semáforo de pagos de un pedido
+ * Archivo: OrderPaymentGuard.php
+ * ──────────────────────────────────────────────────────────────────────
+ * Responde a otros módulos si un pedido tiene pagos en juego, mirando tres tablas:
+ * intentos de pago, transacciones y pagos aplicados.
+ * Regla de oro: si hay un estado que no conocemos, se trata como «sin resolver».
+ * Así nunca se deja vencer ni se modifica un pedido que quizá ya se cobró.
+ */
 final class OrderPaymentGuard implements OrderPaymentStatus
 {
+    // Pedidos con cualquier rastro de pago, aunque ya haya terminado.
     public function blockedOrderIds(array $ids): array
     {
         $blocked = [];
@@ -19,7 +30,7 @@ final class OrderPaymentGuard implements OrderPaymentStatus
         return array_unique($blocked);
     }
 
-    /** Return orders with unresolved provider evidence, in a bounded batch. */
+    /** Pedidos de la lista con un intento o cobro sin terminar, o con un pago ya aplicado. */
     public function unresolvedOrderIds(array $ids): array
     {
         if ($ids === []) return [];
@@ -32,7 +43,7 @@ final class OrderPaymentGuard implements OrderPaymentStatus
         return array_values(array_unique($unresolved));
     }
 
-    /** Any payment evidence requires resolution before replacing an order. */
+    /** Un pedido solo se puede modificar si nunca se intentó pagar: cualquier rastro de pago lo bloquea. */
     public function canModify(int $orderId): bool
     {
         foreach (['tienda_intentos_pago', 'tienda_transacciones_pago', 'tienda_pagos_aplicados_pedidos'] as $table) {
@@ -45,7 +56,7 @@ final class OrderPaymentGuard implements OrderPaymentStatus
     }
 
 
-    /** A pending order with unresolved provider evidence is shown for review, not as expired. */
+    /** Un pedido pendiente con un pago sin resolver se muestra «en revisión», no como vencido. */
     public function hasUnresolvedPayment(int $orderId): bool
     {
         if (DB::table('tienda_intentos_pago')->where('pedido_id', $orderId)
@@ -62,8 +73,9 @@ final class OrderPaymentGuard implements OrderPaymentStatus
     }
 
     /**
-     * Unknown statuses are deliberately treated as unresolved: only known
-     * terminal states allow an unpaid order to expire.
+     * Quita de la consulta los pedidos con pagos en juego, para que no venzan.
+     * Los estados desconocidos se tratan a propósito como «sin resolver»:
+     * solo un estado final conocido permite que un pedido sin pagar venza.
      */
     public function excludeOrdersWithUnresolvedPayments(Builder $orders): Builder
     {

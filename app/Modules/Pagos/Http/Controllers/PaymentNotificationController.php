@@ -10,9 +10,17 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 
 /**
- * Recibe los avisos de pago que envía el proveedor (Pay-me) de servidor a servidor.
- * Este controlador solo atiende la puerta: lee el aviso, comprueba la firma y responde.
- * El trabajo con la base de datos lo hace ProcessPaymentNotificationService.
+ * ──────────────────────────────────────────────────────────────────────
+ * Buzón de avisos de Pay-me
+ * Archivo: PaymentNotificationController.php
+ * ──────────────────────────────────────────────────────────────────────
+ * Recibe los avisos de pago que envía Pay-me, de servidor a servidor.
+ * Funciona como un recepcionista: abre el sobre, comprueba que el sello (la firma
+ * digital) sea auténtico y lo pasa a ProcessPaymentNotificationService.
+ * Reglas de Pay-me que respeta:
+ * - La firma se comprueba sobre el texto original del aviso.
+ * - Responde HTTP 200 para confirmar recepción; con otro código, Pay-me reintenta.
+ * - El aviso no basta para dar por pagado un pedido: siempre se confirma consultando.
  */
 final class PaymentNotificationController
 {

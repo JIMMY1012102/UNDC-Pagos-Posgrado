@@ -6,11 +6,16 @@ use App\Modules\Pagos\Data\NotificationReference;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Procesa un aviso de pago que YA tiene la firma comprobada.
- *
+ * ──────────────────────────────────────────────────────────────────────
+ * Tramitador de avisos de pago
+ * Archivo: ProcessPaymentNotificationService.php
+ * ──────────────────────────────────────────────────────────────────────
+ * Procesa un aviso de Pay-me que YA tiene la firma comprobada.
+ * Es como el archivador: registra el aviso, lo relaciona con su intento de pago
+ * y pide confirmar el cobro con Pay-me.
  * Reglas de Pay-me que se respetan aquí:
  * - Un mismo aviso puede llegar varias veces: se registra una sola vez (clave del evento).
- * - El aviso no es la fuente de verdad: el pago se confirma consultando a Pay-me (VerifyPaymentService).
+ * - El aviso no es la fuente de verdad: el pago se confirma consultando (VerifyPaymentService).
  * - Si no se pudo terminar, se devuelve un estado que pide a Pay-me reintentar.
  */
 final class ProcessPaymentNotificationService
@@ -60,6 +65,9 @@ final class ProcessPaymentNotificationService
         return $state;
     }
 
+    /**
+     * Busca el intento de pago que corresponde al número de operación del aviso.
+     */
     private function findAttempt(string $provider, ?string $sessionReference): ?int
     {
         if ($sessionReference === null) {
@@ -93,11 +101,17 @@ final class ProcessPaymentNotificationService
         ]) > 0;
     }
 
+    /**
+     * ¿El aviso ya registrado quedó a medias (recibido o con fallo)? Entonces se puede volver a procesar.
+     */
     private function isUnfinished(string $provider, string $eventKey): bool
     {
         return in_array($this->event($provider, $eventKey)->value('estado_procesamiento'), [self::RECEIVED, self::FAILED], true);
     }
 
+    /**
+     * Anota cómo terminó el aviso: procesado, fallido o rechazado, y por qué.
+     */
     private function finish(string $provider, string $eventKey, string $state, ?string $reason): void
     {
         $this->event($provider, $eventKey)->update([
@@ -108,6 +122,9 @@ final class ProcessPaymentNotificationService
         ]);
     }
 
+    /**
+     * Consulta base para ubicar un aviso por proveedor y clave.
+     */
     private function event(string $provider, string $eventKey): \Illuminate\Database\Query\Builder
     {
         return DB::table('tienda_eventos_notificacion_pago')
@@ -115,7 +132,10 @@ final class ProcessPaymentNotificationService
             ->where('clave_evento', $eventKey);
     }
 
-    /** Solo se llama con avisos de firma válida. */
+    /**
+     * Guarda el número de transacción de Pay-me en el intento, porque la consulta lo necesita.
+     * Solo se llama con avisos de firma válida, para que nadie pueda colar un número falso.
+     */
     private function rememberTransaction(int $attemptId, string $transactionReference): void
     {
         DB::transaction(function () use ($attemptId, $transactionReference): void {

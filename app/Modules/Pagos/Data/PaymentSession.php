@@ -2,6 +2,17 @@
 
 namespace App\Modules\Pagos\Data;
 
+/**
+ * ──────────────────────────────────────────────────────────────────────
+ * Formulario de pago listo para abrir
+ * Archivo: PaymentSession.php
+ * ──────────────────────────────────────────────────────────────────────
+ * Lo que devuelve la pasarela al preparar un cobro:
+ * - sessionReference → número de operación del intento.
+ * - checkoutData     → lo que el navegador necesita para mostrar el formulario
+ *                      (nonce, datos del cobro y direcciones de la librería Flex).
+ * Nunca contiene claves secretas.
+ */
 final readonly class PaymentSession
 {
     /** @param array<string, mixed> $checkoutData Datos no sensibles que el navegador necesita para abrir la pasarela. */

@@ -2,6 +2,18 @@
 
 namespace App\Modules\Pagos\Enums;
 
+/**
+ * ──────────────────────────────────────────────────────────────────────
+ * Estados de un intento de pago
+ * Archivo: AttemptStatus.php
+ * ──────────────────────────────────────────────────────────────────────
+ * Un «intento» es cada vez que el comprador abre el formulario para pagar un pedido.
+ * Recorrido normal:
+ *   initiated (formulario abierto) → pending_verification (esperando confirmación)
+ *   → authorized (pagado) o declined / expired / cancelled / failed (no pagado).
+ * «uncertain» significa que no sabemos qué pasó: nunca se da por terminado,
+ * porque podría haber dinero cobrado de por medio.
+ */
 enum AttemptStatus: string
 {
     case Initiated = 'initiated';
@@ -13,6 +25,8 @@ enum AttemptStatus: string
     case Cancelled = 'cancelled';
     case Failed = 'failed';
 
+    // ¿El intento ya terminó sin pago? Solo estos estados lo confirman.
+    // «authorized» no está aquí porque un intento pagado se cierra por otro camino.
     public function isTerminal(): bool
     {
         return in_array($this, [
@@ -23,6 +37,7 @@ enum AttemptStatus: string
         ], true);
     }
 
+    // Los mismos estados finales, como texto, para usarlos en consultas a la base de datos.
     /** @return list<string> */
     public static function terminalValues(): array
     {

@@ -4,21 +4,34 @@ namespace App\Modules\Pagos\Services;
 
 use Illuminate\Support\Facades\DB;
 
+/**
+ * ──────────────────────────────────────────────────────────────────────
+ * Revisión periódica de pagos sin resolver
+ * Archivo: ReconcilePaymentAttemptsService.php
+ * ──────────────────────────────────────────────────────────────────────
+ * Es como revisar la bandeja de pendientes al final del día.
+ * Busca intentos de pago que siguen abiertos después de un tiempo (30 minutos por
+ * defecto) y le pregunta a Pay-me cómo quedaron. Sirve, por ejemplo, cuando el
+ * aviso de Pay-me no llegó. Devuelve un conteo de lo revisado.
+ */
 final class ReconcilePaymentAttemptsService
 {
     public function __construct(private readonly VerifyPaymentService $verifier) {}
 
     public function run(): array
     {
+        // Contadores del resultado: verificados, inciertos y consultas que fallaron.
         $counts = ['verified' => 0, 'uncertain' => 0, 'failed_queries' => 0];
         $limit = now()->subMinutes((int) config('payments.attempt_reconcile_after_minutes', 30));
 
+        // Intentos abiertos o inciertos más antiguos que el límite, de 100 en 100.
         DB::table('tienda_intentos_pago')
             ->whereIn('estado', ['initiated', 'pending_verification', 'uncertain'])
             ->where('iniciado_en', '<', $limit)
             ->orderBy('id')
             ->chunkById(100, function ($attempts) use (&$counts): void {
                 foreach ($attempts as $attempt) {
+                    // Sin número de operación no hay nada que consultar: queda como incierto.
                     if ($attempt->referencia_sesion_proveedor === null) {
                         if ($attempt->estado !== 'uncertain') {
                             DB::table('tienda_intentos_pago')->where('id', $attempt->id)->update([
@@ -32,6 +45,7 @@ final class ReconcilePaymentAttemptsService
                         continue;
                     }
 
+                    // Con número de operación, se consulta a Pay-me y se actualiza el pago.
                     $res = $this->verifier->verify((int) $attempt->id, 'reconciliation');
 
                     if ($res['result'] === 'query_failed') {
