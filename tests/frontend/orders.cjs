@@ -45,6 +45,21 @@ test('payment review status has a visible label and prevents another charge',asy
  assert.equal(text.includes('Modificar pedido'),false);
 });
 
+test('pending order shows Pay-me button; without payments enabled it shows a message and does not call the server',async()=>{
+ const b=boot({order:{...exampleOrder,payment_enabled:false}});await b.context.orderTest.detail(exampleOrder.code);
+ const pay=descendants(b.els.get('orderDetail')).find(el=>el.textContent==='Pagar con Pay-me');assert.ok(pay);
+ const before=b.calls.length;await pay.listeners.click();
+ assert.equal(b.calls.length,before);
+ assert.equal(b.els.get('orderDetailMessage').textContent,'El formulario de Pay-me no está disponible en este momento. Inténtalo más tarde.');
+});
+
+test('paid and expired orders have no Pay-me button',async()=>{
+ for(const status of ['paid','expired']){
+  const b=boot({order:{...exampleOrder,status,can_modify:false,payment_enabled:false}});await b.context.orderTest.detail(exampleOrder.code);
+  assert.equal(descendants(b.els.get('orderDetail')).some(el=>el.textContent==='Pagar con Pay-me'),false);
+ }
+});
+
 test('orders blocked by server do not offer modification',async()=>{
  const b=boot({order:{...exampleOrder,status:'paid',can_modify:false}});await b.context.orderTest.detail(exampleOrder.code);
  assert.equal(descendants(b.els.get('orderDetail')).some(el=>el.textContent==='Modificar pedido'),false);
