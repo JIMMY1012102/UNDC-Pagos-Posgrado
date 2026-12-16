@@ -38,28 +38,6 @@ body.market-login-view{margin:0;font-family:'Inter',system-ui,sans-serif;backgro
 .plate{position:absolute;left:50%;top:80%;width:360px;height:360px;margin:-180px 0 0 -180px;border-radius:60px;transform:rotateX(90deg) translateZ(-10px);background:radial-gradient(circle,rgba(182,243,107,.55),rgba(16,185,129,.25) 45%,transparent 70%);filter:blur(6px)}
 .pl2{position:absolute;left:50%;top:80%;width:300px;height:300px;margin:-150px 0 0 -150px;border-radius:50%;border:2px solid rgba(182,243,107,.6);transform:rotateX(90deg);animation:pulse 3.4s ease-out infinite}
 .pl3{animation-delay:1.7s}
-.cap{position:absolute;left:50%;top:44%;width:0;height:0;transform-style:preserve-3d;animation:capspin 14s linear infinite}
-.bd{position:absolute;left:-120px;top:-120px;width:240px;height:240px;border-radius:14px;transform:rotateX(90deg) rotateZ(45deg)}
-.bd1{background:#0a4d33}.bd2{background:#0c5c3d}.bd3{background:#0e6b47}.bd4{background:#117a52}
-.bd5{background:linear-gradient(135deg,#17a56d,#0b6b46);box-shadow:0 0 0 3px #b6f36b inset,0 0 60px rgba(182,243,107,.55)}
-.base{position:absolute;left:-62px;top:6px;width:124px;height:84px;border-radius:0 0 62px 62px;background:linear-gradient(180deg,#0a4d33,#06301f);transform:translateZ(0)}
-.base2{transform:rotateY(90deg)}
-.cord{position:absolute;left:92px;top:2px;width:5px;height:96px;border-radius:3px;background:#b6f36b;transform:translateZ(0)}
-.tas{position:absolute;left:84px;top:92px;width:22px;height:48px;border-radius:6px 6px 11px 11px;background:linear-gradient(180deg,#e6ffb3,#8be04e);box-shadow:0 0 24px rgba(182,243,107,.7);transform-origin:50% 0;animation:swing 3s ease-in-out infinite}
-.btn3d{position:absolute;left:-9px;top:-14px;width:18px;height:18px;border-radius:50%;background:#e6ffb3}
-.botw{position:absolute;left:50%;top:52%;width:0;height:0;transform-style:preserve-3d;transform:scale(.9)}
-.bot{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d;animation:botsway 9s ease-in-out infinite}
-.ly{position:absolute;left:-200px;top:-240px;width:400px;height:480px;pointer-events:none}
-.ly svg{display:block;width:100%;height:100%;overflow:visible}
-.lflame{transform:translateZ(-70px);animation:flame 1.3s ease-in-out infinite}
-.lbody.market-login-view{transform:translateZ(-30px);filter:drop-shadow(0 24px 22px rgba(0,0,0,.35))}
-.larm{transform:translateZ(-14px);transform-origin:118px 300px;animation:armL 4s ease-in-out infinite;filter:drop-shadow(0 10px 10px rgba(0,0,0,.3))}
-.lhead{transform:translateZ(20px);filter:drop-shadow(0 16px 18px rgba(0,0,0,.3))}
-.lcap{transform:translateZ(56px);filter:drop-shadow(0 10px 10px rgba(0,0,0,.35))}
-.larmr{transform:translateZ(62px);transform-origin:282px 300px;animation:armR 1.4s ease-in-out infinite;filter:drop-shadow(0 10px 10px rgba(0,0,0,.3))}
-.eyeg{transform-box:fill-box;transform-origin:center;animation:blink 5s infinite}
-.tass{transform-origin:312px 52px;animation:swing 3s ease-in-out infinite}
-.brs{animation:bar 1.6s ease-in-out infinite}
 .orb{position:absolute;left:50%;top:52%;width:0;height:0;transform-style:preserve-3d}
 .orbit{position:absolute;left:-230px;top:-230px;width:460px;height:460px;border-radius:50%;border:1.5px dashed rgba(110,240,185,.45);transform:rotateX(76deg);transform-style:preserve-3d}
 .spin{position:absolute;inset:0;transform-style:preserve-3d;animation:orbitspin 12s linear infinite}
@@ -83,14 +61,6 @@ body.market-login-view{margin:0;font-family:'Inter',system-ui,sans-serif;backgro
 @keyframes drift3{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-90px,70px) scale(1.25)}}
 @keyframes rising{0%{transform:translateY(0);opacity:0}10%{opacity:.9}90%{opacity:.7}100%{transform:translateY(-900px);opacity:0}}
 @keyframes pulse{0%{transform:rotateX(90deg) scale(.4);opacity:.9}100%{transform:rotateX(90deg) scale(1.15);opacity:0}}
-@keyframes botsway{0%,100%{transform:translateY(0) rotateY(-15deg)}50%{transform:translateY(-18px) rotateY(15deg)}}
-@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
-@keyframes bar{0%,100%{opacity:.35}50%{opacity:1}}
-@keyframes armL{0%,100%{transform:translateZ(-14px) rotate(0deg)}50%{transform:translateZ(-14px) rotate(7deg)}}
-@keyframes armR{0%,100%{transform:translateZ(62px) rotate(-142deg)}50%{transform:translateZ(62px) rotate(-168deg)}}
-@keyframes flame{0%,100%{transform:translateZ(-70px) scale(.9);opacity:.75}50%{transform:translateZ(-70px) scale(1.12);opacity:1}}
-@keyframes capspin{0%{transform:translateY(0) rotateY(0)}50%{transform:translateY(-26px) rotateY(180deg)}100%{transform:translateY(0) rotateY(360deg)}}
-@keyframes swing{0%,100%{transform:rotate(7deg)}50%{transform:rotate(-7deg)}}
 @keyframes orbitspin{to{transform:rotateZ(360deg)}}
 @keyframes counter{to{transform:rotateZ(-360deg)}}
 @keyframes floata{0%,100%{transform:translateZ(130px) rotateY(14deg) translateY(0)}50%{transform:translateZ(160px) rotateY(10deg) translateY(-16px)}}
@@ -201,7 +171,7 @@ body.light-mode .emerald-login .market-login-google{background:#fff;color:#214e3
 body.light-mode .emerald-login .market-login-register a{color:#08764e}
 
 
-/* Reference composition: stationary cards around the robot and centered caption. */
+/* Reference composition: stationary cards around the penguin and centered caption. */
 .emerald-university-emblem{width:64px;height:76px;object-fit:contain;flex-shrink:0;filter:drop-shadow(0 5px 8px rgb(0 70 45 / 12%))}
 .emerald-intro>h1{text-align:center;align-self:center;width:100%}
 .emerald-login .float{animation:none;transform:none;max-width:190px;padding:14px 16px}
@@ -289,6 +259,23 @@ body[data-accessibility-color] .emerald-login .market-login-divider::after{backg
 @media(min-width:1920px){.emerald-layout{max-width:var(--container-max,1680px)}.emerald-panel{max-width:540px}.emerald-intro h1{font-size:clamp(48px,3.2vw,64px)}}
 @media(min-width:2560px){.emerald-panel{max-width:560px}}
 
+
+.penguin{position:absolute;left:50%;top:48%;width:min(100%,340px);aspect-ratio:525/595;transform:translate(-50%,-50%);transform-origin:50% 100%;animation:penguin-breathe 3.2s ease-in-out infinite;}
+.penguin-image{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .12s ease;}
+.penguin-image.is-visible{opacity:1}
+.penguin[data-state="normal"]{animation:penguin-breathe 3.2s ease-in-out infinite}
+.penguin[data-state="sad"]{animation:penguin-no .5s ease-in-out 5}
+.penguin[data-state="celebrating"]{animation:penguin-jump .56s ease-in-out 3}
+@keyframes penguin-breathe{0%,100%{translate:0 0}50%{translate:0 -7px}}
+@keyframes penguin-no{0%,100%{rotate:0}25%{rotate:-4deg}75%{rotate:4deg}}
+@keyframes penguin-jump{0%,100%{translate:0 0}50%{translate:0 -24px}}
+.emerald-login .market-login-password .market-login-submit{margin-top:18px}
+body.market-login-view .undc-assistant-launcher-stack .portada-otia-pinguino{display:none}
+@media(max-width:760px){.emerald-intro .stage{display:block;height:210px!important;overflow:visible}.emerald-intro .rig{inset:0!important;transform:none!important}.emerald-intro .float{display:none}.penguin{width:min(54vw,190px);top:50%}.emerald-layout{overflow:hidden;gap:16px}.emerald-intro{gap:8px!important}}
+@media(max-width:420px){.emerald-layout{padding:18px 12px}.emerald-login .market-login-card{padding:24px 18px}.emerald-intro .stage{height:178px!important}.penguin{width:min(48vw,165px)}}
+@media(prefers-reduced-motion:reduce){.penguin{animation:none!important}.penguin[data-state="sad"],.penguin[data-state="celebrating"]{animation:none!important}.penguin-image{transition:none}}
+body.reduce-motion .penguin,body.reduced-motion .penguin,body.accessibility-reduced-motion .penguin,body.motion-reduced .penguin,body[data-reduced-motion="true"] .penguin{animation:none!important}
+
 </style>
 <section class="screen visible emerald-login" data-screen="login" aria-labelledby="marketLoginTitle">
 <div aria-hidden="true"><div class="aur a1"></div><div class="aur a2"></div><div class="aur a3"></div><div class="gridbg"></div></div>
@@ -305,79 +292,12 @@ body[data-accessibility-color] .emerald-login .market-login-divider::after{backg
 <div class="plate"></div>
 <div class="pl2"></div><div class="pl2 pl3"></div>
 <div class="orb" aria-hidden="true"><div class="orbit"><div class="spin"><span class="sat"></span><span class="sat sat2"></span></div></div></div>
-<div class="botw" aria-hidden="true">
-<svg width="0" height="0" style="position:absolute" focusable="false"><defs>
-<radialGradient id="gShellR" cx=".3" cy=".22" r=".95"><stop offset="0" stop-color="#ffffff"></stop><stop offset=".5" stop-color="#e3f8ee"></stop><stop offset="1" stop-color="#9ccfb8"></stop></radialGradient>
-<radialGradient id="gGreenR" cx=".32" cy=".28" r=".85"><stop offset="0" stop-color="#b8f5d8"></stop><stop offset=".55" stop-color="#10b981"></stop><stop offset="1" stop-color="#065f46"></stop></radialGradient>
-<linearGradient id="gGreen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34d399"></stop><stop offset="1" stop-color="#0b7a4f"></stop></linearGradient>
-<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#12865a"></stop><stop offset="1" stop-color="#04281c"></stop></linearGradient>
-<linearGradient id="gVisor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d5238"></stop><stop offset="1" stop-color="#021a12"></stop></linearGradient>
-<radialGradient id="gLime" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#f6ffd6"></stop><stop offset=".5" stop-color="#b6f36b"></stop><stop offset="1" stop-color="#58bf30"></stop></radialGradient>
-<filter id="fGlow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="7"></feGaussianBlur></filter>
-</defs></svg>
-<div class="bot">
-
-<div class="ly lflame"><svg viewBox="0 0 400 480"><ellipse cx="200" cy="462" rx="92" ry="22" fill="url(#gLime)" filter="url(#fGlow)" opacity=".9"></ellipse><ellipse cx="200" cy="460" rx="48" ry="9" fill="#f6ffd6" opacity=".9"></ellipse></svg></div>
-
-<div class="ly lbody"><svg viewBox="0 0 400 480">
-<path d="M138 262 C138 240 262 240 262 262 C284 300 294 350 282 392 C272 430 238 446 200 446 C162 446 128 430 118 392 C106 350 116 300 138 262 Z" fill="url(#gShellR)" stroke="#ffffff" stroke-opacity=".85" stroke-width="2"></path>
-<ellipse cx="200" cy="430" rx="64" ry="14" fill="#7fbfa3" opacity=".45"></ellipse>
-<path d="M126 402 C152 424 248 424 274 402" fill="none" stroke="url(#gGreen)" stroke-width="8" stroke-linecap="round"></path>
-<rect x="154" y="296" width="92" height="92" rx="32" fill="url(#gDark)" stroke="#17a56d" stroke-width="2.5"></rect>
-<circle cx="200" cy="342" r="30" fill="url(#gLime)" filter="url(#fGlow)" opacity=".75"></circle>
-<circle cx="200" cy="342" r="28" fill="url(#gLime)"></circle>
-<ellipse cx="190" cy="330" rx="12" ry="7" fill="#ffffff" opacity=".55"></ellipse>
-<text x="200" y="353" text-anchor="middle" font-family="Sora,sans-serif" font-weight="800" font-size="32" fill="#04281c">U</text>
-<rect class="brs" x="178" y="374" width="12" height="5" rx="2.5" fill="#b6f36b"></rect><rect class="brs" style="animation-delay:.25s" x="194" y="374" width="12" height="5" rx="2.5" fill="#b6f36b"></rect><rect class="brs" style="animation-delay:.5s" x="210" y="374" width="12" height="5" rx="2.5" fill="#b6f36b"></rect>
-<path d="M136 284 C128 322 130 362 142 392" fill="none" stroke="#ffffff" stroke-opacity=".75" stroke-width="7" stroke-linecap="round"></path>
-</svg></div>
-
-<div class="ly larm"><svg viewBox="0 0 400 480"><g transform="rotate(14 118 300)">
-<rect x="101" y="294" width="34" height="86" rx="17" fill="url(#gShellR)" stroke="#ffffff" stroke-opacity=".85" stroke-width="2"></rect>
-<circle cx="118" cy="300" r="21" fill="url(#gGreen)" stroke="#b6f36b" stroke-width="3"></circle>
-<circle cx="118" cy="394" r="24" fill="url(#gGreenR)" stroke="#b6f36b" stroke-width="3"></circle>
-<ellipse cx="110" cy="384" rx="8" ry="5" fill="#ffffff" opacity=".6"></ellipse>
-</g></svg></div>
-
-<div class="ly lhead"><svg viewBox="0 0 400 480">
-<circle cx="74" cy="170" r="34" fill="url(#gDark)"></circle><circle cx="74" cy="170" r="24" fill="url(#gGreenR)" stroke="#b6f36b" stroke-width="4"></circle><circle cx="68" cy="163" r="6" fill="#ffffff" opacity=".7"></circle>
-<circle cx="326" cy="170" r="34" fill="url(#gDark)"></circle><circle cx="326" cy="170" r="24" fill="url(#gGreenR)" stroke="#b6f36b" stroke-width="4"></circle><circle cx="320" cy="163" r="6" fill="#ffffff" opacity=".7"></circle>
-<ellipse cx="200" cy="262" rx="60" ry="13" fill="url(#gDark)"></ellipse>
-<rect x="80" y="66" width="240" height="196" rx="86" fill="url(#gShellR)" stroke="#ffffff" stroke-opacity=".9" stroke-width="2.5"></rect>
-<rect x="87" y="73" width="226" height="182" rx="80" fill="none" stroke="#04281c" stroke-opacity=".07" stroke-width="3"></rect>
-<ellipse cx="142" cy="96" rx="48" ry="14" fill="#ffffff" opacity=".7" transform="rotate(-18 142 96)"></ellipse>
-<rect x="106" y="102" width="188" height="128" rx="54" fill="url(#gVisor)" stroke="#17a56d" stroke-width="3.5"></rect>
-<rect x="112" y="108" width="176" height="116" rx="48" fill="none" stroke="#b6f36b" stroke-opacity=".28" stroke-width="2"></rect>
-<path d="M128 130 C152 112 226 106 272 116 C244 126 176 134 128 156 Z" fill="#ffffff" opacity=".13"></path>
-</svg></div>
-
-<div class="ly" style="transform:translateZ(36px) translate(0px,0px)"><svg viewBox="0 0 400 480">
-<g class="eyeg"><ellipse cx="162" cy="156" rx="18" ry="23" fill="#b6f36b" filter="url(#fGlow)"></ellipse><ellipse cx="162" cy="156" rx="17" ry="22" fill="url(#gLime)"></ellipse><circle cx="156" cy="147" r="5.5" fill="#ffffff" opacity=".9"></circle></g>
-<g class="eyeg"><ellipse cx="238" cy="156" rx="18" ry="23" fill="#b6f36b" filter="url(#fGlow)"></ellipse><ellipse cx="238" cy="156" rx="17" ry="22" fill="url(#gLime)"></ellipse><circle cx="232" cy="147" r="5.5" fill="#ffffff" opacity=".9"></circle></g>
-<path d="M182 194 Q200 212 218 194" fill="none" stroke="#b6f36b" stroke-width="7" stroke-linecap="round" filter="url(#fGlow)" opacity=".8"></path>
-<path d="M182 194 Q200 212 218 194" fill="none" stroke="#d7ff9a" stroke-width="4.5" stroke-linecap="round"></path>
-<ellipse cx="132" cy="190" rx="11" ry="6" fill="#b6f36b" opacity=".28"></ellipse><ellipse cx="268" cy="190" rx="11" ry="6" fill="#b6f36b" opacity=".28"></ellipse>
-</svg></div>
-
-<div class="ly lcap"><svg viewBox="0 0 400 480">
-<path d="M142 66 L142 94 C152 112 248 112 258 94 L258 66 Z" fill="#06301f"></path>
-<polygon points="82,48 200,82 200,94 82,60" fill="#06301f"></polygon>
-<polygon points="200,82 318,48 318,60 200,94" fill="#0a4d33"></polygon>
-<polygon points="200,12 318,48 200,82 82,48" fill="url(#gDark)" stroke="#b6f36b" stroke-width="2.5" stroke-linejoin="round"></polygon>
-<polygon points="200,20 290,48 200,74 110,48" fill="none" stroke="#b6f36b" stroke-opacity=".25" stroke-width="1.5"></polygon>
-<ellipse cx="200" cy="48" rx="10" ry="6" fill="url(#gLime)"></ellipse>
-<path d="M200 48 Q268 42 312 52" fill="none" stroke="#b6f36b" stroke-width="3" stroke-linecap="round"></path>
-<g class="tass"><line x1="312" y1="52" x2="312" y2="98" stroke="#b6f36b" stroke-width="3" stroke-linecap="round"></line><rect x="303" y="96" width="18" height="38" rx="6" fill="url(#gLime)"></rect></g>
-</svg></div>
-
-<div class="ly larmr"><svg viewBox="0 0 400 480">
-<rect x="265" y="294" width="34" height="86" rx="17" fill="url(#gShellR)" stroke="#ffffff" stroke-opacity=".85" stroke-width="2"></rect>
-<circle cx="282" cy="300" r="21" fill="url(#gGreen)" stroke="#b6f36b" stroke-width="3"></circle>
-<circle cx="282" cy="394" r="24" fill="url(#gGreenR)" stroke="#b6f36b" stroke-width="3"></circle>
-<ellipse cx="274" cy="384" rx="8" ry="5" fill="#ffffff" opacity=".6"></ellipse>
-</svg></div>
-
-</div></div>
+<div class="penguin" data-login-penguin data-state="normal" aria-hidden="true">
+<img class="penguin-image is-visible" data-penguin-state="normal" src="{{ asset('assets/login/pinguino-normal.webp') }}" width="525" height="595" fetchpriority="high" alt="Pingüino de UNDC Market">
+<img class="penguin-image" data-penguin-state="eyes" src="{{ asset('assets/login/pinguino-ojos-cerrados.webp') }}" width="525" height="595" alt="">
+<img class="penguin-image" data-penguin-state="sad" src="{{ asset('assets/login/pinguino-triste.webp') }}" width="525" height="595" alt="">
+<img class="penguin-image" data-penguin-state="celebrating" src="{{ asset('assets/login/pinguino-celebrando.webp') }}" width="525" height="595" alt="">
+</div>
 <div class="float fa"><div style="display:flex;align-items:center;gap:12px"><span style="width:38px;height:38px;border-radius:12px;background:#b6f36b;color:#04281c;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"></rect><path d="M2 10h20"></path></svg></span><span style="font-weight:700;font-size:15px">Organiza tus trámites</span></div></div>
 <div class="float fb"><div style="display:flex;align-items:center;gap:12px"><span style="width:38px;height:38px;border-radius:12px;background:#34d399;color:#04281c;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"></path><path d="M8.5 12l2.5 2.5 4.5-5"></path></svg></span><span style="font-weight:700;font-size:15px">Acceso a tu perfil</span></div></div>
 <div class="float fc"><div style="display:flex;align-items:center;gap:12px"><span style="width:38px;height:38px;border-radius:12px;background:#d7ff9a;color:#04281c;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></span><span style="font-weight:700;font-size:15px">Consulta en línea</span></div></div>
@@ -392,7 +312,7 @@ body[data-accessibility-color] .emerald-login .market-login-divider::after{backg
 <div class="gb in3"><div class="market-login-card">
 <div class="market-login-heading"><span class="market-login-symbol"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><div><h1 id="marketLoginTitle" tabindex="-1">Bienvenido</h1><p>Inicia sesión para continuar con tus pedidos.</p></div></div>
 @include('modules.usuarios.partials.errors')
-<form class="market-login-password" method="post" action="{{ route('tienda.login.store') }}">
+<form id="marketLoginForm" class="market-login-password" method="post" action="{{ route('tienda.login.store') }}">
 @csrf<label for="marketLoginEmail">Correo electrónico</label><div class="market-login-input"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></svg><input id="marketLoginEmail" type="email" name="email" value="{{ old('email') }}" autocomplete="username" maxlength="254" required placeholder="Correo electrónico"></div>
 <label for="marketLoginPassword">Contraseña</label><div class="market-login-input"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><input id="marketLoginPassword" type="password" name="password" autocomplete="current-password" maxlength="128" required placeholder="Tu contraseña"><button class="eye" type="button" id="toggleLoginPassword" aria-controls="marketLoginPassword" aria-label="Mostrar contraseña" aria-pressed="false">◉</button></div>
 <button type="submit" class="btn market-login-submit">Iniciar sesión</button>
@@ -417,4 +337,5 @@ document.getElementById('toggleLoginPassword').addEventListener('click', functio
     this.setAttribute('aria-label', show ? 'Ocultar contraseña' : 'Mostrar contraseña');
 });
 </script>
+<script src="{{ asset('js/undc-login-pinguino.js') }}?v={{ filemtime(public_path('js/undc-login-pinguino.js')) }}" defer></script>
 @endsection
