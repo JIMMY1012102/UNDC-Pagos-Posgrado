@@ -251,6 +251,7 @@
     };
 
     launcher.addEventListener('click', () => setOpen(panel.hidden));
+    root.querySelector('.portada-otia-pinguino')?.addEventListener('click', () => launcher.click());
     const closeAssistant = () => {
         setOpen(false);
         launcher.focus();

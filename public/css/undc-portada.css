@@ -2477,11 +2477,10 @@ body[data-accessibility-color] .portada-header { --header-surface: var(--a11y-su
     body.market-reference-home .undc-assistant .undc-assistant-launcher {
         width: 56px !important;
         min-width: 56px !important;
-        height: 56px !important;
-        padding: 3px !important;
-        overflow: hidden;
+        height: 60px !important;
+        padding: 0 !important;
         border: 0;
-        box-shadow: 0 2px 8px rgb(0 0 0 / 24%);
+        box-shadow: none !important;
     }
     body.market-reference-home .undc-assistant .undc-assistant-launcher::after { content: none; }
 }
