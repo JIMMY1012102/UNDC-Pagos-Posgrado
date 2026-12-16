@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Route;
 // Carrito y pedidos: los cobros reales siguen deshabilitados.
 Route::view('/tienda/carrito', 'modules.pedidos.cart')->name('tienda.carrito');
 
-Route::middleware('throttle:60,1')
+Route::middleware('throttle:60,1,carrito')
     ->prefix('api/v1/tienda')
     ->name('api.tienda.')
     ->group(function (): void {
@@ -19,7 +19,7 @@ Route::middleware('throttle:60,1')
             ->whereNumber('line')->name('carritos.remove');
     });
 
-Route::middleware(['auth', 'throttle:30,1'])
+Route::middleware(['auth', 'throttle:30,1,precompra'])
     ->prefix('api/v1/tienda')
     ->name('api.tienda.')
     ->group(function (): void {
@@ -28,7 +28,7 @@ Route::middleware(['auth', 'throttle:30,1'])
     });
 
 Route::middleware('auth')->get('/tienda/mis-pedidos', fn () => response()->view('modules.pedidos.orders')->header('Cache-Control', 'no-store'))->name('tienda.pedidos');
-Route::middleware(['auth', 'throttle:30,1'])->prefix('api/v1/tienda')->group(function (): void {
+Route::middleware(['auth', 'throttle:30,1,pedidos'])->prefix('api/v1/tienda')->group(function (): void {
     Route::post('/pedidos/cotizar', [OrderController::class, 'quote']);
     Route::post('/pedidos', [OrderController::class, 'store']);
     Route::get('/pedidos', [OrderController::class, 'index']);

@@ -53,7 +53,7 @@ Route::middleware('throttle:market-oauth')->group(function (): void {
 // agotado los pedidos de otras rutas.
 // Sigue protegido: usa POST, exige sesión iniciada y Laravel verifica un sello secreto
 // (CSRF) que impide que otra página web cierre tu sesión sin permiso.
-Route::post('/auth/logout', [\App\Modules\Usuarios\Http\Controllers\GoogleAuthController::class, 'logout'])->middleware(['auth', 'throttle:20,1'])->name('auth.logout');
+Route::post('/auth/logout', [\App\Modules\Usuarios\Http\Controllers\GoogleAuthController::class, 'logout'])->middleware(['auth', 'throttle:20,1,logout'])->name('auth.logout');
 
 // ── 5. Formularios de cuenta y perfil ───────────────────────────────────────
 // Todos los formularios que envían datos están protegidos con la sesión y el sello CSRF.

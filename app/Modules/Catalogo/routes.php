@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Route;
 // - name() le pone un apodo a la ruta, para llamarla desde el código
 //   sin escribir la dirección completa.
 Route::get('/api/v1/tienda/catalogo/oficinas', [CatalogController::class, 'offices'])
-    ->middleware('throttle:60,1')->name('api.tienda.catalogo.oficinas');
+    ->middleware('throttle:60,1,catalogo')->name('api.tienda.catalogo.oficinas');
 
 // Lista de conceptos (lo que se puede pagar) de una oficina.
 // - Dirección: GET /api/v1/tienda/catalogo?office_id=7 (7 es un ejemplo de oficina).
@@ -25,7 +25,7 @@ Route::get('/api/v1/tienda/catalogo/oficinas', [CatalogController::class, 'offic
 // - name() aparece dos veces y los textos se unen: el apodo final es 'api.tienda.catalogo.index'.
 // Se conservan el apodo y la dirección que ya existían, porque el navegador los usa:
 // si se cambian, las pantallas actuales podrían dejar de funcionar.
-Route::middleware('throttle:60,1')
+Route::middleware('throttle:60,1,catalogo')
     ->prefix('api/v1/tienda')
     ->name('api.tienda.')
     ->get('/catalogo', CatalogController::class)

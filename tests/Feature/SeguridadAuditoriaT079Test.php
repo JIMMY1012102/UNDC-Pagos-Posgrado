@@ -30,7 +30,7 @@ class SeguridadAuditoriaT079Test extends TestCase
     public function test_logout_has_throttle_and_blocks_after_the_limit(): void
     {
         $middleware = Route::getRoutes()->getByName('auth.logout')->gatherMiddleware();
-        $this->assertContains('throttle:20,1', $middleware);
+        $this->assertContains('throttle:20,1,logout', $middleware);
 
         $user = User::factory()->create();
         for ($i = 0; $i < 20; $i++) {
