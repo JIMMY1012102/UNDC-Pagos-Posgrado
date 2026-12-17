@@ -374,14 +374,24 @@ class CulqiGatewayTest extends TestCase
     public function test_config_defaults_to_payme_and_validates_culqi_keys(): void
     {
         $load = function (array $env): array {
+            // Se parte de un entorno sin estas variables y al final se restaura el valor previo (no se borra).
+            $keys = ['PAYMENT_PROVIDER', 'CULQI_ENABLED', 'CULQI_PUBLIC_KEY', 'CULQI_SECRET_KEY'];
+            $saved = [];
+            foreach ($keys as $k) {
+                $saved[$k] = [getenv($k), $_ENV[$k] ?? null, $_SERVER[$k] ?? null];
+                putenv($k); unset($_ENV[$k], $_SERVER[$k]);
+            }
             foreach ($env as $k => $v) {
                 putenv("$k=$v"); $_ENV[$k] = $v; $_SERVER[$k] = $v;
             }
             try {
                 return require config_path('payments.php');
             } finally {
-                foreach (array_keys($env) as $k) {
-                    putenv($k); unset($_ENV[$k], $_SERVER[$k]);
+                foreach (array_unique(array_merge($keys, array_keys($env))) as $k) {
+                    [$g, $e, $s] = $saved[$k] ?? [false, null, null];
+                    $g === false ? putenv($k) : putenv("$k=$g");
+                    if ($e === null) { unset($_ENV[$k]); } else { $_ENV[$k] = $e; }
+                    if ($s === null) { unset($_SERVER[$k]); } else { $_SERVER[$k] = $s; }
                 }
             }
         };
