@@ -20,13 +20,10 @@ Se reutilizan `tienda_pedidos`, `tienda_detalles_pedido`, `tienda_historial_esta
 - `GET /tienda/mis-pedidos`: pantalla autenticada.
 Todas las API requieren sesión y tienen límite de peticiones; escrituras sujetas al middleware web/CSRF existente.
 
-## Pendiente para cobrar
-La selección de tarjeta y billetera electrónica es una preparación visual. `PAYME_ENABLED=false` mantiene `payment_enabled` deshabilitado: no se crea sesión bancaria, QR de cobro, transacción ni intento ficticio. No se reciben datos de tarjeta ni códigos de Yape. No existe endpoint que permita al navegador establecer `paid`.
+## Pago con Culqi
+El flujo de Culqi está implementado para pagos con tarjeta y Yape desde `/tienda/mis-pedidos`, mediante el botón **Pagar con Culqi**. El formulario de Culqi recibe los datos de la tarjeta y entrega un token al navegador; este lo envía al servidor, que crea el cargo con la llave privada. Si el banco lo solicita, se completa la verificación 3DS y el servidor confirma el cargo antes de marcar el pedido como pagado. Volver a la tienda no acredita un pago.
 
-Para habilitar cobros se requiere el contrato y credenciales de la pasarela autorizada, documentación técnica, tarifas aprobadas y validación académica donde corresponda. El siguiente incremento en Pagos debe implementar un adaptador de proveedor, creación idempotente de intento, vencimiento coordinado con la sesión bancaria, notificaciones autenticadas y verificación servidor-servidor de referencia, monto y moneda, registro de cobros inciertos/tardíos y una sola aplicación al pedido. Una redirección o captura del cliente nunca confirma un pago.
-
-El núcleo independiente del proveedor está listo: `PaymentGateway`, inicio idempotente, notificaciones que solo disparan consulta servidor-servidor y conciliación cada 10 minutos. Falta el adaptador Pay-me real, el checkout del frontend y la página de retorno, que dependen de la documentación de Alignet. Por defecto se usa `UnavailablePaymentGateway`.
-Traducciones de estados y de datos del comprador: solo en el adaptador del proveedor (`app/Integrations/Payme/`, pendiente de la documentación de Alignet).
+La integración se habilita con `CULQI_ENABLED=true` y las llaves pública y privada válidas; por defecto queda deshabilitada. `CULQI_TIMEOUT` controla el tiempo límite de comunicación y `CULQI_TITLE` el título del formulario. No están disponibles el pago en efectivo, otras billeteras ni Cuotéalo. La verificación del pago y su aplicación única siguen siendo responsabilidad del servidor.
 
 Los importes publicados en el catálogo son oficiales, según confirmación del responsable del proyecto. Este flujo los utiliza sin insertar aprobaciones ni modificar los maestros. Generar el pedido conserva el estado pendiente de pago y no habilita la pasarela. Mis pedidos y el detalle comparten el diseño del carrito y la revisión; el pedido generado abre su detalle en la misma página, con código, conceptos, total, vencimiento e historial.
 
@@ -40,17 +37,14 @@ La operación es transaccional y los reintentos devuelven el mismo carrito mient
 
 ## Consistencia y unicidad
 
-`PricingPolicy` identifica los precios como oficiales y separa el flag de cobro. El catálogo informa `orderable` y su motivo; agregar al carrito utiliza la misma cotización que generar pedidos. La vinculación fusiona conceptos/beneficiarios iguales sin superar 20 unidades; ante exceso responde 422 y revierte toda la fusión. La base garantiza un carrito activo por usuario y un pedido por carrito. Consultar [revisión previa a Pay-me](REVISION_PRE_PAYME.md) para migración, duplicados existentes y cron.
+`PricingPolicy` identifica los precios como oficiales y los separa de la habilitación de Culqi. El catálogo informa `orderable` y su motivo; agregar al carrito utiliza la misma cotización que generar pedidos. La vinculación fusiona conceptos/beneficiarios iguales sin superar 20 unidades; ante exceso responde 422 y revierte toda la fusión. La base garantiza un carrito activo por usuario y un pedido por carrito.
 
 
-## Datos de facturación del comprador
-- La ruta `/tienda/perfil` muestra el formulario también a compradores cuyo perfil personal ya está completo: permite completar o corregir la dirección y el teléfono exigidos al cobrar, sin devolverlos al carrito.
-- En la creación del pedido, cuando `PAYME_ENABLED=true`, se exige dirección y teléfono del comprador y se guarda su instantánea. Mientras el cobro esté deshabilitado, estos datos son opcionales y la instantánea puede quedar en `NULL`.
-- **Pendiente para Fase 3/5:** al iniciar el pago se rechazará cualquier pedido cuya instantánea no contenga dirección y teléfono completos; no basta con que el perfil actual se haya completado después de generar el pedido.
-- **Pendiente de confirmar con Alignet:** longitudes máximas admitidas para `line_1`, `city` y `state`; los límites actuales son provisionales.
-- **Seguridad:** no registrar dirección, referencia, ciudad, región, país, código de país ni teléfono en logs, trazas o mensajes de diagnóstico.
-\n## Pendientes de seguridad y conciliación Pay-me
+## Datos del comprador
+El flujo de Culqi utiliza el nombre y correo del comprador para el formulario. La integración documentada no requiere dirección ni teléfono para iniciar el pago. Los datos de la tarjeta se ingresan en el formulario de Culqi y no pasan por UNDC Market.
 
-- En Fase 3 debe definirse la política para intentos abandonados en estado `initiated`: consultar Pay-me antes de cerrarlos, y mantener el estado incierto si la consulta no permite confirmar el resultado.
+## Pendientes de seguridad y conciliación
+
+- Definir el tratamiento de intentos abandonados en estado `initiated`: consultar el cargo con Culqi antes de cerrarlos y mantener el estado incierto si no se puede confirmar el resultado.
 - Debe definirse con Tesorería el tratamiento de `EXTORNADO` cuando el pedido ya está pagado. No revertir automáticamente el pedido ni eliminar la aplicación sin conciliación y decisión explícita.
-- Solo el manejador que verifica servidor-servidor puede escribir `verified_at` y `verification_source`; se debe encapsular y probar esa autoridad en el núcleo de pagos.
+- Los avisos de Culqi no acreditan el pago por sí solos. Solo la verificación servidor-servidor puede escribir `verified_at` y `verification_source`; conservar esta autoridad en el núcleo de pagos.

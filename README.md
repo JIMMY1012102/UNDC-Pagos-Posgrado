@@ -2,7 +2,7 @@
 
 Tienda virtual de pagos para Posgrado de la Universidad Nacional de Cañete (UNDC), vinculada al trabajo de Tesorería/SISPAGOS.
 
-**Estado del proyecto:** monolito modular con ocho módulos en una aplicación Laravel y un esquema MariaDB compartido. Hay implementación parcial del catálogo, cuentas y perfiles, carrito, precompra y pedidos. Los pedidos se crean pendientes; los cobros reales y el flujo completo de validación de Tesorería continúan pendientes. La pre-producción se despliega en el servidor de la universidad mediante Dokploy, con apoyo de OTI; no implica aprobación institucional ni cobro real.
+**Estado del proyecto:** monolito modular con ocho módulos en una aplicación Laravel y un esquema MariaDB compartido. Hay implementación parcial del catálogo, cuentas y perfiles, carrito, precompra y pedidos. Los pedidos se crean pendientes; el flujo de Culqi para tarjeta y Yape está implementado, mientras que la validación institucional de Tesorería y la habilitación de cobros en producción siguen pendientes. La pre-producción se despliega en el servidor de la universidad mediante Dokploy, con apoyo de OTI; no implica aprobación institucional.
 
 ## Ocho módulos de backend
 
@@ -12,7 +12,7 @@ Tienda virtual de pagos para Posgrado de la Universidad Nacional de Cañete (UND
 | Catalogo | `app/Modules/Catalogo` | Publicación del catálogo, cálculo y validación de precios en servidor; contrato `CatalogItemLookup`. |
 | Usuarios | `app/Modules/Usuarios` | Registro e inicio de sesión, perfiles e identidades Google OAuth; iniciar sesión no acredita identidad académica. |
 | Pedidos | `app/Modules/Pedidos` | Carrito, precompra y pedidos; API para cotizar, crear, consultar y modificar pedidos, y vista `/tienda/mis-pedidos`. Se crean en estado pendiente. |
-| Pagos | `app/Modules/Pagos` | Esquema y servicios de dominio iniciales; no hay rutas de proveedor ni cobro real. |
+| Pagos | `app/Modules/Pagos` | Flujo de pago con Culqi para tarjeta y Yape; se habilita solo con la configuración requerida. |
 | Tesoreria | `app/Modules/Tesoreria` | Estructura de datos para conciliación, validación, constancias y auditoría; flujo institucional completo pendiente. |
 | Seguridad | `app/Modules/Seguridad` | Agrupación de responsabilidades de permisos Spatie y soporte Laravel; sin endpoints administrativos implementados en el módulo. |
 | Asistente | `app/Modules/Asistente` | Endpoint API y agente Python FastAPI/Gemini/MCP de solo lectura del catálogo; sin tablas ni cobros. |
@@ -21,14 +21,14 @@ Las siete carpetas web se registran desde [`routes/web.php`](routes/web.php); As
 
 Las vistas actuales de módulos están en `resources/views/modules/asistente`, `catalogo`, `pedidos`, `pagos` y `usuarios`. `acceso` y `tienda` no son carpetas actuales ni módulos adicionales de backend.
 
-Los directorios `app/Integrations/Sispagos`, `app/Integrations/Payme` y `app/Integrations/Interbank` contienen documentación de integración. Su existencia no significa que haya una API institucional autorizada, una pasarela contratada o un canal de cobro operativo.
+Los directorios `app/Integrations/Sispagos` y `app/Integrations/Interbank` contienen documentación de integración. Su existencia no significa que haya una API institucional autorizada o un canal de cobro operativo.
 
 ## Recorrido implementado y límites
 
 - Consulta de catálogo mediante API; creación, consulta y modificación del carrito.
 - Registro e inicio de sesión, perfil del comprador y rutas de Google OAuth sujetas a configuración autorizada.
 - Vinculación del carrito a una cuenta y consulta del resumen de precompra. Pedidos permite cotizar, crear, consultar y modificar pedidos; se crean en estado pendiente.
-- Los precios son oficiales (`pricing_status=official`); la cotización definitiva se calcula en el servidor. `PAYME_ENABLED=false` mantiene el cobro deshabilitado independientemente de los precios. Activarlo requiere una integración Pay-me implementada y validada. Una pantalla de pago no confirma un cobro.
+- Los precios son oficiales (`pricing_status=official`); la cotización definitiva se calcula en el servidor. Culqi admite pagos con tarjeta y Yape cuando `CULQI_ENABLED=true` y están configuradas las llaves pública y privada. El servidor confirma el cargo antes de marcar el pedido como pagado; volver desde el formulario no acredita el pago. Efectivo, otras billeteras y Cuotéalo no están disponibles.
 
 ## Tecnologías
 

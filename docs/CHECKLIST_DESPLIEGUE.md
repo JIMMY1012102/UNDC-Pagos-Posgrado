@@ -8,13 +8,13 @@ El dueño desplegará mediante Dokploy en el servidor UNDC administrado por OTI.
 - [ ] OTI confirmó base exclusiva para la aplicación, subdominio, certificado HTTPS, respaldos y monitoreo.
 - [ ] El catálogo publicado contiene información oficial validada por OTI y Tesorería.
 - [ ] No ejecutar `DemoSeeder` ni mostrar datos DEMO en pre-producción.
-- [ ] `PAYME_ENABLED=false`; no hay cobro real habilitado.
+- [ ] Culqi permanece deshabilitada salvo aprobación para probarla; revisar `CULQI_ENABLED` y usar únicamente llaves de prueba autorizadas.
 - [ ] Revisar la aplicación con OTI y registrar incidencias.
 
 ## Antes de producción
 
-- [ ] Integración Pay-me/Alignet implementada y validada.
+- [ ] Flujo de Culqi para tarjeta y Yape validado en un entorno autorizado.
 - [ ] HTTPS con certificado válido confirmado.
-- [ ] Activación de `PAYME_ENABLED=true` autorizada y validada.
+- [ ] Uso de llaves de producción autorizado y validado institucionalmente.
 
 Los requisitos de producción no convierten la pre-producción en un entorno de cobro ni autorizan el despliegue por sí mismos.

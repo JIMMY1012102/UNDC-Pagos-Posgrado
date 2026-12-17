@@ -19,7 +19,7 @@ El módulo Pedidos usa `tienda_carritos` y `tienda_detalles_carrito`. El carrito
 - Para añadir un concepto se usa la misma cotización de Catalogo que genera los pedidos: publicación disponible, precio positivo inequívoco y sin validación académica pendiente.
 - Cantidades individuales entre 1 y 20, con máximo 20 por concepto de la línea anónima; aún no existe selección de beneficiarios.
 - Los resultados llevan `Cache-Control: no-store` para reducir exposición accidental.
-- Las líneas incluyen nombre e importe oficial de referencia. Se devuelve `pricing_status: official` y `total_amount: null`; el total definitivo se cotiza en servidor. `checkout_enabled` depende de `PAYME_ENABLED`, falso por defecto.
+- Las líneas incluyen nombre e importe oficial de referencia. Se devuelve `pricing_status: official` y `total_amount: null`; el total definitivo se cotiza en servidor. `checkout_enabled` depende de Culqi: requiere `CULQI_ENABLED=true` y llaves pública y privada válidas; por defecto está deshabilitado.
 - Estas rutas no crean pedidos ni llaman a la pasarela. La vinculación de cuenta consume el token y fusiona selecciones sin superar 20 unidades por concepto/beneficiario; si excede el límite revierte toda la operación con 422.
 
 ## Contrato JSON
@@ -45,7 +45,7 @@ La respuesta POST de creación tiene estructura `{"success":true,"data":{"token"
 
 ## Continuidad
 
-`POST /api/v1/tienda/precompra/vincular-carrito` vincula o fusiona el carrito; `GET /api/v1/tienda/precompra/resumen` recupera la selección propia. Ver [pedidos](PEDIDOS_Y_PAGO_POSGRADO.md) y [operación previa a Pay-me](REVISION_PRE_PAYME.md). El scheduler retira carritos caducados cada cinco minutos; necesita cron Laravel en el servidor.
+`POST /api/v1/tienda/precompra/vincular-carrito` vincula o fusiona el carrito; `GET /api/v1/tienda/precompra/resumen` recupera la selección propia. Ver [pedidos](PEDIDOS_Y_PAGO_POSGRADO.md). El scheduler retira carritos caducados cada cinco minutos; necesita cron Laravel en el servidor.
 
 ## Pruebas
 

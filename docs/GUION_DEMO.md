@@ -11,11 +11,11 @@ La demo de revisión se realiza en el servidor de la universidad (pre-producció
 | 2:40 | Pedido pendiente | `/tienda/mis-pedidos` | «Al confirmar se genera un pedido con código, importes calculados en el servidor y vencimiento de 24 horas. Queda pendiente de pago.» |
 | 3:30 | Asistente | Asistente de la tienda | «El asistente orienta sobre trámites y requisitos; no toma decisiones de pago.» |
 | 4:10 | Estado de validación | Resumen de resultados comprobados | «La CI valida los casos cubiertos; esto no acredita un flujo de cobro real.» |
-| 4:40 | Cierre | — | «El siguiente paso es integrar Pay-me con HTTPS y los datos oficiales de Tesorería.» |
+| 4:40 | Cierre | — | «El pago con tarjeta y Yape usa Culqi; Tesorería aún debe validar sus procesos institucionales.» |
 
 ## Qué NO mostrar ni decir
 
-- No mostrar ni prometer **pagos reales**: `PAYME_ENABLED=false`; no hay pasarela conectada.
+- No realizar cobros reales durante la demo. Si se muestra el formulario, usar únicamente el entorno y las llaves de prueba autorizadas de Culqi.
 - No mostrar registros o conceptos DEMO en el servidor de pre-producción.
 - No usar datos personales reales ni cuentas institucionales en la demo.
 - No abrir `.env`, credenciales ni consola administrativa del servidor.
@@ -29,6 +29,6 @@ Abrir OTIA (botón de la mascota) y pulsar las preguntas sugeridas. Las respuest
 |---|---|
 | «¿Cuánto cuesta la inscripción al proyecto de tesis?» | El concepto del catálogo, su código y el importe publicado; invitar a agregarlo al carrito. |
 | «¿Qué pagos necesito para matricularme en la maestría?» | Los conceptos de la categoría Matrícula y pensiones de maestría con sus importes; aclarar que el pago no reemplaza el trámite académico. |
-| «¿Cómo obtengo mi constancia de pago?» | Que la constancia se genera sola cuando el pago se verifica y se descarga desde Mis pedidos. |
+| «¿Cómo obtengo mi constancia de pago?» | Que la constancia aparece cuando el servidor confirma el cargo con Culqi y se consulta desde Mis pedidos. |
 
 Si el asistente no responde (sin clave del proveedor configurada), muestra un mensaje amable de servicio no disponible: decirlo y continuar con la demo.

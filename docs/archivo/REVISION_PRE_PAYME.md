@@ -1,3 +1,5 @@
+Archivado el 2026-12-17: la UNDC eligió Culqi. La versión con Pay-me está en la rama `payme`.
+
 # Revisión previa a Pay-me — rama Claud
 
 - Precios oficiales y disponibilidad de cobro separados: `PricingPolicy`, `PAYME_ENABLED=false` por defecto. No se implementa un cobro real en esta revisión.

@@ -2,7 +2,7 @@
 
 Descripción del trámite de pago de Posgrado como proceso (enfoque de gestión de procesos ITIL / ISO 21001): actores, estados, controles y evidencia. Los estados provienen del código: `AttemptStatus` y `TransactionStatus` (`app/Modules/Pagos/Enums/`) y los valores de `tienda_pedidos.estado` usados por Pedidos y Pagos (el pedido no tiene Enum propio).
 
-> **Estado:** no hay cobro real. `PAYME_ENABLED=false` y `UnavailablePaymentGateway` por defecto. El flujo de pago se prueba solo con el simulador de pruebas `tests/Fixtures/FakePaymentGateway.php`.
+> **Estado:** Culqi está integrada para pagos con tarjeta y Yape. Por defecto permanece deshabilitada hasta configurar `CULQI_ENABLED=true` y las llaves requeridas; cuando está apagada se usa `UnavailablePaymentGateway`. No se ofrecen efectivo, otras billeteras ni Cuotéalo.
 
 ## 1. Flujo por carriles
 
@@ -11,33 +11,32 @@ flowchart LR
     subgraph EST[Estudiante]
         A[Explora el catálogo] --> B[Agrega conceptos al carrito]
         B --> C[Revisa y confirma el pedido]
-        F[Paga en la pasarela]
+        F[Paga con tarjeta o Yape]
         R[Vuelve a la tienda]
         K[Descarga la constancia]
     end
     subgraph SIS[Sistema UNDC]
         D[Pedido pendiente con código e importes del servidor]
         E[Intento de pago idempotente]
-        H[Registra la notificación una sola vez]
-        I[Verificación servidor-servidor]
+        H[Recibe el token del formulario]
+        I[Servidor crea y confirma el cargo con Culqi]
         J[Pedido pagado]
         CN[Constancia automática]
         INC[Incidencia de pago]
     end
-    subgraph PSP[Pasarela Pay-me]
-        G[Procesa el cobro]
-        N[Envía la notificación]
-        Q[Responde la consulta de estado]
+    subgraph PSP[Culqi]
+        G[Formulario seguro de tarjeta o Yape]
+        N[Entrega el token al navegador]
+        Q[Confirma el cargo al servidor]
     end
     subgraph TES[Tesorería]
         T[Consulta pagos e incidencias]
     end
-    C --> D --> E --> F --> G
-    G --> N --> H --> I
+    C --> D --> E --> F --> G --> N --> H --> I
+    I <--> Q
     G --> R
     R -. no acredita el pago .-> I
-    I <--> Q
-    I -->|authorized / settled y monto coincide| J --> CN --> K
+    I -->|cargo confirmado y monto coincide| J --> CN --> K
     I -->|monto distinto, cobro duplicado o tardío| INC
     J --> T
     INC --> T
@@ -64,7 +63,7 @@ stateDiagram-v2
 ```mermaid
 stateDiagram-v2
     [*] --> initiated: StartPaymentAttemptService
-    initiated --> failed: la pasarela no crea la sesión
+    initiated --> failed: no se puede preparar el checkout
     initiated --> pending_verification: consulta servidor-servidor
     initiated --> uncertain: conciliación sin sesión o estado no reconocido
     pending_verification --> authorized: authorized / settled
@@ -72,7 +71,7 @@ stateDiagram-v2
     pending_verification --> expired
     pending_verification --> cancelled
     pending_verification --> uncertain: reversed / invalid / uncertain
-    initiated --> authorized: authorized / settled
+    initiated --> authorized: cargo confirmado
     initiated --> declined
     initiated --> expired
     initiated --> cancelled
@@ -101,7 +100,7 @@ stateDiagram-v2
 | `invalid` | No | Sí |
 | `uncertain` | No | No |
 
-Si el proveedor informa `authorized` o `settled` sin monto o moneda, se registra como `uncertain`. Tipos de incidencia (`IncidentKind`): `duplicate_charge`, `uncertain`, `mismatch`, `late_payment`.
+Si la respuesta del proveedor no permite confirmar el resultado, el intento queda `uncertain`. Tipos de incidencia (`IncidentKind`): `duplicate_charge`, `uncertain`, `mismatch`, `late_payment`.
 
 ## 3. Verificación servidor-servidor
 
@@ -111,45 +110,44 @@ sequenceDiagram
     actor E as Estudiante
     participant N as Navegador
     participant S as Sistema UNDC
-    participant P as Pay-me
+    participant P as Culqi
     E->>S: Iniciar pago del pedido
     S->>S: Bloquea el pedido y reutiliza el intento abierto (idempotente)
-    S->>P: createSession
-    P-->>S: Referencia de sesión
-    S-->>N: Redirige a la pasarela
-    N->>P: Paga
-    P-->>N: Redirección de retorno
-    N->>S: Vuelve a la tienda
-    Note over N,S: El retorno del navegador NO acredita el pago
-    P->>S: Notificación
-    S->>S: Guarda el evento (digest único), si es duplicado responde duplicate
-    alt firma inválida o sesión desconocida
-        S-->>P: Rechazada, sin verificar
-    else notificación válida
-        S->>P: queryStatus(referencia)
-        P-->>S: Estado, monto y moneda
-        S->>S: Bloqueo por intento, un resultado tardío no retrocede un estado final
-        alt authorized / settled y monto coincide
-            S->>S: Pedido paid una sola vez y constancia disponible
-        else monto distinto, duplicado o tardío
-            S->>S: Abre incidencia, el pedido no cambia
-        end
+    S-->>N: Llave pública, monto y URL de cargo
+    N->>P: Abre el formulario de Culqi
+    P-->>N: Token de tarjeta o Yape
+    N->>S: Envía token y datos de autenticación 3DS si corresponde
+    S->>P: Crea el cargo con llave privada
+    alt Culqi solicita 3DS
+        P-->>S: Requiere autenticación
+        S-->>N: Solicita completar la verificación del banco
+        N->>P: Completa el desafío 3DS
+        P-->>N: Resultado de autenticación
+        N->>S: Reenvía autenticación al servidor
+        S->>P: Confirma el cargo
     end
-    Note over S,P: Cada 10 min la conciliación consulta intentos antiguos initiated, pending_verification y uncertain
+    P-->>S: Resultado del cargo
+    S->>S: Verifica monto y resultado antes de aplicar el pago
+    alt cargo confirmado y monto coincide
+        S->>S: Pedido paid una sola vez y constancia disponible
+    else resultado incierto o monto distinto
+        S->>S: Conserva el intento para revisión o abre incidencia
+    end
+    Note over N,S: Volver a la tienda no acredita el pago
 ```
 
 ## 4. Controles
 
 | Control | Dónde | Prueba automática que lo respalda |
 |---|---|---|
-| Cobro deshabilitado por defecto | `StartPaymentAttemptService`, `UnavailablePaymentGateway` | `StartPaymentAttemptTest::test_disabled_payments_are_rejected`, `test_container_defaults_to_unavailable_gateway`; `PaymentEndpointsTest::test_start_payment_disabled_returns_503` |
+| Culqi deshabilitada por defecto si faltan el interruptor o las llaves | `config/payments.php`, `AppServiceProvider`, `UnavailablePaymentGateway` | `CulqiGatewayTest`; `PaymentEndpointsTest::test_start_payment_disabled_returns_503` |
+| Los datos de la tarjeta se tokenizan en Culqi; el servidor crea el cargo | `CulqiGateway`, `CulqiChargeService` | `CulqiGatewayTest`; `tests/frontend/culqi.cjs` |
 | Inicio idempotente | `StartPaymentAttemptService` (bloqueo del pedido) | `StartPaymentAttemptTest::test_second_call_reuses_attempt_without_calling_gateway`; `PaymentEndpointsTest::test_start_payment_returns_201_then_200` |
 | Solo el propietario paga su pedido pendiente | `StartPaymentAttemptService` | `StartPaymentAttemptTest::test_other_users_order_is_not_found`, `test_expired_order_is_not_payable`; `PaymentEndpointsTest::test_guest_cannot_start_payment` |
 | Datos del comprador completos | `StartPaymentAttemptService` | `StartPaymentAttemptTest::test_incomplete_snapshot_is_rejected`; `PaymentEndpointsTest::test_start_payment_incomplete_snapshot_returns_422` |
 | Fallo de pasarela no deja intento abierto | `StartPaymentAttemptService` | `StartPaymentAttemptTest::test_gateway_failure_marks_attempt_failed` |
-| La notificación no acredita; solo dispara la consulta | `PaymentNotificationController` | `PaymentEndpointsTest::test_payload_cannot_force_payment`, `test_valid_notification_triggers_server_verification` |
-| Firma inválida rechazada | `PaymentNotificationController` | `PaymentEndpointsTest::test_invalid_signature_is_rejected_without_verification` |
-| Notificación duplicada procesada una vez | `PaymentNotificationController` | `PaymentEndpointsTest::test_duplicate_event_is_processed_once` |
+| Un aviso HTTP no acredita un pago | `PaymentNotificationController` (no acredita); Culqi se confirma mediante el cargo iniciado por el servidor | `PaymentEndpointsTest::test_payload_cannot_force_payment`; `CulqiGatewayTest` |
+| Idempotencia de notificaciones del contrato genérico | `PaymentNotificationController` | `PaymentEndpointsTest::test_duplicate_event_is_processed_once` (flujo de prueba) |
 | Autoridad única de evidencia de verificación | `VerifyPaymentService` | `VerificationAuthorityTest::test_only_verify_service_writes_verification_evidence` |
 | Pedido pagado una sola vez | `ApplyVerifiedPaymentService` | `VerifyPaymentTest::test_authorized_status_marks_order_paid_once` |
 | Monto distinto abre incidencia | `ApplyVerifiedPaymentService` | `VerifyPaymentTest::test_amount_mismatch_opens_incident_and_order_stays_pending` |
@@ -160,6 +158,4 @@ sequenceDiagram
 
 ## 5. Estado actual
 
-**Implementado y probado con el simulador de pruebas:** pedido pendiente con importes del servidor, inicio idempotente del intento, recepción de notificaciones con deduplicación y firma, verificación servidor-servidor, aplicación única del pago, incidencias, conciliación cada 10 minutos y constancia automática.
-
-**Espera la integración Pay-me/Alignet:** adaptador real en `app/Integrations/Payme/`, checkout del frontend, página de retorno, HTTPS, credenciales y documentación oficial (ver [requisitos Pay-me/Alignet](PAYME_ALIGNET_REQUISITOS.md)). La consulta de Tesorería se muestra como etapa del proceso; su pantalla no forma parte de este documento. **No se realiza ningún cobro real.**
+**Implementado para tarjeta y Yape con Culqi:** inicio idempotente, formulario de Culqi, tokenización fuera del servidor de UNDC, creación del cargo desde el servidor, verificación 3DS cuando el banco la solicita y aplicación única tras confirmar el cargo. La habilitación depende de `CULQI_ENABLED=true` y las llaves de Culqi. No se ofrecen efectivo, otras billeteras ni Cuotéalo. La consulta de Tesorería se muestra como etapa del proceso; su pantalla no forma parte de este documento.

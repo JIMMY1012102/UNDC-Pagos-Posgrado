@@ -20,7 +20,7 @@
 1. **Catalogo** muestra las publicaciones; usa un **adaptador de solo lectura Sispagos** que une `tienda_conceptos_catalogo` con los conceptos y oficinas maestros `tm_*`.
 2. **Usuarios** conserva cuentas y perfiles; las rutas originales `/tienda/login` y `/api/v1/acceso/*` no cambian.
 3. **Pedidos** mantiene carrito, precompra y pedidos pendientes con tarifas aprobadas e historial por propietario (ver [flujo de pedidos](./PEDIDOS_Y_PAGO_POSGRADO.md)); para verificar disponibilidad de un producto consume `Catalogo/Contracts/CatalogItemLookup`, **sin consultar directamente `tm_*`**.
-4. **Pagos** tiene estructura de datos preparada, pero no hay cobro real Pay-me implementado.
+4. **Pagos** integra Culqi para cobrar con tarjeta y Yape. Solo procesa cargos cuando `CULQI_ENABLED=true` y están configuradas las llaves requeridas; no ofrece efectivo, otras billeteras ni Cuotéalo.
 5. **Tesoreria** tiene estructura para conciliación, validación y constancias, todavía sin un flujo funcional institucional validado.
 6. **Seguridad** soporta permisos, sesiones, caché y colas sin introducir endpoints administrativos.
 7. **Asistente** expone `GET /api/v1/asistente/preguntas` para navegar el menú guiado y `POST /api/v1/asistente/mensajes` para texto libre o preguntas identificadas por `faq_id`. Las rutas usan el middleware web y la protección CSRF de Laravel. El menú se sirve desde `docs/OTIA_MENU.json`, sin IA; `faq_id` responde desde esa guía y no llama a Gemini. El texto libre pasa por Gemini mediante FastAPI/MCP cuando el agente está configurado, o por el adaptador HTTP de respaldo. El servidor MCP consulta el catálogo solo mediante la API pública de Catalogo; no accede directamente a tablas de otros módulos.

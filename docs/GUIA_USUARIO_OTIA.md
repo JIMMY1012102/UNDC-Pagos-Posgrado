@@ -16,7 +16,7 @@ Es la tienda virtual de Posgrado de la Universidad Nacional de Cañete. Permite 
 
 **3. Genera tu pedido:** revisa el carrito y confirma el pedido.
 
-**4. Pago:** la afiliación de Pay-me está pendiente de coordinación; no consideres disponible el pago en línea hasta que la Universidad confirme su habilitación.
+**4. Paga el pedido:** desde Mis pedidos, usa **Pagar con Culqi** para pagar con tarjeta o Yape. Si el banco lo solicita, completa la verificación 3DS. La opción aparece cuando el servicio de pago está habilitado.
 
 ## ¿Cómo busco un trámite?
 
@@ -53,13 +53,15 @@ Abre `/tienda/mis-pedidos`, que requiere sesión iniciada y muestra pedidos, imp
 
 Puedes actualizar la lista o abrir el detalle para revisar su estado.
 
-## ¿Cómo está el pago en línea?
+## ¿Cómo pago en línea?
 
-Pay-me no está habilitado para realizar pagos en esta etapa. La afiliación y sus condiciones están pendientes de coordinación con Giancarlo (T107). Generar un pedido no inicia un cobro ni acredita un pago. La Universidad comunicará los pasos cuando la integración esté confirmada.
+En `/tienda/mis-pedidos`, abre el pedido pendiente y pulsa **Pagar con Culqi**. El formulario permite pagar con tarjeta o Yape. Si el banco lo solicita, aparecerá una verificación 3DS.
+
+El pedido queda **Pagado** cuando el servidor confirma el cargo con Culqi. Volver a la tienda no confirma el pago. Los datos de la tarjeta los recibe Culqi; UNDC Market no los ve ni los guarda. No están disponibles el pago en efectivo, otras billeteras ni Cuotéalo. Si no aparece el botón, el servicio de pago no está habilitado.
 
 ## ¿Dónde encuentro la constancia de pago?
 
-La emisión de constancias depende de que se confirme un pago. El pago en línea aún no está habilitado y volver desde una pasarela no acredita el pedido.
+La constancia aparece cuando el servidor confirma el cargo con Culqi. Volver desde el formulario de pago no acredita el pedido.
 
 Cuando la función esté disponible, consulta el detalle del pedido en `/tienda/mis-pedidos`.
 
@@ -86,16 +88,16 @@ OTIA tampoco confirma identidad académica ni inventa canales.
 ## Preguntas frecuentes
 
 **¿Cómo pago mi pedido?**
-El pago en línea no está habilitado actualmente. La afiliación de Pay-me está pendiente de coordinación; no ingreses datos de pago ni consideres un pedido como pagado por volver a una página.
+En Mis pedidos, abre el pedido pendiente y pulsa **Pagar con Culqi**. Puedes pagar con tarjeta o Yape; el banco podría pedirte verificación 3DS.
 
 **¿Qué pasa si el pago es rechazado o lo cancelo?**
-No aplica mientras el pago en línea no esté habilitado.
+El pedido sigue pendiente y puedes volver a intentar pagar mientras siga vigente.
 
 **Pagué y el estado no cambia, ¿qué hago?**
-Consulta con la Escuela de Posgrado por los canales institucionales. La tienda no debe marcar el pedido como pagado sin una integración y confirmación de pago habilitadas.
+Pulsa **Actualizar estado** en Mis pedidos y espera la confirmación del servidor. Si sigue igual, consulta con la Escuela de Posgrado. Volver desde Culqi no basta para marcar el pedido como pagado.
 
 **¿Es seguro pagar?**
-La tienda no tiene habilitado el pago en línea en esta etapa. No ingreses datos de tarjeta en la tienda.
+Los datos de la tarjeta se ingresan en el formulario de Culqi, que los recibe; UNDC Market no los ve ni los guarda.
 
 **¿Dónde veo mi pedido?**
 En `/tienda/mis-pedidos`, después de iniciar sesión.
@@ -119,7 +121,7 @@ No. Generar el pedido solo crea la solicitud pendiente; no acredita el pago.
 No. Existe una opción de Google en la interfaz, pero el inicio local está disponible y Google requiere configuración oficial.
 
 **¿Dónde consulto la constancia?**
-La disponibilidad de constancias depende de la confirmación del pago; la función de pago en línea todavía no está habilitada.
+La constancia aparece en el detalle del pedido después de que el servidor confirma el cargo con Culqi.
 
 **¿OTIA puede hacer el pedido por mí?**
 No. OTIA solo orienta; el usuario debe realizar las acciones en las páginas de la tienda.

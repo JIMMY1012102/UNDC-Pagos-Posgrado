@@ -2,7 +2,7 @@
 
 **Fuente primaria:** `tesoreria.sql` entregado en el proyecto. Exportación phpMyAdmin 5.2.1 del **20/02/2026**, MariaDB **10.4.32**, base `tesoreria`. Se revisaron las declaraciones de tablas, índices, incrementos automáticos y el formato de los registros. **El volcado original incluye datos personales: no se versiona en GitHub.**
 
-**Estado:** adaptación de migraciones Laravel revisable. No se ejecutaron migraciones en servidor, no se intervino en SISPAGOS, no hay Pay-me contratado/implementado. La definición real de acceso y despliegue debe aprobarla OTI/Tesorería.
+**Estado:** adaptación de migraciones Laravel revisable. No se ejecutaron migraciones en servidor ni se intervino en SISPAGOS. El módulo de Pagos integra Culqi para tarjeta y Yape; su activación en cada entorno requiere llaves y autorización. La definición real de acceso y despliegue debe aprobarla OTI/Tesorería.
 
 ## 1. Tablas originales que son el punto de partida
 
@@ -65,7 +65,7 @@ Las tablas `tm_*` se mantienen intactas. Se agregan tablas **`tienda_*` en el mi
 
 **Nota técnica (migración 000005):** los IDs históricos son `INT(11)` firmados y las columnas nuevas `legacy_*` usan `integer` firmado. La migración de integración exige la presencia del esquema histórico en MariaDB/MySQL y agrega **12 claves foráneas reales** hacia `tm_oficina`, `tm_conceptos`, `tm_usuario`, `tm_recaudacion` y `tm_resultado` con borrado/actualización restringidos. Se omite únicamente en SQLite de pruebas, que no importa las seis tablas originales. Se realiza otra prueba en MariaDB aislada con un fixture que replica las estructuras sin datos reales. No se modifica ninguna `tm_*`. No se fuerza una relación de `tm_conceptos.centro_costo` a oficina: la publicación lo define explícitamente.
 
-### 3.2 Canales: Pay-me e Interbank
+### 3.2 Canales de pago y conciliación bancaria
 
 - `tienda_intentos_pago` registra intentos, proveedor, monto esperado, idempotencia y estado.
 - `tienda_transacciones_pago` registra las operaciones observadas y su verificación; **no** se borra el segundo cargo.
@@ -124,7 +124,7 @@ Antes de utilizarla en la UNDC: verificar conexiones de ambas aplicaciones hacia
 - Versión **vigente** de la BD SISPAGOS, mapeo exacto de códigos de cuota/deudor/concepto, permisos, roles y relaciones reales.
 - Qué conceptos de Posgrado se venderán, precios aprobados, tarifas, diferencias entre matrícula, pensión, prospecto y derecho de examen.
 - Qué lectura/escritura requerirá la tienda sobre `tm_recaudacion` y `tm_resultado`; quién sube el archivo bancario y cuándo se concilia.
-- Proveedor de pasarela, referencias, integración y reglas de cobro y devolución; Pay-me continúa candidato.
+- Reglas de cobro y devolución y conciliación de operaciones de Culqi e Interbank; el módulo de Tesorería aún requiere validación institucional.
 - Quién valida, cuándo se emite la constancia, tratamiento de comprobante oficial/QR y conexión con trámites académicos.
 - Escenarios de doble pago Interbank/pasarela, anulaciones, pagos parciales y continuidad para futuros conceptos y oficinas.
 

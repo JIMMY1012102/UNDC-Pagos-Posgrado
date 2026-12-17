@@ -1,6 +1,6 @@
 # API JSON de catálogo
 
-El backend se desarrolla como monolito modular Laravel, conforme a `docs/ARQUITECTURA.md`. El módulo Catalogo expone publicaciones e importes oficiales; Pedidos administra las compras pendientes y Pagos conserva la integración de pasarela por implementar.
+El backend se desarrolla como monolito modular Laravel, conforme a `docs/ARQUITECTURA.md`. El módulo Catalogo expone publicaciones e importes oficiales; Pedidos administra las compras pendientes y Pagos integra Culqi para cobros con tarjeta y Yape cuando la configuración del entorno lo habilita.
 
 ## Endpoint
 
@@ -48,7 +48,7 @@ Fernando verificó en la base local que el concepto demo tiene `esta_publicado=0
 - `app/Modules/Sispagos/Queries/PublishedCatalogQuery.php`: consulta de solo lectura a maestros SISPAGOS + publicaciones de la tienda.
 - `tests/Feature/Modules/CatalogApiTest.php`: prueba entrada, publicación, oficinas inactivas y método GET.
 
-El frontend consume este JSON. `orderable=false` informa `eligibility_required` o `invalid_or_ambiguous_price`; el carrito rechaza estos conceptos. `PricingPolicy` separa `pricing_status=official` de `checkout_enabled`, controlado por `PAYME_ENABLED` (falso por defecto). Una tarifa oficial no implica una pasarela funcional. Ver [pedidos](PEDIDOS_Y_PAGO_POSGRADO.md).
+El frontend consume este JSON. `orderable=false` informa `eligibility_required` o `invalid_or_ambiguous_price`; el carrito rechaza estos conceptos. `PricingPolicy` separa `pricing_status=official` de `checkout_enabled`, controlado por `CULQI_ENABLED` y las llaves requeridas (deshabilitado por defecto). Una tarifa oficial no implica que Culqi esté habilitada. Ver [pedidos](PEDIDOS_Y_PAGO_POSGRADO.md).
 
 ## Antes de uso institucional
 

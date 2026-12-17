@@ -1,3 +1,5 @@
+Archivado el 2026-12-17: la UNDC eligió Culqi. La versión con Pay-me está en la rama `payme`.
+
 # Requisitos a solicitar a Pay-me (Alignet)
 
 Lista cerrada para la reunión con Alignet. Este documento no contiene datos de Alignet: todo lo que no consta en el repositorio se plantea como **pregunta**. Estado actual: sin contrato ni credenciales autorizadas para UNDC; `PAYME_ENABLED=false` y `UnavailablePaymentGateway` por defecto.

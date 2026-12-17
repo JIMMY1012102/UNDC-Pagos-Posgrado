@@ -400,13 +400,11 @@ Los nombres propuestos son equivalencias para aprobación, no renombres. Se incl
 | | `OrderPaymentGuard::canModify()` | `permiteModificarPorPago` | Comprueba que no haya registros de pago asociados al pedido. |
 | | `OrderPaymentGuard::hasUnresolvedPayment()` | `requiereRevisionDePago` | Comprueba si hay intentos o transacciones no finales, o un pago aplicado que requiere revisión antes de caducar. |
 | | `OrderPaymentGuard::excludeOrdersWithUnresolvedPayments()` | `excluirPedidosQueRequierenRevision` | Excluye pedidos con evidencia de pago que impide su caducidad. |
-| | `PaymeFlexGateway` | `AdaptadorDePagoPaymeFlex` | Implementa las llamadas y conversiones previstas para Pay-me Flex; su existencia no significa que el cobro esté habilitado. |
-| | `PaymeFlexGateway::name()` | `obtenerIdentificadorDelProveedor` | Devuelve el identificador técnico `payme`. |
-| | `PaymeFlexGateway::createSession()` | `crearSesionDePago` | Prepara los datos de sesión de checkout para iniciar el pago. |
-| | `PaymeFlexGateway::refreshSession()` | `prepararDatosDeSesionDePago` | Prepara los datos de checkout para la referencia de sesión recibida. |
-| | `PaymeFlexGateway::queryStatus()` | `consultarPagoEnProveedor` | Consulta el estado de la transacción en Pay-me mediante una llamada al servidor del proveedor. |
-| | `PaymeFlexGateway::parseNotification()` | `extraerReferenciaDeAviso` | No puede extraer una referencia de los datos separados; requiere el cuerpo original. |
-| | `PaymeFlexGateway::parseRawNotification()` | `extraerReferenciaDelAvisoOriginal` | Lee el cuerpo original, comprueba los identificadores y valida la firma del aviso. |
+| | `CulqiGateway` | `AdaptadorDePagoCulqi` | Prepara los datos de checkout y consulta los cargos mediante el servidor de Culqi. |
+| | `CulqiGateway::name()` | `obtenerIdentificadorDelProveedor` | Devuelve el identificador técnico `culqi`. |
+| | `CulqiGateway::createSession()` | `prepararDatosDeCheckout` | Entrega al navegador la llave pública, el monto y la ruta para crear el cargo; no crea una sesión de pago en Culqi. |
+| | `CulqiGateway::queryStatus()` | `consultarPagoEnProveedor` | Consulta el cargo a Culqi desde el servidor. |
+| | `CulqiGateway::parseNotification()` | `ignorarAvisoNoVerificado` | No usa el aviso para confirmar el pago; la verificación se realiza desde el servidor. |
 | | `UnavailablePaymentGateway` | `AdaptadorDePagoNoDisponible` | Implementa el contrato con respuestas de proveedor no disponible. |
 | | `UnavailablePaymentGateway::name()` | `obtenerIdentificadorDelProveedor` | Devuelve el identificador técnico `unavailable`. |
 | | `UnavailablePaymentGateway::createSession()` | `crearSesionDePago` | Lanza una excepción porque no hay proveedor configurado para crear una sesión. |
@@ -576,4 +574,4 @@ La documentación consultada para T110 describe las respuestas de catálogo y ca
 - `queryStatus()` → `consultarPagoEnProveedor` y `blockedOrderIds()` → `listarPedidosBloqueadosPorPago`: dicen la operación y eliminan nombres extensos o vagos.
 - Unifiqué los nombres de métodos compartidos entre interfaces e implementaciones; por ejemplo, `consultarPagoEnProveedor` y `permiteModificarPorPago`.
 - Diferencié los manejadores HTTP, como `responderCreacionDeCarrito`, de la operación interna `crearCarrito`, para no repetir nombres entre controlador y servicio.
-- `ReconcilePaymentAttemptsService::run()` → `verificarIntentosPendientes`: el método reconsulta intentos y registra resultados; el aviso de Pay-me requiere el cuerpo original para validar su firma.
+- `ReconcilePaymentAttemptsService::run()` → `verificarIntentosPendientes`: reconsulta intentos pendientes y registra resultados sin confiar en avisos no verificados.

@@ -301,3 +301,7 @@ Se definió como destino el servidor de la Universidad Nacional de Cañete admin
 - **Gemini:** se usa temporalmente la clave del dueño. Cambiar a una clave institucional con facturación configurada queda pendiente para el cierre final.
 - **Pay-me (T107):** la afiliación espera coordinación con Giancarlo; no se da por contratada ni habilitada.
 - **Nombres en español (T110/T109):** primero se prepara un glosario completo y aprobable por el dueño; después se plantea Catálogo como piloto de renombrado. Ninguno se presenta como decisión aprobada o cambio completado.
+
+## 2026-12-17
+
+Se reemplaza Pay-me por Culqi.

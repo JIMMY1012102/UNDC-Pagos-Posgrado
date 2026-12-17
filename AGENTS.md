@@ -24,7 +24,7 @@ Trabajar en laptop, mediante Git y Pull Requests. No configurar Codespaces ni de
 - `app/Modules/Catalogo`: publicación del catálogo, cálculo y validación de precios en servidor; expone el contrato `CatalogItemLookup`.
 - `app/Modules/Usuarios`: cuenta, perfil del comprador y Google OAuth; iniciar sesión no acredita identidad académica.
 - `app/Modules/Pedidos`: carrito, precompra y pedidos (creación, consulta y modificación).
-- `app/Modules/Pagos`: intentos, verificación servidor-servidor, idempotencia, estados inciertos y trazabilidad; sin cobro real.
+- `app/Modules/Pagos`: integración Culqi para tarjeta y Yape, con habilitación condicionada a la configuración del entorno, además de verificación servidor-servidor, idempotencia, estados inciertos y trazabilidad.
 - `app/Modules/Tesoreria`: consultas internas solo con autenticación/autorización y datos permitidos; aún sin endpoints.
 - `app/Modules/Seguridad`: roles/permisos Spatie y soporte transversal de Laravel.
 - `app/Modules/Asistente`: endpoint API y agente Python (FastAPI/Gemini/MCP) de solo lectura del catálogo; sin tablas.
@@ -34,7 +34,7 @@ Usar `App\\Modules\\...` (PSR-4 ya configurado). Poner las rutas de cada módulo
 
 ## Prohibiciones y cautelas
 - No usar datos personales reales ni pagos reales en la demo HTTP.
-- No dar por contratada ni implementada la pasarela Pay-me.
+- Culqi está integrada para pagos con tarjeta y Yape; no asumir que está habilitada en un entorno ni usar credenciales reales sin autorización.
 - No suponer disponibles las API bancarias de Interbank.
 - No alterar las tablas históricas de SISPAGOS ni migrar contra bases institucionales sin acuerdo.
 - No acreditar pagos por la redirección del navegador.
