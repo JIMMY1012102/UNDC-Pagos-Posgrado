@@ -21,4 +21,5 @@
 <p class="payment-review-footer orders-footer">Generar un pedido no realiza un cobro ni inicia un trámite académico.</p>
 </div>
 <script src="{{ asset('js/undc-orders.js') }}?v={{ filemtime(public_path('js/undc-orders.js')) }}" defer></script>
+<script src="{{ asset('js/undc-culqi.js') }}?v={{ filemtime(public_path('js/undc-culqi.js')) }}" defer></script>
 @endsection

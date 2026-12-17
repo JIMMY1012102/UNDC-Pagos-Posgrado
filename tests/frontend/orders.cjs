@@ -1,14 +1,14 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
 function boot({fail=false,order=null,modifyFail=false}={}){
- const callbacks={},calls=[],redirects=[],els=new Map();
+ const callbacks={},calls=[],redirects=[],culqiPayments=[],els=new Map();
  class El{constructor(){this.dataset={};this.style={setProperty(){}};this.classList={add(){},remove(){}};this.disabled=false;this.children=[];this.textContent='';this.listeners={};}addEventListener(k,f){this.listeners[k]=f;}append(...e){this.children.push(...e);}replaceChildren(...e){this.children=e;}setAttribute(){}focus(){}}
  for(const id of ['generateOrder','orderQuoteMessage','paymentPreviewItems','paymentPreviewTotal',...(order?['orderDetail','ordersListPanel','orderDetailPanel','orderDetailMessage','orderDialogTitle']:[])])els.set(id,new El());
  const document={getElementById:id=>els.get(id)||null,querySelector:()=>({content:'csrf'}),createElement:()=>new El(),addEventListener:(k,f)=>callbacks[k]=f};
  let release;const response=new Promise(r=>release=r);
- const fetch=async(url,options)=>{calls.push({url,options});if(order&&options.method==='GET')return {ok:true,json:async()=>({data:order})};if(url.endsWith('/modificar')&&modifyFail)return {ok:false,json:async()=>({message:'Pago en curso'})};if(url.endsWith('/cotizar'))return {ok:!fail,json:async()=>fail?{errors:{tariff:['Tarifa pendiente']}}:{data:{items:[{name:'<script>texto</script>',quantity:2,total_amount:'50.20'}],total_amount:'50.20'}}};await response;return {ok:true,json:async()=>({data:{code:'UNDC-TEST'}})};};
+ const fetch=async(url,options)=>{calls.push({url,options});if(order&&options.method==='GET')return {ok:true,json:async()=>({data:order})};if(url.endsWith('/modificar')&&modifyFail)return {ok:false,json:async()=>({message:'Pago en curso'})};if(url.endsWith('/pago'))return {ok:true,json:async()=>({data:{attempt_id:42,checkout:{provider:'culqi'}}})};if(url.endsWith('/cotizar'))return {ok:!fail,json:async()=>fail?{errors:{tariff:['Tarifa pendiente']}}:{data:{items:[{name:'<script>texto</script>',quantity:2,total_amount:'50.20'}],total_amount:'50.20'}}};await response;return {ok:true,json:async()=>({data:{code:'UNDC-TEST'}})};};
  const source=fs.readFileSync(path.join(__dirname,'../../public/js/undc-orders.js'),'utf8').replace(/\}\)\(\);\s*$/, 'globalThis.orderTest={detail};})();');const context={};
- vm.runInNewContext(source,Object.assign(context,{document,fetch,window:{location:{assign:p=>redirects.push(p)},scrollTo(){}},sessionStorage:{getItem(){return null},removeItem(){}},URLSearchParams,Intl,Date}));
- return {callbacks,calls,redirects,els,release,context};
+ vm.runInNewContext(source,Object.assign(context,{document,fetch,window:{location:{assign:p=>redirects.push(p)},scrollTo(){},payWithCulqi:async options=>culqiPayments.push(options)},sessionStorage:{getItem(){return null},removeItem(){}},URLSearchParams,Intl,Date}));
+ return {callbacks,calls,redirects,culqiPayments,els,release,context};
 }
 test('approved quote renders server amount as text and double click creates once',async()=>{
  const b=boot();await b.callbacks['undc:payment-review']({detail:{cartId:7}});assert.equal(b.els.get('generateOrder').disabled,false);assert.match(b.els.get('paymentPreviewTotal').textContent,/50[,.]20/);
@@ -63,4 +63,10 @@ test('paid and expired orders have no Pay-me button',async()=>{
 test('orders blocked by server do not offer modification',async()=>{
  const b=boot({order:{...exampleOrder,status:'paid',can_modify:false}});await b.context.orderTest.detail(exampleOrder.code);
  assert.equal(descendants(b.els.get('orderDetail')).some(el=>el.textContent==='Modificar pedido'),false);
+});
+test('Culqi provider changes payment copy and uses the Culqi checkout route',async()=>{
+ const b=boot({order:{...exampleOrder,payment_provider:'culqi',payment_enabled:true}});await b.context.orderTest.detail(exampleOrder.code);
+ const elements=descendants(b.els.get('orderDetail')),pay=elements.find(el=>el.textContent==='Pagar con Culqi');assert.ok(pay);
+ assert.ok(elements.some(el=>el.textContent==='Paga tu pedido de forma segura con Culqi antes de su fecha de vencimiento.'));
+ pay.listeners.click();await new Promise(resolve=>setImmediate(resolve));assert.equal(b.culqiPayments.length,1);assert.equal(b.culqiPayments[0].attemptId,42);assert.equal(b.culqiPayments[0].checkout.provider,'culqi');
 });
