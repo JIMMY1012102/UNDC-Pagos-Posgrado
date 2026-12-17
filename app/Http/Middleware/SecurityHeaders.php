@@ -2,7 +2,6 @@
 
 namespace App\Http\Middleware;
 
-use App\Support\PaymentProvider;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -47,23 +46,15 @@ class SecurityHeaders
         return $response;
     }
 
-    /** Con Pay-me apagado la política es exactamente self::CSP. */
+    /** Con Culqi apagado la política es exactamente self::CSP. */
     private function contentSecurityPolicy(): string
     {
-        if (! PaymentProvider::enabled()) {
+        if (! config('payments.culqi_enabled')) {
             return self::CSP;
         }
 
-        // Solo se agregan los orígenes del proveedor activo.
-        if (PaymentProvider::active() === 'culqi') {
-            $extra = (array) config('payments.culqi.csp');
-        } else {
-            $origin = (string) config('payments.payme.environments.'.config('payments.payme.env').'.flex_origin');
-            $extra = ['script-src' => [$origin], 'style-src' => [$origin]];
-            foreach ((array) config('payments.payme.csp') as $directive => $sources) {
-                $extra[$directive] = array_merge($extra[$directive] ?? [], $sources);
-            }
-        }
+        // Solo se agregan los orígenes de Culqi.
+        $extra = (array) config('payments.culqi.csp');
 
         $policy = [];
         foreach (explode('; ', self::CSP) as $part) {

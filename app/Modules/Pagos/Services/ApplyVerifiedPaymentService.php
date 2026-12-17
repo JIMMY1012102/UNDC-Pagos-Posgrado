@@ -15,7 +15,7 @@ use InvalidArgumentException;
  * ──────────────────────────────────────────────────────────────────────
  * Es el último paso: marca el pedido como pagado, pero solo si todo cuadra.
  * Como un cajero que, antes de sellar «PAGADO», revisa el voucher:
- * 1. Que Pay-me haya confirmado el cobro (verificación de servidor a servidor).
+ * 1. Que la pasarela haya confirmado el cobro (verificación de servidor a servidor).
  * 2. Que el pedido no tenga ya otro pago (si lo tiene → incidencia de cobro duplicado).
  * 3. Que el monto y la moneda coincidan (si no → incidencia).
  * 4. Que el pago empezara antes de que el pedido venciera (si no → incidencia).
@@ -27,7 +27,7 @@ final class ApplyVerifiedPaymentService
     public function __construct(private readonly AuditLog $audit) {}
 
     /**
-     * Acredita un cobro en su pedido, solo si Pay-me lo confirmó de servidor a servidor
+     * Acredita un cobro en su pedido, solo si la pasarela lo confirmó de servidor a servidor
      * y la evidencia de esa verificación ya está guardada.
      *
      * @return array{result: string, order_id: int}
@@ -51,7 +51,7 @@ final class ApplyVerifiedPaymentService
                 throw new InvalidArgumentException('El pedido asociado no existe.');
             }
 
-            // Paso 1: ¿hay verificación de Pay-me y el estado permite cobrar?
+            // Paso 1: ¿hay verificación de la pasarela y el estado permite cobrar?
             $status = TransactionStatus::tryFrom((string) $transaction->estado);
             $hasServerVerification = $transaction->verificado_en !== null
                 && is_string($transaction->fuente_verificacion)

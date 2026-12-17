@@ -2,7 +2,6 @@
 
 namespace App\Modules\Pagos\Services;
 
-use App\Support\PaymentProvider;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\DB;
@@ -38,7 +37,7 @@ final class CulqiChargeService
      */
     public function charge(int $userId, string $orderCode, array $input): array
     {
-        if (! PaymentProvider::enabled() || PaymentProvider::active() !== 'culqi') {
+        if (! config('payments.culqi_enabled')) {
             return $this->fail(503, 'El cobro en línea no está habilitado.', 'payments_disabled');
         }
 

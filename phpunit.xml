@@ -19,8 +19,6 @@
     </source>
     <php>
         <env name="APP_ENV" value="testing"/>
-        <env name="PAYMENT_PROVIDER" value="payme" force="true"/>
-        <env name="PAYME_ENABLED" value="false" force="true"/>
         <env name="CULQI_ENABLED" value="false" force="true"/>
         <env name="CULQI_PUBLIC_KEY" value="" force="true"/>
         <env name="CULQI_SECRET_KEY" value="" force="true"/>
