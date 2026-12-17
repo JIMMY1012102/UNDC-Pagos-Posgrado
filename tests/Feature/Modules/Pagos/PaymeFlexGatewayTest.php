@@ -296,7 +296,7 @@ class PaymeFlexGatewayTest extends TestCase
             'payments.payme.csp.frame-src' => ['https://form.example.test', '*', 'https://x.test; script-src *'],
         ]);
         $csp = $this->get('/tienda/catalogo')->headers->get('Content-Security-Policy');
-        $this->assertStringContainsString("script-src 'self' 'unsafe-inline' https://flex.dev.pay-me.cloud;", $csp);
+        $this->assertStringContainsString("script-src 'self' https://flex.dev.pay-me.cloud;", $csp);
         $this->assertStringContainsString("https://fonts.googleapis.com https://flex.dev.pay-me.cloud;", $csp);
         $this->assertStringEndsWith("frame-src 'self' https://form.example.test", $csp);
         $this->assertStringNotContainsString('*', $csp);
