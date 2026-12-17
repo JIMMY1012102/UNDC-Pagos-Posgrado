@@ -8,13 +8,13 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Cabeceras de seguridad globales (hallazgos T050).
- * La CSP se emite en modo real (T082). Las vistas de login y registro tienen un <script> en línea,
- * por eso script-src conserva 'unsafe-inline'; nunca se permite 'unsafe-eval' ni comodines.
+ * La CSP se emite en modo real (T082) y limita los scripts al mismo origen; nunca permite
+ * 'unsafe-inline', 'unsafe-eval' ni comodines.
  */
 class SecurityHeaders
 {
     public const CSP = "default-src 'self'; "
-        ."script-src 'self' 'unsafe-inline'; "
+        ."script-src 'self'; "
         ."style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
         ."font-src 'self' https://fonts.gstatic.com data:; "
         ."img-src 'self' data: blob:; "

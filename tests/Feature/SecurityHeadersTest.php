@@ -21,6 +21,7 @@ class SecurityHeadersTest extends TestCase
         $csp = $response->headers->get('Content-Security-Policy');
         $this->assertStringContainsString("frame-ancestors 'none'", $csp);
         $this->assertStringNotContainsString('unsafe-eval', $csp);
+        $this->assertDoesNotMatchRegularExpression("/script-src[^;]*'unsafe-inline'/", $csp);
         $this->assertDoesNotMatchRegularExpression('/(^|[\s;])\*([\s;]|$)/', $csp);
     }
 

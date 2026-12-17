@@ -328,14 +328,6 @@ body.reduce-motion .penguin,body.reduced-motion .penguin,body.accessibility-redu
 <div class="market-login-register"><span>¿Aún no tienes una cuenta?</span><a href="{{ route('tienda.registro') }}" >Regístrate</a></div>
 
 </div></div></section></div></section>
-<script>
-document.getElementById('toggleLoginPassword').addEventListener('click', function () {
-    const input = document.getElementById('marketLoginPassword');
-    const show = input.type === 'password';
-    input.type = show ? 'text' : 'password';
-    this.setAttribute('aria-pressed', String(show));
-    this.setAttribute('aria-label', show ? 'Ocultar contraseña' : 'Mostrar contraseña');
-});
-</script>
+<script src="{{ asset('js/undc-login.js') }}?v={{ filemtime(public_path('js/undc-login.js')) }}" defer></script>
 <script src="{{ asset('js/undc-login-pinguino.js') }}?v={{ filemtime(public_path('js/undc-login-pinguino.js')) }}" defer></script>
 @endsection
