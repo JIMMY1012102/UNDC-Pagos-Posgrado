@@ -21,7 +21,7 @@ class StartPaymentAttemptTest extends TestCase
     public function test_disabled_payments_are_rejected(): void
     {
         [$buyer, $code, $orderId] = $this->payableOrder();
-        config(['payments.payme_enabled' => false]);
+        config(['payments.culqi_enabled' => false]);
         $this->fakeGateway();
 
         try {

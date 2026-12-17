@@ -255,7 +255,7 @@ class CatalogApiTest extends TestCase
         $cached = $cachedItems[0];
         $this->assertArrayNotHasKey('checkout_enabled', $cached);
         $this->assertArrayNotHasKey('pricing_status', $cached);
-        config(['payments.payme_enabled' => true]); // Test configuration only; no payment action.
+        config(['payments.culqi_enabled' => true]); // Test configuration only; no payment action.
         DB::table('tienda_versiones_tarifas')->insert([
             'concepto_catalogo_id' => $id, 'monto' => '23.45', 'moneda' => 'PEN',
             'esta_aprobado' => true, 'referencia_aprobacion' => 'DEMO-APPROVAL',

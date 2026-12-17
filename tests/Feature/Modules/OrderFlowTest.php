@@ -548,7 +548,7 @@ class OrderFlowTest extends TestCase
 
     public function test_checkout_disabled_allows_order_without_address_snapshot(): void
     {
-        config(['payments.payme_enabled' => false]);
+        config(['payments.culqi_enabled' => false]);
         [$buyer, $cart] = $this->buyerCart();
         $response = $this->postJson('/api/v1/tienda/pedidos', ['cart_id' => $cart])->assertCreated();
         $this->assertDatabaseHas('tienda_pedidos', [
@@ -562,7 +562,7 @@ class OrderFlowTest extends TestCase
 
     public function test_checkout_enabled_requires_address_and_phone_and_snapshots_them(): void
     {
-        config(['payments.payme_enabled' => true]);
+        config(['payments.culqi_enabled' => true]);
         [$buyer, $cart] = $this->buyerCart();
 
         $this->postJson('/api/v1/tienda/pedidos', ['cart_id' => $cart])
@@ -605,13 +605,13 @@ class OrderFlowTest extends TestCase
         $this->assertTrue($profiles->isComplete($buyer->id));
         $this->assertFalse($profiles->isCheckoutReady($buyer->id));
 
-        config(['payments.payme_enabled' => true]);
+        config(['payments.culqi_enabled' => true]);
         $this->postJson('/api/v1/tienda/pedidos', ['cart_id' => $cart])
             ->assertUnprocessable()
             ->assertJsonPath('errors.profile.0', 'Para continuar con el pago, completa tu dirección y teléfono (incluido el código de país) en tu perfil.');
         $this->assertDatabaseCount('tienda_pedidos', 0);
 
-        config(['payments.payme_enabled' => false]);
+        config(['payments.culqi_enabled' => false]);
         $this->postJson('/api/v1/tienda/pedidos', ['cart_id' => $cart])->assertCreated();
     }
 
@@ -631,7 +631,7 @@ class OrderFlowTest extends TestCase
 
         $profiles = app(\App\Modules\Usuarios\Services\BuyerProfileService::class);
         $this->assertTrue($profiles->isCheckoutReady($buyer->id));
-        config(['payments.payme_enabled' => true]);
+        config(['payments.culqi_enabled' => true]);
         $order = $this->postJson('/api/v1/tienda/pedidos', ['cart_id' => $cart])->assertCreated()->json('data');
         $this->assertDatabaseHas('tienda_pedidos', [
             'codigo' => $order['code'], 'comprador_codigo_pais_telefono' => '+51',
@@ -651,7 +651,7 @@ class OrderFlowTest extends TestCase
 
     public function test_complete_personal_profile_without_address_can_open_profile_after_checkout_block(): void
     {
-        config(['payments.payme_enabled' => true]);
+        config(['payments.culqi_enabled' => true]);
         [$buyer, $cart] = $this->buyerCart();
         $this->assertTrue(app(\App\Modules\Usuarios\Services\BuyerProfileService::class)->isComplete($buyer->id));
         $this->postJson('/api/v1/tienda/pedidos', ['cart_id' => $cart])
