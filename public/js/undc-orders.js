@@ -25,17 +25,6 @@ $('generateOrder')?.addEventListener('click',async()=>{
  try{const order=await api('pedidos','POST',{cart_id:cartId});window.location.assign('/tienda/mis-pedidos?pedido='+encodeURIComponent(order.code));}
  catch(error){$('orderQuoteMessage').textContent=error.message;$('generateOrder').disabled=false;creating=false;}
 });
-const assets=new Map();
-function loadAsset(tag,url){
- if(!assets.has(url))assets.set(url,new Promise((resolve,reject)=>{
-  const el=document.createElement(tag);
-  if(tag==='link'){el.rel='stylesheet';el.href=url;}else el.src=url;
-  el.onload=()=>resolve();
-  el.onerror=()=>{assets.delete(url);el.remove();reject(new Error('No se pudo cargar el formulario de pago.'));};
-  document.head.append(el);
- }));
- return assets.get(url);
-}
 // La respuesta del navegador nunca acredita: solo se consulta el estado a nuestro servidor.
 async function refreshAfterPayment(code){
  const message=$('orderDetailMessage');message.textContent='Verificando tu pago…';
@@ -45,24 +34,12 @@ async function refreshAfterPayment(code){
  }
  message.textContent='Todavía no tenemos la confirmación. Revisa el estado en unos minutos antes de volver a pagar.';
 }
-async function pay(code,button,container){
+async function pay(code,button){
  if(button.disabled)return;button.disabled=true;
  const message=$('orderDetailMessage');message.textContent='Abriendo el formulario de pago…';
  try{
   const {checkout,attempt_id:attemptId}=await api('pedidos/'+encodeURIComponent(code)+'/pago','POST');
-  if(checkout.provider==='culqi'){
-   await window.payWithCulqi({code,attemptId,checkout,onDone:()=>refreshAfterPayment(code),onMessage:text=>{message.textContent=text;},onRetry:()=>{button.disabled=false;}});
-   return;
-  }
-  await loadAsset('link',checkout.flex_css);await loadAsset('script',checkout.flex_js);
-  const form=new FlexPaymentForms({nonce:checkout.nonce,payload:checkout.payload,settings:{display_result_screen:true,show_close_button:true},...(checkout.methods?{display_settings:{methods:checkout.methods}}:{}),i18n:{mode:'multi',default_language:'es',languages:['es','en']}});
-  message.textContent='';
-  form.init(container,()=>refreshAfterPayment(code),()=>{},error=>{
-   if(String(error?.message??error).toLowerCase().replace('cerró','cerro').includes('cerro el carrito')){
-    form.terminate?.();detail(code).catch(failure=>message.textContent=failure.message);return;
-   }
-   message.textContent='El formulario de pago tuvo un problema. Revisa el estado del pedido antes de reintentar.';button.disabled=false;
-  });
+  await window.payWithCulqi({code,attemptId,checkout,onDone:()=>refreshAfterPayment(code),onMessage:text=>{message.textContent=text;},onRetry:()=>{button.disabled=false;}});
  }catch(error){message.textContent=error.message;button.disabled=false;}
 }
 async function detail(code){
@@ -96,18 +73,16 @@ async function detail(code){
  summary.append(node('h2','Resumen del pedido'),node('span',labels[order.status]||order.status,'order-status'));
  const total=node('div',undefined,'payment-total-block');total.append(node('p','Total del pedido'),node('strong',money(order.total_amount),'payment-preview-total'));summary.append(total);
  if(order.status==='pending'){
-  const provider=order.payment_provider==='culqi'?'Culqi':'Pay-me';
-  summary.append(node('p','Paga tu pedido de forma segura con '+provider+' antes de su fecha de vencimiento.','payment-quote-message'));
+  summary.append(node('p','Paga tu pedido de forma segura con Culqi antes de su fecha de vencimiento.','payment-quote-message'));
  }else summary.append(node('p',order.status==='payment_in_review'?'Estamos verificando tu pago; no inicies otro cobro':order.status==='expired'?'Este pedido venció. Puedes volver al catálogo para realizar una nueva selección.':'Consulta el seguimiento para conocer el estado de tu pedido.','payment-quote-message'));
  if(order.status==='paid'){const receipt=node('a','Ver constancia de pago','btn block');receipt.href='/tienda/mis-pedidos/'+encodeURIComponent(code)+'/constancia';summary.append(receipt);}
  if(order.status==='pending'){
-  const provider=order.payment_provider==='culqi'?'Culqi':'Pay-me';
-  const button=node('button','Pagar con '+provider,'btn block'),container=node('div');button.type='button';container.id='paymeFlexContainer';
+  const button=node('button','Pagar con Culqi','btn block');button.type='button';
   button.addEventListener('click',()=>{
-   if(order.payment_enabled!==true){$('orderDetailMessage').textContent='El formulario de '+provider+' no está disponible en este momento. Inténtalo más tarde.';return;}
-   pay(code,button,container);
+   if(order.payment_enabled!==true){$('orderDetailMessage').textContent='El formulario de Culqi no está disponible en este momento. Inténtalo más tarde.';return;}
+   pay(code,button);
   });
-  summary.append(button,container);
+  summary.append(button);
  }
  if(order.can_modify){
   const edit=node('button','Modificar pedido','payment-text-button payment-modify');edit.type='button';

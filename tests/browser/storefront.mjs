@@ -172,7 +172,7 @@ async function scenario(viewport, name) {
     assert.match(await page.locator('#orderDetail').innerText(),/420[,.]00/);
     assert.equal(await page.locator('.order-concepts .payment-preview-line').count(),3);
     assert.equal(await page.locator('.order-pay-button').count(),0,'No debe ofrecerse un botón de pago mientras el pago esté deshabilitado');
-    assert.match(await page.locator('#orderDetail').innerText(),/Paga tu pedido de forma segura con Pay-me antes de su fecha de vencimiento\./);
+    assert.match(await page.locator('#orderDetail').innerText(),/Paga tu pedido de forma segura con Culqi antes de su fecha de vencimiento\./);
     assert.equal(await page.getByRole('button',{name:'Modificar pedido',exact:true}).isVisible(),true);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2),false,'El detalle del pedido no debe desbordarse horizontalmente');
     await page.goto(origin+'/tienda/mis-pedidos',{waitUntil:'domcontentloaded'});
