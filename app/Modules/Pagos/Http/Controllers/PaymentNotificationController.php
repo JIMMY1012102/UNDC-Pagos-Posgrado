@@ -31,8 +31,13 @@ final class PaymentNotificationController
         ProcessPaymentNotificationService $notifications,
     ): JsonResponse {
         // 1. Solo se atiende si el cobro está activo y el aviso es del proveedor configurado.
-        if (! config('payments.payme_enabled') || $provider !== $gateway->name()) {
+        if (! \App\Support\PaymentProvider::enabled() || $provider !== $gateway->name()) {
             return response()->json(['message' => 'No encontrado.'], 404);
+        }
+
+        // Culqi no firma sus avisos: no hay webhook en esta fase. Se confirma recepción sin acreditar nada.
+        if ($gateway->name() === 'culqi') {
+            return response()->json(['status' => 'ignored'], 202);
         }
 
         // 2. Leer el aviso. Pay-me firma el contenido tal como llega, por eso se lee sin transformar.

@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\PaymentProvider;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -49,14 +50,19 @@ class SecurityHeaders
     /** Con Pay-me apagado la política es exactamente self::CSP. */
     private function contentSecurityPolicy(): string
     {
-        if (! config('payments.payme_enabled')) {
+        if (! PaymentProvider::enabled()) {
             return self::CSP;
         }
 
-        $origin = (string) config('payments.payme.environments.'.config('payments.payme.env').'.flex_origin');
-        $extra = ['script-src' => [$origin], 'style-src' => [$origin]];
-        foreach ((array) config('payments.payme.csp') as $directive => $sources) {
-            $extra[$directive] = array_merge($extra[$directive] ?? [], $sources);
+        // Solo se agregan los orígenes del proveedor activo.
+        if (PaymentProvider::active() === 'culqi') {
+            $extra = (array) config('payments.culqi.csp');
+        } else {
+            $origin = (string) config('payments.payme.environments.'.config('payments.payme.env').'.flex_origin');
+            $extra = ['script-src' => [$origin], 'style-src' => [$origin]];
+            foreach ((array) config('payments.payme.csp') as $directive => $sources) {
+                $extra[$directive] = array_merge($extra[$directive] ?? [], $sources);
+            }
         }
 
         $policy = [];

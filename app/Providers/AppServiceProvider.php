@@ -15,6 +15,8 @@ use App\Modules\Pagos\Services\OrderPaymentGuard;
 use App\Modules\Pagos\Contracts\PaymentGateway;
 use App\Modules\Pagos\Services\UnavailablePaymentGateway;
 use App\Modules\Pagos\Services\PaymeFlexGateway;
+use App\Modules\Pagos\Services\CulqiGateway;
+use App\Support\PaymentProvider;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -30,9 +32,12 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(OrderQuoter::class, OrderQuoteService::class);
         $this->app->bind(OrderPaymentStatus::class, OrderPaymentGuard::class);
         // `payme_enabled` ya exige PAYME_ENABLED=true y las credenciales (config/payments.php).
-        $this->app->bind(PaymentGateway::class, fn ($app) => $app->make(
-            config('payments.payme_enabled') ? PaymeFlexGateway::class : UnavailablePaymentGateway::class,
-        ));
+        // Según PAYMENT_PROVIDER se usa Pay-me (por defecto) o Culqi; apagado, la pasarela de reemplazo.
+        $this->app->bind(PaymentGateway::class, fn ($app) => $app->make(match (true) {
+            ! PaymentProvider::enabled() => UnavailablePaymentGateway::class,
+            PaymentProvider::active() === 'culqi' => CulqiGateway::class,
+            default => PaymeFlexGateway::class,
+        }));
     }
 
     public function boot(): void

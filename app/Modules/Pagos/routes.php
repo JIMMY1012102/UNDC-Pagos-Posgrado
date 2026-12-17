@@ -11,6 +11,7 @@
  * 3. El comprador pide su constancia      → se muestra si el pedido ya está pagado.
  */
 
+use App\Modules\Pagos\Http\Controllers\CulqiChargeController;
 use App\Modules\Pagos\Http\Controllers\PaymentAttemptController;
 use App\Modules\Pagos\Http\Controllers\PaymentReceiptController;
 use App\Modules\Pagos\Http\Controllers\PaymentNotificationController;
@@ -22,6 +23,12 @@ use Illuminate\Support\Facades\Route;
 Route::post('/api/v1/tienda/pedidos/{code}/pago', [PaymentAttemptController::class, 'store'])
     ->middleware(['auth', 'throttle:10,1,pago'])
     ->name('api.tienda.pedidos.pago.store');
+
+// 1b. Cobro con Culqi: el navegador entrega el token y el servidor crea el cargo.
+// El monto sale de la base de datos, nunca del navegador.
+Route::post('/api/v1/tienda/pedidos/{code}/pago/culqi/cargo', [CulqiChargeController::class, 'store'])
+    ->middleware(['auth', 'throttle:10,1,pago'])
+    ->name('api.tienda.pedidos.pago.culqi.cargo');
 
 // 2. Buzón donde Pay-me deja sus avisos de pago (servidor a servidor).
 // No pide sesión porque quien llama es Pay-me, no una persona;
