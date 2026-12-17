@@ -31,7 +31,7 @@ final class StartPaymentAttemptService
     public function start(int $userId, string $orderCode): array
     {
         // 1. ¿Está activo el cobro en línea?
-        if (! config('payments.payme_enabled')) {
+        if (! \App\Support\PaymentProvider::enabled()) {
             throw new PaymentsDisabled('El cobro en línea no está habilitado.');
         }
 
@@ -58,7 +58,8 @@ final class StartPaymentAttemptService
             }
 
             // Un adaptador embebido completa los datos faltantes con valores configurados.
-            foreach ($this->gateway instanceof EmbeddedCheckoutGateway ? [] : [
+            // Culqi solo necesita nombre y correo (el formulario es suyo): no exige dirección ni teléfono.
+            foreach ($this->gateway instanceof EmbeddedCheckoutGateway || $this->gateway->name() === 'culqi' ? [] : [
                 $order->comprador_direccion_linea_1,
                 $order->comprador_direccion_ciudad,
                 $order->comprador_direccion_region,
