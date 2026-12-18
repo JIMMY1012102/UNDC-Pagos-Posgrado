@@ -202,6 +202,66 @@ class CulqiGatewayTest extends TestCase
         $this->assertCount(1, $this->charges());
     }
 
+    public function test_closed_checkout_without_charge_survives_reconciliation_and_is_reused(): void
+    {
+        [$code, $attemptId] = $this->openAttempt();
+        Http::fake();
+        $this->travel(31)->minutes();
+
+        $counts = app(\App\Modules\Pagos\Services\ReconcilePaymentAttemptsService::class)->run();
+
+        $this->assertSame(1, $counts['no_charge']);
+        $this->assertSame(0, $counts['verified']);
+        $this->assertSame('initiated', DB::table('tienda_intentos_pago')->where('id', $attemptId)->value('estado'));
+        Http::assertNothingSent();
+
+        $this->postJson("/api/v1/tienda/pedidos/{$code}/pago")
+            ->assertOk()
+            ->assertJsonPath('data.attempt_id', $attemptId)
+            ->assertJsonPath('data.reused', true)
+            ->assertJsonPath('data.checkout.provider', 'culqi');
+        $this->assertSame(1, DB::table('tienda_intentos_pago')->count());
+    }
+
+    public function test_attempt_stuck_in_pending_verification_without_charge_is_reused(): void
+    {
+        [$code, $attemptId] = $this->openAttempt();
+        DB::table('tienda_intentos_pago')->where('id', $attemptId)->update(['estado' => 'pending_verification']);
+
+        $this->postJson("/api/v1/tienda/pedidos/{$code}/pago")
+            ->assertOk()->assertJsonPath('data.attempt_id', $attemptId)->assertJsonPath('data.reused', true);
+        $this->assertSame('initiated', DB::table('tienda_intentos_pago')->where('id', $attemptId)->value('estado'));
+    }
+
+    public function test_attempt_with_charge_id_stays_blocked(): void
+    {
+        [$code, $attemptId] = $this->openAttempt();
+        DB::table('tienda_intentos_pago')->where('id', $attemptId)->update([
+            'estado' => 'pending_verification',
+            'metadatos_no_sensibles' => json_encode(['charge_id' => self::CHARGE, 'checkout' => []]),
+        ]);
+
+        $this->postJson("/api/v1/tienda/pedidos/{$code}/pago")->assertStatus(409);
+        $this->assertSame(1, DB::table('tienda_intentos_pago')->count());
+
+        DB::table('tienda_intentos_pago')->where('id', $attemptId)->update([
+            'referencia_sesion_proveedor' => self::CHARGE,
+            'metadatos_no_sensibles' => json_encode(['checkout' => []]),
+        ]);
+        $this->postJson("/api/v1/tienda/pedidos/{$code}/pago")->assertStatus(409);
+    }
+
+    public function test_attempt_with_unknown_charge_result_stays_blocked(): void
+    {
+        [$code, $attemptId] = $this->openAttempt();
+        DB::table('tienda_intentos_pago')->where('id', $attemptId)->update([
+            'estado' => 'pending_verification',
+            'metadatos_no_sensibles' => json_encode(['culqi_charge_unknown' => true, 'checkout' => []]),
+        ]);
+
+        $this->postJson("/api/v1/tienda/pedidos/{$code}/pago")->assertStatus(409);
+    }
+
     public function test_attempt_with_stored_charge_is_not_charged_again(): void
     {
         [$code, $attemptId] = $this->openAttempt();

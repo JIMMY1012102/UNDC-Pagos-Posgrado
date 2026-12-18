@@ -48,7 +48,10 @@ final class ReconcilePaymentAttemptsService
                     // Con número de operación, se consulta a Pay-me y se actualiza el pago.
                     $res = $this->verifier->verify((int) $attempt->id, 'reconciliation');
 
-                    if ($res['result'] === 'query_failed') {
+                    if ($res['result'] === 'no_charge') {
+                        // Culqi sin cargo: no es una verificación; la clave solo aparece si hubo alguno.
+                        $counts['no_charge'] = ($counts['no_charge'] ?? 0) + 1;
+                    } elseif ($res['result'] === 'query_failed') {
                         $counts['failed_queries']++;
                     } else {
                         $counts['verified']++;

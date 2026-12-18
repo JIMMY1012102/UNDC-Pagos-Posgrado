@@ -59,6 +59,11 @@ final class VerifyPaymentService
             return ['result' => 'no_session', 'transaction_id' => null];
         }
 
+        // Culqi sin cargo (referencia provisional): el comprador aún no pagó; el intento no cambia de estado.
+        if ($attempt->proveedor === 'culqi' && str_starts_with((string) $attempt->referencia_sesion_proveedor, CulqiGateway::PENDING_PREFIX)) {
+            return ['result' => 'no_charge', 'transaction_id' => null];
+        }
+
         // 2. Consultar a Pay-me. Si falla, se informa «query_failed» para reintentar después.
         try {
             $r = $this->gateway->queryStatus($attempt->referencia_sesion_proveedor);
