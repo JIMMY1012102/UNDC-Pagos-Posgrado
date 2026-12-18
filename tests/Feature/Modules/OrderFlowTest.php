@@ -46,6 +46,17 @@ class OrderFlowTest extends TestCase
         $this->assertDatabaseCount('tienda_intentos_pago', 0);
     }
 
+    public function test_order_lines_include_catalog_item_id_or_null_when_unpublished(): void
+    {
+        [, $cart] = $this->buyerCart();
+        $code = $this->postJson('/api/v1/tienda/pedidos', ['cart_id' => $cart])->json('data.code');
+        $this->getJson('/api/v1/tienda/pedidos/'.$code)->assertOk()->assertJsonPath('data.items.0.catalog_item_id', 101);
+        $this->getJson('/api/v1/tienda/pedidos')->assertOk()->assertJsonPath('data.items.0.items.0.catalog_item_id', 101);
+        DB::table('tienda_conceptos_catalogo')->update(['esta_publicado' => false]);
+        $this->getJson('/api/v1/tienda/pedidos/'.$code)->assertJsonPath('data.items.0.catalog_item_id', null);
+        $this->getJson('/api/v1/tienda/pedidos')->assertJsonPath('data.items.0.items.0.catalog_item_id', null);
+    }
+
     public function test_retry_returns_same_order_and_preserves_snapshot(): void
     {
         [$buyer, $cart] = $this->buyerCart();
