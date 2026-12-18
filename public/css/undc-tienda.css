@@ -1704,7 +1704,7 @@ body:is(.market-payment-view,.market-cart-stage,.market-orders-view)>.footer{dis
 .payment-progress li+li::before{content:"";width:28px;height:1px;background:#cce8e0;margin-right:5px}
 .payment-progress li>span:first-child{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#d4f5e5;color:#00623f}
 .payment-progress [aria-current]{color:var(--review-blue)}
-.payment-progress [aria-current]>span{background:var(--review-blue);color:#fff;box-shadow:0 4px 14px #008b6125}
+.payment-progress [aria-current]>span:first-child{background:var(--review-blue);color:#fff;box-shadow:0 4px 14px #008b6125}
 .payment-preview-grid{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(315px,1fr);gap:24px;align-items:start}
 .payment-selection-card,.payment-preview-summary{min-width:0;border-radius:20px;background:#fff;box-shadow:0 8px 25px #1c52420a}
 .payment-selection-card{padding:24px 28px}
