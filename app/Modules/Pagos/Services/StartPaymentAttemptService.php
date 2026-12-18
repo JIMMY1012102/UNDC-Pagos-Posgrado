@@ -83,8 +83,23 @@ final class StartPaymentAttemptService
                 $metadata = json_decode((string) $existing->metadatos_no_sensibles, true);
 
                 // Con una transacción ya notificada no se reabre el formulario, aunque falte consultarla.
-                if ($existing->estado === 'initiated' && $existing->referencia_sesion_proveedor !== null
-                    && ! isset($metadata['transaction_reference'])) {
+                $metadata = is_array($metadata) ? $metadata : [];
+
+                // Culqi sin cargo (referencia provisional, sin charge_id): abrir y cerrar el checkout no
+                // cobra nada, así que el intento se reutiliza. Con cargo o resultado desconocido, no.
+                $culqiNoCharge = $existing->proveedor === 'culqi'
+                    && in_array($existing->estado, ['initiated', 'pending_verification'], true)
+                    && str_starts_with((string) $existing->referencia_sesion_proveedor, CulqiGateway::PENDING_PREFIX)
+                    && ! isset($metadata['charge_id'])
+                    && ($metadata['culqi_charge_unknown'] ?? false) !== true;
+
+                if ($culqiNoCharge && $existing->estado !== 'initiated') {
+                    DB::table('tienda_intentos_pago')->where('id', $existing->id)
+                        ->update(['estado' => 'initiated', 'updated_at' => now()]);
+                }
+
+                if ($culqiNoCharge || ($existing->estado === 'initiated' && $existing->referencia_sesion_proveedor !== null
+                    && ! isset($metadata['transaction_reference']))) {
 
                     return [
                         'order' => $order,
