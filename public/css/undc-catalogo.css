@@ -164,7 +164,7 @@ body.ux-catalog-page .ux-catalog-band{overflow-x:clip}
 .store-cart[hidden]{display:none!important}
 .store-cart.is-closing{transform:translateX(calc(100% + 32px));opacity:0;animation:catalog-slide-out .32s ease both}
 .store-cart-heading-actions{display:flex;align-items:center;gap:10px}
-#storeCartHide{min-height:44px;padding:0 14px;border:1px solid var(--ux-line);border-radius:999px;background:var(--ux-white);color:var(--ux-green);font:600 calc(13px * var(--a11y-text-scale, 1)) var(--ux-font)}
+#storeCartHide{display:grid;place-items:center;width:40px;height:40px;min-height:40px;padding:0;border:1px solid var(--ux-line);border-radius:50%;cursor:pointer;line-height:1;background:var(--ux-white);color:var(--ux-green);font:600 calc(18px * var(--a11y-text-scale, 1)) var(--ux-font)}
 .store-cart-tab{position:fixed;right:0;top:150px;z-index:46;min-width:62px;min-height:104px;padding:12px 10px;border:0;border-radius:16px 0 0 16px;background:var(--ux-green);color:var(--ux-on);box-shadow:0 8px 24px rgba(15,61,36,.28);display:flex;flex-direction:column;align-items:center;gap:5px;font:600 calc(12px * var(--a11y-text-scale, 1)) var(--ux-font);animation:catalog-slide .3s ease both}
 .store-cart-tab[hidden]{display:none!important}
 .store-cart-tab-arrow{font-size:calc(30px * var(--a11y-text-scale, 1));line-height:28px;font-weight:700;animation:catalog-nudge .8s ease-in-out .3s 4}

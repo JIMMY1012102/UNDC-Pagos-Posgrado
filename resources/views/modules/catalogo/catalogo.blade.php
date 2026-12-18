@@ -22,7 +22,7 @@
 <div class="store-layout">
 @include('modules.catalogo.partials.catalog')
 <aside class="store-cart" id="storeCartDrawer" aria-labelledby="storeCartTitle" aria-hidden="false">
-<div class="store-cart-heading"><h2 id="storeCartTitle">Tu carrito</h2><div class="store-cart-heading-actions"><span id="storeCartCount" aria-live="polite">0</span><button id="storeCartHide" type="button" aria-label="Ocultar carrito">Ocultar ✕</button></div></div>
+<div class="store-cart-heading"><h2 id="storeCartTitle">Tu carrito</h2><div class="store-cart-heading-actions"><span id="storeCartCount" aria-live="polite">0</span><button id="storeCartHide" type="button" aria-label="Ocultar carrito" title="Ocultar carrito"><span aria-hidden="true">✕</span></button></div></div>
 <div class="store-cart-total"><span id="storeCartSummaryText">0 conceptos</span><strong id="storeCartTotal" aria-live="polite">S/ 0.00</strong></div>
 <button id="storeCartToggle" class="store-cart-toggle" type="button" aria-expanded="false" aria-controls="storeCartDetail">Ver detalle ▾</button>
 <div id="storeCartDetail" class="store-cart-detail" hidden>
