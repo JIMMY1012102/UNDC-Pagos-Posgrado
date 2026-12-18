@@ -11,7 +11,7 @@
 <nav class="payment-breadcrumb" aria-label="Ruta de compra"><a href="/tienda/catalogo">Catálogo</a><span aria-hidden="true">/</span><span aria-current="page">Carrito</span></nav>
 <p id="cartOrderNotice" class="cart-order-notice" role="status" aria-live="polite" hidden></p>
 <div class="payment-preview-heading cart-modern-heading"><div><h1 id="cartPageTitle">Revisa tu carrito</h1><p>Confirma los trámites que seleccionaste antes de continuar.</p></div>
-<ol class="payment-progress cart-progress" aria-label="Etapas de la compra"><li aria-current="step"><span>1</span>Carrito</li><li><span>2</span>Revisión</li><li><span>3</span>Pago</li></ol></div>
+@include('partials.pasos-compra', ['actual' => 1])</div>
 <div class="payment-preview-grid">
 <section class="payment-selection-card cart-review-panel" aria-label="Trámites del carrito">
 <div class="payment-selection-heading cart-list-heading" id="cartListHeading" hidden><div class="cart-products-title"><h2>Tus trámites</h2><span id="cartTotalCount">0 trámites</span></div><button type="button" id="cartClearAll" class="cart-clear-all">Vaciar carrito</button></div>

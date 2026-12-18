@@ -22,7 +22,7 @@
 <button class="payment-text-button" id="moreOrders" type="button" hidden>Ver más pedidos</button>
 </section>
 <section id="orderDetailPanel" aria-labelledby="orderDialogTitle" hidden>
-<header class="payment-preview-heading"><div class="order-ready-heading"><span class="order-ready-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><div><h1 id="orderDialogTitle" tabindex="-1">Tu pedido está listo</h1><p>Consulta el detalle y los siguientes pasos.</p></div></div><div class="order-progress-actions"><ol class="payment-progress" aria-label="Etapas de la compra"><li><span aria-hidden="true">✓</span>Carrito</li><li><span aria-hidden="true">✓</span>Revisión</li><li aria-current="step"><span>3</span>Pago</li></ol></div></header>
+<header class="payment-preview-heading"><div class="order-ready-heading"><span class="order-ready-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><div><h1 id="orderDialogTitle" tabindex="-1">Tu pedido está listo</h1><p>Consulta el detalle y los siguientes pasos.</p></div></div><div class="order-progress-actions">@include('partials.pasos-compra', ['actual' => 4])</div></header>
 <p id="orderDetailMessage" role="status" aria-live="polite"></p><div id="orderDetail"></div>
 </section>
 <p class="payment-review-footer orders-footer">Generar un pedido no realiza un cobro ni inicia un trámite académico.</p>

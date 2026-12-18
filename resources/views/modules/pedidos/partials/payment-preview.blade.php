@@ -1,9 +1,9 @@
 
 <section class="screen payment-preview" data-screen="payment" aria-labelledby="paymentPreviewTitle">
-<nav class="payment-breadcrumb" aria-label="Ruta de compra"><a href="/tienda/catalogo">Catálogo</a><span aria-hidden="true">/</span><button type="button" data-go="cart">Carrito</button><span aria-hidden="true">/</span><span aria-current="page">Revisión</span></nav>
+<nav class="payment-breadcrumb" aria-label="Ruta de compra"><a href="/tienda/catalogo">Catálogo</a><span aria-hidden="true">/</span><button type="button" data-go="cart">Carrito</button><span aria-hidden="true">/</span><span aria-current="page">Genera tu pedido</span></nav>
 <div class="payment-preview-heading">
 <div><h1 id="paymentPreviewTitle" tabindex="-1">Todo listo para revisar</h1><p>Comprueba tus datos antes de generar tu pedido.</p></div>
-<ol class="payment-progress" aria-label="Etapas de la compra"><li><span aria-hidden="true">✓</span>Carrito</li><li aria-current="step"><span>2</span>Revisión</li><li class="is-upcoming"><span>3</span>Pago</li></ol>
+@include('partials.pasos-compra', ['actual' => 3])
 </div>
 <div class="payment-preview-grid">
 <section class="payment-selection-card" aria-label="Comprador y trámites seleccionados">

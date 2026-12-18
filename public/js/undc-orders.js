@@ -18,8 +18,8 @@ let cartId=null,quoteGeneration=0,creating=false,page=1;
 function paidDetail(order,code,justPaid,box){
  const page=node('div',undefined,'paid-order-page');
  const hero=node('section',undefined,'paid-order-hero');
- const steps=node('ol',undefined,'paid-order-steps');steps.setAttribute('aria-label','Pasos de compra');
- for(const label of ['Elige tu trámite','Identifícate','Genera tu pedido','Paga en línea']){const item=node('li');item.append(node('span','✓','paid-step-check'),document.createTextNode?document.createTextNode(label):node('span',label));steps.append(item);}
+ const steps=node('ol',undefined,'payment-progress paid-order-steps');steps.setAttribute('aria-label','Etapas de la compra');
+ for(const label of ['Elige tu trámite','Identifícate','Genera tu pedido','Paga en línea']){const item=node('li',undefined,'is-complete'),check=node('span','✓');check.setAttribute('aria-hidden','true');item.append(check,node('span',label,'payment-progress-label'));steps.append(item);}
  hero.append(steps);
  const content=node('div',undefined,'paid-order-hero-content'),copy=node('div',undefined,'paid-order-copy'),badge=node('span',undefined,'paid-order-badge');badge.append(node('span','✓','paid-order-badge-check'),document.createTextNode?document.createTextNode('Pago confirmado'):node('span','Pago confirmado'));copy.append(badge);
  copy.append(node('h1','¡Pago aprobado!'));
@@ -146,8 +146,6 @@ async function detail(code,{justPaid=false,updateHistory=false}={}){
  column.append(summary);grid.append(selection,column);box.append(grid);
  $('ordersListPanel').hidden=true;$('orderDetailPanel').hidden=false;$('orderDetailMessage').textContent='';
  $('orderDialogTitle').textContent=order.status==='paid'?'¡Pago aprobado!':order.status==='pending'?'Tu pedido está listo.':'Detalle de tu pedido.';
- const paymentStep=$('orderDetailPanel').querySelector?.('.payment-progress li[aria-current]');
- if(paymentStep){const step=paymentStep.querySelector('span');if(step){step.textContent=order.status==='paid'?'✓':'3';if(order.status==='paid')step.setAttribute('aria-label','Completado');}}
  (order.status==='paid'?box.querySelector?.('.order-success-title'):$('orderDialogTitle'))?.focus({preventScroll:true});window.scrollTo?.({top:0,behavior:'instant'});
 }
 let allOrders=[],activeFilter='all';
