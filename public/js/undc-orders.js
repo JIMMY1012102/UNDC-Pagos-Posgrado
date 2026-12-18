@@ -1,6 +1,6 @@
 (() => {
 'use strict';
-const SUPPORT_EMAIL = '';
+const SUPPORT_EMAIL = 'sistemas@undc.edu.pe';
 const $=id=>document.getElementById(id);
 const money=value=>'S/ '+Number(value).toLocaleString('es-PE',{minimumFractionDigits:2,maximumFractionDigits:2});
 const date=value=>value?new Date(String(value).replace(' ','T')+(/Z$|[+-]\d\d:\d\d$/.test(value)?'':'Z')).toLocaleString('es-PE'):'—';
