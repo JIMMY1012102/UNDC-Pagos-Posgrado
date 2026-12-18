@@ -1492,6 +1492,30 @@ body.light-mode .catalog-product-name,
 body.light-mode .catalog-product-price { color: #162521; }
 @media (prefers-reduced-motion: reduce) { .tusne-concept.catalog-product { transition: none; transform: none; } }
 
+/* Las fotos del catálogo destacado usan toda la franja superior de la tarjeta. */
+body.market-reference-home .portada-featured-card:has(.portada-featured-art img[src*="/assets/catalogo/fotografias/"]) {
+  transition: box-shadow .23s ease-out !important;
+}
+body.market-reference-home .portada-featured-card:has(.portada-featured-art img[src*="/assets/catalogo/fotografias/"]):hover,
+body.market-reference-home .portada-featured-card:has(.portada-featured-art img[src*="/assets/catalogo/fotografias/"]):focus-within {
+  transform: none !important;
+}
+body.market-reference-home .portada-featured-art:has(img[src*="/assets/catalogo/fotografias/"]) {
+  display: block !important; flex: 0 0 auto !important; width: 100% !important;
+  height: auto !important; aspect-ratio: 2 / 1 !important; margin: 0 !important;
+  padding: 0 !important; overflow: hidden; border-radius: 18px 18px 0 0;
+  background: transparent !important;
+}
+body.market-reference-home .portada-featured-art img[src*="/assets/catalogo/fotografias/"] {
+  display: block; width: 100% !important; height: 100% !important; padding: 0 !important;
+  object-fit: cover !important; object-position: center; border-radius: inherit;
+  transition: filter .2s ease !important; transform: none !important;
+}
+body.market-reference-home .portada-featured-card:hover .portada-featured-art img[src*="/assets/catalogo/fotografias/"],
+body.market-reference-home .portada-featured-card:focus-within .portada-featured-art img[src*="/assets/catalogo/fotografias/"] {
+  filter: brightness(1.04); transform: none !important;
+}
+
 /* Para ti: fotografía independiente del texto y del degradado. */
 .hero.market-hero[data-market-carousel] {
   min-height: clamp(580px, 48vw, 790px);

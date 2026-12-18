@@ -211,6 +211,18 @@ body.ux-catalog-page #tusneResults .catalog-product-image img { width: 130px; he
 body.ux-catalog-page #tusneResults .catalog-product:hover .catalog-product-image { background: transparent; }
 body.ux-catalog-page #tusneResults .catalog-product:hover .catalog-product-image img,
 body.ux-catalog-page #tusneResults .catalog-product:focus-within .catalog-product-image img { transform: scale(1.06); }
+/* Las fotografías ocupan toda la franja superior; conserva el estilo ilustrado SVG. */
+body.ux-catalog-page #tusneResults .catalog-product-image:has(img[src*="/assets/catalogo/fotografias/"]) {
+ height: auto; aspect-ratio: 2 / 1; margin: 0; padding: 0; overflow: hidden;
+ border-radius: 18px 18px 0 0; background: transparent;
+}
+body.ux-catalog-page #tusneResults .catalog-product-image img[src*="/assets/catalogo/fotografias/"] {
+ display: block; width: 100%; height: 100%; aspect-ratio: 2 / 1; padding: 0;
+ object-fit: cover; object-position: center; border-radius: inherit;
+ animation: none; transition: filter .2s ease; transform: none;
+}
+body.ux-catalog-page #tusneResults .catalog-product:hover .catalog-product-image img[src*="/assets/catalogo/fotografias/"],
+body.ux-catalog-page #tusneResults .catalog-product:focus-within .catalog-product-image img[src*="/assets/catalogo/fotografias/"] { filter: brightness(1.04); transform: none; }
 body.ux-catalog-page #tusneResults .catalog-product-copy { gap: 7px; padding: 0 20px 12px; }
 body.ux-catalog-page #tusneResults .store-card-meta { justify-content: flex-start; flex-wrap: wrap; }
 body.ux-catalog-page #tusneResults .store-card-category,
