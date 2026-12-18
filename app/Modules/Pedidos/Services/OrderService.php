@@ -194,11 +194,27 @@ final class OrderService
             'buyer_email' => $order->comprador_correo, 'payment_provider' => \App\Support\PaymentProvider::active(), 'payment_enabled' => $this->catalog->pricingStatus()['checkout_enabled'] && $status === 'pending' && $order->pagado_en === null && ($order->vence_en === null || now()->lt($order->vence_en)),
             'can_modify' => $status === 'pending' && $order->pagado_en === null && $order->confirmado_en === null
                 && ($canModify ?? $this->payments->canModify((int) $order->id)),
-            'items' => $items ?? DB::table('tienda_detalles_pedido')->where('pedido_id', $order->id)->orderBy('id')
-                ->get(['concepto_nombre as concept_name', 'codigo_concepto as concept_code', 'cantidad as quantity', 'monto_unitario as unit_amount', 'monto_total as total_amount'])->all(),
+            'items' => $items ?? $this->orderLines([$order->id])->map(fn ($line) => $this->presentLine($line))->all(),
             'history' => $history ?? DB::table('tienda_historial_estados_pedido')->where('pedido_id', $order->id)->orderBy('id')
                 ->get(['estado_nuevo as to_status', 'motivo as reason', 'ocurrido_en as occurred_at'])->all(),
         ];
+    }
+
+    /** Líneas del pedido; catalog_item_id sale en la misma consulta (null si el concepto ya no está publicado). */
+    private function orderLines(array $orderIds): \Illuminate\Support\Collection
+    {
+        $published = fn (string $match) => DB::table('tienda_conceptos_catalogo as c')->selectRaw('min(c.id)')
+            ->where('c.esta_publicado', true)->whereRaw($match);
+        return DB::table('tienda_detalles_pedido as d')->whereIn('d.pedido_id', $orderIds)->orderBy('d.id')
+            ->select('d.pedido_id', 'd.concepto_nombre', 'd.codigo_concepto', 'd.cantidad', 'd.monto_unitario', 'd.monto_total')
+            ->selectRaw('coalesce(('.$published('c.id = d.concepto_catalogo_id')->toSql().'), ('.$published('c.legacy_concept_id = d.legacy_concept_id')->toSql().')) as catalog_item_id', [true, true])
+            ->get();
+    }
+
+    private function presentLine(object $line): object
+    {
+        return (object) ['catalog_item_id' => $line->catalog_item_id === null ? null : (int) $line->catalog_item_id, 'concept_name' => $line->concepto_nombre,
+            'concept_code' => $line->codigo_concepto, 'quantity' => $line->cantidad, 'unit_amount' => $line->monto_unitario, 'total_amount' => $line->monto_total];
     }
 
     public function listing(int $userId, int $page): array
@@ -209,7 +225,7 @@ final class OrderService
         $hasMore = $orders->count() > 10;
         $orders = $orders->take(10);
         $ids = $orders->pluck('id')->all();
-        $items = DB::table('tienda_detalles_pedido')->whereIn('pedido_id', $ids)->orderBy('id')->get()->groupBy('pedido_id');
+        $lines = $this->orderLines($ids)->groupBy('pedido_id')->map(fn ($group) => $group->map(fn ($line) => $this->presentLine($line))->all());
         $history = DB::table('tienda_historial_estados_pedido')->whereIn('pedido_id', $ids)->orderBy('id')
             ->get(['pedido_id', 'estado_nuevo as to_status', 'motivo as reason', 'ocurrido_en as occurred_at'])->groupBy('pedido_id');
         $blocked = $this->payments->blockedOrderIds($ids);
@@ -218,7 +234,7 @@ final class OrderService
             && $order->vence_en !== null && now()->gte($order->vence_en))->pluck('id')->all();
         $unresolved = $this->payments->unresolvedOrderIds($expiredPendingIds);
         return ['items' => $orders->map(fn ($order) => $this->present($order,
-            ($items->get($order->id) ?? collect())->map(fn ($line) => (object) ['concept_name' => $line->concepto_nombre, 'concept_code' => $line->codigo_concepto, 'quantity' => $line->cantidad, 'unit_amount' => $line->monto_unitario, 'total_amount' => $line->monto_total])->all(),
+            $lines->get($order->id, []),
             ($history->get($order->id) ?? collect())->map(fn ($event) => (object) ['to_status' => $event->to_status, 'reason' => $event->reason, 'occurred_at' => $event->occurred_at])->all(),
             ! in_array($order->id, $blocked), in_array($order->id, $unresolved)))->all(), 'page' => $page, 'has_more' => $hasMore];
     }
