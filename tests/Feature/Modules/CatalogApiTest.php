@@ -273,4 +273,51 @@ class CatalogApiTest extends TestCase
         $this->getJson('/api/v1/tienda/catalogo?office_id=7')->assertOk()
             ->assertJsonPath('data.0.reference_amount', '23.45');
     }
+
+    public function test_catalog_returns_description_for_posgrado_concept_6_22(): void
+    {
+        $this->prepareFixture();
+
+        DB::table('tm_oficina')->insert(['oficina_id' => 1, 'oficina_nom' => 'Posgrado test', 'estado' => 1]);
+        DB::table('tienda_configuracion_oficinas')->insert(['legacy_office_id' => 1, 'slug' => 'posgrado-test', 'catalogo_habilitado' => 1]);
+
+        $conceptoId = DB::table('tm_conceptos')->insertGetId([
+            'codigo_concepto' => '6.22',
+            'concepto' => 'Concepto de prueba',
+            'costo' => 10.00,
+        ]);
+
+        DB::table('tienda_conceptos_catalogo')->insert([
+            'legacy_office_id' => 1,
+            'legacy_concept_id' => $conceptoId,
+            'slug' => '6-22-descripcion',
+            'esta_publicado' => 1,
+        ]);
+
+        if (Schema::hasTable('tm_conceptos')) {
+            $descripciones = json_decode(database_path('data/descripciones_catalogo_posgrado.json'), true);
+
+            if (!empty($descripciones)) {
+                foreach ($descripciones as $codigo => $texto) {
+                    DB::table('tienda_conceptos_catalogo')
+                        ->whereExists(function ($query) use ($codigo) {
+                            $query->from('tm_conceptos')
+                                ->where('tm_conceptos.codigo_concepto', $codigo)
+                                ->whereColumn('tm_conceptos.id_concepto', 'tienda_conceptos_catalogo.legacy_concept_id');
+                        })
+                        ->update(['descripcion' => $texto]);
+                }
+            }
+        }
+
+        $response = $this->getJson('/api/v1/tienda/catalogo?office_id=1');
+        $response->assertOk();
+
+        $data = $response->json('data');
+        file_put_contents('/tmp/catalog_test_debug.json', json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+        $concepto622 = collect($data)->firstWhere('code', '6.22');
+
+        $this->assertNotNull($concepto622, 'El código 6.22 debe estar en los datos del catálogo');
+        $this->assertNotEmpty($concepto622['description'] ?? '', 'La descripción no puede estar vacía para el código 6.22');
+    }
 }
