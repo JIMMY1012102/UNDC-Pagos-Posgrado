@@ -30,6 +30,7 @@ async function scenario(viewport, name) {
       success: true, data: [
         { id: 12, code: '6.15', name: 'Examen de prueba', category: 'admision', category_name: 'Admisión', reference_amount: '300.00', checkout_enabled: true, description: 'Descripción completa del examen de prueba.', image_url: '/assets/portada/admision.svg' },
         { id: 13, code: '6.2', name: 'Biblioteca de prueba', category: 'servicios_administrativos', category_name: 'Servicios administrativos', reference_amount: '10.00' },
+        { id: 14, code: '6.16', name: 'Otro examen de prueba con un nombre más largo', category: 'admision', category_name: 'Admisión', reference_amount: '30.00', description: 'Descripción breve para comprobar la alineación inferior.' },
       ],
     } }));
     const catalog = await page.goto(origin + '/tienda/catalogo', { waitUntil: 'domcontentloaded' });
@@ -89,6 +90,9 @@ async function scenario(viewport, name) {
     assert.doesNotMatch(await product.locator('.catalog-product-image img').getAttribute('src'), /\/storage\/catalogo\//);
     assert.equal(await product.locator('.catalog-product-name').innerText(), 'Examen de prueba');
     assert.equal(await product.locator('.catalog-product-description').innerText(), 'Información oficial del proceso de admisión.');
+    assert.equal(await product.locator('.catalog-product-more').innerText(), 'Ver más →');
+    assert.equal(await product.locator('.catalog-product-link').getAttribute('aria-label'), 'Ver más sobre Examen de prueba');
+    assert.equal(await product.locator('.catalog-product-link button').count(), 0, 'El control de detalle no contiene botones anidados');
     assert.equal(await product.locator('.store-card-category, .store-card-code').count(), 0,
       'La tarjeta compacta omite categoría y código');
     assert.equal((await product.locator('.catalog-product-price').innerText()).replace(/\s+/g,' '), 'S/ 300.00');
@@ -97,9 +101,18 @@ async function scenario(viewport, name) {
     const titleBox = await product.locator('.catalog-product-name').boundingBox();
     const priceBox = await product.locator('.catalog-product-price').boundingBox();
     assert.ok(imageBox.y + imageBox.height <= titleBox.y, 'La imagen debe ir encima del nombre');
+    assert.ok(titleBox.y - (imageBox.y + imageBox.height) >= 15, 'Debe haber unos 16 px entre la foto y el nombre');
     assert.ok(titleBox.y + titleBox.height <= priceBox.y, 'El precio debe ir debajo del nombre');
-    await product.locator('.catalog-product-link').focus();
-    await page.keyboard.press('Enter');
+    const peer = page.locator('.category-result-group').first().locator('.catalog-product').nth(1);
+    const cardBox = await product.boundingBox();
+    const peerBox = await peer.boundingBox();
+    const bottomBox = await product.locator('.store-card-bottom').boundingBox();
+    const peerBottomBox = await peer.locator('.store-card-bottom').boundingBox();
+    if (viewport.width > 560) {
+      assert.ok(Math.abs(cardBox.height - peerBox.height) < 1, 'Las tarjetas de la fila deben tener igual altura');
+      assert.ok(Math.abs(bottomBox.y - peerBottomBox.y) < 1, 'Precio y botón deben quedar alineados al pie');
+    }
+    await product.locator('.catalog-product-more').click();
     assert.equal(await page.locator('#conceptDialog').isVisible(), true);
     assert.equal(await page.locator('#conceptDialogClose').getAttribute('aria-label'), 'Cerrar');
     assert.equal(await page.locator('#conceptDialogContent [data-catalog-cart]').count(), 1);
