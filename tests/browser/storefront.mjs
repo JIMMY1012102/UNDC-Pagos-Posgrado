@@ -122,23 +122,28 @@ async function scenario(viewport, name) {
     assert.match(await page.locator('#conceptDialogContent').innerText(), /Precio/);
     assert.doesNotMatch(await page.locator('#conceptDialogContent').innerText(), /Importe referencial|No habilitado para pago|Esta tarifa referencial/);
     const detailImage = await page.locator('.dialog-product-image').boundingBox();
-    assert.ok(Math.abs(detailImage.width / detailImage.height - 2) < .03, 'La imagen del detalle mantiene proporción 2:1');
+    assert.ok(detailImage.height <= viewport.height * .34 + 1, 'La foto no supera 34vh');
     const closeButton = page.locator('#conceptDialogClose');
     const closeBox = await closeButton.boundingBox();
-    assert.equal(await closeButton.evaluate(el => getComputedStyle(el).position), 'fixed');
-    assert.ok(closeBox.x + closeBox.width <= viewport.width && closeBox.y < 70,
-      'El cierre circular permanece fijo arriba a la derecha sobre la foto');
+    assert.equal(await closeButton.evaluate(el => getComputedStyle(el).position), 'absolute');
+    assert.equal(closeBox.width, 40, 'La X mide 40 px');
+    const dialogBoxForClose = await page.locator('#conceptDialog').boundingBox();
+    assert.ok(closeBox.x >= dialogBoxForClose.x && closeBox.x + closeBox.width <= dialogBoxForClose.x + dialogBoxForClose.width,
+      'El cierre circular queda dentro de la tarjeta');
+    assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).overflow), 'hidden', 'El fondo queda bloqueado');
+    assert.equal(await page.locator('#conceptDialog').evaluate(el => el.scrollTop), 0, 'El detalle abre desde arriba');
     const backdrop = await page.locator('#conceptDialog').evaluate(el => getComputedStyle(el, '::backdrop'));
     assert.equal(backdrop.backdropFilter, 'blur(8px)');
     assert.match(backdrop.backgroundColor, /15, 23, 20/);
     if (viewport.width < 640) {
       const dialogBox = await page.locator('#conceptDialog').boundingBox();
-      assert.ok(Math.abs(dialogBox.width - viewport.width) < 1 && Math.abs(dialogBox.height - viewport.height) < 1,
-        'En celular el detalle ocupa toda la pantalla');
+      assert.ok(dialogBox.width < viewport.width && dialogBox.height < viewport.height,
+        'En celular el detalle conserva márgenes dentro de la ventana');
       assert.equal(await page.locator('#conceptDialogClose').isVisible(), true, 'La X permanece visible en celular');
     }
     await page.keyboard.press('Escape');
     assert.equal(await page.locator('#conceptDialog').isVisible(), false);
+    assert.notEqual(await page.evaluate(() => getComputedStyle(document.documentElement).overflow), 'hidden', 'Al cerrar se restaura el desplazamiento del fondo');
     assert.equal(await product.locator('.catalog-product-link').evaluate(el => el === document.activeElement), true,
       'Al cerrar se devuelve el foco a la tarjeta que abrió el detalle');
     await page.locator('#search').fill('Biblioteca');
@@ -822,6 +827,7 @@ for (const viewport of [
 
 await scenario({ width: 1440, height: 900 }, 'desktop');
 await scenario({ width: 1366, height: 768 }, 'laptop');
+await scenario({ width: 1920, height: 1080 }, 'wide-desktop');
 await scenario({ width: 390, height: 844 }, 'mobile');
 await browser.close();
 if (failures > 0) process.exit(1);
