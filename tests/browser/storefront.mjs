@@ -28,7 +28,7 @@ async function scenario(viewport, name) {
     } }));
     await page.route('**/api/v1/tienda/catalogo?*', route => route.fulfill({ json: {
       success: true, data: [
-        { id: 12, name: 'Examen de prueba', category: 'admision', category_name: 'Admisión', reference_amount: '300.00' },
+        { id: 12, name: 'Examen de prueba', category: 'admision', category_name: 'Admisión', reference_amount: '300.00', checkout_enabled: true, description: 'Descripción completa del examen de prueba.', image_url: '/assets/portada/admision.svg' },
         { id: 13, name: 'Biblioteca de prueba', category: 'servicios_administrativos', category_name: 'Servicios administrativos', reference_amount: '10.00' },
       ],
     } }));
@@ -98,9 +98,24 @@ async function scenario(viewport, name) {
     await product.locator('.catalog-product-link').focus();
     await page.keyboard.press('Enter');
     assert.equal(await page.locator('#conceptDialog').isVisible(), true);
+    assert.equal(await page.locator('#conceptDialogClose').getAttribute('aria-label'), 'Cerrar');
     assert.equal(await page.locator('#conceptDialogContent [data-catalog-cart]').count(), 1);
+    assert.match(await page.locator('#conceptDialogContent').innerText(), /Disponible para pago en línea/);
+    assert.match(await page.locator('#conceptDialogContent').innerText(), /Descripción completa del examen de prueba/);
+    assert.match(await page.locator('#conceptDialogContent').innerText(), /Precio/);
+    assert.doesNotMatch(await page.locator('#conceptDialogContent').innerText(), /Importe referencial|No habilitado para pago|Esta tarifa referencial/);
+    const detailImage = await page.locator('.dialog-product-image').boundingBox();
+    assert.ok(Math.abs(detailImage.width / detailImage.height - 2) < .03, 'La imagen del detalle mantiene proporción 2:1');
+    if (viewport.width < 640) {
+      const dialogBox = await page.locator('#conceptDialog').boundingBox();
+      assert.ok(Math.abs(dialogBox.width - viewport.width) < 1 && Math.abs(dialogBox.height - viewport.height) < 1,
+        'En celular el detalle ocupa toda la pantalla');
+      assert.equal(await page.locator('#conceptDialogClose').isVisible(), true, 'La X permanece visible en celular');
+    }
     await page.keyboard.press('Escape');
     assert.equal(await page.locator('#conceptDialog').isVisible(), false);
+    assert.equal(await product.locator('.catalog-product-link').evaluate(el => el === document.activeElement), true,
+      'Al cerrar se devuelve el foco a la tarjeta que abrió el detalle');
     await page.locator('#search').fill('Biblioteca');
     assert.match(await page.locator('#tusneResults').innerText(), /Biblioteca de prueba/);
     assert.doesNotMatch(await page.locator('#tusneResults').innerText(), /Examen de prueba/);

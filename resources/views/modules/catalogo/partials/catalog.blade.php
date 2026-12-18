@@ -8,4 +8,4 @@
 <div class="catalog-empty" id="tusneEmpty" hidden><h3>No encontramos trámites</h3><p>Prueba otra búsqueda o vuelve a mostrar todas las categorías.</p><button class="ux-btn ux-btn-outline" id="clearCatalogFilters" type="button">Limpiar filtros</button></div>
 <div class="store-show-all"><button type="button" id="storeShowAll" class="ux-btn ux-btn-outline">Ver todos los trámites</button></div>
 </section>
-<dialog class="concept-dialog" id="conceptDialog" aria-labelledby="conceptDialogTitle"><button class="dialog-close" id="conceptDialogClose" type="button" aria-label="Cerrar detalle">×</button><div id="conceptDialogContent"></div></dialog>
+<dialog class="concept-dialog" id="conceptDialog" aria-labelledby="conceptDialogTitle"><button class="dialog-close" id="conceptDialogClose" type="button" aria-label="Cerrar">×</button><div id="conceptDialogContent"></div></dialog>

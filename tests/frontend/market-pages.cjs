@@ -91,7 +91,7 @@ test('published API concepts replace browser references and add uses numeric dat
  const app=await boot('catalog',{local});
  assert.match(app.ids.get('tusneResults').innerHTML,/Prospecto de admisión/);
  assert.match(app.ids.get('tusneResults').innerHTML,/\/assets\/portada\/admision\.svg/);
- assert.doesNotMatch(app.ids.get('tusneResults').innerHTML,/\/storage\/catalogo\/prospecto\.webp/);
+ assert.match(app.ids.get('tusneResults').innerHTML,/\/storage\/catalogo\/prospecto\.webp/);
  assert.equal(app.ids.get('catalogOfficeControls').hidden,true);
  assert.equal(app.ids.get('catalogStatus').hidden,true);
  assert.equal(app.ids.get('catalogRetry').hidden,true);
@@ -104,7 +104,7 @@ test('published API concepts replace browser references and add uses numeric dat
  assert.equal(call.headers.Authorization,'Bearer '+'a'.repeat(64));
  assert.equal(app.ids.get('cartBadge').textContent,1);
  app.context.marketTest.openConceptDetail('12');
- assert.match(app.ids.get('conceptDialogContent').innerHTML,/Agregado al carrito/);
+ assert.match(app.ids.get('conceptDialogContent').innerHTML,/>Quitar</);
  await app.context.marketTest.removeItem(99);
  assert.equal(app.ids.get('cartBadge').textContent,0);
  assert.equal(local.get('undc_tusne_reference_cart'),'["6.15"]','old references are ignored, never promoted to purchases');
@@ -244,8 +244,25 @@ test('product cards contain category illustration, name and formatted reference 
  assert.equal(app.ids.get('conceptDialog').open,true);
  const detail=app.ids.get('conceptDialogContent').innerHTML;
  assert.match(detail,/Concepto de prueba/);
- assert.match(detail,/Importe oficial/);
+ assert.match(detail,/<small>Precio<\/small>/);
+ assert.match(detail,/No disponible por ahora/);
+ assert.doesNotMatch(detail,/Importe referencial|tarifa referencial|No habilitado para pago/);
  assert.match(detail,/data-catalog-cart="12"/);
+});
+test('detail uses checkout availability, optional note and complete description',async()=>{
+ const description='Descripción completa del trámite con requisitos y detalles.';
+ const app=await boot('catalog',{catalog:[{...fixture[0],description,checkout_enabled:true,note:'Nota de prueba'}]});
+ const card=app.ids.get('tusneResults').innerHTML;
+ assert.match(card,/catalog-product-description/);assert.match(card,new RegExp(description));
+ app.context.marketTest.openConceptDetail('12');const detail=app.ids.get('conceptDialogContent').innerHTML;
+ assert.match(detail,/Disponible para pago en línea/);assert.match(detail,/<small>Precio<\/small>/);
+ assert.match(detail,/Descripción completa del trámite con requisitos y detalles/);assert.match(detail,/Nota de prueba/);
+ assert.match(detail,/dialog-product-image[\s\S]*dialog-product-copy/);
+ assert.doesNotMatch(detail,/Importe referencial|Esta tarifa referencial|No habilitado para pago/);
+ const withoutDescription=await boot('catalog',{catalog:[{...fixture[0],description:'',checkout_enabled:false,note:''}]});
+ assert.doesNotMatch(withoutDescription.ids.get('tusneResults').innerHTML,/catalog-product-description/);
+ withoutDescription.context.marketTest.openConceptDetail('12');
+ assert.doesNotMatch(withoutDescription.ids.get('conceptDialogContent').innerHTML,/dialog-note|dialog-description/);
 });
 for(const amount of [null,undefined,'',-1,'-1.00','<script>','NaN',true])test('invalid reference amount stays pending: '+String(amount),async()=>{
  const app=await boot('catalog',{catalog:[{...fixture[0],reference_amount:amount}]});
