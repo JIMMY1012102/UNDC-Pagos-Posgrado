@@ -9,6 +9,7 @@
 <div class="page-grid cart-view"><div>
 <section class="screen visible cart-modern payment-preview" data-screen="cart" aria-labelledby="cartPageTitle">
 <nav class="payment-breadcrumb" aria-label="Ruta de compra"><a href="/tienda/catalogo">Catálogo</a><span aria-hidden="true">/</span><span aria-current="page">Carrito</span></nav>
+<p id="cartOrderNotice" class="cart-order-notice" role="status" aria-live="polite" hidden></p>
 <div class="payment-preview-heading cart-modern-heading"><div><h1 id="cartPageTitle">Revisa tu carrito</h1><p>Confirma los trámites que seleccionaste antes de continuar.</p></div>
 <ol class="payment-progress cart-progress" aria-label="Etapas de la compra"><li aria-current="step"><span>1</span>Carrito</li><li><span>2</span>Revisión</li><li><span>3</span>Pago</li></ol></div>
 <div class="payment-preview-grid">
@@ -29,4 +30,5 @@
 @include('modules.pedidos.partials.checkout')
 @include('modules.pedidos.partials.payment-preview')
 </div></div>
+<script>document.addEventListener('DOMContentLoaded',()=>{const notice=document.getElementById('cartOrderNotice');const text=sessionStorage.getItem('undc_cart_notice');if(notice&&text){notice.textContent=text;notice.hidden=false;sessionStorage.removeItem('undc_cart_notice');}});</script>
 @endsection
