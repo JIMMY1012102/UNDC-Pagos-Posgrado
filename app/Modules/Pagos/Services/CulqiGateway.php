@@ -64,9 +64,11 @@ final class CulqiGateway implements PaymentGateway
 
     /**
      * Consulta cómo quedó un cargo.
-     * Regla de «pagado» (la más estricta posible): el cargo tiene que existir con el id pedido,
-     * `paid` debe ser exactamente true, no tener devoluciones y no estar marcado como sin capturar.
-     * Cualquier otra cosa se deja como incierta (no se acredita; queda en revisión).
+     * Regla de «pagado»: el cargo tiene que existir con el id pedido, `outcome.type` ser «venta_exitosa»
+     * (o `outcome.code` «AUT0000»), no tener devoluciones y no estar marcado como sin capturar.
+     * `paid` NO se usa: en Culqi no indica que el cliente pagó (un cargo exitoso puede traer paid=false).
+     * Outcome con tipo y código distintos de la venta exitosa → Declined; cualquier otra cosa queda
+     * incierta (no se acredita; queda en revisión).
      */
     public function queryStatus(string $sessionReference): ProviderStatusResult
     {
@@ -94,10 +96,17 @@ final class CulqiGateway implements PaymentGateway
         $refunded = $body['amount_refunded'] ?? 0;
         $hasRefund = ! (is_numeric($refunded) && (int) $refunded === 0) && $refunded !== null && $refunded !== '';
 
+        $outcome = is_array($body['outcome'] ?? null) ? $body['outcome'] : [];
+        $outcomeType = is_string($outcome['type'] ?? null) ? $outcome['type'] : '';
+        $outcomeCode = is_string($outcome['code'] ?? null) ? $outcome['code'] : '';
+        $approved = $outcomeType === 'venta_exitosa' || $outcomeCode === 'AUT0000';
+        $denied = ! $approved && $outcomeType !== '' && $outcomeCode !== '';
+
         $status = match (true) {
             $hasRefund => TransactionStatus::Reversed,
             ($body['capture'] ?? true) === false => TransactionStatus::Uncertain,
-            ($body['paid'] ?? null) === true => TransactionStatus::Authorized,
+            $approved => TransactionStatus::Authorized,
+            $denied => TransactionStatus::Declined,
             default => TransactionStatus::Uncertain,
         };
 
@@ -106,7 +115,7 @@ final class CulqiGateway implements PaymentGateway
 
         return new ProviderStatusResult(
             $status,
-            'paid:'.var_export($body['paid'] ?? null, true),
+            'outcome:'.($outcomeType !== '' ? $outcomeType : 'none').';paid:'.var_export($body['paid'] ?? null, true),
             $sessionReference,
             (is_int($amount) || is_string($amount)) && preg_match('/^\d{1,14}$/D', (string) $amount) ? (int) $amount : null,
             in_array($currency, ['PEN', 'USD'], true) ? $currency : null,

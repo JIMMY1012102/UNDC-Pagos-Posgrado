@@ -50,7 +50,8 @@ class CulqiGatewayTest extends TestCase
     {
         return array_merge([
             'object' => 'charge', 'id' => self::CHARGE, 'amount' => 5020, 'currency_code' => 'PEN',
-            'paid' => true, 'amount_refunded' => 0,
+            'paid' => false, 'capture' => null, 'state' => null, 'amount_refunded' => 0,
+            'outcome' => ['type' => 'venta_exitosa', 'code' => 'AUT0000', 'merchant_message' => 'La operación de venta ha sido autorizada exitosamente'],
         ], $over);
     }
 
@@ -288,9 +289,17 @@ class CulqiGatewayTest extends TestCase
         $gateway = app(CulqiGateway::class);
         $cases = [
             [$this->chargeBody(), TransactionStatus::Authorized],
-            [$this->chargeBody(['paid' => 'true']), TransactionStatus::Uncertain],
-            [$this->chargeBody(['paid' => false]), TransactionStatus::Uncertain],
-            [array_diff_key($this->chargeBody(), ['paid' => 1]), TransactionStatus::Uncertain],
+            // Cuerpo real de Culqi: venta_exitosa con paid=false sigue siendo pago autorizado.
+            [$this->chargeBody(['paid' => false]), TransactionStatus::Authorized],
+            [$this->chargeBody(['paid' => true]), TransactionStatus::Authorized],
+            [$this->chargeBody(['outcome' => ['type' => 'venta_exitosa']]), TransactionStatus::Authorized],
+            [$this->chargeBody(['outcome' => ['code' => 'AUT0000']]), TransactionStatus::Authorized],
+            // Rechazo, sin outcome o con paid=true pero sin outcome: no se acredita.
+            [$this->chargeBody(['paid' => false, 'outcome' => ['type' => 'card_declined', 'code' => 'CARD_DECLINED']]), TransactionStatus::Declined],
+            [$this->chargeBody(['paid' => true, 'outcome' => ['type' => 'card_declined', 'code' => 'CARD_DECLINED']]), TransactionStatus::Declined],
+            [array_diff_key($this->chargeBody(['paid' => true]), ['outcome' => 1]), TransactionStatus::Uncertain],
+            [$this->chargeBody(['outcome' => ['type' => 'otro']]), TransactionStatus::Uncertain],
+            [$this->chargeBody(['amount_refunded' => '500', 'paid' => true]), TransactionStatus::Reversed],
             [$this->chargeBody(['amount_refunded' => '500']), TransactionStatus::Reversed],
             [$this->chargeBody(['capture' => false]), TransactionStatus::Uncertain],
         ];
