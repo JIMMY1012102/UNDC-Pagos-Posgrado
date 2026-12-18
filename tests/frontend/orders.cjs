@@ -46,12 +46,15 @@ test('payment review status has a visible label and prevents another charge',asy
  assert.equal(text.includes('Modificar pedido'),false);
 });
 
-test('pending order shows Pay-me button; without payments enabled it shows a message and does not call the server',async()=>{
- const b=boot({order:{...exampleOrder,payment_enabled:false}});await b.context.orderTest.detail(exampleOrder.code);
- const pay=descendants(b.els.get('orderDetail')).find(el=>el.textContent==='Pagar con Pay-me');assert.ok(pay);
+test('pending order renders the payment design and preserves disabled-provider feedback',async()=>{
+ const b=boot({order:{...exampleOrder,payment_provider:'culqi',payment_enabled:false,created_at:'2026-12-18 14:30:00',expires_at:'2026-12-19 14:30:00'}});await b.context.orderTest.detail(exampleOrder.code);
+ const elements=descendants(b.els.get('orderDetail')),pay=elements.find(el=>el.textContent==='Pagar con Culqi');assert.ok(pay);
+ for(const label of ['Pedido por pagar','Pendiente de pago','Conceptos del pedido','Total del pedido','Total a pagar','Se abrirá la ventana de pago de Culqi. Tu pedido no cambia si la cierras sin pagar.','Volver a Mis pedidos','Pedido generado','Esperando tu pago','Constancia de pago','Se genera cuando se confirme el pago.'])assert.ok(elements.some(el=>el.textContent===label),label);
+ assert.ok(fs.readFileSync(path.join(__dirname,'../../public/js/undc-orders.js'),'utf8').includes('Tu pedido está generado. Solo falta pagarlo'));
+ assert.equal(elements.find(el=>el.className==='pending-back').href,'/tienda/mis-pedidos');
  const before=b.calls.length;await pay.listeners.click();
  assert.equal(b.calls.length,before);
- assert.equal(b.els.get('orderDetailMessage').textContent,'El formulario de Pay-me no está disponible en este momento. Inténtalo más tarde.');
+ assert.equal(b.els.get('orderDetailMessage').textContent,'El formulario de Culqi no está disponible en este momento. Inténtalo más tarde.');
 });
 
 test('paid and expired orders have no Pay-me button',async()=>{
@@ -99,10 +102,9 @@ test('orders blocked by server do not offer modification',async()=>{
  const b=boot({order:{...exampleOrder,status:'paid',can_modify:false}});await b.context.orderTest.detail(exampleOrder.code);
  assert.equal(descendants(b.els.get('orderDetail')).some(el=>el.textContent==='Modificar pedido'),false);
 });
-test('Culqi provider changes payment copy and uses the Culqi checkout route',async()=>{
+test('pending Culqi button uses the existing Culqi checkout handler',async()=>{
  const b=boot({order:{...exampleOrder,payment_provider:'culqi',payment_enabled:true}});await b.context.orderTest.detail(exampleOrder.code);
  const elements=descendants(b.els.get('orderDetail')),pay=elements.find(el=>el.textContent==='Pagar con Culqi');assert.ok(pay);
- assert.ok(elements.some(el=>el.textContent==='Paga tu pedido de forma segura con Culqi antes de su fecha de vencimiento.'));
  pay.listeners.click();await new Promise(resolve=>setImmediate(resolve));assert.equal(b.culqiPayments.length,1);assert.equal(b.culqiPayments[0].attemptId,42);assert.equal(b.culqiPayments[0].checkout.provider,'culqi');
 });
 
