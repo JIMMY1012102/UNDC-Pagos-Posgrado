@@ -1,7 +1,7 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
 function boot({fail=false,order=null,modifyFail=false}={}){
  const callbacks={},calls=[],redirects=[],culqiPayments=[],els=new Map();
- class El{constructor(){this.dataset={};this.style={setProperty(){}};this.classList={add(){},remove(){}};this.disabled=false;this.children=[];this.textContent='';this.listeners={};}addEventListener(k,f){this.listeners[k]=f;}append(...e){this.children.push(...e);}replaceChildren(...e){this.children=e;}setAttribute(){}focus(){}}
+ class El{constructor(){this.dataset={};this.style={setProperty(){}};this.classList={add(){},remove(){}};this.disabled=false;this.children=[];this.textContent='';this.listeners={};this.attributes={};this.href='';}addEventListener(k,f){this.listeners[k]=f;}append(...e){this.children.push(...e);}replaceChildren(...e){this.children=e;}setAttribute(k,v){this.attributes[k]=v;}focus(){}querySelector(selector){return descendants(this).find(el=>selector.includes('order-success-title')?el.className==='order-success-title':selector.includes('payment-progress')?el.className==='payment-progress-step':false)||null;}}
  for(const id of ['generateOrder','orderQuoteMessage','paymentPreviewItems','paymentPreviewTotal',...(order?['orderDetail','ordersListPanel','orderDetailPanel','orderDetailMessage','orderDialogTitle']:[])])els.set(id,new El());
  const document={getElementById:id=>els.get(id)||null,querySelector:()=>({content:'csrf'}),createElement:()=>new El(),addEventListener:(k,f)=>callbacks[k]=f};
  let release;const response=new Promise(r=>release=r);
@@ -58,6 +58,21 @@ test('paid and expired orders have no Pay-me button',async()=>{
   const b=boot({order:{...exampleOrder,status,can_modify:false,payment_enabled:false}});await b.context.orderTest.detail(exampleOrder.code);
   assert.equal(descendants(b.els.get('orderDetail')).some(el=>el.textContent==='Pagar con Pay-me'),false);
  }
+});
+
+test('paid order shows the prominent success card, receipt links and payment confirmation details',async()=>{
+ const paidOrder={...exampleOrder,status:'paid',can_modify:false,total_amount:'125.50',paid_at:'2026-12-18 14:30:00'};
+ const b=boot({order:paidOrder});await b.context.orderTest.detail(paidOrder.code);
+ const elements=descendants(b.els.get('orderDetail')),success=elements.find(el=>el.className==='order-success');
+ assert.ok(success);assert.equal(success.attributes.role,'status');assert.equal(success.attributes['aria-live'],'polite');
+ assert.ok(elements.some(el=>el.textContent==='¡Pago aprobado!'));
+ assert.ok(elements.some(el=>el.textContent.includes('Tu pago de S/ 125.50 fue confirmado. Pedido UNDC-TEST')));
+ assert.ok(elements.some(el=>el.textContent.includes('18/12/2026')));
+ const receipt=elements.find(el=>el.className==='btn order-success-primary'),explore=elements.find(el=>el.textContent==='Seguir explorando trámites');
+ assert.equal(receipt.href,'/tienda/mis-pedidos/UNDC-TEST/constancia');assert.equal(explore.href,'/tienda/catalogo');
+ assert.equal(elements.find(el=>el.className==='order-success-mark is-animated'),undefined);
+ assert.ok(elements.some(el=>el.className==='order-status is-paid'));
+ assert.equal(b.els.get('orderDialogTitle').textContent,'¡Pago aprobado!');
 });
 
 test('orders blocked by server do not offer modification',async()=>{

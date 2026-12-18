@@ -41,7 +41,7 @@ async function refreshAfterPayment(code){
  const message=$('orderDetailMessage');message.textContent='Verificando tu pago…';
  for(let i=0;i<5;i++){
   await new Promise(resolve=>setTimeout(resolve,3000));
-  try{const order=await api('pedidos/'+encodeURIComponent(code));if(order.status!=='pending'){await detail(code);return;}}catch(error){break;}
+  try{const order=await api('pedidos/'+encodeURIComponent(code));if(order.status!=='pending'){await detail(code,{justPaid:order.status==='paid'});return;}}catch(error){break;}
  }
  message.textContent='Todavía no tenemos la confirmación. Revisa el estado en unos minutos antes de volver a pagar.';
 }
@@ -65,7 +65,7 @@ async function pay(code,button,container){
   });
  }catch(error){message.textContent=error.message;button.disabled=false;}
 }
-async function detail(code){
+async function detail(code,{justPaid=false}={}){
  const order=await api('pedidos/'+encodeURIComponent(code)),box=$('orderDetail');box.replaceChildren();$('orderDetailPanel').dataset.orderStatus=order.status;
  const grid=node('div',undefined,'payment-preview-grid order-detail-grid');
  const selection=node('section',undefined,'payment-selection-card order-selection');
@@ -93,13 +93,28 @@ async function detail(code){
  }
  tracking.append(history);selection.append(tracking);
  const column=node('div',undefined,'payment-summary-column'),summary=node('aside',undefined,'payment-preview-summary');
- summary.append(node('h2','Resumen del pedido'),node('span',labels[order.status]||order.status,'order-status'));
+ summary.append(node('h2','Resumen del pedido'),node('span',labels[order.status]||order.status,'order-status'+(order.status==='paid'?' is-paid':'')));
  const total=node('div',undefined,'payment-total-block');total.append(node('p','Total del pedido'),node('strong',money(order.total_amount),'payment-preview-total'));summary.append(total);
  if(order.status==='pending'){
   const provider=order.payment_provider==='culqi'?'Culqi':'Pay-me';
   summary.append(node('p','Paga tu pedido de forma segura con '+provider+' antes de su fecha de vencimiento.','payment-quote-message'));
  }else summary.append(node('p',order.status==='payment_in_review'?'Estamos verificando tu pago; no inicies otro cobro':order.status==='expired'?'Este pedido venció. Puedes volver al catálogo para realizar una nueva selección.':'Consulta el seguimiento para conocer el estado de tu pedido.','payment-quote-message'));
- if(order.status==='paid'){const receipt=node('a','Ver constancia de pago','btn block');receipt.href='/tienda/mis-pedidos/'+encodeURIComponent(code)+'/constancia';summary.append(receipt);}
+ if(order.status==='paid'){
+  const success=node('section',undefined,'order-success');success.setAttribute('role','status');success.setAttribute('aria-live','polite');
+  const sparkle=node('span','✦','order-success-sparkle');sparkle.setAttribute('aria-hidden','true');
+  const copy=node('div',undefined,'order-success-copy');
+  const title=node('h2','¡Pago aprobado!','order-success-title');title.tabIndex=-1;
+  const paidAt=order.paid_at||order.payment_confirmed_at||order.confirmed_at;
+  const description=node('p','Tu pago de '+money(order.total_amount)+' fue confirmado. Pedido '+order.code+(paidAt?' · '+date(paidAt):'.'),'order-success-description');
+  const actions=node('div',undefined,'order-success-actions');
+  const receipt=node('a',undefined,'btn order-success-primary');receipt.href='/tienda/mis-pedidos/'+encodeURIComponent(code)+'/constancia';
+  receipt.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.75h7l4 4v12.5H7z"/><path d="M14 3.75v4h4M10 12h5M10 16h5"/></svg><span>Ver mi constancia</span>';
+  const explore=node('a','Seguir explorando trámites','btn order-success-secondary');explore.href='/tienda/catalogo';
+  actions.append(receipt,explore);copy.append(title,description,actions);
+  const mark=node('span',undefined,'order-success-mark'+(justPaid?' is-animated':''));mark.setAttribute('aria-hidden','true');
+  mark.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+  success.append(sparkle,mark,copy);box.append(success);
+ }
  if(order.status==='pending'){
   const provider=order.payment_provider==='culqi'?'Culqi':'Pay-me';
   const button=node('button','Pagar con '+provider,'btn block'),container=node('div');button.type='button';container.id='paymeFlexContainer';
@@ -120,8 +135,10 @@ async function detail(code){
  }
  column.append(summary);grid.append(selection,column);box.append(grid);
  $('ordersListPanel').hidden=true;$('orderDetailPanel').hidden=false;$('orderDetailMessage').textContent='';
- $('orderDialogTitle').textContent=order.status==='pending'?'Tu pedido está listo.':'Detalle de tu pedido.';
- $('orderDialogTitle').focus({preventScroll:true});window.scrollTo?.({top:0,behavior:'instant'});
+ $('orderDialogTitle').textContent=order.status==='paid'?'¡Pago aprobado!':order.status==='pending'?'Tu pedido está listo.':'Detalle de tu pedido.';
+ const paymentStep=$('orderDetailPanel').querySelector?.('.payment-progress li[aria-current]');
+ if(paymentStep){const step=paymentStep.querySelector('span');if(step){step.textContent=order.status==='paid'?'✓':'3';if(order.status==='paid')step.setAttribute('aria-label','Completado');}}
+ (order.status==='paid'?box.querySelector?.('.order-success-title'):$('orderDialogTitle'))?.focus({preventScroll:true});window.scrollTo?.({top:0,behavior:'instant'});
 }
 async function list(append=false){
  const message=$('ordersMessage');if(!message)return;

@@ -109,6 +109,7 @@ body.ux-orders-page .order-row{display:grid;grid-template-columns:minmax(0,1fr) 
 body.ux-orders-page .order-row strong{color:var(--ux-ink)}
 body.ux-orders-page .order-row small,body.ux-orders-page .order-dates,body.ux-orders-page .order-concepts{color:var(--ux-muted);font-size:calc(14px * var(--a11y-text-scale, 1))}
 body.ux-orders-page .order-status{display:inline-flex;align-items:center;min-height:28px;padding:0 10px;border-radius:999px;background:var(--ux-soft);color:var(--ux-green);font-size:calc(13px * var(--a11y-text-scale, 1));font-weight:700}
+body.ux-orders-page .order-status.is-paid{background:#e5f4eb;color:#145c36}
 body.ux-orders-page .order-row button,body.ux-orders-page .order-row a{min-height:44px}
 body.ux-orders-page .order-ready-heading{display:flex;align-items:center;gap:14px}
 body.ux-orders-page .order-ready-mark{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--ux-green);color:var(--ux-on);animation:none}
@@ -117,6 +118,27 @@ body.ux-orders-page .order-timeline{display:grid;gap:10px;margin:0;padding:0;lis
 body.ux-orders-page .order-timeline li{color:var(--ux-ink)}
 body.ux-orders-page .order-timeline .is-future{color:var(--ux-muted)}
 body.ux-orders-page .order-tracking{margin-top:16px}
+
+/* Confirmación del pago */
+body.ux-orders-page .order-success{position:relative;display:grid;grid-template-columns:72px minmax(0,1fr);align-items:center;gap:18px;overflow:hidden;margin:0 0 24px;padding:28px;border:1px solid color-mix(in srgb,var(--ux-green) 32%,var(--ux-line));border-radius:var(--ux-radius-card);background:linear-gradient(130deg,color-mix(in srgb,var(--ux-green) 10%,var(--ux-white)),var(--ux-white) 72%);color:var(--ux-ink);box-shadow:0 12px 30px color-mix(in srgb,var(--ux-green) 10%,transparent)}
+body.ux-orders-page .order-success-sparkle{position:absolute;right:24px;top:15px;color:var(--ux-green);font-size:22px;opacity:.55}
+body.ux-orders-page .order-success-mark{display:grid;place-items:center;width:68px;height:68px;border:1px solid color-mix(in srgb,var(--ux-green) 30%,transparent);border-radius:50%;background:var(--ux-green);color:var(--ux-on)}
+body.ux-orders-page .order-success-mark svg{width:34px;height:34px;stroke-dasharray:30;stroke-dashoffset:0}
+body.ux-orders-page .order-success-mark.is-animated svg{animation:order-check-draw .6s ease-out both}
+@keyframes order-check-draw{from{stroke-dashoffset:30}to{stroke-dashoffset:0}}
+body.ux-orders-page .order-success-copy{min-width:0}
+body.ux-orders-page .order-success-title{margin:0 0 6px;color:var(--ux-ink);font-size:calc(26px * var(--a11y-text-scale, 1));font-weight:800;line-height:1.2}
+body.ux-orders-page .order-success-description{margin:0;color:var(--ux-muted);font-size:calc(15px * var(--a11y-text-scale, 1));line-height:1.55;overflow-wrap:anywhere}
+body.ux-orders-page .order-success-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+body.ux-orders-page .order-success-actions .btn{width:auto;min-height:48px}
+body.ux-orders-page .order-success-primary svg{width:19px;height:19px}
+body.ux-orders-page .order-success-actions .order-success-secondary{border:1px solid var(--ux-green);background:var(--ux-white);color:var(--ux-green)}
+body.ux-orders-page .order-success-actions .order-success-secondary:hover{background:var(--ux-soft)}
+body.ux-orders-page .order-success :focus-visible{outline:3px solid #145c36;outline-offset:3px}
+body.ux-orders-page[data-ux-theme="dark"] .order-success{background:linear-gradient(130deg,color-mix(in srgb,var(--ux-green) 20%,var(--ux-white)),var(--ux-white) 78%);border-color:color-mix(in srgb,var(--ux-green) 55%,var(--ux-line));box-shadow:0 12px 30px #0004}
+body.ux-orders-page[data-ux-theme="dark"] .order-status.is-paid{background:#17452f;color:#c8f0d7}
+body.ux-orders-page[data-ux-theme="dark"] .order-success-actions .order-success-secondary{background:transparent;color:var(--ux-ink)}
+@media(prefers-reduced-motion:reduce){body.ux-orders-page .order-success-mark.is-animated svg{animation:none}}
 
 /* Constancia */
 .receipt{max-width:820px;margin:0 auto;padding:32px;border:1px solid var(--ux-line);border-radius:var(--ux-radius-card);background:var(--ux-white);color:var(--ux-ink)}
@@ -153,6 +175,9 @@ body.ux-orders-page .order-tracking{margin-top:16px}
  body.ux-orders-page .cart-remove{grid-column:2;grid-row:1 / span 2}
  body.ux-orders-page .form-grid{grid-template-columns:1fr}
  body.ux-orders-page .order-row{grid-template-columns:1fr}
+ body.ux-orders-page .order-success{grid-template-columns:1fr;justify-items:start;padding:22px;gap:14px}
+ body.ux-orders-page .order-success-actions{width:100%;flex-direction:column}
+ body.ux-orders-page .order-success-actions .btn{width:100%}
  .receipt{padding:20px}.receipt dl{grid-template-columns:1fr}
  .receipt table{display:block;overflow-x:auto}
 }
