@@ -73,7 +73,26 @@ test('paid order uses approved confirmation design, real order data and correct 
  assert.equal(elements.find(el=>el.className==='order-success'),undefined);
  assert.equal(elements.find(el=>el.className==='paid-order-summary').children[0].children[0].children[1].textContent,'S/ 125.50');
  assert.equal(elements.find(el=>el.className==='paid-copy-button').attributes['aria-label'],'Copiar código de pedido');
+ const steps=elements.find(el=>el.className==='payment-progress paid-order-steps');assert.ok(steps);assert.equal(steps.children.length,4);
+ assert.deepEqual(steps.children.map(item=>[item.className,item.children[0].textContent,item.children[1].textContent]),[
+  ['is-complete','✓','Elige tu trámite'],['is-complete','✓','Identifícate'],['is-complete','✓','Genera tu pedido'],['is-complete','✓','Paga en línea']
+ ]);
  assert.equal(b.els.get('orderDialogTitle').textContent,'¡Pago aprobado!');
+});
+
+test('purchase stages use the shared four-step partial and current positions',()=>{
+ const root=path.join(__dirname,'../../resources/views');
+ const shared=fs.readFileSync(path.join(root,'partials/pasos-compra.blade.php'),'utf8');
+ const cart=fs.readFileSync(path.join(root,'modules/pedidos/cart.blade.php'),'utf8');
+ const review=fs.readFileSync(path.join(root,'modules/pedidos/partials/payment-preview.blade.php'),'utf8');
+ const orders=fs.readFileSync(path.join(root,'modules/pedidos/orders.blade.php'),'utf8');
+ assert.match(shared,/\['Elige tu trámite', 'Identifícate', 'Genera tu pedido', 'Paga en línea'\]/);
+ assert.match(shared,/aria-current="step"/);assert.match(shared,/is-upcoming/);assert.match(shared,/\$completo/);
+ assert.match(cart,/partials\.pasos-compra', \['actual' => 1\]/);assert.match(review,/partials\.pasos-compra', \['actual' => 3\]/);
+ assert.match(orders,/partials\.pasos-compra', \['actual' => 4\]/);assert.match(review,/aria-current="page">Genera tu pedido/);
+ for(const view of [cart,review,orders])assert.doesNotMatch(view,/class="payment-progress[^\"]*"[^>]*>\s*<li/);
+ const styles=fs.readFileSync(path.join(__dirname,'../../public/css/undc-pedidos.css'),'utf8');
+ assert.match(styles,/@media\(max-width:600px\)[^\n]*\.payment-progress-label\{white-space:normal/);
 });
 
 test('orders blocked by server do not offer modification',async()=>{
