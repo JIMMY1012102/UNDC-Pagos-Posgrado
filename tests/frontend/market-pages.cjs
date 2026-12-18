@@ -238,6 +238,8 @@ test('product cards contain category illustration, name and formatted reference 
  const html=app.ids.get('tusneResults').innerHTML;
  assert.match(html,/catalog-product-image/);
  assert.match(html,/catalog-product-name/);
+ assert.match(html,/Información oficial del proceso de admisión\./);
+ assert.doesNotMatch(html,/store-card-category|store-card-code|Servicios administrativos|Cód\. 6\.15/);
  assert.match(html,/catalog-product-price">S\/ 300\.00</);
  for(const removed of ['category-tag','concept-description','concept-icon','concept-actions','data-catalog-cart','Ver detalles</','Importe</'])assert.ok(!html.includes(removed),removed);
  app.context.marketTest.openConceptDetail('12');
@@ -251,18 +253,25 @@ test('product cards contain category illustration, name and formatted reference 
 });
 test('detail uses checkout availability, optional note and complete description',async()=>{
  const description='Descripción completa del trámite con requisitos y detalles.';
- const app=await boot('catalog',{catalog:[{...fixture[0],description,checkout_enabled:true,note:'Nota de prueba'}]});
+ const app=await boot('catalog',{catalog:[{...fixture[0],code:'OTHER',description,checkout_enabled:true,note:'Nota de prueba'}]});
  const card=app.ids.get('tusneResults').innerHTML;
- assert.match(card,/catalog-product-description/);assert.match(card,new RegExp(description));
+ assert.match(card,/catalog-product-description/);assert.match(card,/Descripción completa del trámite con requisitos y detalles\./);
+ assert.doesNotMatch(card,/Descripción completa del trámite con requisitos y detalles\. Requisitos/);
  app.context.marketTest.openConceptDetail('12');const detail=app.ids.get('conceptDialogContent').innerHTML;
  assert.match(detail,/Disponible para pago en línea/);assert.match(detail,/<small>Precio<\/small>/);
  assert.match(detail,/Descripción completa del trámite con requisitos y detalles/);assert.match(detail,/Nota de prueba/);
  assert.match(detail,/dialog-product-image[\s\S]*dialog-product-copy/);
  assert.doesNotMatch(detail,/Importe referencial|Esta tarifa referencial|No habilitado para pago/);
- const withoutDescription=await boot('catalog',{catalog:[{...fixture[0],description:'',checkout_enabled:false,note:''}]});
+ const withoutDescription=await boot('catalog',{catalog:[{...fixture[0],code:'OTHER',description:'',checkout_enabled:false,note:''}]});
  assert.doesNotMatch(withoutDescription.ids.get('tusneResults').innerHTML,/catalog-product-description/);
  withoutDescription.context.marketTest.openConceptDetail('12');
  assert.doesNotMatch(withoutDescription.ids.get('conceptDialogContent').innerHTML,/dialog-note|dialog-description/);
+});
+test('card description falls back to its first sentence and code map stays concise',async()=>{
+ const app=await boot('catalog',{catalog:[{...fixture[0],code:'OTHER',description:'Primera frase útil. Segunda oración más larga que no debe salir.'},{...fixture[1],code:'6.2',description:'Descripción larga que no debe sustituir el texto aprobado.'}]});
+ const html=app.ids.get('tusneResults').innerHTML;
+ assert.match(html,/Primera frase útil\./);assert.doesNotMatch(html,/Segunda oración más larga/);
+ assert.match(html,/Credencial para usar la biblioteca de la UNDC\./);assert.doesNotMatch(html,/Descripción larga que no debe sustituir/);
 });
 for(const amount of [null,undefined,'',-1,'-1.00','<script>','NaN',true])test('invalid reference amount stays pending: '+String(amount),async()=>{
  const app=await boot('catalog',{catalog:[{...fixture[0],reference_amount:amount}]});

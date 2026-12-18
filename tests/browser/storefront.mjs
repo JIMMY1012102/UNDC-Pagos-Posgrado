@@ -28,8 +28,8 @@ async function scenario(viewport, name) {
     } }));
     await page.route('**/api/v1/tienda/catalogo?*', route => route.fulfill({ json: {
       success: true, data: [
-        { id: 12, name: 'Examen de prueba', category: 'admision', category_name: 'Admisión', reference_amount: '300.00', checkout_enabled: true, description: 'Descripción completa del examen de prueba.', image_url: '/assets/portada/admision.svg' },
-        { id: 13, name: 'Biblioteca de prueba', category: 'servicios_administrativos', category_name: 'Servicios administrativos', reference_amount: '10.00' },
+        { id: 12, code: '6.15', name: 'Examen de prueba', category: 'admision', category_name: 'Admisión', reference_amount: '300.00', checkout_enabled: true, description: 'Descripción completa del examen de prueba.', image_url: '/assets/portada/admision.svg' },
+        { id: 13, code: '6.2', name: 'Biblioteca de prueba', category: 'servicios_administrativos', category_name: 'Servicios administrativos', reference_amount: '10.00' },
       ],
     } }));
     const catalog = await page.goto(origin + '/tienda/catalogo', { waitUntil: 'domcontentloaded' });
@@ -88,6 +88,9 @@ async function scenario(viewport, name) {
     assert.equal(await product.locator('.catalog-product-image img').getAttribute('src'), '/assets/portada/admision.svg');
     assert.doesNotMatch(await product.locator('.catalog-product-image img').getAttribute('src'), /\/storage\/catalogo\//);
     assert.equal(await product.locator('.catalog-product-name').innerText(), 'Examen de prueba');
+    assert.equal(await product.locator('.catalog-product-description').innerText(), 'Información oficial del proceso de admisión.');
+    assert.equal(await product.locator('.store-card-category, .store-card-code').count(), 0,
+      'La tarjeta compacta omite categoría y código');
     assert.equal((await product.locator('.catalog-product-price').innerText()).replace(/\s+/g,' '), 'S/ 300.00');
     assert.equal(await product.locator('.category-tag, .concept-description, .concept-actions, [data-catalog-cart]').count(), 0);
     const imageBox = await product.locator('.catalog-product-image').boundingBox();
@@ -102,10 +105,19 @@ async function scenario(viewport, name) {
     assert.equal(await page.locator('#conceptDialogContent [data-catalog-cart]').count(), 1);
     assert.match(await page.locator('#conceptDialogContent').innerText(), /Disponible para pago en línea/);
     assert.match(await page.locator('#conceptDialogContent').innerText(), /Descripción completa del examen de prueba/);
+    assert.doesNotMatch(await page.locator('#conceptDialogContent').innerText(), /Información oficial del proceso/);
     assert.match(await page.locator('#conceptDialogContent').innerText(), /Precio/);
     assert.doesNotMatch(await page.locator('#conceptDialogContent').innerText(), /Importe referencial|No habilitado para pago|Esta tarifa referencial/);
     const detailImage = await page.locator('.dialog-product-image').boundingBox();
     assert.ok(Math.abs(detailImage.width / detailImage.height - 2) < .03, 'La imagen del detalle mantiene proporción 2:1');
+    const closeButton = page.locator('#conceptDialogClose');
+    const closeBox = await closeButton.boundingBox();
+    assert.equal(await closeButton.evaluate(el => getComputedStyle(el).position), 'fixed');
+    assert.ok(closeBox.x + closeBox.width <= viewport.width && closeBox.y < 70,
+      'El cierre circular permanece fijo arriba a la derecha sobre la foto');
+    const backdrop = await page.locator('#conceptDialog').evaluate(el => getComputedStyle(el, '::backdrop'));
+    assert.equal(backdrop.backdropFilter, 'blur(8px)');
+    assert.match(backdrop.backgroundColor, /15, 23, 20/);
     if (viewport.width < 640) {
       const dialogBox = await page.locator('#conceptDialog').boundingBox();
       assert.ok(Math.abs(dialogBox.width - viewport.width) < 1 && Math.abs(dialogBox.height - viewport.height) < 1,
