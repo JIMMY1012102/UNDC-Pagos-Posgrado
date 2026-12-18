@@ -204,8 +204,10 @@
         art.className = 'portada-featured-art';
         art.setAttribute('aria-hidden', 'true');
         const illustration = document.createElement('img');
-        illustration.src = figureForCategory(item);
-        illustration.alt = '';
+        const fallback = figureForCategory(item);
+        illustration.src = typeof item.image_url === 'string' && item.image_url.trim() ? item.image_url : fallback;
+        illustration.onerror = () => { illustration.onerror = null; illustration.src = fallback; };
+        illustration.alt = item.name;
         illustration.width = 140;
         illustration.height = 112;
         illustration.loading = 'lazy';
