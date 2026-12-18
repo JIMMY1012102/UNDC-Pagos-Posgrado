@@ -3,7 +3,7 @@ function boot({fail=false,order=null,modifyFail=false}={}){
  const callbacks={},calls=[],redirects=[],culqiPayments=[],els=new Map();
  class El{constructor(){this.dataset={};this.style={setProperty(){}};this.classList={add(){},remove(){}};this.disabled=false;this.children=[];this.textContent='';this.listeners={};this.attributes={};this.href='';}addEventListener(k,f){this.listeners[k]=f;}append(...e){this.children.push(...e);}replaceChildren(...e){this.children=e;}setAttribute(k,v){this.attributes[k]=v;}focus(){}querySelector(selector){return descendants(this).find(el=>selector.includes('order-success-title')?el.className==='order-success-title':selector.includes('payment-progress')?el.className==='payment-progress-step':false)||null;}}
  for(const id of ['generateOrder','orderQuoteMessage','paymentPreviewItems','paymentPreviewTotal',...(order?['orderDetail','ordersListPanel','orderDetailPanel','orderDetailMessage','orderDialogTitle']:[])])els.set(id,new El());
- const document={getElementById:id=>els.get(id)||null,querySelector:()=>({content:'csrf'}),createElement:()=>new El(),addEventListener:(k,f)=>callbacks[k]=f};
+ const document={getElementById:id=>els.get(id)||null,querySelector:()=>({content:'csrf'}),querySelectorAll:()=>[],createElement:()=>new El(),createTextNode:text=>{const el=new El();el.textContent=text;return el;},addEventListener:(k,f)=>callbacks[k]=f};
  let release;const response=new Promise(r=>release=r);
  const fetch=async(url,options)=>{calls.push({url,options});if(order&&options.method==='GET')return {ok:true,json:async()=>({data:order})};if(url.endsWith('/modificar')&&modifyFail)return {ok:false,json:async()=>({message:'Pago en curso'})};if(url.endsWith('/pago'))return {ok:true,json:async()=>({data:{attempt_id:42,checkout:{provider:'culqi'}}})};if(url.endsWith('/cotizar'))return {ok:!fail,json:async()=>fail?{errors:{tariff:['Tarifa pendiente']}}:{data:{items:[{name:'<script>texto</script>',quantity:2,total_amount:'50.20'}],total_amount:'50.20'}}};await response;return {ok:true,json:async()=>({data:{code:'UNDC-TEST'}})};};
  const source=fs.readFileSync(path.join(__dirname,'../../public/js/undc-orders.js'),'utf8').replace(/\}\)\(\);\s*$/, 'globalThis.orderTest={detail};})();');const context={};
@@ -84,4 +84,15 @@ test('Culqi provider changes payment copy and uses the Culqi checkout route',asy
  const elements=descendants(b.els.get('orderDetail')),pay=elements.find(el=>el.textContent==='Pagar con Culqi');assert.ok(pay);
  assert.ok(elements.some(el=>el.textContent==='Paga tu pedido de forma segura con Culqi antes de su fecha de vencimiento.'));
  pay.listeners.click();await new Promise(resolve=>setImmediate(resolve));assert.equal(b.culqiPayments.length,1);assert.equal(b.culqiPayments[0].attemptId,42);assert.equal(b.culqiPayments[0].checkout.provider,'culqi');
+});
+
+test('orders list implements live filters, status actions and safe re-order requirements',()=>{
+ const source=fs.readFileSync(path.join(__dirname,'../../public/js/undc-orders.js'),'utf8');
+ const view=fs.readFileSync(path.join(__dirname,'../../resources/views/modules/pedidos/orders.blade.php'),'utf8');
+ const styles=fs.readFileSync(path.join(__dirname,'../../public/css/undc-pedidos.css'),'utf8');
+ for(const filter of ['all','pending','paid','expired'])assert.ok(view.includes('data-order-filter="'+filter+'"'));
+ for(const label of ['Constancia','Pagar ahora','Volver a pedir','Ver detalle','Mostrando '])assert.ok(source.includes(label));
+ assert.ok(source.includes("api('carritos/actual/items','POST'"));
+ assert.ok(source.includes('catalog_item_id:Number(item.catalog_item_id)'));
+ assert.ok(styles.includes('.orders-table tbody tr{display:grid'));
 });

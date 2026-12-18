@@ -7,8 +7,9 @@ const date=value=>value?new Date(String(value).replace(' ','T')+(/Z$|[+-]\d\d:\d
 const limaDate=value=>value?new Intl.DateTimeFormat('es-PE',{timeZone:'America/Lima',day:'2-digit',month:'2-digit',year:'numeric',hour:'numeric',minute:'2-digit'}).format(new Date(String(value).replace(' ','T')+(/Z$|[+-]\d\d:\d\d$/.test(value)?'':'Z'))):'—';
 const labels={pending:'Pendiente de pago',payment_in_review:'En revisión de pago',expired:'Vencido',paid:'Pagado',cancelled:'Anulado',confirmed:'Confirmado'};
 const node=(tag,text,cls)=>{const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(cls)el.className=cls;return el;};
-async function api(path,method='GET',body){
- const res=await fetch('/api/v1/tienda/'+path,{method,credentials:'same-origin',headers:{Accept:'application/json','Content-Type':'application/json','X-CSRF-TOKEN':document.querySelector('meta[name="csrf-token"]').content},...(body?{body:JSON.stringify(body)}:{})});
+async function api(path,method='GET',body,token=null){
+ const headers={Accept:'application/json','Content-Type':'application/json','X-CSRF-TOKEN':document.querySelector('meta[name="csrf-token"]').content};if(token)headers.Authorization='Bearer '+token;
+ const res=await fetch('/api/v1/tienda/'+path,{method,credentials:'same-origin',headers,...(body?{body:JSON.stringify(body)}:{})});
  const json=await res.json();
  if(!res.ok)throw new Error(Object.values(json.errors||{}).flat().join(' ')||json.message||'No se pudo consultar el pedido.');
  return json.data;
@@ -148,17 +149,43 @@ async function detail(code,{justPaid=false}={}){
  if(paymentStep){const step=paymentStep.querySelector('span');if(step){step.textContent=order.status==='paid'?'✓':'3';if(order.status==='paid')step.setAttribute('aria-label','Completado');}}
  (order.status==='paid'?box.querySelector?.('.order-success-title'):$('orderDialogTitle'))?.focus({preventScroll:true});window.scrollTo?.({top:0,behavior:'instant'});
 }
-async function list(append=false){
- const message=$('ordersMessage');if(!message)return;
- message.textContent='Consultando pedidos…';$('refreshOrders').disabled=true;
- try{const data=await api('pedidos?page='+page);if(!append)$('ordersList').replaceChildren();
- for(const order of data.items){const row=node('article',undefined,'order-row'),info=node('div');info.append(node('strong',order.code),node('p',date(order.created_at)),node('p',money(order.total_amount)),node('span',labels[order.status]||order.status,'order-status'));const button=node('button','Ver detalle →','payment-text-button');button.type='button';button.addEventListener('click',()=>detail(order.code).catch(error=>message.textContent=error.message));row.append(info,button);$('ordersList').append(row);}
- $('moreOrders').hidden=!data.has_more;message.textContent=$('ordersList').children.length?'Estados consultados.':'Todavía no tienes pedidos. Genera uno desde tu carrito.';
- }catch(error){message.textContent=error.message;}finally{$('refreshOrders').disabled=false;}
+let allOrders=[],activeFilter='all';
+function renderOrders(){
+ const tbody=$('ordersList'),query=($('ordersSearch')?.value||'').trim().toLocaleLowerCase('es');tbody.replaceChildren();
+ const matches=allOrders.filter(order=>(activeFilter==='all'||order.status===activeFilter)&&String(order.code).toLocaleLowerCase('es').includes(query));
+ const counts={all:allOrders.length,pending:allOrders.filter(o=>o.status==='pending').length,paid:allOrders.filter(o=>o.status==='paid').length,expired:allOrders.filter(o=>o.status==='expired').length};
+ document.querySelectorAll('[data-order-count]').forEach(el=>el.textContent=String(counts[el.dataset.orderCount]||0));
+ $('ordersEmpty').hidden=matches.length>0;$('ordersCount').textContent='Mostrando '+matches.length+' pedidos';
+ for(const order of matches){
+  const row=node('tr',undefined,'orders-table-row'+(order.status==='pending'?' is-pending':'')),pedido=node('th',undefined,'orders-pedido');pedido.scope='row';const code=node('a',order.code);code.href='#';code.className='order-code';code.addEventListener('click',event=>{event.preventDefault();detail(order.code).catch(error=>$('ordersMessage').textContent=error.message);});pedido.append(code,node('time',date(order.created_at),'orders-date'));
+  const conceptCell=node('td',undefined,'orders-concepts-cell'),items=order.items||[];conceptCell.append(node('strong',items[0]?.concept_name||'Concepto del pedido'));if(items.length>1)conceptCell.append(node('span','y '+(items.length-1)+' conceptos más'));
+  const amount=node('td',money(order.total_amount),'orders-amount');const statusName=order.status==='pending'?'Pendiente':order.status==='paid'?'Pagado':order.status==='expired'?'Vencido':labels[order.status]||order.status;const status=node('td',undefined,'orders-status-cell');status.append(node('span',statusName,'orders-badge is-'+order.status));
+  const actions=node('td',undefined,'orders-actions'),primary=node('a',order.status==='paid'?'Constancia':order.status==='pending'?'Pagar ahora':'Volver a pedir','orders-action'+(order.status==='pending'?' is-primary':''));
+  if(order.status==='paid'){primary.href='/tienda/mis-pedidos/'+encodeURIComponent(order.code)+'/constancia';}
+  else if(order.status==='pending'){primary.href='#';primary.addEventListener('click',event=>{event.preventDefault();detail(order.code).then(()=>{$('orderDetail')?.querySelector('.payment-preview-summary .btn')?.click();}).catch(error=>$('ordersMessage').textContent=error.message);});}
+  else{primary.href='#';primary.addEventListener('click',event=>{event.preventDefault();reorder(order).catch(error=>$('ordersMessage').textContent=error.message);});}
+  const view=node('a','Ver detalle','orders-view-link');view.href='#';view.addEventListener('click',event=>{event.preventDefault();detail(order.code).catch(error=>$('ordersMessage').textContent=error.message);});actions.append(primary,view);row.append(pedido,conceptCell,amount,status,actions);tbody.append(row);
+ }
+ const pending=allOrders.filter(o=>o.status==='pending').sort((a,b)=>new Date(b.created_at)-new Date(a.created_at))[0],notice=$('pendingNotice');notice.replaceChildren();notice.hidden=!pending;
+ if(pending){const copy=node('div');copy.append(node('strong','Tienes '+counts.pending+' pedido'+(counts.pending===1?'':'s')+' pendiente'+(counts.pending===1?'':'s')+' de pago'),node('span',pending.code+' · '+money(pending.total_amount)+' · Generado el '+date(pending.created_at)));const pay=node('a','Pagar '+money(pending.total_amount),'orders-action is-primary');pay.href='#';pay.addEventListener('click',event=>{event.preventDefault();detail(pending.code).then(()=>$('orderDetail')?.querySelector('.payment-preview-summary .btn')?.click()).catch(error=>$('ordersMessage').textContent=error.message);});notice.append(node('span','◷','orders-notice-icon'),copy,pay);}
+ $('ordersMessage').textContent=allOrders.length?'':'Todavía no tienes pedidos. Genera uno desde tu carrito.';$('ordersUpdated').textContent='Actualizado: '+new Intl.DateTimeFormat('es-PE',{dateStyle:'short',timeStyle:'short'}).format(new Date());
 }
-$('refreshOrders')?.addEventListener('click',()=>{page=1;list();});
+async function list(){
+ const message=$('ordersMessage');if(!message)return;message.textContent='Consultando pedidos…';$('refreshOrders').disabled=true;
+ try{const orders=[];let next=1,data;do{data=await api('pedidos?page='+next);orders.push(...(data.items||[]));next++;}while(data.has_more&&next<=1000);allOrders=orders;renderOrders();}
+ catch(error){message.textContent=error.message;}finally{$('refreshOrders').disabled=false;}
+}
+async function reorder(order){
+ const missing=(order.items||[]).filter(item=>!Number(item.catalog_item_id));if(missing.length){$('ordersMessage').textContent='No se pudo volver a pedir: el catálogo no informó el identificador de '+missing.map(item=>item.concept_name).join(', ')+'.';return;}
+ let token=sessionStorage.getItem('undc_cart_token');if(!token){const created=await api('carritos','POST',{});token=created.token;sessionStorage.setItem('undc_cart_token',token);}
+ const failed=[];for(const item of order.items||[]){try{await api('carritos/actual/items','POST',{catalog_item_id:Number(item.catalog_item_id),quantity:Number(item.quantity)||1},token);}catch(_){failed.push(item.concept_name);}}
+ sessionStorage.setItem('undc_cart_notice',failed.length?'Algunos conceptos ya no están disponibles: '+failed.join(', ')+'.':'Se agregaron al carrito los conceptos disponibles del pedido.');window.location.assign('/tienda/carrito');
+}
+$('refreshOrders')?.addEventListener('click',()=>{activeFilter='all';document.querySelectorAll?.('[data-order-filter]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.orderFilter==='all')));list();});
+$('ordersSearch')?.addEventListener('input',renderOrders);
+document.querySelectorAll?.('[data-order-filter]').forEach(button=>button.addEventListener('click',()=>{activeFilter=button.dataset.orderFilter;document.querySelectorAll('[data-order-filter]').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));renderOrders();}));
 $('moreOrders')?.addEventListener('click',async()=>{$('moreOrders').disabled=true;page++;await list(true);$('moreOrders').disabled=false;});
 $('closeOrderDialog')?.addEventListener('click',()=>{$('orderDetailPanel').hidden=true;$('ordersListPanel').hidden=false;$('ordersTitle').focus({preventScroll:true});window.history?.replaceState(null,'','/tienda/mis-pedidos');});
-if($('ordersList')){list().then(()=>{const code=new URLSearchParams(window.location.search).get('pedido');if(code)detail(code).catch(error=>$('ordersMessage').textContent=error.message);});}
+if($('ordersList')){list().then(()=>{const params=new URLSearchParams(window.location.search),code=params.get('pedido');if(code)detail(code).catch(error=>$('ordersMessage').textContent=error.message);const notice=params.get('aviso');if(notice==='pedido-repetido')$('ordersMessage').textContent='Se agregaron los conceptos disponibles al carrito.';});}
 })();
 

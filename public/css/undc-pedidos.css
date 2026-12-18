@@ -105,6 +105,89 @@ body.ux-orders-page .orders-heading{align-items:center}
 body.ux-orders-page #ordersMessage:empty,body.ux-orders-page #orderDetailMessage:empty{display:none}
 body.ux-orders-page #ordersMessage,body.ux-orders-page #orderDetailMessage{padding:12px 14px;border:1px solid var(--ux-line);border-radius:12px;background:var(--ux-soft);color:var(--ux-ink)}
 body.ux-orders-page .orders-list{display:grid;gap:14px}
+
+/* Lista Mis pedidos: valores alineados con el diseño de referencia. */
+body.ux-orders-page #ordersListPanel{font-family:"Public Sans",system-ui,sans-serif;color:#13211a}
+body.ux-orders-page:has(#ordersListPanel:not([hidden])) main.ux-main{width:100%;max-width:1280px;padding:40px 40px 56px}
+body.ux-orders-page .orders-heading{align-items:flex-end;margin-bottom:24px}
+body.ux-orders-page .orders-heading h1{font-size:34px;line-height:40px;letter-spacing:-.02em}
+body.ux-orders-page .orders-heading p{font-size:16px;line-height:25px}
+body.ux-orders-page .orders-heading-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap;color:#4a5a51;font-size:14px}
+body.ux-orders-page .orders-refresh{height:48px;padding:0 18px;border:1px solid #718579;border-radius:10px;background:#fff;color:#14532d;font-family:inherit;font-size:15px;font-weight:700;line-height:20px;cursor:pointer}
+body.ux-orders-page .orders-refresh:hover{background:#ebf3ed}
+body.ux-orders-page .orders-pending-notice{display:flex;flex-wrap:wrap;align-items:center;gap:16px 24px;padding:18px 20px;margin-bottom:24px;border:1px solid #ecd3a0;border-radius:16px;background:#fdf1d7}
+body.ux-orders-page .orders-pending-notice[hidden]{display:none}
+body.ux-orders-page .orders-pending-notice>div{display:grid;flex:1 1 320px;gap:3px;min-width:0}
+body.ux-orders-page .orders-pending-notice>div strong{font-size:16px;line-height:22px}
+body.ux-orders-page .orders-pending-notice>div span{color:#85500a;font-size:14px;line-height:21px;overflow-wrap:anywhere}
+body.ux-orders-page .orders-notice-icon{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;border-radius:50%;background:white;color:#85500a;font-size:24px}
+body.ux-orders-page .orders-panel{overflow:hidden;border:1px solid #dbe4de;border-radius:16px;background:#fff;box-shadow:0 1px 2px rgba(11,45,27,.07),0 1px 3px rgba(11,45,27,.05)}
+body.ux-orders-page .orders-toolbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px 16px;padding:16px 20px;border-bottom:1px solid #dbe4de}
+body.ux-orders-page .orders-tabs{display:flex;flex-wrap:wrap;gap:8px}
+body.ux-orders-page .orders-tabs button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid #718579;border-radius:999px;background:#fff;color:#13211a;font-family:inherit;font-size:14px;font-weight:600;line-height:20px;cursor:pointer}
+body.ux-orders-page .orders-tabs button[aria-pressed=true]{border-color:#14532d;background:#14532d;color:white;font-weight:700}
+body.ux-orders-page .orders-tabs button span{padding:1px 8px;border-radius:999px;background:#ebf3ed;font-variant-numeric:tabular-nums}
+body.ux-orders-page .orders-tabs button[aria-pressed=true] span{background:rgba(255,255,255,.18)}
+body.ux-orders-page .orders-tabs button[data-order-filter=pending] span{background:#fdf1d7;color:#85500a}
+body.ux-orders-page .orders-tabs button[data-order-filter=paid] span{background:#e0f4ec;color:#0b6e4f}
+body.ux-orders-page .orders-tabs button[data-order-filter=expired] span{background:#fcebea;color:#a5221c}
+body.ux-orders-page .orders-search{display:flex;flex:0 1 300px;min-width:220px;height:44px;align-items:center;padding:0 16px;border:1px solid #718579;border-radius:10px}
+body.ux-orders-page .orders-search input{width:100%;border:0;outline:0;background:transparent;color:#13211a;font-family:inherit;font-size:15px;line-height:21px}
+body.ux-orders-page .orders-table-wrap{overflow-x:auto}
+body.ux-orders-page .orders-table{width:100%;border-collapse:collapse;color:#13211a;font-size:15px}
+body.ux-orders-page .orders-table th,body.ux-orders-page .orders-table td{padding:18px 20px;border-bottom:1px solid #dbe4de;text-align:left;vertical-align:middle}
+body.ux-orders-page .orders-table thead th{padding-block:12px;background:#ebf3ed;color:#4a5a51;font-size:13px;font-weight:700}
+body.ux-orders-page .orders-table tbody tr:last-child th,body.ux-orders-page .orders-table tbody tr:last-child td{border-bottom:0}
+body.ux-orders-page .orders-table tbody tr.is-pending th,body.ux-orders-page .orders-table tbody tr.is-pending td{background:#fffbf2}
+body.ux-orders-page .orders-table .is-number{text-align:right}
+body.ux-orders-page .orders-pedido{width:34%;font-weight:400}
+body.ux-orders-page .order-code{display:block;color:#13211a;font:700 14px/20px ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+body.ux-orders-page .orders-date{display:block;margin-top:2px;color:#4a5a51;font-size:14px;font-weight:400}
+body.ux-orders-page .orders-concepts-cell{width:22%}
+body.ux-orders-page .orders-concepts-cell strong,body.ux-orders-page .orders-concepts-cell span{display:block}
+body.ux-orders-page .orders-concepts-cell strong{font-weight:600}
+body.ux-orders-page .orders-concepts-cell span{margin-top:2px;color:#4a5a51;font-size:14px}
+body.ux-orders-page .orders-amount{text-align:right!important;font-size:17px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+body.ux-orders-page .orders-badge{display:inline-flex;align-items:center;padding:5px 12px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap}
+body.ux-orders-page .orders-badge.is-paid{background:#e0f4ec;color:#0b6e4f}
+body.ux-orders-page .orders-badge.is-pending{background:#fdf1d7;color:#85500a}
+body.ux-orders-page .orders-badge.is-expired{background:#fcebea;color:#a5221c}
+body.ux-orders-page .orders-badge:not(.is-paid):not(.is-pending):not(.is-expired){background:#e8f0fa;color:#1b4d8a}
+body.ux-orders-page .orders-actions{width:18%;text-align:right;white-space:nowrap}
+body.ux-orders-page .orders-action,body.ux-orders-page .orders-view-link{display:inline-flex;min-height:44px;align-items:center;justify-content:center;padding:0 14px;border:1px solid #718579;border-radius:10px;color:#14532d;font-size:14px;font-weight:700;text-decoration:none}
+body.ux-orders-page .orders-action.is-primary{border-color:#14532d;background:#14532d;color:#fff}
+body.ux-orders-page .orders-view-link{border-color:transparent}
+body.ux-orders-page .orders-actions>*+*{margin-left:4px}
+body.ux-orders-page .orders-list-footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:14px 20px;color:#4a5a51;font-size:14px}
+body.ux-orders-page .orders-empty{padding:24px 20px;color:#4a5a51}
+body.ux-orders-page .orders-table button:focus-visible,body.ux-orders-page .orders-table a:focus-visible,body.ux-orders-page .orders-toolbar button:focus-visible,body.ux-orders-page .orders-toolbar input:focus-visible,body.ux-orders-page .orders-refresh:focus-visible{outline:3px solid #1b6fd1;outline-offset:2px}
+.cart-order-notice{padding:14px 18px;border:1px solid #dbe4de;border-radius:10px;background:#ebf3ed;color:#13211a}
+.cart-order-notice[hidden]{display:none}
+@media(max-width:600px){
+ body.ux-orders-page:has(#ordersListPanel:not([hidden])) main.ux-main{padding:24px 16px 40px}
+ body.ux-orders-page .orders-heading{align-items:flex-start}
+ body.ux-orders-page .orders-heading-actions{width:100%;justify-content:space-between}
+ body.ux-orders-page .orders-refresh{width:100%}
+ body.ux-orders-page .orders-toolbar{padding:16px}
+ body.ux-orders-page .orders-search{flex:1 1 100%;min-width:0}
+ body.ux-orders-page .orders-table-wrap{overflow:visible}
+ body.ux-orders-page .orders-table,body.ux-orders-page .orders-table tbody{display:block;width:100%}
+ body.ux-orders-page .orders-table thead{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+ body.ux-orders-page .orders-table tbody{padding:12px;box-sizing:border-box}
+ body.ux-orders-page .orders-table tbody tr{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;margin-bottom:12px;border:1px solid #dbe4de;border-radius:10px;overflow:hidden}
+ body.ux-orders-page .orders-table tbody tr:last-child{margin-bottom:0}
+ body.ux-orders-page .orders-table tbody th,body.ux-orders-page .orders-table tbody td{display:block;width:auto;padding:12px;border:0;background:#fff!important;text-align:left!important}
+ body.ux-orders-page .orders-table tbody th{grid-column:1/-1;border-bottom:1px solid #dbe4de}
+ body.ux-orders-page .orders-table tbody td::before{display:block;margin-bottom:5px;color:#4a5a51;font-size:12px;font-weight:700}
+ body.ux-orders-page .orders-concepts-cell::before{content:"Conceptos"}
+ body.ux-orders-page .orders-amount::before{content:"Importe"}
+ body.ux-orders-page .orders-status-cell::before{content:"Estado"}
+ body.ux-orders-page .orders-actions{grid-column:1/-1;border-top:1px solid #dbe4de!important}
+ body.ux-orders-page .orders-actions::before{content:"Acciones"}
+ body.ux-orders-page .orders-actions>*+*{margin-left:4px}
+ body.ux-orders-page .orders-action,body.ux-orders-page .orders-view-link{margin-top:4px}
+ body.ux-orders-page .orders-list-footer{padding:14px 16px}
+}
 body.ux-orders-page .order-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 20px;align-items:center;padding:18px 20px;border:1px solid var(--ux-line);border-radius:var(--ux-radius-card);background:var(--ux-white);color:var(--ux-ink)}
 body.ux-orders-page .order-row strong{color:var(--ux-ink)}
 body.ux-orders-page .order-row small,body.ux-orders-page .order-dates,body.ux-orders-page .order-concepts{color:var(--ux-muted);font-size:calc(14px * var(--a11y-text-scale, 1))}
