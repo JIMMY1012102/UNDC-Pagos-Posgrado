@@ -1468,13 +1468,13 @@ html[data-accessibility-text] .posgrado-nav > .posgrado-links a { flex: 0 0 auto
 
 /* Product cards: image, name and reference price. Details open on the whole card. */
 .tusne-concept.catalog-product {
-  min-height: 0; display: block; gap: 0; padding: 0; overflow: hidden;
+  min-height: 0; height: 100%; display: flex; flex-direction: column; gap: 0; padding: 0; overflow: hidden; align-self: stretch;
   border: 0; border-radius: 2px; background: #084936; box-shadow: none;
   transition: transform 180ms ease;
 }
 .tusne-concept.catalog-product:hover { border: 0; box-shadow: none; transform: translateY(-2px); }
 .catalog-product-link {
-  width: 100%; height: 100%; display: flex; flex-direction: column; padding: 0;
+  width: 100%; height: auto; flex: 1 1 auto; display: flex; flex-direction: column; padding: 0;
   border: 0; border-radius: inherit; background: transparent; color: inherit;
   font: inherit; text-align: left; cursor: pointer;
 }
@@ -1482,8 +1482,11 @@ html[data-accessibility-text] .posgrado-nav > .posgrado-links a { flex: 0 0 auto
 .catalog-product-image { width: 100%; aspect-ratio: 2 / 1; display: grid; place-items: center; overflow: hidden; background: linear-gradient(135deg,#e6f3ed,#f5f8f6); color: #087653; }
 .catalog-product-image img { width: 100%; height: 100%; display: block; padding: 0; object-fit: cover; object-position: center; }
 body:not(.light-mode) .catalog-product-image { background: #0b5c43; color: #b9e6d2; }
-.catalog-product-copy { width: 100%; flex: 1; display: flex; flex-direction: column; gap: 10px; padding: 18px 20px 20px; }
+.catalog-product-copy { width: 100%; flex: 1; display: flex; flex-direction: column; gap: 10px; padding: 16px 20px 20px; }
 .catalog-product-name { display: block; color: #f4fcfa; font-size: calc(16px * var(--a11y-text-scale, 1)); font-weight: 650; line-height: 1.4; overflow-wrap: anywhere; }
+.catalog-product-more { display: block; color: #49c18e; font-size: calc(13px * var(--a11y-text-scale, 1)); font-weight: 650; }
+.catalog-product-link:hover .catalog-product-more, .catalog-product-link:focus-visible .catalog-product-more { text-decoration: underline; }
+.store-card-bottom { margin-top: auto; }
 .catalog-product-price { display: block; margin-top: auto; color: #f4fcfa; font-size: calc(16px * var(--a11y-text-scale, 1)); font-weight: 450; line-height: 1.5; }
 .dialog-add-button { margin-top: 12px; }
 

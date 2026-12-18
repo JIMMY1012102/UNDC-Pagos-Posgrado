@@ -261,6 +261,12 @@ body.ux-catalog-page #tusneResults .store-card-code {
 body.ux-catalog-page #tusneResults .store-card-category { background: #e4f0df; color: #173a27; }
 body.ux-catalog-page #tusneResults .store-card-code { background: #edf0ee; color: #23332a; }
 body.ux-catalog-page #tusneResults .catalog-product-name { color: #111a16; font-size: calc(16px * var(--a11y-text-scale,1)); text-transform: uppercase; }
+body.ux-catalog-page #tusneResults .catalog-product-copy { padding-top: 16px; }
+body.ux-catalog-page #tusneResults .catalog-product-more { color: #087653; font-size: calc(13px * var(--a11y-text-scale,1)); font-weight: 650; }
+body.ux-catalog-page #tusneResults .catalog-product-link:hover .catalog-product-more,
+body.ux-catalog-page #tusneResults .catalog-product-link:focus-visible .catalog-product-more { text-decoration: underline; }
+body.ux-catalog-page #tusneResults .catalog-product { align-self: stretch; transform: none; animation: none !important; }
+body.ux-catalog-page #tusneResults .catalog-product-link { flex: 1 1 auto; height: auto; }
 body.ux-catalog-page #tusneResults .store-card-bottom { gap: 10px; margin: auto 20px 18px; padding-top: 10px; border: 0; }
 body.ux-catalog-page #tusneResults .catalog-product-price { color: #075638; font-size: calc(27px * var(--a11y-text-scale,1)); }
 body.ux-catalog-page #tusneResults .store-card-add { position: relative; border-radius: 13px; transition: background .22s ease-out,filter .22s ease-out; }
@@ -268,6 +274,8 @@ body.ux-catalog-page #tusneResults .store-card-add::before { content: "🛒"; ma
 body.ux-catalog-page #tusneResults .store-card-add span { transition: transform .22s ease-out; }
 body.ux-catalog-page #tusneResults .store-card-add:hover { background: var(--ux-green-hover); filter: brightness(1.16); }
 body.ux-catalog-page #tusneResults .store-card-add:hover span { transform: translateX(3px); }
+body.ux-catalog-page #tusneResults .catalog-product:hover,
+body.ux-catalog-page #tusneResults .catalog-product:focus-within { transform: none; }
 @media (max-width: 1200px) { body.ux-catalog-page .tusne-results { grid-template-columns: repeat(3,minmax(0,1fr)); } }
 @media (max-width: 900px) { body.ux-catalog-page .tusne-results { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 @media (max-width: 560px) { body.ux-catalog-page .tusne-results { grid-template-columns: 1fr; } }

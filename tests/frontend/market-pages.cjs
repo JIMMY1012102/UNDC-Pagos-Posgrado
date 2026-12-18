@@ -96,6 +96,10 @@ test('published API concepts replace browser references and add uses numeric dat
  assert.equal(app.ids.get('catalogStatus').hidden,true);
  assert.equal(app.ids.get('catalogRetry').hidden,true);
  assert.match(app.ids.get('tusneResults').innerHTML,/data-concept-detail="12"/);
+ assert.match(app.ids.get('tusneResults').innerHTML,/aria-label="Ver más sobre Prospecto de admisión"/);
+ assert.match(app.ids.get('tusneResults').innerHTML,/catalog-product-more[^>]*>Ver más →/);
+ assert.match(app.ids.get('tusneResults').innerHTML,/catalog-product-description[\s\S]*?catalog-product-more/);
+ assert.match(app.ids.get('tusneResults').innerHTML,/data-concept-detail="12"[\s\S]*?<\/button><div class="store-card-bottom"[\s\S]*?<button[^>]*data-store-cart/);
  assert.match(app.ids.get('tusneResults').innerHTML,/Por confirmar/);
  assert.ok(app.calls.some(call=>call.url==='/api/v1/tienda/catalogo?office_id=7'));
  await app.context.marketTest.addItem('12');
