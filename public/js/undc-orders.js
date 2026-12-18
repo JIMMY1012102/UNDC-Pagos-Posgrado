@@ -1,8 +1,10 @@
 (() => {
 'use strict';
+const SUPPORT_EMAIL = '';
 const $=id=>document.getElementById(id);
 const money=value=>'S/ '+Number(value).toLocaleString('es-PE',{minimumFractionDigits:2,maximumFractionDigits:2});
 const date=value=>value?new Date(String(value).replace(' ','T')+(/Z$|[+-]\d\d:\d\d$/.test(value)?'':'Z')).toLocaleString('es-PE'):'—';
+const limaDate=value=>value?new Intl.DateTimeFormat('es-PE',{timeZone:'America/Lima',day:'2-digit',month:'2-digit',year:'numeric',hour:'numeric',minute:'2-digit'}).format(new Date(String(value).replace(' ','T')+(/Z$|[+-]\d\d:\d\d$/.test(value)?'':'Z'))):'—';
 const labels={pending:'Pendiente de pago',payment_in_review:'En revisión de pago',expired:'Vencido',paid:'Pagado',cancelled:'Anulado',confirmed:'Confirmado'};
 const node=(tag,text,cls)=>{const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(cls)el.className=cls;return el;};
 async function api(path,method='GET',body){
@@ -12,6 +14,23 @@ async function api(path,method='GET',body){
  return json.data;
 }
 let cartId=null,quoteGeneration=0,creating=false,page=1;
+function paidDetail(order,code,justPaid,box){
+ const page=node('div',undefined,'paid-order-page');
+ const hero=node('section',undefined,'paid-order-hero');
+ const steps=node('ol',undefined,'paid-order-steps');steps.setAttribute('aria-label','Pasos de compra');
+ for(const label of ['Elige tu trámite','Identifícate','Genera tu pedido','Paga en línea']){const item=node('li');item.append(node('span','✓','paid-step-check'),document.createTextNode?document.createTextNode(label):node('span',label));steps.append(item);}
+ hero.append(steps);
+ const content=node('div',undefined,'paid-order-hero-content'),copy=node('div',undefined,'paid-order-copy'),badge=node('span',undefined,'paid-order-badge');badge.append(node('span','✓','paid-order-badge-check'),document.createTextNode?document.createTextNode('Pago confirmado'):node('span','Pago confirmado'));copy.append(badge);
+ copy.append(node('h1','¡Pago aprobado!'));
+ const description=node('p','Recibimos tu pago y tu pedido ya está registrado. Descarga tu constancia y sigue el avance de tu trámite desde Mis trámites.');copy.append(description);
+ const actions=node('div',undefined,'paid-order-actions'),receipt=node('a','Descargar constancia','paid-order-primary');receipt.href='/tienda/mis-pedidos/'+encodeURIComponent(code)+'/constancia';const explore=node('a','Seguir explorando trámites','paid-order-secondary');explore.href='/tienda/catalogo';actions.append(receipt,explore);copy.append(actions);content.append(copy);
+ const summary=node('section',undefined,'paid-order-summary'),summaryTop=node('div',undefined,'paid-summary-top'),amount=node('div',undefined,'paid-amount');amount.append(node('span','Monto pagado'),node('strong',money(order.total_amount)));summaryTop.append(amount,node('span','✓ Pagado','paid-pill'));summary.append(summaryTop,node('div',undefined,'paid-divider'));
+ const codeBlock=node('div',undefined,'paid-code-block');codeBlock.append(node('span','Código de pedido','paid-field-label'));const codeRow=node('div',undefined,'paid-code-row'),codeText=node('code',order.code);const copyButton=node('button','Copiar','paid-copy-button');copyButton.type='button';copyButton.setAttribute('aria-label','Copiar código de pedido');copyButton.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(order.code);copyButton.textContent='Copiado';}catch(_){copyButton.textContent='No se pudo copiar';}});codeRow.append(codeText,copyButton);codeBlock.append(codeRow);summary.append(codeBlock);
+ const facts=node('dl',undefined,'paid-order-facts'),paidAt=order.pagado_en||order.paid_en||order.paid_at||order.payment_confirmed_at||order.confirmed_at;for(const [label,value] of [['Fecha',limaDate(paidAt)],['Titular',order.buyer_name||'—']]){const fact=node('div'),term=node('dt',label),definition=node('dd',value);fact.append(term,definition);facts.append(fact);}summary.append(facts);content.append(summary);hero.append(content);page.append(hero);
+ const below=node('div',undefined,'paid-order-below'),conceptsCard=node('section',undefined,'paid-concepts-card'),buyer=node('div',undefined,'paid-buyer');buyer.append(node('span',String(order.buyer_name||'').trim().split(/\s+/).slice(0,2).map(word=>Array.from(word)[0]||'').join('').toUpperCase(),'paid-buyer-avatar'));const buyerInfo=node('div',undefined,'paid-buyer-info');buyerInfo.append(node('strong',order.buyer_name||'—'),node('span',order.buyer_email||''));buyer.append(buyerInfo);conceptsCard.append(buyer);const conceptBody=node('div',undefined,'paid-concepts-body');conceptBody.append(node('h2','Conceptos del pedido'));const list=node('div',undefined,'paid-concepts');for(const item of order.items||[]){const row=node('div',undefined,'paid-concept-row');row.append(node('span','▤','paid-concept-icon'));const info=node('div',undefined,'paid-concept-info');info.append(node('strong',item.concept_name),node('span','Posgrado · Cantidad '+item.quantity));row.append(info,node('strong',money(item.total_amount),'paid-concept-price'));list.append(row);}conceptBody.append(list);const total=node('div',undefined,'paid-total');total.append(node('strong','Total pagado'),node('strong',money(order.total_amount)));conceptBody.append(total);conceptsCard.append(conceptBody);below.append(conceptsCard);
+ const aside=node('aside',undefined,'paid-order-aside'),next=node('section',undefined,'paid-next-card');next.append(node('h2','Qué sigue'));const nextSteps=node('ol',undefined,'paid-next-steps');for(const [n,title,text] of [['1','Descarga tu constancia','Es tu comprobante del pago. Guárdala o imprímela.'],['2','Sigue tu trámite','En Mis trámites verás el estado de cada concepto.'],['3','Guarda tu código de pedido','Te lo pedirán si consultas por tu trámite.']]){const li=node('li'),number=node('span',n,'paid-next-number'),copy=node('div');copy.append(node('strong',title),node('span',text));li.append(number,copy);nextSteps.append(li);}next.append(nextSteps);const myOrders=node('a','Ir a Mis trámites','paid-my-orders');myOrders.href='/tienda/mis-pedidos';next.append(myOrders);aside.append(next);
+ if(SUPPORT_EMAIL){const help=node('p',undefined,'paid-help');help.append(document.createTextNode('¿Tienes dudas sobre tu pedido? Escríbenos a '));const email=node('a',SUPPORT_EMAIL);email.href='mailto:'+SUPPORT_EMAIL;help.append(email,document.createTextNode(' e indica tu código de pedido.'));aside.append(help);}below.append(aside);page.append(below);box.append(page);
+}
 document.addEventListener('undc:payment-review',async event=>{
  cartId=event.detail.cartId;const generation=++quoteGeneration,button=$('generateOrder');if(!button)return;
  button.disabled=true;$('orderQuoteMessage').classList.remove('is-approved');$('orderQuoteMessage').textContent='Verificando las tarifas vigentes…';
@@ -67,6 +86,11 @@ async function pay(code,button,container){
 }
 async function detail(code,{justPaid=false}={}){
  const order=await api('pedidos/'+encodeURIComponent(code)),box=$('orderDetail');box.replaceChildren();$('orderDetailPanel').dataset.orderStatus=order.status;
+ if(order.status==='paid'){
+  paidDetail(order,code,justPaid,box);const breadcrumb=document.querySelector('.payment-breadcrumb');if(breadcrumb&&typeof breadcrumb.replaceChildren==='function'){breadcrumb.replaceChildren();const link=node('a','Mis trámites');link.href='/tienda/mis-pedidos';breadcrumb.append(link,node('span','/'),node('span','Pedido '+order.code));}
+  $('ordersListPanel').hidden=true;$('orderDetailPanel').hidden=false;$('orderDetailMessage').textContent='';$('orderDialogTitle').textContent='¡Pago aprobado!';
+  box.querySelector?.('.paid-order-hero h1')?.focus({preventScroll:true});window.scrollTo?.({top:0,behavior:'instant'});return;
+ }
  const grid=node('div',undefined,'payment-preview-grid order-detail-grid');
  const selection=node('section',undefined,'payment-selection-card order-selection');
  const buyer=node('div',undefined,'payment-buyer');
@@ -99,22 +123,6 @@ async function detail(code,{justPaid=false}={}){
   const provider=order.payment_provider==='culqi'?'Culqi':'Pay-me';
   summary.append(node('p','Paga tu pedido de forma segura con '+provider+' antes de su fecha de vencimiento.','payment-quote-message'));
  }else summary.append(node('p',order.status==='payment_in_review'?'Estamos verificando tu pago; no inicies otro cobro':order.status==='expired'?'Este pedido venció. Puedes volver al catálogo para realizar una nueva selección.':'Consulta el seguimiento para conocer el estado de tu pedido.','payment-quote-message'));
- if(order.status==='paid'){
-  const success=node('section',undefined,'order-success');success.setAttribute('role','status');success.setAttribute('aria-live','polite');
-  const sparkle=node('span','✦','order-success-sparkle');sparkle.setAttribute('aria-hidden','true');
-  const copy=node('div',undefined,'order-success-copy');
-  const title=node('h2','¡Pago aprobado!','order-success-title');title.tabIndex=-1;
-  const paidAt=order.paid_at||order.payment_confirmed_at||order.confirmed_at;
-  const description=node('p','Tu pago de '+money(order.total_amount)+' fue confirmado. Pedido '+order.code+(paidAt?' · '+date(paidAt):'.'),'order-success-description');
-  const actions=node('div',undefined,'order-success-actions');
-  const receipt=node('a',undefined,'btn order-success-primary');receipt.href='/tienda/mis-pedidos/'+encodeURIComponent(code)+'/constancia';
-  receipt.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.75h7l4 4v12.5H7z"/><path d="M14 3.75v4h4M10 12h5M10 16h5"/></svg><span>Ver mi constancia</span>';
-  const explore=node('a','Seguir explorando trámites','btn order-success-secondary');explore.href='/tienda/catalogo';
-  actions.append(receipt,explore);copy.append(title,description,actions);
-  const mark=node('span',undefined,'order-success-mark'+(justPaid?' is-animated':''));mark.setAttribute('aria-hidden','true');
-  mark.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
-  success.append(sparkle,mark,copy);box.append(success);
- }
  if(order.status==='pending'){
   const provider=order.payment_provider==='culqi'?'Culqi':'Pay-me';
   const button=node('button','Pagar con '+provider,'btn block'),container=node('div');button.type='button';container.id='paymeFlexContainer';

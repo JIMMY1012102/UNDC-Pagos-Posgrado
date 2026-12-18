@@ -57,21 +57,21 @@ test('paid and expired orders have no Pay-me button',async()=>{
  for(const status of ['paid','expired']){
   const b=boot({order:{...exampleOrder,status,can_modify:false,payment_enabled:false}});await b.context.orderTest.detail(exampleOrder.code);
   assert.equal(descendants(b.els.get('orderDetail')).some(el=>el.textContent==='Pagar con Pay-me'),false);
+  assert.equal(descendants(b.els.get('orderDetail')).some(el=>el.className==='paid-order-page'),status==='paid');
  }
 });
 
-test('paid order shows the prominent success card, receipt links and payment confirmation details',async()=>{
- const paidOrder={...exampleOrder,status:'paid',can_modify:false,total_amount:'125.50',paid_at:'2026-12-18 14:30:00'};
+test('paid order uses approved confirmation design, real order data and correct links',async()=>{
+ const paidOrder={...exampleOrder,status:'paid',can_modify:false,total_amount:'125.50',paid_en:'2026-12-18 14:30:00',items:[{concept_name:'Concepto de prueba',quantity:2,total_amount:'125.50'}]};
  const b=boot({order:paidOrder});await b.context.orderTest.detail(paidOrder.code);
- const elements=descendants(b.els.get('orderDetail')),success=elements.find(el=>el.className==='order-success');
- assert.ok(success);assert.equal(success.attributes.role,'status');assert.equal(success.attributes['aria-live'],'polite');
- assert.ok(elements.some(el=>el.textContent==='¡Pago aprobado!'));
- assert.ok(elements.some(el=>el.textContent.includes('Tu pago de S/ 125.50 fue confirmado. Pedido UNDC-TEST')));
- assert.ok(elements.some(el=>el.textContent.includes('18/12/2026')));
- const receipt=elements.find(el=>el.className==='btn order-success-primary'),explore=elements.find(el=>el.textContent==='Seguir explorando trámites');
+ const elements=descendants(b.els.get('orderDetail'));
+ for(const label of ['Pago confirmado','¡Pago aprobado!','Recibimos tu pago y tu pedido ya está registrado. Descarga tu constancia y sigue el avance de tu trámite desde Mis trámites.','Monto pagado','Código de pedido','Copiar','Fecha','Titular','Conceptos del pedido','Total pagado','Qué sigue','Descarga tu constancia','Sigue tu trámite','Guarda tu código de pedido','Ir a Mis trámites'])assert.ok(elements.some(el=>el.textContent===label),label);
+ assert.ok(elements.some(el=>el.textContent==='Concepto de prueba'));assert.ok(elements.some(el=>el.textContent==='Persona Demo'));assert.ok(elements.some(el=>el.textContent.includes('18/12/2026')));
+ const receipt=elements.find(el=>el.textContent==='Descargar constancia'),explore=elements.find(el=>el.textContent==='Seguir explorando trámites');
  assert.equal(receipt.href,'/tienda/mis-pedidos/UNDC-TEST/constancia');assert.equal(explore.href,'/tienda/catalogo');
- assert.equal(elements.find(el=>el.className==='order-success-mark is-animated'),undefined);
- assert.ok(elements.some(el=>el.className==='order-status is-paid'));
+ assert.equal(elements.find(el=>el.className==='order-success'),undefined);
+ assert.equal(elements.find(el=>el.className==='paid-order-summary').children[0].children[0].children[1].textContent,'S/ 125.50');
+ assert.equal(elements.find(el=>el.className==='paid-copy-button').attributes['aria-label'],'Copiar código de pedido');
  assert.equal(b.els.get('orderDialogTitle').textContent,'¡Pago aprobado!');
 });
 
