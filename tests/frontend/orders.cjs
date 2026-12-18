@@ -1,14 +1,15 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
 function boot({fail=false,order=null,modifyFail=false}={}){
- const callbacks={},calls=[],redirects=[],culqiPayments=[],els=new Map();
+ const callbacks={},calls=[],redirects=[],culqiPayments=[],historyCalls=[],windowEvents={},storage=new Map(),els=new Map();
  class El{constructor(){this.dataset={};this.style={setProperty(){}};this.classList={add(){},remove(){}};this.disabled=false;this.children=[];this.textContent='';this.listeners={};this.attributes={};this.href='';}addEventListener(k,f){this.listeners[k]=f;}append(...e){this.children.push(...e);}replaceChildren(...e){this.children=e;}setAttribute(k,v){this.attributes[k]=v;}focus(){}querySelector(selector){return descendants(this).find(el=>selector.includes('order-success-title')?el.className==='order-success-title':selector.includes('payment-progress')?el.className==='payment-progress-step':false)||null;}}
- for(const id of ['generateOrder','orderQuoteMessage','paymentPreviewItems','paymentPreviewTotal',...(order?['orderDetail','ordersListPanel','orderDetailPanel','orderDetailMessage','orderDialogTitle']:[])])els.set(id,new El());
+ for(const id of ['generateOrder','orderQuoteMessage','paymentPreviewItems','paymentPreviewTotal','ordersMessage','ordersTitle',...(order?['orderDetail','ordersListPanel','orderDetailPanel','orderDetailMessage','orderDialogTitle']:[])])els.set(id,new El());
  const document={getElementById:id=>els.get(id)||null,querySelector:()=>({content:'csrf'}),querySelectorAll:()=>[],createElement:()=>new El(),createTextNode:text=>{const el=new El();el.textContent=text;return el;},addEventListener:(k,f)=>callbacks[k]=f};
  let release;const response=new Promise(r=>release=r);
- const fetch=async(url,options)=>{calls.push({url,options});if(order&&options.method==='GET')return {ok:true,json:async()=>({data:order})};if(url.endsWith('/modificar')&&modifyFail)return {ok:false,json:async()=>({message:'Pago en curso'})};if(url.endsWith('/pago'))return {ok:true,json:async()=>({data:{attempt_id:42,checkout:{provider:'culqi'}}})};if(url.endsWith('/cotizar'))return {ok:!fail,json:async()=>fail?{errors:{tariff:['Tarifa pendiente']}}:{data:{items:[{name:'<script>texto</script>',quantity:2,total_amount:'50.20'}],total_amount:'50.20'}}};await response;return {ok:true,json:async()=>({data:{code:'UNDC-TEST'}})};};
- const source=fs.readFileSync(path.join(__dirname,'../../public/js/undc-orders.js'),'utf8').replace(/\}\)\(\);\s*$/, 'globalThis.orderTest={detail};})();');const context={};
- vm.runInNewContext(source,Object.assign(context,{document,fetch,window:{location:{assign:p=>redirects.push(p)},scrollTo(){},payWithCulqi:async options=>culqiPayments.push(options)},sessionStorage:{getItem(){return null},removeItem(){}},URLSearchParams,Intl,Date}));
- return {callbacks,calls,redirects,culqiPayments,els,release,context};
+ const fetch=async(url,options)=>{calls.push({url,options});if(order&&options.method==='GET')return {ok:true,json:async()=>({data:order})};if(url.endsWith('/modificar')&&modifyFail)return {ok:false,json:async()=>({message:'Pago en curso'})};if(url.endsWith('/carritos'))return {ok:true,json:async()=>({data:{token:'cart-token'}})};if(url.endsWith('/items'))return {ok:true,json:async()=>({data:{}})};if(url.endsWith('/pago'))return {ok:true,json:async()=>({data:{attempt_id:42,checkout:{provider:'culqi'}}})};if(url.endsWith('/cotizar'))return {ok:!fail,json:async()=>fail?{errors:{tariff:['Tarifa pendiente']}}:{data:{items:[{name:'<script>texto</script>',quantity:2,total_amount:'50.20'}],total_amount:'50.20'}}};await response;return {ok:true,json:async()=>({data:{code:'UNDC-TEST'}})};};
+ const source=fs.readFileSync(path.join(__dirname,'../../public/js/undc-orders.js'),'utf8').replace(/\}\)\(\);\s*$/, 'globalThis.orderTest={detail,reorder};})();');const context={};
+ const location={href:'http://localhost/tienda/mis-pedidos',search:'',pathname:'/tienda/mis-pedidos',hash:'',assign:p=>redirects.push(p)};
+ vm.runInNewContext(source,Object.assign(context,{document,fetch,window:{location,history:{pushState:(state,title,url)=>historyCalls.push(['push',url]),replaceState:(state,title,url)=>historyCalls.push(['replace',url])},addEventListener:(type,fn)=>windowEvents[type]=fn,scrollTo(){},payWithCulqi:async options=>culqiPayments.push(options)},URL,sessionStorage:{getItem:key=>storage.get(key)||null,setItem:(key,value)=>storage.set(key,value),removeItem:key=>storage.delete(key)},URLSearchParams,Intl,Date}));
+ return {callbacks,calls,redirects,culqiPayments,historyCalls,windowEvents,storage,els,release,context};
 }
 test('approved quote renders server amount as text and double click creates once',async()=>{
  const b=boot();await b.callbacks['undc:payment-review']({detail:{cartId:7}});assert.equal(b.els.get('generateOrder').disabled,false);assert.match(b.els.get('paymentPreviewTotal').textContent,/50[,.]20/);
@@ -95,4 +96,22 @@ test('orders list implements live filters, status actions and safe re-order requ
  assert.ok(source.includes("api('carritos/actual/items','POST'"));
  assert.ok(source.includes('catalog_item_id:Number(item.catalog_item_id)'));
  assert.ok(styles.includes('.orders-table tbody tr{display:grid'));
+});
+
+test('opening a listed order pushes its URL and browser navigation restores list or detail',async()=>{
+ const b=boot({order:exampleOrder});await b.context.orderTest.detail(exampleOrder.code,{updateHistory:true});
+ assert.deepEqual(b.historyCalls[0],['push','/tienda/mis-pedidos?pedido=UNDC-TEST']);assert.equal(typeof b.windowEvents.popstate,'function');
+ b.els.get('orderDetailPanel').hidden=false;b.els.get('ordersListPanel').hidden=true;b.windowEvents.popstate();
+ assert.equal(b.els.get('orderDetailPanel').hidden,true);assert.equal(b.els.get('ordersListPanel').hidden,false);
+ b.windowEvents.popstate();
+});
+
+test('reorder sends available catalog IDs and warns when some order lines have no ID',async()=>{
+ const b=boot();await b.context.orderTest.reorder({items:[{catalog_item_id:27,quantity:2,concept_name:'Disponible'},{catalog_item_id:null,quantity:1,concept_name:'Retirado'}]});
+ const add=b.calls.find(call=>call.url.endsWith('/items'));assert.ok(add);assert.deepEqual(JSON.parse(add.options.body),{catalog_item_id:27,quantity:2});
+ assert.equal(b.storage.get('undc_cart_notice'),'Algunos trámites ya no están disponibles');assert.equal(b.redirects.at(-1),'/tienda/carrito');
+});
+test('reorder with no catalog IDs does not create an empty cart',async()=>{
+ const b=boot();await b.context.orderTest.reorder({items:[{catalog_item_id:null,concept_name:'Retirado'}]});
+ assert.equal(b.calls.length,0);assert.equal(b.els.get('ordersMessage').textContent,'Algunos trámites ya no están disponibles');
 });
