@@ -28,7 +28,7 @@ async function scenario(viewport, name) {
     } }));
     await page.route('**/api/v1/tienda/catalogo?*', route => route.fulfill({ json: {
       success: true, data: [
-        { id: 12, code: '6.15', name: 'Examen de prueba', category: 'admision', category_name: 'Admisión', reference_amount: '300.00', checkout_enabled: true, description: 'Descripción completa del examen de prueba.', image_url: '/assets/portada/admision.svg' },
+        { id: 12, code: '6.15', name: 'Examen de prueba', category: 'admision', category_name: 'Admisión', reference_amount: '300.00', checkout_enabled: true, description: 'Descripción completa del examen de prueba.', image_url: '/assets/catalogo/fotografias/carne-biblioteca-posgrado.webp' },
         { id: 13, code: '6.2', name: 'Biblioteca de prueba', category: 'servicios_administrativos', category_name: 'Servicios administrativos', reference_amount: '10.00' },
         { id: 14, code: '6.16', name: 'Otro examen de prueba con un nombre más largo', category: 'admision', category_name: 'Admisión', reference_amount: '30.00', description: 'Descripción breve para comprobar la alineación inferior.' },
       ],
@@ -121,17 +121,48 @@ async function scenario(viewport, name) {
     assert.doesNotMatch(await page.locator('#conceptDialogContent').innerText(), /Información oficial del proceso/);
     assert.match(await page.locator('#conceptDialogContent').innerText(), /Precio/);
     assert.doesNotMatch(await page.locator('#conceptDialogContent').innerText(), /Importe referencial|No habilitado para pago|Esta tarifa referencial/);
+    await page.locator('.dialog-product-image img').evaluate(img => img.decode());
+    const dialogBoxForClose = await page.locator('#conceptDialog').boundingBox();
     const detailImage = await page.locator('.dialog-product-image').boundingBox();
-    assert.ok(detailImage.height <= viewport.height * .34 + 1, 'La foto no supera 34vh');
+    const detailImageMetrics = await page.locator('.dialog-product-image img').evaluate(img => ({
+      width: img.getBoundingClientRect().width,
+      height: img.getBoundingClientRect().height,
+      naturalWidth: img.naturalWidth,
+      naturalHeight: img.naturalHeight,
+    }));
+    assert.ok(Math.abs(detailImage.width / detailImage.height - 2) < .02,
+      'La foto de detalle conserva la proporción completa 2:1');
+    assert.ok(Math.abs(detailImageMetrics.naturalWidth / detailImageMetrics.naturalHeight - 2) < .02,
+      'La foto real del carné tiene proporción 2:1');
+    assert.deepEqual([detailImageMetrics.naturalWidth, detailImageMetrics.naturalHeight], [1774, 887],
+      'La foto real del carné conserva sus dimensiones originales');
+    assert.ok(Math.abs(detailImageMetrics.height - detailImage.height) < 1,
+      'La foto completa ocupa el marco sin recorte vertical');
+    assert.ok(detailImage.y >= dialogBoxForClose.y && detailImage.y + detailImage.height <= dialogBoxForClose.y + dialogBoxForClose.height,
+      'La foto completa queda visible al abrir el detalle');
     const closeButton = page.locator('#conceptDialogClose');
     const closeBox = await closeButton.boundingBox();
-    assert.equal(await closeButton.evaluate(el => getComputedStyle(el).position), 'absolute');
+    assert.equal(await closeButton.evaluate(el => getComputedStyle(el).position), 'sticky');
     assert.equal(closeBox.width, 40, 'La X mide 40 px');
-    const dialogBoxForClose = await page.locator('#conceptDialog').boundingBox();
     assert.ok(closeBox.x >= dialogBoxForClose.x && closeBox.x + closeBox.width <= dialogBoxForClose.x + dialogBoxForClose.width,
       'El cierre circular queda dentro de la tarjeta');
     assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).overflow), 'hidden', 'El fondo queda bloqueado');
     assert.equal(await page.locator('#conceptDialog').evaluate(el => el.scrollTop), 0, 'El detalle abre desde arriba');
+    const scrollBehavior = await page.locator('#conceptDialog').evaluate(el => ({
+      overflowY: getComputedStyle(el).overflowY,
+      maxHeight: getComputedStyle(el).maxHeight,
+      scrollHeight: el.scrollHeight,
+      clientHeight: el.clientHeight,
+    }));
+    assert.equal(scrollBehavior.overflowY, 'auto', 'La tarjeta permite desplazamiento interno');
+    assert.ok(scrollBehavior.maxHeight.includes('px'), 'La tarjeta queda limitada al alto de la ventana');
+    if (scrollBehavior.scrollHeight > scrollBehavior.clientHeight) {
+      await page.locator('#conceptDialog').evaluate(el => { el.scrollTop = el.scrollHeight; });
+      const stickyCloseBox = await closeButton.boundingBox();
+      const scrolledDialogBox = await page.locator('#conceptDialog').boundingBox();
+      assert.ok(stickyCloseBox.y >= scrolledDialogBox.y && stickyCloseBox.y < scrolledDialogBox.y + 24,
+        'La X permanece fija arriba al desplazar la tarjeta');
+    }
     const backdrop = await page.locator('#conceptDialog').evaluate(el => getComputedStyle(el, '::backdrop'));
     assert.equal(backdrop.backdropFilter, 'blur(8px)');
     assert.match(backdrop.backgroundColor, /15, 23, 20/);
