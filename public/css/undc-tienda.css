@@ -1486,6 +1486,17 @@ body:not(.light-mode) .catalog-product-image { background: #0b5c43; color: #b9e6
 .catalog-product-name { display: block; color: #f4fcfa; font-size: calc(16px * var(--a11y-text-scale, 1)); font-weight: 650; line-height: 1.4; overflow-wrap: anywhere; }
 .catalog-product-price { display: block; margin-top: auto; color: #f4fcfa; font-size: calc(16px * var(--a11y-text-scale, 1)); font-weight: 450; line-height: 1.5; }
 .dialog-add-button { margin-top: 12px; }
+
+/* T131: el detalle conserva una imagen completa y un cierre siempre accesible. */
+body .concept-dialog { max-height: calc(100dvh - 32px); overflow: auto; overscroll-behavior: contain; }
+body .concept-dialog::backdrop { background: rgba(15,23,20,.45); backdrop-filter: blur(8px); }
+body .concept-dialog .dialog-close { position: fixed; z-index: 10; top: max(14px,env(safe-area-inset-top)); right: max(14px,env(safe-area-inset-right)); width: 48px; height: 48px; border-radius: 50%; background: #fff; color: #17614b; box-shadow: 0 3px 14px #0003; }
+body .dialog-product-image { width: 100%; aspect-ratio: 2 / 1; min-height: 0; }
+body .dialog-product-image img { width: 100%; height: 100%; object-fit: cover; }
+@media (max-width: 640px) {
+  body .concept-dialog { max-height: 100dvh; overflow-y: auto; }
+  body .concept-dialog .dialog-close { top: max(12px,env(safe-area-inset-top)); right: max(12px,env(safe-area-inset-right)); }
+}
 body.light-mode .tusne-concept.catalog-product,
 body.light-mode .tusne-concept.catalog-product:hover { background: #fff; border: 0; box-shadow: none; }
 body.light-mode .catalog-product-name,
