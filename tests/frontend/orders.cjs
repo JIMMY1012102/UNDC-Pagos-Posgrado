@@ -48,8 +48,9 @@ test('payment review status has a visible label and prevents another charge',asy
 
 test('pending order renders the payment design and preserves disabled-provider feedback',async()=>{
  const b=boot({order:{...exampleOrder,payment_provider:'culqi',payment_enabled:false,created_at:'2026-12-18 14:30:00',expires_at:'2026-12-19 14:30:00'}});await b.context.orderTest.detail(exampleOrder.code);
- const elements=descendants(b.els.get('orderDetail')),pay=elements.find(el=>el.textContent==='Pagar con Culqi');assert.ok(pay);
- for(const label of ['Pedido por pagar','Pendiente de pago','Conceptos del pedido','Total del pedido','Total a pagar','Se abrirá la ventana de pago de Culqi. Tu pedido no cambia si la cierras sin pagar.','Volver a Mis pedidos','Pedido generado','Esperando tu pago','Constancia de pago','Se genera cuando se confirme el pago.'])assert.ok(elements.some(el=>el.textContent===label),label);
+ const elements=descendants(b.els.get('orderDetail')),pay=elements.find(el=>el.className==='pending-pay-button'&&el.children.some(child=>child.textContent==='Pagar con Culqi'));assert.ok(pay);
+ for(const label of ['Pedido por pagar','Pendiente de pago','Conceptos del pedido','Total del pedido','Total a pagar','Se abrirá la ventana de pago de Culqi. Tu pedido no cambia si la cierras sin pagar.','Volver a Mis pedidos','Tu pedido está generado. Solo falta pagarlo','Copiar'])assert.ok(elements.some(el=>el.textContent===label),label);
+ for(const label of ['Seguimiento del pedido','Pedido generado','Esperando tu pago'])assert.equal(elements.some(el=>el.textContent===label),false,label);
  assert.ok(fs.readFileSync(path.join(__dirname,'../../public/js/undc-orders.js'),'utf8').includes('Tu pedido está generado. Solo falta pagarlo'));
  assert.equal(elements.find(el=>el.className==='pending-back').href,'/tienda/mis-pedidos');
  const before=b.calls.length;await pay.listeners.click();
@@ -104,7 +105,7 @@ test('orders blocked by server do not offer modification',async()=>{
 });
 test('pending Culqi button uses the existing Culqi checkout handler',async()=>{
  const b=boot({order:{...exampleOrder,payment_provider:'culqi',payment_enabled:true}});await b.context.orderTest.detail(exampleOrder.code);
- const elements=descendants(b.els.get('orderDetail')),pay=elements.find(el=>el.textContent==='Pagar con Culqi');assert.ok(pay);
+ const elements=descendants(b.els.get('orderDetail')),pay=elements.find(el=>el.className==='pending-pay-button'&&el.children.some(child=>child.textContent==='Pagar con Culqi'));assert.ok(pay);
  pay.listeners.click();await new Promise(resolve=>setImmediate(resolve));assert.equal(b.culqiPayments.length,1);assert.equal(b.culqiPayments[0].attemptId,42);assert.equal(b.culqiPayments[0].checkout.provider,'culqi');
 });
 
