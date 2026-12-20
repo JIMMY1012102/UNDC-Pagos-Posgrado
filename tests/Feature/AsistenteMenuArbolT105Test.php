@@ -215,7 +215,7 @@ class AsistenteMenuArbolT105Test extends TestCase
         $this->assertContains('pagar-como', array_column($tema->json('data.hijos'), 'id'));
 
         $this->getJson('/api/v1/asistente/preguntas?nodo=pagar-como')->assertOk()
-            ->assertJsonPath('data.padre', 'pagar')->assertSee('Pay-me', false);
+            ->assertJsonPath('data.padre', 'pagar')->assertSee('Culqi', false);
 
         $this->postJson('/api/v1/asistente/mensajes', ['faq_id' => 'pagar-como'])->assertOk()
             ->assertJsonPath('data.nodo.id', 'pagar-como')

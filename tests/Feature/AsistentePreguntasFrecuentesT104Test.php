@@ -39,7 +39,7 @@ class AsistentePreguntasFrecuentesT104Test extends TestCase
             $this->postJson('/api/v1/asistente/mensajes', ['faq_id' => $id])->assertOk()
                 ->assertJsonPath('success', true)
                 ->assertJsonMissingPath('data.menu')
-                ->assertSee('Pay-me', false);
+                ->assertSee('Culqi', false);
         }
         Http::assertNothingSent();
 
