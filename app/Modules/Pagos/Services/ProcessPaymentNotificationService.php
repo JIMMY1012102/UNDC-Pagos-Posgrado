@@ -10,13 +10,13 @@ use Illuminate\Support\Facades\DB;
  * Tramitador de avisos de pago
  * Archivo: ProcessPaymentNotificationService.php
  * ──────────────────────────────────────────────────────────────────────
- * Procesa un aviso de Pay-me que YA tiene la firma comprobada.
+ * Procesa un aviso de la pasarela que YA tiene la firma comprobada.
  * Es como el archivador: registra el aviso, lo relaciona con su intento de pago
- * y pide confirmar el cobro con Pay-me.
- * Reglas de Pay-me que se respetan aquí:
+ * y pide confirmar el cobro con la pasarela.
+ * Reglas de la pasarela que se respetan aquí:
  * - Un mismo aviso puede llegar varias veces: se registra una sola vez (clave del evento).
  * - El aviso no es la fuente de verdad: el pago se confirma consultando (VerifyPaymentService).
- * - Si no se pudo terminar, se devuelve un estado que pide a Pay-me reintentar.
+ * - Si no se pudo terminar, se devuelve un estado que pide a la pasarela reintentar.
  */
 final class ProcessPaymentNotificationService
 {
@@ -29,7 +29,7 @@ final class ProcessPaymentNotificationService
     public function __construct(private readonly VerifyPaymentService $verifier) {}
 
     /**
-     * @param  bool  $retriesUnfinished  true si el proveedor reintenta los avisos no terminados (Pay-me Flex)
+     * @param  bool  $retriesUnfinished  true si el proveedor reintenta los avisos no terminados (Culqi no los reintenta)
      * @return 'duplicate'|'rejected'|'processed'|'failed'
      */
     public function process(string $provider, NotificationReference $ref, string $rawBody, bool $retriesUnfinished): string
@@ -50,12 +50,12 @@ final class ProcessPaymentNotificationService
             return self::REJECTED;
         }
 
-        // 4. Guardar el número de transacción: la consulta a Pay-me lo necesita.
+        // 4. Guardar el número de transacción: la consulta a la pasarela lo necesita.
         if ($ref->transactionReference !== null) {
             $this->rememberTransaction($attemptId, $ref->transactionReference);
         }
 
-        // 5. Confirmar el pago consultando a Pay-me (servidor a servidor).
+        // 5. Confirmar el pago consultando a la pasarela (servidor a servidor).
         $result = $this->verifier->verify($attemptId, 'notification')['result'];
         $unfinished = $retriesUnfinished ? ['query_failed', 'busy'] : ['query_failed'];
         $state = in_array($result, $unfinished, true) ? self::FAILED : self::PROCESSED;
@@ -133,7 +133,7 @@ final class ProcessPaymentNotificationService
     }
 
     /**
-     * Guarda el número de transacción de Pay-me en el intento, porque la consulta lo necesita.
+     * Guarda el número de transacción de la pasarela en el intento, porque la consulta lo necesita.
      * Solo se llama con avisos de firma válida, para que nadie pueda colar un número falso.
      */
     private function rememberTransaction(int $attemptId, string $transactionReference): void

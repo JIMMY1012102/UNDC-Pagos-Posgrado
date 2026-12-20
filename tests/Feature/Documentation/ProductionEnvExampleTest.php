@@ -35,10 +35,10 @@ class ProductionEnvExampleTest extends TestCase
             'LOG_LEVEL' => 'warning',
             'SESSION_ENCRYPT' => 'true',
             'SESSION_SECURE_COOKIE' => 'true',
-            'PAYME_ENABLED' => 'false',
+            'CULQI_ENABLED' => 'false',
         ], array_intersect_key($production, array_flip([
             'APP_ENV', 'APP_DEBUG', 'APP_URL', 'APP_KEY', 'LOG_LEVEL',
-            'SESSION_ENCRYPT', 'SESSION_SECURE_COOKIE', 'PAYME_ENABLED',
+            'SESSION_ENCRYPT', 'SESSION_SECURE_COOKIE', 'CULQI_ENABLED',
         ])));
 
         foreach ($production as $key => $value) {

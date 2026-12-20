@@ -6,8 +6,8 @@
  * Archivo: routes.php
  * ──────────────────────────────────────────────────────────────────────
  * Aquí se decide qué dirección web atiende cada parte del pago:
- * 1. El comprador pulsa «Pagar»           → se prepara el formulario de Pay-me.
- * 2. Pay-me avisa el resultado del cobro → se recibe y se confirma el pago.
+ * 1. El comprador pulsa «Pagar»           → se prepara el formulario de Culqi.
+ * 2. Culqi avisa el resultado del cobro → se recibe y se confirma el pago.
  * 3. El comprador pide su constancia      → se muestra si el pedido ya está pagado.
  */
 
@@ -30,10 +30,10 @@ Route::post('/api/v1/tienda/pedidos/{code}/pago/culqi/cargo', [CulqiChargeContro
     ->middleware(['auth', 'throttle:10,1,pago'])
     ->name('api.tienda.pedidos.pago.culqi.cargo');
 
-// 2. Buzón donde Pay-me deja sus avisos de pago (servidor a servidor).
-// No pide sesión porque quien llama es Pay-me, no una persona;
+// 2. Buzón donde Culqi deja sus avisos de pago (servidor a servidor).
+// No pide sesión porque quien llama es Culqi, no una persona;
 // la seguridad está en la firma digital que se comprueba en el controlador.
-// {provider} es el nombre de la pasarela, hoy «payme». Límite: 120 avisos por minuto.
+// {provider} es el nombre de la pasarela, hoy «culqi». Límite: 120 avisos por minuto.
 Route::post('/api/v1/pagos/notificaciones/{provider}', [PaymentNotificationController::class, 'store'])
     ->middleware('throttle:120,1,avisos-pago')
     ->name('api.pagos.notificaciones.store');

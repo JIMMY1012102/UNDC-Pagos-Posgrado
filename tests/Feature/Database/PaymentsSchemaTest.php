@@ -68,7 +68,7 @@ class PaymentsSchemaTest extends TestCase
     public function test_second_payment_must_not_be_applied_to_same_order(): void
     {
         $order = $this->createOrder();
-        $first = $this->transaction($order, 'payme', 'TEST-A');
+        $first = $this->transaction($order, 'culqi', 'TEST-A');
         $second = $this->transaction($order, 'interbank', 'TEST-B');
         DB::table('tienda_pagos_aplicados_pedidos')->insert([
             'pedido_id' => $order, 'transaccion_pago_id' => $first, 'aplicado_en' => now(),
@@ -84,15 +84,15 @@ class PaymentsSchemaTest extends TestCase
     public function test_provider_transaction_reference_is_unique(): void
     {
         $order = $this->createOrder();
-        $this->transaction($order, 'payme', 'SAME-REF');
+        $this->transaction($order, 'culqi', 'SAME-REF');
         $this->expectException(QueryException::class);
-        $this->transaction($order, 'payme', 'SAME-REF');
+        $this->transaction($order, 'culqi', 'SAME-REF');
     }
 
     public function test_duplicate_webhook_event_is_rejected(): void
     {
         $row = [
-            'proveedor' => 'payme', 'clave_evento' => 'evt-1',
+            'proveedor' => 'culqi', 'clave_evento' => 'evt-1',
             'payload_digest' => str_repeat('a', 64), 'recibido_en' => now(),
         ];
         DB::table('tienda_eventos_notificacion_pago')->insert($row);

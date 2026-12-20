@@ -40,7 +40,7 @@ class PaymentEndpointsTest extends TestCase
     {
         [, $code] = $this->payableOrder();
         $this->fakeGateway();
-        config(['payments.payme_enabled' => false]);
+        config(['payments.culqi_enabled' => false]);
 
         $this->postJson("/api/v1/tienda/pedidos/{$code}/pago")->assertServiceUnavailable();
     }
@@ -59,10 +59,10 @@ class PaymentEndpointsTest extends TestCase
     public function test_notification_returns_404_when_disabled_or_wrong_provider(): void
     {
         $this->fakeGateway();
-        config(['payments.payme_enabled' => false]);
+        config(['payments.culqi_enabled' => false]);
         $this->postJson('/api/v1/pagos/notificaciones/fake')->assertNotFound();
 
-        config(['payments.payme_enabled' => true]);
+        config(['payments.culqi_enabled' => true]);
         $this->postJson('/api/v1/pagos/notificaciones/wrong')->assertNotFound();
     }
 

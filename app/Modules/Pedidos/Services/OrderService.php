@@ -191,7 +191,7 @@ final class OrderService
             'code' => $order->codigo, 'status' => $status, 'currency' => $order->moneda,
             'total_amount' => $order->monto_total, 'created_at' => $order->created_at, 'expires_at' => $order->vence_en,
             'paid_at' => $order->pagado_en, 'buyer_name' => $order->comprador_nombres.' '.$order->comprador_apellidos,
-            'buyer_email' => $order->comprador_correo, 'payment_provider' => \App\Support\PaymentProvider::active(), 'payment_enabled' => $this->catalog->pricingStatus()['checkout_enabled'] && $status === 'pending' && $order->pagado_en === null && ($order->vence_en === null || now()->lt($order->vence_en)),
+            'buyer_email' => $order->comprador_correo, 'payment_provider' => 'culqi', 'payment_enabled' => $this->catalog->pricingStatus()['checkout_enabled'] && $status === 'pending' && $order->pagado_en === null && ($order->vence_en === null || now()->lt($order->vence_en)),
             'can_modify' => $status === 'pending' && $order->pagado_en === null && $order->confirmado_en === null
                 && ($canModify ?? $this->payments->canModify((int) $order->id)),
             'items' => $items ?? $this->orderLines([$order->id])->map(fn ($line) => $this->presentLine($line))->all(),

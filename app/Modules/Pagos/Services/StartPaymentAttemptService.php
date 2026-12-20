@@ -2,7 +2,6 @@
 
 namespace App\Modules\Pagos\Services;
 
-use App\Modules\Pagos\Contracts\EmbeddedCheckoutGateway;
 use App\Modules\Pagos\Contracts\PaymentGateway;
 use App\Modules\Pagos\Data\PaymentSessionRequest;
 use App\Modules\Pagos\Enums\AttemptStatus;
@@ -21,7 +20,7 @@ use Illuminate\Support\Facades\DB;
  * 2. Bloquear el pedido (para que dos clics seguidos no creen dos pagos) y revisar
  *    que sea del comprador, esté pendiente y no haya vencido.
  * 3. Si ya hay un intento abierto, reutilizarlo en vez de crear otro.
- * 4. Si no, crear un intento nuevo y pedir a Pay-me que prepare el formulario.
+ * 4. Si no, crear un intento nuevo y pedir a Culqi que prepare el cobro.
  * 5. Devolver al navegador lo necesario para abrir el formulario.
  */
 final class StartPaymentAttemptService
@@ -31,7 +30,7 @@ final class StartPaymentAttemptService
     public function start(int $userId, string $orderCode): array
     {
         // 1. ¿Está activo el cobro en línea?
-        if (! \App\Support\PaymentProvider::enabled()) {
+        if (! config('payments.culqi_enabled')) {
             throw new PaymentsDisabled('El cobro en línea no está habilitado.');
         }
 
@@ -57,9 +56,8 @@ final class StartPaymentAttemptService
                 throw new PaymentNotAllowed('order_not_payable');
             }
 
-            // Un adaptador embebido completa los datos faltantes con valores configurados.
             // Culqi solo necesita nombre y correo (el formulario es suyo): no exige dirección ni teléfono.
-            foreach ($this->gateway instanceof EmbeddedCheckoutGateway || $this->gateway->name() === 'culqi' ? [] : [
+            foreach ($this->gateway->name() === 'culqi' ? [] : [
                 $order->comprador_direccion_linea_1,
                 $order->comprador_direccion_ciudad,
                 $order->comprador_direccion_region,
@@ -140,21 +138,8 @@ final class StartPaymentAttemptService
             ];
         });
 
-        // 5a. Intento reutilizado: se pide a Pay-me un formulario nuevo para la misma operación.
+        // 5a. Intento reutilizado: se devuelven los datos guardados del cobro.
         if ($created['reused']) {
-            // El nonce caduca en segundos: se pide uno nuevo para la misma operación.
-            if ($this->gateway instanceof EmbeddedCheckoutGateway && $created['provider'] === $this->gateway->name()) {
-                try {
-                    $created['checkout'] = $this->gateway->refreshSession(
-                        $this->sessionRequest($created['order'], $created['idempotency_key']),
-                        $created['reference'],
-                    )->checkoutData;
-                } catch (\Throwable $e) {
-                    // El intento sigue abierto: la operación pudo haberse usado.
-                    throw new PaymentGatewayUnavailable('No se pudo iniciar el pago.', 0, $e);
-                }
-            }
-
             return [
                 'attempt_id' => $created['attempt_id'],
                 'reused' => true,
@@ -166,7 +151,7 @@ final class StartPaymentAttemptService
         $attemptId = $created['attempt_id'];
         $idempotencyKey = $created['idempotency_key'];
 
-        // 5b. Intento nuevo: se pide a Pay-me que prepare el cobro.
+        // 5b. Intento nuevo: se pide a Culqi que prepare el cobro.
         // Si falla, el intento se marca como fallido y se avisa al comprador.
         try {
             $session = $this->gateway->createSession($this->sessionRequest($order, $idempotencyKey));
@@ -195,7 +180,7 @@ final class StartPaymentAttemptService
     }
 
     /**
-     * Arma la solicitud para Pay-me con los datos guardados en el pedido.
+     * Arma la solicitud para la pasarela con los datos guardados en el pedido.
      * El monto se pasa a céntimos (S/ 50.20 → 5020) para no tener errores de redondeo.
      */
     private function sessionRequest(object $order, string $idempotencyKey): PaymentSessionRequest

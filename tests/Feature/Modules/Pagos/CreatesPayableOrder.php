@@ -30,7 +30,7 @@ trait CreatesPayableOrder
         DB::table('tienda_detalles_carrito')->insert(['carrito_id' => $cartId, 'concepto_catalogo_id' => 101, 'cantidad' => 2]);
         $this->actingAs($buyer);
 
-        config(['payments.payme_enabled' => false]);
+        config(['payments.culqi_enabled' => false]);
         $code = $this->postJson('/api/v1/tienda/pedidos', ['cart_id' => $cartId])->json('data.code');
         $orderId = (int) DB::table('tienda_pedidos')->where('codigo', $code)->value('id');
         DB::table('tienda_pedidos')->where('id', $orderId)->update([
@@ -41,7 +41,7 @@ trait CreatesPayableOrder
             'comprador_telefono' => '900000000',
             'comprador_codigo_pais_telefono' => '+51',
         ]);
-        config(['payments.payme_enabled' => true]);
+        config(['payments.culqi_enabled' => true]);
 
         return [$buyer, $code, $orderId];
     }

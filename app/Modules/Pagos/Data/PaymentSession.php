@@ -10,7 +10,7 @@ namespace App\Modules\Pagos\Data;
  * Lo que devuelve la pasarela al preparar un cobro:
  * - sessionReference → número de operación del intento.
  * - checkoutData     → lo que el navegador necesita para mostrar el formulario
- *                      (nonce, datos del cobro y direcciones de la librería Flex).
+ *                      (datos del cobro y direcciones de la librería de la pasarela).
  * Nunca contiene claves secretas.
  */
 final readonly class PaymentSession

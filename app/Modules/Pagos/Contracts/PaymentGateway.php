@@ -12,7 +12,7 @@ use App\Modules\Pagos\Data\ProviderStatusResult;
  * Reglas que debe cumplir toda pasarela de pago
  * Archivo: PaymentGateway.php
  * ──────────────────────────────────────────────────────────────────────
- * Es un «contrato»: dice QUÉ debe saber hacer cualquier pasarela (Pay-me u otra),
+ * Es un «contrato»: dice QUÉ debe saber hacer cualquier pasarela (Culqi u otra),
  * sin decir CÓMO. Gracias a esto, cambiar de pasarela no obliga a tocar el resto.
  * Toda pasarela debe:
  * 1. Decir su nombre.
@@ -22,7 +22,7 @@ use App\Modules\Pagos\Data\ProviderStatusResult;
  */
 interface PaymentGateway
 {
-    /** Nombre corto de la pasarela, que se guarda en la columna `proveedor` (por ejemplo, "payme"). */
+    /** Nombre corto de la pasarela, que se guarda en la columna `proveedor` (por ejemplo, "culqi"). */
     public function name(): string;
 
     // Prepara el cobro y devuelve lo necesario para que el navegador abra el formulario.

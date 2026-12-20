@@ -7,7 +7,7 @@ namespace App\Modules\Pagos\Enums;
  * Estados de un cobro (según la pasarela)
  * Archivo: TransactionStatus.php
  * ──────────────────────────────────────────────────────────────────────
- * Cada pasarela tiene sus propias palabras (Pay-me dice AUTORIZADO, DENEGADO...).
+ * Cada pasarela tiene sus propias palabras (Culqi dice AUTORIZADO, DENEGADO...).
  * Aquí está nuestro «idioma común», para que el resto del sistema no dependa de ellas.
  * - authorized / settled → cobro aprobado: el pedido se puede dar por pagado.
  * - pending_verification → todavía en proceso.

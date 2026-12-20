@@ -6,15 +6,15 @@ use App\Modules\Pagos\Enums\TransactionStatus;
 
 /**
  * ──────────────────────────────────────────────────────────────────────
- * Respuesta oficial de Pay-me sobre un cobro
+ * Respuesta oficial de la pasarela sobre un cobro
  * Archivo: ProviderStatusResult.php
  * ──────────────────────────────────────────────────────────────────────
- * Resultado de consultar a Pay-me, servidor a servidor, cómo quedó un cobro.
+ * Resultado de consultar a la pasarela, servidor a servidor, cómo quedó un cobro.
  * Es la ÚNICA fuente de verdad para dar un pedido por pagado.
  * - status               → estado traducido a nuestro idioma (TransactionStatus).
- * - rawProviderState     → estado tal como lo escribió Pay-me (AUTORIZADO, DENEGADO...).
- * - transactionReference → número de transacción de Pay-me.
- * - amountCents/currency → monto y moneda que Pay-me dice haber cobrado.
+ * - rawProviderState     → estado tal como lo escribió la pasarela (AUTORIZADO, DENEGADO...).
+ * - transactionReference → número de transacción de la pasarela.
+ * - amountCents/currency → monto y moneda que la pasarela dice haber cobrado.
  * - responseDigest       → huella de la respuesta, como evidencia sin guardarla entera.
  */
 final readonly class ProviderStatusResult

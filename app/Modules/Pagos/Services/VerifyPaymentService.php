@@ -10,14 +10,14 @@ use InvalidArgumentException;
 
 /**
  * ──────────────────────────────────────────────────────────────────────
- * Confirmación del pago con Pay-me
+ * Confirmación del pago con la pasarela
  * Archivo: VerifyPaymentService.php
  * ──────────────────────────────────────────────────────────────────────
- * Es el «verificador»: le pregunta a Pay-me, de servidor a servidor, cómo quedó
+ * Es el «verificador»: le pregunta a la pasarela, de servidor a servidor, cómo quedó
  * un cobro, y actualiza nuestras tablas con esa respuesta oficial.
  * Pasos:
  * 1. Evitar que dos verificaciones del mismo intento corran a la vez.
- * 2. Consultar a Pay-me.
+ * 2. Consultar a la pasarela.
  * 3. Traducir su respuesta y actualizar el estado del intento.
  * 4. Guardar o actualizar la transacción con su evidencia.
  * 5. Si el cobro está aprobado, pasarlo a ApplyVerifiedPaymentService.
@@ -64,7 +64,7 @@ final class VerifyPaymentService
             return ['result' => 'no_charge', 'transaction_id' => null];
         }
 
-        // 2. Consultar a Pay-me. Si falla, se informa «query_failed» para reintentar después.
+        // 2. Consultar a la pasarela. Si falla, se informa «query_failed» para reintentar después.
         try {
             $r = $this->gateway->queryStatus($attempt->referencia_sesion_proveedor);
         } catch (\Throwable) {
@@ -73,7 +73,7 @@ final class VerifyPaymentService
 
         $status = $r->status;
 
-        // Si Pay-me dice «aprobado» pero no informa monto o moneda, no se puede comprobar: queda incierto.
+        // Si la pasarela dice «aprobado» pero no informa monto o moneda, no se puede comprobar: queda incierto.
         if ($status->isPayable() && ($r->amountCents === null || $r->currency === null)) {
             $status = TransactionStatus::Uncertain;
         }

@@ -18,7 +18,7 @@ use Illuminate\Http\Request;
  * Le pide a StartPaymentAttemptService que prepare el cobro y responde:
  * - 201 → se creó un intento nuevo y el formulario está listo.
  * - 200 → ya había un intento abierto y se reutiliza.
- * - 503 → el cobro está apagado o Pay-me no responde.
+ * - 503 → el cobro está apagado o Culqi no responde.
  * - 404 / 422 / 409 → el pedido no existe, faltan datos o no se puede pagar ahora.
  */
 final class PaymentAttemptController
@@ -35,7 +35,7 @@ final class PaymentAttemptController
                     'checkout' => $result['checkout'],
                 ],
             ], $result['reused'] ? 200 : 201)->header('Cache-Control', 'no-store');
-        // Cobro apagado o Pay-me sin conexión: «servicio no disponible».
+        // Cobro apagado o Culqi sin conexión: «servicio no disponible».
         } catch (PaymentsDisabled|PaymentGatewayUnavailable $e) {
             return response()->json(['message' => $e->getMessage()], 503)
                 ->header('Cache-Control', 'no-store');

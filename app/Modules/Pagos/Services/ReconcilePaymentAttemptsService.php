@@ -11,8 +11,8 @@ use Illuminate\Support\Facades\DB;
  * ──────────────────────────────────────────────────────────────────────
  * Es como revisar la bandeja de pendientes al final del día.
  * Busca intentos de pago que siguen abiertos después de un tiempo (30 minutos por
- * defecto) y le pregunta a Pay-me cómo quedaron. Sirve, por ejemplo, cuando el
- * aviso de Pay-me no llegó. Devuelve un conteo de lo revisado.
+ * defecto) y le pregunta a la pasarela cómo quedaron. Sirve, por ejemplo, cuando el
+ * aviso de la pasarela no llegó. Devuelve un conteo de lo revisado.
  */
 final class ReconcilePaymentAttemptsService
 {
@@ -45,7 +45,7 @@ final class ReconcilePaymentAttemptsService
                         continue;
                     }
 
-                    // Con número de operación, se consulta a Pay-me y se actualiza el pago.
+                    // Con número de operación, se consulta a la pasarela y se actualiza el pago.
                     $res = $this->verifier->verify((int) $attempt->id, 'reconciliation');
 
                     if ($res['result'] === 'no_charge') {

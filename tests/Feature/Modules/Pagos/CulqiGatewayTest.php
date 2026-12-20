@@ -23,9 +23,7 @@ class CulqiGatewayTest extends TestCase
     private function useCulqi(): void
     {
         config([
-            'payments.provider' => 'culqi',
             'payments.culqi_enabled' => true,
-            'payments.payme_enabled' => false,
             'payments.culqi.public_key' => 'pk_test_abc',
             'payments.culqi.secret_key' => 'sk_test_secreta',
         ]);
@@ -321,10 +319,10 @@ class CulqiGatewayTest extends TestCase
         Http::assertNothingSent();
     }
 
-    public function test_endpoint_is_disabled_with_payme_provider(): void
+    public function test_endpoint_is_disabled_when_culqi_is_off(): void
     {
         [$code, $attemptId] = $this->openAttempt();
-        config(['payments.provider' => 'payme', 'payments.payme_enabled' => true]);
+        config(['payments.culqi_enabled' => false]);
         Http::fake();
 
         $this->cargo($code, ['attempt_id' => $attemptId, 'token_id' => self::TOKEN])->assertStatus(503);
@@ -419,9 +417,6 @@ class CulqiGatewayTest extends TestCase
         [, $code] = $this->payableOrder();
         $this->useCulqi();
         $this->getJson("/api/v1/tienda/pedidos/{$code}")->assertOk()->assertJsonPath('data.payment_provider', 'culqi');
-
-        config(['payments.provider' => 'payme']);
-        $this->getJson("/api/v1/tienda/pedidos/{$code}")->assertOk()->assertJsonPath('data.payment_provider', 'payme');
     }
 
     public function test_csp_includes_culqi_origins_only_when_active(): void
@@ -433,18 +428,15 @@ class CulqiGatewayTest extends TestCase
         $this->assertStringContainsString('https://checkout.culqi.com', $csp);
         $this->assertStringContainsString('https://static.culqi.com', $csp);
 
-        config(['payments.provider' => 'payme', 'payments.payme_enabled' => true, 'payments.culqi_enabled' => true]);
-        $this->assertStringNotContainsString('culqi', $this->get('/')->headers->get('Content-Security-Policy'));
-
-        config(['payments.provider' => 'culqi', 'payments.culqi_enabled' => false]);
+        config(['payments.culqi_enabled' => false]);
         $this->assertStringNotContainsString('culqi', $this->get('/')->headers->get('Content-Security-Policy'));
     }
 
-    public function test_config_defaults_to_payme_and_validates_culqi_keys(): void
+    public function test_config_is_off_by_default_and_validates_culqi_keys(): void
     {
         $load = function (array $env): array {
             // Se parte de un entorno sin estas variables y al final se restaura el valor previo (no se borra).
-            $keys = ['PAYMENT_PROVIDER', 'CULQI_ENABLED', 'CULQI_PUBLIC_KEY', 'CULQI_SECRET_KEY'];
+            $keys = ['CULQI_ENABLED', 'CULQI_PUBLIC_KEY', 'CULQI_SECRET_KEY'];
             $saved = [];
             foreach ($keys as $k) {
                 $saved[$k] = [getenv($k), $_ENV[$k] ?? null, $_SERVER[$k] ?? null];
@@ -465,14 +457,11 @@ class CulqiGatewayTest extends TestCase
             }
         };
 
-        $this->assertSame('payme', $load([])['provider']);
-        $this->assertSame('payme', $load(['PAYMENT_PROVIDER' => 'otro'])['provider']);
-        $ok = ['PAYMENT_PROVIDER' => 'culqi', 'CULQI_ENABLED' => 'true', 'CULQI_PUBLIC_KEY' => 'pk_test_a', 'CULQI_SECRET_KEY' => 'sk_test_b'];
+        $this->assertFalse($load([])['culqi_enabled']);
+        $ok = ['CULQI_ENABLED' => 'true', 'CULQI_PUBLIC_KEY' => 'pk_test_a', 'CULQI_SECRET_KEY' => 'sk_test_b'];
         $this->assertTrue($load($ok)['culqi_enabled']);
-        $this->assertTrue($load($ok)['enabled']);
         $this->assertFalse($load(array_merge($ok, ['CULQI_SECRET_KEY' => 'pk_test_b']))['culqi_enabled']);
         $this->assertFalse($load(array_merge($ok, ['CULQI_PUBLIC_KEY' => '']))['culqi_enabled']);
-        $this->assertFalse($load(array_merge($ok, ['PAYMENT_PROVIDER' => 'payme']))['culqi_enabled']);
         $this->assertFalse($load(array_merge($ok, ['CULQI_ENABLED' => 'false']))['culqi_enabled']);
     }
 }

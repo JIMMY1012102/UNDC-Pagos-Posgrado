@@ -207,11 +207,11 @@ class CartApiTest extends TestCase
 
     public function test_payment_flag_is_independent_from_official_pricing(): void
     {
-        config(['payments.payme_enabled' => true]);
+        config(['payments.culqi_enabled' => true]);
         $cart = app(CartService::class)->create();
         $this->assertSame('official', $cart['cart']['pricing_status']);
         $this->assertTrue($cart['cart']['checkout_enabled']);
-        config(['payments.payme_enabled' => false]);
+        config(['payments.culqi_enabled' => false]);
         $this->assertFalse(app(CartService::class)->find($cart['token'])['checkout_enabled']);
     }
 }
