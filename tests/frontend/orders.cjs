@@ -58,10 +58,10 @@ test('pending order renders the payment design and preserves disabled-provider f
  assert.equal(b.els.get('orderDetailMessage').textContent,'El formulario de Culqi no está disponible en este momento. Inténtalo más tarde.');
 });
 
-test('paid and expired orders have no Pay-me button',async()=>{
+test('paid and expired orders have no payment button',async()=>{
  for(const status of ['paid','expired']){
   const b=boot({order:{...exampleOrder,status,can_modify:false,payment_enabled:false}});await b.context.orderTest.detail(exampleOrder.code);
-  assert.equal(descendants(b.els.get('orderDetail')).some(el=>el.textContent==='Pagar con Pay-me'),false);
+  assert.equal(descendants(b.els.get('orderDetail')).some(el=>el.textContent==='Pagar con Culqi'),false);
   assert.equal(descendants(b.els.get('orderDetail')).some(el=>el.className==='paid-order-page'),status==='paid');
  }
 });
