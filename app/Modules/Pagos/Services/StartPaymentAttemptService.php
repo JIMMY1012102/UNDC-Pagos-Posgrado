@@ -15,13 +15,16 @@ use Illuminate\Support\Facades\DB;
  * Preparación del cobro de un pedido
  * Archivo: StartPaymentAttemptService.php
  * ──────────────────────────────────────────────────────────────────────
- * Se ejecuta cuando el comprador pulsa «Pagar». Pasos:
- * 1. Comprobar que el cobro en línea esté activo.
- * 2. Bloquear el pedido (para que dos clics seguidos no creen dos pagos) y revisar
- *    que sea del comprador, esté pendiente y no haya vencido.
- * 3. Si ya hay un intento abierto, reutilizarlo en vez de crear otro.
- * 4. Si no, crear un intento nuevo y pedir a Culqi que prepare el cobro.
- * 5. Devolver al navegador lo necesario para abrir el formulario.
+ * Es el «supervisor»: se ejecuta cuando el comprador pulsa «Pagar». Pasos:
+ * 1. Comprobar que el cobro con Culqi esté encendido (si no → 503).
+ * 2. Ir al almacén (base de datos), poner candado al pedido (para que dos clics seguidos
+ *    no creen dos pagos) y revisar que sea del comprador, esté pendiente y no haya vencido.
+ * 3. Si ya hay un intento abierto y nunca hubo cargo, reutilizarlo (→ 200).
+ *    Si está en revisión o ya tiene cargo, no se abre otro cobro (→ 409).
+ * 4. Si no hay ninguno, anotar un intento nuevo y quitar el candado.
+ * 5. Preparar la «maquinita» de Culqi: aquí NO se llama a Culqi ni se cobra nada;
+ *    solo se arma una referencia provisional «culqi-…» y los datos del formulario (→ 201).
+ * El cobro de verdad ocurre después, en la ruta 1b (CulqiChargeService).
  */
 final class StartPaymentAttemptService
 {
@@ -29,17 +32,17 @@ final class StartPaymentAttemptService
 
     public function start(int $userId, string $orderCode): array
     {
-        // 1. ¿Está activo el cobro en línea?
+        // 1. ¿Hoy cobramos con Culqi? Si está apagado, ni siquiera se va al almacén.
         if (! config('payments.culqi_enabled')) {
             throw new PaymentsDisabled('El cobro en línea no está habilitado.');
         }
 
-        // 2. Todo lo que toca la base de datos va en una transacción: o se hace completo, o no se hace.
+        // 2. Todo lo que toca el almacén va en una transacción: o se hace completo, o no se hace.
         $created = DB::transaction(function () use ($userId, $orderCode): array {
             $order = DB::table('tienda_pedidos')
                 ->where('codigo', $orderCode)
                 ->where('usuario_id', $userId)
-                // lockForUpdate bloquea el pedido mientras se revisa, para evitar pagos duplicados.
+                // Candado (lockForUpdate): nadie más toca el pedido mientras se revisa; evita intentos duplicados.
                 ->lockForUpdate()
                 ->first();
 
@@ -70,7 +73,7 @@ final class StartPaymentAttemptService
                 }
             }
 
-            // 3. ¿Ya hay un intento de pago abierto para este pedido?
+            // 3. ¿Ya tiene un cobro empezado? (un intento que no esté en estado final)
             $existing = DB::table('tienda_intentos_pago')
                 ->where('pedido_id', $order->id)
                 ->whereNotIn('estado', AttemptStatus::terminalValues())
@@ -80,11 +83,11 @@ final class StartPaymentAttemptService
             if ($existing) {
                 $metadata = json_decode((string) $existing->metadatos_no_sensibles, true);
 
-                // Con una transacción ya notificada no se reabre el formulario, aunque falte consultarla.
                 $metadata = is_array($metadata) ? $metadata : [];
 
-                // Culqi sin cargo (referencia provisional, sin charge_id): abrir y cerrar el checkout no
-                // cobra nada, así que el intento se reutiliza. Con cargo o resultado desconocido, no.
+                // Volvió sin haber pagado: abrir y cerrar la maquinita no cobra nada. Si la referencia sigue
+                // siendo la provisional «culqi-…», no hay charge_id y no quedó un cargo dudoso, se reutiliza.
+                // Si estaba en pending_verification, vuelve a initiated.
                 $culqiNoCharge = $existing->proveedor === 'culqi'
                     && in_array($existing->estado, ['initiated', 'pending_verification'], true)
                     && str_starts_with((string) $existing->referencia_sesion_proveedor, CulqiGateway::PENDING_PREFIX)
@@ -110,10 +113,12 @@ final class StartPaymentAttemptService
                     ];
                 }
 
+                // Pago en revisión o con cargo: quizá ya se cobró. Abrir otro podría cobrar dos veces (→ 409).
                 throw new PaymentNotAllowed('payment_in_progress');
             }
 
-            // 4. Crear un intento nuevo. Su clave (código del pedido + número) evita duplicarlo.
+            // 4. Primera vez: se anota un intento nuevo de Culqi. Su clave (código del pedido + número,
+            //    por ejemplo UNDC-01J8K-1) evita duplicarlo. Al terminar la transacción se quita el candado.
             $n = DB::table('tienda_intentos_pago')->where('pedido_id', $order->id)->count() + 1;
             $idempotencyKey = "{$order->codigo}-{$n}";
             $now = now();
@@ -138,7 +143,7 @@ final class StartPaymentAttemptService
             ];
         });
 
-        // 5a. Intento reutilizado: se devuelven los datos guardados del cobro.
+        // 5a. Intento reutilizado: se devuelve la misma maquinita guardada (reused = true → 200).
         if ($created['reused']) {
             return [
                 'attempt_id' => $created['attempt_id'],
@@ -151,8 +156,9 @@ final class StartPaymentAttemptService
         $attemptId = $created['attempt_id'];
         $idempotencyKey = $created['idempotency_key'];
 
-        // 5b. Intento nuevo: se pide a Culqi que prepare el cobro.
-        // Si falla, el intento se marca como fallido y se avisa al comprador.
+        // 5b. Intento nuevo: se prepara la maquinita. CulqiGateway::createSession no llama a Culqi;
+        //     solo arma la llave pública, el monto en céntimos, el nombre y el correo.
+        //     Si algo falla, el intento se marca como fallido y se responde 503.
         try {
             $session = $this->gateway->createSession($this->sessionRequest($order, $idempotencyKey));
         } catch (\Throwable $e) {
@@ -165,7 +171,8 @@ final class StartPaymentAttemptService
             throw new PaymentGatewayUnavailable('No se pudo iniciar el pago.', 0, $e);
         }
 
-        // Se guarda el número de operación y los datos del formulario (sin secretos), por si hay que reabrirlo.
+        // Se anota la referencia provisional «culqi-…» y los datos del formulario (sin secretos),
+        // por si el comprador cierra la maquinita y vuelve a pulsar «Pagar».
         DB::table('tienda_intentos_pago')->where('id', $attemptId)->update([
             'referencia_sesion_proveedor' => $session->sessionReference,
             'metadatos_no_sensibles' => json_encode(['checkout' => $session->checkoutData]),

@@ -17,9 +17,9 @@ use App\Modules\Pagos\Http\Controllers\PaymentReceiptController;
 use App\Modules\Pagos\Http\Controllers\PaymentNotificationController;
 use Illuminate\Support\Facades\Route;
 
-// 1. Botón «Pagar» de un pedido.
-// Solo con sesión iniciada (auth) y como máximo 10 intentos por minuto.
-// {code} es el código del pedido, por ejemplo UNDC-01J....
+// 1. Botón «Pagar» de un pedido: entrega la «maquinita» (formulario) de Culqi. Aquí todavía no se cobra.
+// El vigilante: solo con sesión iniciada (auth) y como máximo 10 intentos por minuto (throttle).
+// {code} es el código del pedido, por ejemplo UNDC-01J8K.
 Route::post('/api/v1/tienda/pedidos/{code}/pago', [PaymentAttemptController::class, 'store'])
     ->middleware(['auth', 'throttle:10,1,pago'])
     ->name('api.tienda.pedidos.pago.store');
