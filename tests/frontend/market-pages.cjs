@@ -210,12 +210,13 @@ test('catalog search remains visible and Escape dismisses suggestions',async()=>
 
 test('store login uses the four penguin states and honors reduced motion',()=>{
  const view=read('resources/views/modules/usuarios/login.blade.php');
+ const css=read('public/css/undc-login.css');
  const script=read('public/js/undc-login-pinguino.js');
  for(const state of ['normal','ojos-cerrados','triste','celebrando'])assert.ok(fs.existsSync(path.join(root,'public/assets/login',`pinguino-${state}.webp`)));
  assert.match(view,/data-login-penguin/);
- assert.match(view,/transform-origin:50% 100%/);
+ assert.match(css,/transform-origin:50% 100%/);
  assert.doesNotMatch(view,/class="botw"|<svg width="0"/);
- assert.match(view,/portada-otia-pinguino\{display:none\}/);
+ assert.match(css,/portada-otia-pinguino\{display:none\}/);
  assert.match(script,/3800/);
  assert.match(script,/160/);
  assert.match(script,/1700/);
