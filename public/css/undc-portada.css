@@ -2312,10 +2312,12 @@ body[data-accessibility-color] .portada-header { --header-surface: var(--a11y-su
     .portada-nav { gap: 0; }
     .portada-nav a { padding-inline: 7px; }
     .portada-actions { gap: 6px; }
-    .portada-header-search { flex: 1 1 auto; width: 160px; min-width: 0; padding-inline: 10px; }
+    .portada-header-search { flex: 1 1 auto; width: 195px; min-width: 195px; padding-inline: 10px; }
     .portada-actions > .portada-login,
-    .portada-actions details > .portada-login { gap: 5px; padding-inline: 9px; }
+    .portada-actions details > .portada-login { width: 40px; min-width: 40px; height: 40px; gap: 5px; padding-inline: 0; }
+    .portada-actions .portada-login span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     .portada-cart { gap: 6px; padding-inline: 9px; }
+    .portada-cart-label { display: inline; }
 }
 @media (max-width: 900px) {
     .portada-header-inner, body.market-reference-home .portada-header-inner { width: 100%; max-width: none; min-height: 72px; flex-wrap: nowrap; gap: 8px; padding: 10px 16px; }
