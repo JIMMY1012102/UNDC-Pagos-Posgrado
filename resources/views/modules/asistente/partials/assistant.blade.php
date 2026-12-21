@@ -10,7 +10,6 @@
 
     <section class="undc-assistant-window" id="undcAssistantWindow" role="dialog" aria-labelledby="undcAssistantTitle" hidden>
         <header class="undc-assistant-header">
-            <span class="undc-assistant-avatar" aria-hidden="true"><span class="undc-assistant-avatar-ring"><img src="{{ asset('assets/asistente/otia-avatar.webp') }}" alt=""></span><i></i></span>
             <span class="undc-assistant-title">
                 <span class="undc-assistant-title-row"><strong id="undcAssistantTitle">OTIA</strong><em>IA</em></span>
                 <small><i aria-hidden="true"></i>En línea</small>

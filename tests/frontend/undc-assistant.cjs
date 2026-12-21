@@ -25,11 +25,11 @@ test('T116: la mascota es el lanzador accesible ; portada con pingüino grande y
 test('OTIA reproduce la superficie y los temas de la referencia', () => {
     const css = read('public/css/undc-assistant.css');
     const view = read('resources/views/modules/asistente/partials/assistant.blade.php');
-    for (const token of ['--bg:#07130d', '--glass:rgba(255,255,255,.06)', '--a1:rgba(111,220,180,.28)', '--a2:rgba(242,193,78,.16)', 'width:400px;height:680px', 'border-radius:32px', '0 30px 70px -20px', 'otia-drift 12s', 'otia-spin 5s']) assert.ok(css.includes(token), `${token} debe conservar la referencia`);
+    for (const token of ['--bg:#07130d', '--glass:rgba(255,255,255,.06)', '--a1:rgba(111,220,180,.28)', '--a2:rgba(242,193,78,.16)', 'width:400px;height:680px', 'border-radius:32px', '0 30px 70px -20px', 'otia-drift 12s']) assert.ok(css.includes(token), `${token} debe conservar la referencia`);
     assert.match(css, /@media\(max-width:760px\)\{\.undc-assistant-window\{position:fixed!important;inset:0/);
     assert.ok(css.includes('@media(prefers-reduced-motion:reduce)'));
-    assert.ok(css.includes('.undc-assistant-avatar-ring{animation:none!important}'));
-    assert.match(view, /assets\/asistente\/otia-avatar\.webp/);
+    assert.doesNotMatch(css, /undc-assistant-avatar/);
+    assert.doesNotMatch(view, /otia-avatar\.webp/);
     assert.match(view, /data-assistant-reset/);
     assert.match(view, /data-assistant-autoread/);
 });
