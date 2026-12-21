@@ -682,13 +682,13 @@ body.market-reference-home .portada-catalogue { margin-top: 0; }
 .undc-footer-contact address { display: grid; text-shadow: 0 1px 3px rgb(0 0 0 / 35%); gap: 13px; font-size: 16px; font-style: normal; }
 .undc-footer-contact address > :is(span, a) { display: flex; align-items: flex-start; gap: 16px; line-height: 1.4; text-decoration: none; }
 .undc-footer-contact address svg { width: 24px; height: 24px; flex: 0 0 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.undc-footer-bottom { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 74px; padding: 8px clamp(22px, 3vw, 48px); border-top: 1px solid var(--ux-footer-line-bottom); background: #053d25; }
+.undc-footer-bottom { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 74px; padding: 8px clamp(22px, 3vw, 48px); border-top: 1px solid var(--ux-footer-line-bottom); background: var(--ux-footer-bottom-bg); }
 .undc-footer-bottom > div, .undc-footer-bottom > p { display: flex; align-items: center; gap: 15px; margin: 0; }
 .undc-footer-bottom img { width: 34px; height: 34px; object-fit: contain; }
 .undc-footer-bottom > div span { font-size: 15px; }
 .undc-footer-bottom > p { justify-content: flex-end; font-size: 15px; }
 .undc-footer-bottom-divider { height: 28px; border-left: 1px solid var(--ux-footer-line-divider); }
-.undc-footer-stripes { width: 74px; height: 44px; margin: -8px -48px -8px 0; background: linear-gradient(122deg, transparent 0 42%, #15934b 42% 48%, transparent 48% 66%, #fff 66% 71%, transparent 71%); }
+.undc-footer-stripes { width: 74px; height: 44px; margin: -8px -48px -8px 0; background: var(--ux-footer-stripes); }
 .undc-footer :focus-visible { outline: 3px solid #ffe21a; outline-offset: 4px; }
 @media (max-width: 900px) {
     .undc-footer-main { padding-top: 56px; }
