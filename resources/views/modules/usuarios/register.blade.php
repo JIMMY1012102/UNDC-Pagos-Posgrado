@@ -3,6 +3,7 @@
 @section('marketPage', 'register')
 @section('bodyClass', 'commerce-view market-login-view')
 @push('styles')
+<link rel="stylesheet" href="{{ asset('css/undc-cuenta.css') }}?v={{ filemtime(public_path('css/undc-cuenta.css')) }}">
 <link rel="stylesheet" href="{{ asset('css/undc-registro.css') }}?v={{ filemtime(public_path('css/undc-registro.css')) }}">
 @endpush
 
