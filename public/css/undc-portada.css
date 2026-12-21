@@ -1877,8 +1877,10 @@ body.market-reference-home .portada-featured-card:focus-within .portada-featured
 body.market-reference-home .portada-featured-content { gap: 7px; padding: 0 20px 18px; }
 body.market-reference-home .portada-featured-category,
 body.market-reference-home .portada-featured-code { display: inline-flex; align-items: center; min-height: 24px; padding: 3px 9px; border-radius: 999px; font-size: calc(12px * var(--a11y-text-scale, 1)); line-height: 1.2; }
-body.market-reference-home .portada-featured-category { background: #e4f0df; color: #173a27; }
-body.market-reference-home .portada-featured-code { background: #edf0ee; color: #23332a; }
+body.market-reference-home .portada-featured-category { background: var(--ux-home-chip-bg); color: var(--ux-home-chip-text); }
+body[data-ux-theme="contrast"].market-reference-home .portada-featured-category { border: 1px solid currentColor; }
+body.market-reference-home .portada-featured-code { background: var(--ux-home-code-bg); color: var(--ux-home-code-text); }
+body[data-ux-theme="contrast"].market-reference-home .portada-featured-code { border: 1px solid currentColor; }
 body.market-reference-home .portada-featured-name { color: var(--ux-home-featured-name); font-size: calc(16px * var(--a11y-text-scale, 1)); text-transform: uppercase; }
 body.market-reference-home .portada-featured-price { color: var(--ux-home-price); font-size: calc(27px * var(--a11y-text-scale, 1)); }
 body.market-reference-home .portada-featured-add { border-radius: 13px; transition: background .22s ease-out, filter .22s ease-out; }
