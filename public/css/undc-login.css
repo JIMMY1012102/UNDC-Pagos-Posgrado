@@ -241,7 +241,7 @@ body[data-accessibility-color] .emerald-login .market-login-divider::after{backg
 @keyframes penguin-jump{0%,100%{translate:0 0}50%{translate:0 -24px}}
 .emerald-login .market-login-password .market-login-submit{margin-top:18px}
 body.market-login-view .undc-assistant-launcher-stack .portada-otia-pinguino{display:none}
-@media(max-width:760px){.emerald-intro .stage{display:block;height:210px!important;overflow:visible}.emerald-intro .rig{inset:0!important;transform:none!important}.emerald-intro .float{display:none}.penguin{width:min(54vw,190px);top:50%}.emerald-layout{overflow:hidden;gap:16px}.emerald-intro{gap:8px!important}}
-@media(max-width:420px){.emerald-layout{padding:18px 12px}.emerald-login .market-login-card{padding:24px 18px}.emerald-intro .stage{height:178px!important}.penguin{width:min(48vw,165px)}}
+@media(max-width:760px){.emerald-intro .stage{display:block;height:230px!important;margin:0;overflow:visible}.emerald-intro .rig{inset:0!important;transform:none!important}.emerald-intro .float{display:none}.penguin{width:min(54vw,190px);top:50%}.emerald-layout{overflow:visible;gap:16px}.emerald-intro{gap:8px!important}}
+@media(max-width:420px){.emerald-layout{padding:18px 12px}.emerald-login .market-login-card{padding:24px 18px}.emerald-intro .stage{height:200px!important}.penguin{width:min(48vw,165px)}}
 @media(prefers-reduced-motion:reduce){.penguin{animation:none!important}.penguin[data-state="sad"],.penguin[data-state="celebrating"]{animation:none!important}.penguin-image{transition:none}}
 body.reduce-motion .penguin,body.reduced-motion .penguin,body.accessibility-reduced-motion .penguin,body.motion-reduced .penguin,body[data-reduced-motion="true"] .penguin{animation:none!important}

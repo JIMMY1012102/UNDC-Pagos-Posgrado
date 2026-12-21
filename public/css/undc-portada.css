@@ -947,7 +947,7 @@ body.market-reference-home .portada-category {
 
 body.market-reference-home .portada-category:hover {
     border-color: var(--ux-green);
-    background: #f4f9f4;
+    background: var(--ux-home-category-hover);
 }
 
 body.market-reference-home .portada-category-icon {
