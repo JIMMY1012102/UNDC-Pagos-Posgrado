@@ -1775,7 +1775,7 @@ body.market-reference-home .portada-catalogue-heading h2::after {
     height: 4px;
     margin-top: 18px;
     border-radius: 4px;
-    background: linear-gradient(90deg, #0b653d, #a4cdb6);
+    background: var(--ux-home-rule);
 }
 body.market-reference-home .portada-catalogue-heading p { margin-top: 8px; color: var(--ux-home-catalog-copy); font-size: calc(17px * var(--a11y-text-scale, 1)); }
 body.market-reference-home .portada-categories { justify-content: center; gap: 10px 12px; margin-bottom: 28px; }
@@ -1797,7 +1797,7 @@ body.market-reference-home .portada-featured-heading { display: flex; align-item
 body.market-reference-home .portada-featured-heading .portada-featured-title {
     margin: 0;
     padding-left: 18px;
-    border-left: 6px solid #168653;
+    border-left: 6px solid var(--ux-home-accent-bar);
     border-radius: 4px;
     color: var(--ux-home-featured-title);
     font-size: calc(23px * var(--a11y-text-scale, 1));
@@ -1809,15 +1809,15 @@ body.market-reference-home .portada-featured-controls button {
     place-items: center;
     width: 46px;
     height: 46px;
-    border: 1px solid #dce9e0;
+    border: 1px solid var(--ux-home-arrow-border);
     border-radius: 50%;
-    background: #edf5ef;
-    color: var(--ux-green);
+    background: var(--ux-home-arrow-bg);
+    color: var(--ux-home-arrow-text);
     font: 700 30px/1 Inter, sans-serif;
     cursor: pointer;
     box-shadow: 0 3px 8px #183c2817;
 }
-body.market-reference-home .portada-featured-controls button:hover { background: #dcece1; }
+body.market-reference-home .portada-featured-controls button:hover { background: var(--ux-home-arrow-hover); }
 body.market-reference-home .portada-featured-grid {
     display: flex;
     gap: 20px;
