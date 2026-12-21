@@ -24,7 +24,7 @@
             'alt' => 'Equipo de la Escuela de Posgrado con el estandarte de la UNDC en el campus',
             'position' => 'estandarte',
             'title' => 'Catálogo oficial.',
-            'second' => 'Lo publicado por Posgrado.',
+            'second' => 'Todo en un lugar.',
             'description' => 'Consulta los conceptos que la Escuela de Posgrado tiene publicados, con su importe oficial.',
             'action' => 'Ver catálogo',
             'href' => route('tienda.catalogo'),
