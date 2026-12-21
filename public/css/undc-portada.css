@@ -1839,22 +1839,8 @@ body.market-reference-home .portada-featured-card {
     scroll-snap-align: start;
     transition: transform .23s ease-out, box-shadow .23s ease-out;
 }
-body.market-reference-home .portada-featured-card::before {
-    content: "";
-    position: absolute;
-    z-index: 2;
-    top: 0;
-    left: 0;
-    width: 52px;
-    height: 52px;
-    background: linear-gradient(135deg, #064b31 0 38%, #128550 39% 54%, #d8eadf 55% 69%, transparent 70%);
-    pointer-events: none;
-    transition: filter .23s ease-out;
-}
 body.market-reference-home .portada-featured-card:hover,
 body.market-reference-home .portada-featured-card:focus-within { transform: translateY(-6px); box-shadow: 0 17px 30px #153a2830; }
-body.market-reference-home .portada-featured-card:hover::before,
-body.market-reference-home .portada-featured-card:focus-within::before { filter: brightness(1.3); }
 body.market-reference-home .portada-featured-art {
     position: relative;
     flex-basis: 90px;
@@ -1905,7 +1891,6 @@ body.market-reference-home .portada-view-all { margin-top: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
     body.market-reference-home .portada-featured-card,
-    body.market-reference-home .portada-featured-card::before,
     body.market-reference-home .portada-featured-art img,
     body.market-reference-home .portada-category,
     body.market-reference-home .portada-featured-add span { transition: none !important; }
