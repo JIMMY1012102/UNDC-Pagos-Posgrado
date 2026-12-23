@@ -58,7 +58,9 @@ final class AccountController extends Controller
         // Only provider-verified server-side session data is used for prefilling.
         $profile = array_merge($request->session()->get('market_google_profile', []),
             array_filter($profiles->find((int) $request->user()->id) ?? [], fn ($value) => filled($value)));
-        return response()->view('modules.usuarios.profile', ['profile' => $profile])->header('Cache-Control', 'no-store');
+        // La primera vez (datos incompletos) se muestra solo el formulario, sin menú ni pie.
+        $firstTime = ! $profiles->isComplete((int) $request->user()->id);
+        return response()->view('modules.usuarios.profile', ['profile' => $profile, 'hideSiteChrome' => $firstTime])->header('Cache-Control', 'no-store');
     }
 
     public function saveProfile(Request $request, BuyerProfileService $profiles)

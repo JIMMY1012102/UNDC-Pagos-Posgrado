@@ -22,13 +22,17 @@
 </head>
 <body class="{{ $isReferenceMarketHome ? '' : 'ux-page light-mode' }} @yield('bodyClass')" data-market-page="@yield('marketPage', 'catalog')">
 <a class="ux-skip" href="#contenido">Saltar al contenido</a>
+@unless($hideSiteChrome ?? false)
 @include('layouts.partials.market-header')
+@endunless
 @include('layouts.partials.accessibility')
 @include('modules.asistente.partials.assistant')
 @yield('heroes')
 @unless($isReferenceMarketHome)
 <main class="wrap ux-main" id="contenido" tabindex="-1">@yield('content')</main>
+@unless($hideSiteChrome ?? false)
 @include('layouts.partials.site-footer', ['compact' => request()->routeIs('tienda.login', 'tienda.registro')])
+@endunless
 @else
 @include('layouts.partials.legal-footer', ['compact' => false])
 @endunless
