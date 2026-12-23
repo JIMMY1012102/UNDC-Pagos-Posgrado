@@ -221,6 +221,18 @@ class AccountRegistrationTest extends TestCase
     }
 
 
+    public function test_first_profile_form_hides_site_header_and_footer_until_completed(): void
+    {
+        $user = User::factory()->create();
+        $this->actingAs($user)->get('/tienda/perfil')->assertOk()
+            ->assertSee('Perfil del comprador')
+            ->assertDontSee('data-portada-header', false)->assertDontSee('class="undc-footer"', false);
+
+        $this->post('/tienda/perfil', $this->input())->assertRedirect('/tienda/carrito');
+        $this->get('/tienda/perfil')->assertOk()
+            ->assertSee('data-portada-header', false)->assertSee('class="undc-footer"', false);
+    }
+
     public function test_complete_personal_profile_can_open_profile_form_and_guest_is_redirected(): void
     {
         $user = User::factory()->create();
