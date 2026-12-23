@@ -25,7 +25,7 @@ class HomePageTest extends TestCase
             ->assertSee('aria-label="Mi carrito, 0 trámites"', false)
             ->assertDontSee('En horario de oficina')
             ->assertDontSee('Soporte 24/7')
-            ->assertSee('Una cuenta.')
+            ->assertDontSee('Una cuenta.')
             ->assertDontSee('24/7')
             ->assertSee('data-portada-status', false)
             ->assertSee('data-portada-retry', false)
@@ -41,7 +41,7 @@ class HomePageTest extends TestCase
             ->assertSee('alt="" width="160" height="171" loading="lazy"', false)
             // Decisión del dueño (2026-12-04): el carrusel anuncia Yape y Visa; el pago sigue sin habilitarse.
             ->assertSee('Paga con Yape o Visa.')
-            ->assertSee('Paga en línea con un solo clic.')
+            ->assertSee('Paga en línea con Yape o Visa.')
             ->assertDontSee('Interbank')
             ->assertDontSee('demo')
             ->assertDontSee('ficticio')
@@ -49,7 +49,11 @@ class HomePageTest extends TestCase
 
         $html = $response->getContent();
         $this->assertIsString($html);
-        $this->assertSame(5, substr_count($html, 'data-portada-slide aria-roledescription'));
+        $this->assertSame(3, substr_count($html, 'data-portada-slide aria-roledescription'));
+        $this->assertSame(3, substr_count($html, 'data-portada-indicator'));
+        $this->assertSame(1, substr_count($html, '<h1 '));
+        $this->assertSame(3, substr_count($html, '<h2 class="portada-slide-title"'));
+        $this->assertStringContainsString('1 de 3', $html);
         $this->assertSame(4, substr_count($html, 'data-portada-item'));
         $this->assertDoesNotMatchRegularExpression('/S\/\s*\d/', $html);
     }
