@@ -80,7 +80,7 @@ Route::post('/tienda/perfil', [\App\Modules\Usuarios\Http\Controllers\AccountCon
 // ── 6. Olvidé mi contraseña y verificar correo ──────────────────────────────
 // Apagado por el interruptor MARKET_ACCOUNT_MAIL_ENABLED (config/market.php) hasta que la OTI
 // entregue el SMTP: mientras esté en false, todas estas direcciones responden 404.
-Route::middleware([\App\Modules\Usuarios\Http\Middleware\AccountMailEnabled::class, 'throttle:5,1,recuperar'])->group(function (): void {
+Route::middleware([\App\Modules\Usuarios\Http\Middleware\AccountMailEnabled::class, 'throttle:5,1,olvide-contrasena'])->group(function (): void {
     $reset = \App\Modules\Usuarios\Http\Controllers\PasswordResetController::class;
     Route::get('/tienda/olvide-contrasena', [$reset, 'requestForm'])->name('password.request');
     Route::post('/tienda/olvide-contrasena', [$reset, 'sendLink'])->name('password.email');
@@ -91,6 +91,6 @@ Route::middleware([\App\Modules\Usuarios\Http\Middleware\AccountMailEnabled::cla
 Route::middleware([\App\Modules\Usuarios\Http\Middleware\AccountMailEnabled::class, 'auth'])->group(function (): void {
     $verify = \App\Modules\Usuarios\Http\Controllers\EmailVerificationController::class;
     Route::get('/tienda/verificar-correo', [$verify, 'notice'])->name('tienda.verificacion.aviso');
-    Route::get('/tienda/verificar-correo/{id}/{hash}', [$verify, 'verify'])->middleware(['signed', 'throttle:6,1'])->name('verification.verify');
-    Route::post('/tienda/verificar-correo/reenviar', [$verify, 'resend'])->middleware('throttle:5,1')->name('tienda.verificacion.reenviar');
+    Route::get('/tienda/verificar-correo/{id}/{hash}', [$verify, 'verify'])->middleware(['signed', 'throttle:6,1,verificar-correo'])->name('verification.verify');
+    Route::post('/tienda/verificar-correo/reenviar', [$verify, 'resend'])->middleware('throttle:5,1,reenviar-verificacion')->name('tienda.verificacion.reenviar');
 });
