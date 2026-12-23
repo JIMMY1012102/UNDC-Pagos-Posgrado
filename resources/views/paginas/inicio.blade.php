@@ -31,37 +31,15 @@
             'icon' => 'book',
         ],
         [
-            'image' => 'carrusel-3-estudiantes-bandera',
-            'alt' => 'Estudiantes caminando por el campus de la Universidad Nacional de Cañete junto a la bandera del Perú',
-            'position' => 'estudiantes',
-            'title' => 'Una cuenta.',
-            'second' => 'Todos tus pedidos.',
-            'description' => 'Crea tu cuenta, arma tu carrito y genera tu pedido para seguirlo en Mis pedidos.',
-            'action' => 'Iniciar sesión',
-            'href' => route('tienda.login'),
-            'icon' => 'user',
-        ],
-        [
             'image' => 'carrusel-4-edificio-buses',
             'alt' => 'Edificio de la Universidad Nacional de Cañete con estudiantes y buses institucionales',
             'position' => 'edificio',
             'title' => 'Pago en línea.',
             'second' => 'Paga con Yape o Visa.',
-            'description' => 'Paga en línea con un solo clic.',
+            'description' => 'Paga en línea con Yape o Visa.',
             'action' => 'Consultar mis pedidos',
             'href' => route('tienda.pedidos'),
             'icon' => 'clock',
-        ],
-        [
-            'image' => 'carrusel-5-grupo-jardines',
-            'alt' => 'Estudiantes y docentes de posgrado reunidos en los jardines del campus de la UNDC',
-            'position' => 'grupo',
-            'title' => 'Cuatro pasos.',
-            'second' => 'Un solo camino.',
-            'description' => 'Elige tu trámite, entra con tu cuenta, genera tu pedido y págalo en línea. Con el pago verificado obtienes tu constancia de pago.',
-            'action' => 'Ver catálogo',
-            'href' => route('tienda.catalogo'),
-            'icon' => 'list',
         ],
     ];
 
@@ -76,24 +54,21 @@
 @endphp
 
 <main id="contenido" class="portada-main" tabindex="-1">
+    <h1 class="portada-visually-hidden">UNDC Market — Tienda de trámites de la Escuela de Posgrado</h1>
     <div class="portada-hero-wrap">
         <section class="portada-hero" aria-roledescription="carrusel" aria-label="Destacados de la Escuela de Posgrado" tabindex="0" data-portada-carousel>
             <div class="portada-slides" data-portada-slides>
                 @foreach ($portadaSlides as $index => $slide)
-                    <article class="portada-slide{{ $index === 0 ? ' is-active' : '' }}" data-portada-slide aria-roledescription="diapositiva" aria-label="{{ $index + 1 }} de 5" aria-hidden="{{ $index !== 0 ? 'true' : 'false' }}">
+                    <article class="portada-slide{{ $index === 0 ? ' is-active' : '' }}" data-portada-slide aria-roledescription="diapositiva" aria-label="{{ $index + 1 }} de {{ count($portadaSlides) }}" aria-hidden="{{ $index !== 0 ? 'true' : 'false' }}">
                         <picture class="portada-slide-picture portada-picture-{{ $slide['position'] }}">
                             <source media="(max-width: 900px)" srcset="{{ asset('assets/portada/'.$slide['image'].'-movil.webp') }}">
                             <img src="{{ asset('assets/portada/'.$slide['image'].'.webp') }}" alt="{{ $slide['alt'] }}" @if ($index === 0) fetchpriority="high" @else loading="lazy" @endif>
                         </picture>
-                        <div class="portada-veil{{ $index === 4 ? ' is-strong' : '' }}" aria-hidden="true"></div>
+                        <div class="portada-veil" aria-hidden="true"></div>
                         <div class="portada-glow" aria-hidden="true"></div>
                         <div class="portada-slide-copy">
                             <p class="portada-kicker"><span aria-hidden="true"></span>Escuela de Posgrado</p>
-                            @if ($index === 0)
-                                <h1 class="portada-slide-title">{{ $slide['title'] }}<br><span>{{ $slide['second'] }}</span></h1>
-                            @else
-                                <h2 class="portada-slide-title">{{ $slide['title'] }}<br><span>{{ $slide['second'] }}</span></h2>
-                            @endif
+                            <h2 class="portada-slide-title">{{ $slide['title'] }}<br><span>{{ $slide['second'] }}</span></h2>
                             <div class="portada-description">
                                 <span class="portada-description-icon" aria-hidden="true">
                                     @if ($slide['icon'] === 'grid')
@@ -110,7 +85,7 @@
                                 </span>
                                 <p>{{ $slide['description'] }}</p>
                             </div>
-                            @if ($index < 4)
+                            @if (isset($slide['href']))
                                 <a class="portada-slide-action" href="{{ $slide['href'] }}">{{ $slide['action'] }}<span aria-hidden="true">›</span></a>
                             @else
                                 <ol class="portada-steps" aria-label="Pasos para completar un trámite">
@@ -140,7 +115,7 @@
                 <button class="portada-carousel-button" type="button" aria-label="Diapositiva siguiente" data-portada-next>
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
                 </button>
-                <span class="portada-carousel-count" data-portada-count>1 de 5</span>
+                <span class="portada-carousel-count" data-portada-count>1 de {{ count($portadaSlides) }}</span>
             </div>
         </section>
         <section class="portada-benefits" aria-label="Beneficios de UNDC Market">
