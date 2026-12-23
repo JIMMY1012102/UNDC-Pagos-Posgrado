@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Modules\Tesoreria\Services;
+namespace App\Support;
 
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;

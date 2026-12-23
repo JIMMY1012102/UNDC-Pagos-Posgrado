@@ -4,7 +4,7 @@ namespace Tests\Feature\Modules\Pagos;
 
 use App\Modules\Pagos\Services\ApplyVerifiedPaymentService;
 use App\Modules\Pedidos\Services\OrderService;
-use App\Modules\Tesoreria\Services\AuditLog;
+use App\Support\AuditLog;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
