@@ -1474,7 +1474,7 @@ html[data-accessibility-text] .posgrado-nav > .posgrado-links a { flex: 0 0 auto
   border: 0; border-radius: 2px; background: #084936; box-shadow: none;
   transition: transform 180ms ease;
 }
-.tusne-concept.catalog-product:hover { border: 0; box-shadow: none; transform: translateY(-2px); }
+.tusne-concept.catalog-product:hover { box-shadow: none; transform: translateY(-2px); }
 .catalog-product-link {
   width: 100%; height: auto; flex: 1 1 auto; display: flex; flex-direction: column; padding: 0;
   border: 0; border-radius: inherit; background: transparent; color: inherit;
@@ -1503,7 +1503,7 @@ body .dialog-product-image img { width: 100%; height: 100%; object-fit: cover; }
   body .concept-dialog .dialog-close { top: max(12px,env(safe-area-inset-top)); right: max(12px,env(safe-area-inset-right)); }
 }
 body.light-mode .tusne-concept.catalog-product,
-body.light-mode .tusne-concept.catalog-product:hover { background: #fff; border: 0; box-shadow: none; }
+body.light-mode .tusne-concept.catalog-product:hover { background: #fff; box-shadow: none; }
 body.light-mode .catalog-product-name,
 body.light-mode .catalog-product-price { color: #162521; }
 @media (prefers-reduced-motion: reduce) { .tusne-concept.catalog-product { transition: none; transform: none; } }
