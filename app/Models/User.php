@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -13,7 +13,7 @@ use Spatie\Permission\Traits\HasRoles;
 
 #[Fillable(['name', 'email', 'password'])]
 #[Hidden(['password', 'remember_token'])]
-class User extends Authenticatable
+class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, HasRoles;
@@ -23,6 +23,12 @@ class User extends Authenticatable
      *
      * @return array<string, string>
      */
+    /** Las cuentas de Google tienen una identidad OAuth y su contraseña es aleatoria (no la conocen). */
+    public function isGoogleAccount(): bool
+    {
+        return \Illuminate\Support\Facades\DB::table('tienda_identidades_oauth')->where('usuario_id', $this->id)->exists();
+    }
+
     protected function casts(): array
     {
         return [
