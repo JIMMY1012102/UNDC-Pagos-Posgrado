@@ -2527,7 +2527,7 @@ body[data-accessibility-color] .portada-header { --header-surface: var(--a11y-su
     }
 }
 
-/* T161: permitir que el contenido ampliado crezca antes de los controles. */
+/* T161: permitir que el contenido ampliado crezca; T177: los controles quedan sobre la foto. */
 @media (min-width: 901px) {
     body.market-reference-home .portada-hero {
         display: flex;
@@ -2540,14 +2540,14 @@ body[data-accessibility-color] .portada-header { --header-surface: var(--a11y-su
         inset: auto;
         display: grid;
         flex: 1 0 auto;
-        min-height: clamp(438px, calc(59vh - 72px), 528px);
+        min-height: clamp(510px, 59vh, 600px);
     }
     body.market-reference-home .portada-slide {
         position: relative;
         inset: auto;
         grid-area: 1 / 1;
         height: auto;
-        min-height: clamp(438px, calc(59vh - 72px), 528px);
+        min-height: clamp(510px, 59vh, 600px);
     }
     body.market-reference-home .portada-slide:not(.is-active) {
         position: absolute;
@@ -2555,15 +2555,10 @@ body[data-accessibility-color] .portada-header { --header-surface: var(--a11y-su
     }
     body.market-reference-home .portada-slide-copy {
         height: auto;
-        min-height: clamp(438px, calc(59vh - 72px), 528px);
+        min-height: clamp(510px, 59vh, 600px);
         padding-top: 48px;
-        padding-bottom: 48px;
-    }
-    body.market-reference-home .portada-carousel-controls {
-        position: relative;
-        inset: auto;
-        align-self: flex-start;
-        margin: 0 0 20px max(var(--portada-gutter), calc((100% - var(--portada-max)) / 2));
+        /* T177: los controles siguen sobre la foto (bottom 34px); se reserva su alto para que el texto ampliado no quede debajo. */
+        padding-bottom: calc(34px + 56px + 24px);
     }
 }
 @media (max-width: 900px) {
