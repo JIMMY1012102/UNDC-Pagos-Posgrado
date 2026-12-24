@@ -4,6 +4,7 @@ namespace App\Modules\Sispagos\Queries;
 
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
+use App\Modules\Catalogo\Services\NombreTramiteVisible;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -42,7 +43,7 @@ final class PublishedCatalogQuery
                 'concept.codigo_concepto',
                 'concept.concepto as name',
                 'concept.costo as legacy_base_amount',
-            ]);
+            ])->map(self::nombreVisible(...));
     }
 
     /** Public reference data for cart lines, without approving checkout tariffs. */
@@ -51,7 +52,7 @@ final class PublishedCatalogQuery
         return $this->availablePublications()->whereIn('publication.id', $ids)->get([
             'publication.id as catalog_item_id', 'concept.concepto as name',
             'concept.costo as reference_amount',
-        ]);
+        ])->map(self::nombreVisible(...));
     }
 
     public function quoteItems(array $ids): Collection
@@ -60,7 +61,15 @@ final class PublishedCatalogQuery
             'publication.id as catalog_item_id', 'publication.requiere_verificacion_elegibilidad as requires_eligibility_check',
             'publication.legacy_concept_id', 'publication.legacy_office_id',
             'concept.codigo_concepto', 'concept.concepto as name', 'concept.costo as reference_amount',
-        ])->keyBy('catalog_item_id');
+        ])->map(self::nombreVisible(...))->keyBy('catalog_item_id');
+    }
+
+    /** El nombre de SISPAGOS viene en MAYÚSCULAS; al comprador se le muestra bien escrito. */
+    private static function nombreVisible(object $fila): object
+    {
+        $fila->name = NombreTramiteVisible::desde($fila->name ?? '');
+
+        return $fila;
     }
 
     private function availablePublications(): Builder
