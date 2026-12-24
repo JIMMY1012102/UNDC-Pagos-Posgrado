@@ -214,7 +214,7 @@ body.ux-catalog-page .ux-catalog-head p { color: var(--ux-catalog-lead); }
 body.ux-catalog-page .tusne-results { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 20px; }
 body.ux-catalog-page #tusneResults .catalog-product {
  position: relative; overflow: hidden; min-height: 318px;
- border-color: #e7ece9; border-radius: 18px; background: var(--ux-white);
+ border-width: var(--ux-catalog-card-border-width); border-style: solid; border-color: var(--ux-catalog-card-border); border-radius: 18px; background: var(--ux-white);
  box-shadow: 0 7px 18px #153a2818;
  transition: transform .23s ease-out,box-shadow .23s ease-out;
 }
