@@ -195,12 +195,14 @@ body.light-mode .reference-add-button.is-added { border-color: #55a991; backgrou
 body.light-mode .reference-cart-notice { border-color: #dfc47e; background: #fff7df; color: #725619; }
 body.light-mode .catalog-empty { border-color: #aadbcc; background: #f7fefc; }
 body.light-mode .catalog-empty h3 { color: #17614b; }
-body.light-mode .concept-dialog { border-color: #90dbc4; background: #fff; color: #17614b; }
-body.light-mode .concept-dialog h2 { color: #17614b; }
-body.light-mode .dialog-fact { border-color: #cae8df; background: #f4fcfa; }
-body.light-mode .dialog-fact strong { color: #246c56; }
-body.light-mode .dialog-description, body.light-mode .dialog-note { color: #508676; }
-body.light-mode .dialog-note { background: #edfcf8; }
+body.light-mode .concept-dialog { border-color: var(--ux-dialog-border); background: var(--ux-dialog-bg); color: var(--ux-dialog-title); }
+body.light-mode .concept-dialog h2 { color: var(--ux-dialog-title); }
+body.light-mode .dialog-category { color: var(--ux-dialog-category); }
+body.light-mode .dialog-fact { border-color: var(--ux-dialog-fact-border); background: var(--ux-dialog-fact-bg); }
+body.light-mode .dialog-fact small { color: var(--ux-dialog-fact-label); }
+body.light-mode .dialog-fact strong { color: var(--ux-dialog-fact-strong); }
+body.light-mode .dialog-description, body.light-mode .dialog-note { color: var(--ux-dialog-text); }
+body.light-mode .dialog-note { background: var(--ux-dialog-note-bg); }
 
 .hero {
   position: relative;
