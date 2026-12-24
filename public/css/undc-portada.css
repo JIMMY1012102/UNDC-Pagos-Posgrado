@@ -1872,7 +1872,7 @@ body.market-reference-home .portada-featured-category { background: var(--ux-hom
 body[data-ux-theme="contrast"].market-reference-home .portada-featured-category { border: 1px solid currentColor; }
 body.market-reference-home .portada-featured-code { background: var(--ux-home-code-bg); color: var(--ux-home-code-text); }
 body[data-ux-theme="contrast"].market-reference-home .portada-featured-code { border: 1px solid currentColor; }
-body.market-reference-home .portada-featured-name { color: var(--ux-home-featured-name); font-size: calc(16px * var(--a11y-text-scale, 1)); text-transform: uppercase; }
+body.market-reference-home .portada-featured-name { color: var(--ux-home-featured-name); font-size: calc(16px * var(--a11y-text-scale, 1)); }
 body.market-reference-home .portada-featured-price { color: var(--ux-home-price); font-size: calc(27px * var(--a11y-text-scale, 1)); }
 body.market-reference-home .portada-featured-add { border-radius: 13px; transition: background .22s ease-out, filter .22s ease-out; }
 body.market-reference-home .portada-featured-add span { display: inline-block; margin-right: 5px; transition: transform .22s ease-out; }
@@ -2525,4 +2525,46 @@ body[data-accessibility-color] .portada-header { --header-surface: var(--a11y-su
         margin-inline: auto;
         padding: 12px var(--portada-gutter);
     }
+}
+
+/* T161: permitir que el contenido ampliado crezca; T177: los controles quedan sobre la foto. */
+@media (min-width: 901px) {
+    body.market-reference-home .portada-hero {
+        display: flex;
+        height: auto;
+        min-height: clamp(510px, 59vh, 600px);
+        flex-direction: column;
+    }
+    body.market-reference-home .portada-slides {
+        position: relative;
+        inset: auto;
+        display: grid;
+        flex: 1 0 auto;
+        min-height: clamp(510px, 59vh, 600px);
+    }
+    body.market-reference-home .portada-slide {
+        position: relative;
+        inset: auto;
+        grid-area: 1 / 1;
+        height: auto;
+        min-height: clamp(510px, 59vh, 600px);
+    }
+    body.market-reference-home .portada-slide:not(.is-active) {
+        position: absolute;
+        inset: 0;
+    }
+    body.market-reference-home .portada-slide-copy {
+        height: auto;
+        min-height: clamp(510px, 59vh, 600px);
+        padding-top: 48px;
+        /* T177: los controles siguen sobre la foto (bottom 34px); se reserva su alto para que el texto ampliado no quede debajo. */
+        padding-bottom: calc(34px + 56px + 24px);
+    }
+}
+@media (max-width: 900px) {
+    body.market-reference-home .portada-hero { min-height: 590px; }
+    body.market-reference-home .portada-slide { min-height: 0; }
+}
+@media (max-width: 480px) {
+    body.market-reference-home .portada-hero { min-height: 610px; }
 }

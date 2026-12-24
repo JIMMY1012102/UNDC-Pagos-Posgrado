@@ -4,7 +4,7 @@ namespace App\Modules\Pagos\Services;
 
 use App\Modules\Pagos\Enums\IncidentKind;
 use App\Modules\Pagos\Enums\TransactionStatus;
-use App\Modules\Tesoreria\Services\AuditLog;
+use App\Support\AuditLog;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 

@@ -22,6 +22,11 @@ return Application::configure(basePath: dirname(__DIR__))
                 at: $trustedProxies === '*' ? '*' : array_map('trim', explode(',', $trustedProxies)),
             );
         }
+        // El interruptor de correo de cuenta corre antes que 'auth': apagado, ni los invitados ven un 302.
+        $middleware->prependToPriorityList(
+            before: \Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests::class,
+            prepend: \App\Modules\Usuarios\Http\Middleware\AccountMailEnabled::class,
+        );
         $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
         $middleware->redirectGuestsTo(fn (Request $request) => route('tienda.login'));
         $middleware->validateCsrfTokens(except: ['api/v1/pagos/notificaciones/*']);

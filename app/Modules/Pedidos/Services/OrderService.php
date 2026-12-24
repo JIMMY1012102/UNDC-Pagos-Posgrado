@@ -6,7 +6,7 @@ use App\Modules\Catalogo\Contracts\OrderQuoter;
 use App\Modules\Catalogo\Contracts\CatalogReferences;
 use App\Modules\Pagos\Contracts\OrderPaymentStatus;
 use App\Modules\Pedidos\Queries\ActiveCartQuery;
-use App\Modules\Tesoreria\Services\AuditLog;
+use App\Support\AuditLog;
 use App\Modules\Usuarios\Services\BuyerProfileService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;

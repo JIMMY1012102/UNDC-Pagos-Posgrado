@@ -17,7 +17,10 @@ RUN a2enmod rewrite headers \
     && sed -ri "s#/var/www/html#${APACHE_DOCUMENT_ROOT}#g" /etc/apache2/sites-available/*.conf /etc/apache2/apache2.conf /etc/apache2/conf-available/*.conf \
     && sed -ri 's#<Directory /var/www/>#<Directory /var/www/html/public/>#; s#AllowOverride None#AllowOverride All#' /etc/apache2/apache2.conf \
     && echo "ServerName localhost" > /etc/apache2/conf-available/servername.conf \
-    && a2enconf servername
+    && a2enconf servername \
+    && echo "ServerTokens Prod" > /etc/apache2/conf-available/security-tokens.conf \
+    && echo "ServerSignature Off" >> /etc/apache2/conf-available/security-tokens.conf \
+    && a2enconf security-tokens
 
 # PHP de producción.
 RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \

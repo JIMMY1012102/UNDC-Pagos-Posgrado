@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Modules\Usuarios\Services\AccountService;
 use App\Modules\Usuarios\Services\BuyerProfileService;
 use App\Modules\Usuarios\Validation\BuyerProfileRules;
+use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
@@ -32,6 +33,10 @@ final class AccountController extends Controller
         $user = $accounts->register($data);
         Auth::guard('web')->login($user);
         $request->session()->regenerate();
+        if (config('market.account_mail_enabled') === true) {
+            event(new Registered($user)); // Envía el enlace de verificación del correo.
+            return redirect()->route('tienda.verificacion.aviso');
+        }
         return redirect('/tienda/carrito');
     }
 

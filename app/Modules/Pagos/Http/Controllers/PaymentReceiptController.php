@@ -2,7 +2,7 @@
 
 namespace App\Modules\Pagos\Http\Controllers;
 
-use App\Modules\Tesoreria\Services\AuditLog;
+use App\Support\AuditLog;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Routing\Controller;

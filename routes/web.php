@@ -9,19 +9,11 @@ Route::view('/', 'paginas.inicio')->name('inicio');
 Route::view('/tienda/accesibilidad', 'paginas.accesibilidad')
     ->name('tienda.accesibilidad');
 
-Route::get('/tienda', function (\Illuminate\Http\Request $request) {
-    if ($request->query('login') === '1') {
-        return redirect()->route('tienda.login');
-    }
-
-    if ($request->hasAny(['q', 'category', 'view'])) {
-        return redirect('/tienda/catalogo'.($request->getQueryString() ? '?'.$request->getQueryString() : ''));
-    }
-
-    return view('paginas.inicio');
-})->name('tienda');
+Route::get('/tienda', \App\Modules\Catalogo\Http\Controllers\StoreEntryController::class)->name('tienda');
 
 // Siete módulos web; Asistente se registra en routes/api.php bajo middleware API.
 foreach (['Sispagos', 'Catalogo', 'Usuarios', 'Pedidos', 'Pagos', 'Tesoreria', 'Seguridad'] as $module) {
-    require app_path("Modules/{$module}/routes.php");
+    // Pedidos: con el interruptor de correo encendido, exige correo verificado para crear pedidos.
+    Route::middleware($module === 'Pedidos' ? [\App\Modules\Usuarios\Http\Middleware\RequireVerifiedEmailForOrders::class] : [])
+        ->group(app_path("Modules/{$module}/routes.php"));
 }
