@@ -71,7 +71,7 @@ async function pay(code,button){
  const message=$('orderDetailMessage');message.textContent='Abriendo el formulario de pago…';
  try{
   const {checkout,attempt_id:attemptId}=await api('pedidos/'+encodeURIComponent(code)+'/pago','POST');
-  await window.payWithCulqi({code,attemptId,checkout,onDone:()=>refreshAfterPayment(code),onMessage:text=>{message.textContent=text;},onRetry:()=>{button.disabled=false;}});
+  await window.payWithCulqi({code,attemptId,checkout,onDone:()=>refreshAfterPayment(code),onMessage:text=>{message.textContent=text;},onOpen:()=>{button.disabled=false;},onCharging:()=>{button.disabled=true;},onRetry:()=>{button.disabled=false;}});
  }catch(error){message.textContent=error.message;button.disabled=false;}
 }
 async function detail(code,{justPaid=false,updateHistory=false}={}){
