@@ -16,9 +16,9 @@ use App\Modules\Pagos\Data\RespuestaCobroPasarela;
  * sin decir CÓMO. Gracias a esto, cambiar de pasarela no obliga a tocar el resto.
  * Toda pasarela debe:
  * 1. Decir su nombre.
- * 2. Preparar un cobro (createSession).
- * 3. Consultar cómo quedó un cobro (queryStatus).
- * 4. Leer los avisos que envía (parseNotification).
+ * 2. Preparar un cobro (armarFormulario).
+ * 3. Consultar cómo quedó un cobro (consultarCobro).
+ * 4. Leer los avisos que envía (leerAviso).
  */
 interface PasarelaPago
 {

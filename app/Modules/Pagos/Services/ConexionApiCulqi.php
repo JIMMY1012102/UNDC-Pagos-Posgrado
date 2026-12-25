@@ -20,9 +20,9 @@ use Illuminate\Support\Facades\Http;
  * Archivo: ConexionApiCulqi.php
  * ──────────────────────────────────────────────────────────────────────
  * Con Culqi el navegador entrega un «token» y NUESTRO servidor crea el cargo:
- * - createSession: no llama a Culqi; solo entrega al navegador la llave pública y el monto.
- * - createCharge:  POST /v2/charges con la llave privada (lo usa CrearCargoEnCulqi).
- * - queryStatus:   GET /v2/charges/{id}; es la única fuente para dar un pedido por pagado.
+ * - armarFormulario: no llama a Culqi; solo entrega al navegador la llave pública y el monto.
+ * - crearCargo:  POST /v2/charges con la llave privada (lo usa CrearCargoEnCulqi).
+ * - consultarCobro:   GET /v2/charges/{id}; es la única fuente para dar un pedido por pagado.
  * - Avisos:        Culqi no firma sus avisos, por eso no se leen (siempre se consulta).
  * La llave privada y los datos de tarjeta nunca se registran en logs ni en errores.
  */

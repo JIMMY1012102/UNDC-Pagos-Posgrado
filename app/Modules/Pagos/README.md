@@ -11,7 +11,7 @@ La base está preparada para intentos, verificaciones, incidencias y reembolsos,
 - Cada adaptador de proveedor traduce sus estados a `EstadoCobroPasarela`; un valor no reconocido llega como `uncertain` y nunca habilita la aplicación. El núcleo no contiene nombres de estados del proveedor.
 - `MarcarPedidoPagado` bloquea transacción y pedido dentro de una transacción DB. Exige estado autorizable, referencia externa, fuente de verificación servidor-servidor y la columna física `verificado_en`; la fuente se almacena en `fuente_verificacion`; compara monto en centavos y moneda; inserta una sola aplicación por pedido y solo entonces establece `pagado_en` y `estado=paid`.
 - Repeticiones de la misma transacción son idempotentes. Un segundo cobro verificado, un importe/moneda distinto o un pago de un pedido vencido se registra como incidencia abierta para Tesorería, sin marcar pagado.
-- `CrearYModificarPedidos::expireDue()` omite pedidos con intentos/transacciones no terminales o con pago aplicado. Los estados desconocidos se conservan como pendientes de resolución.
+- `CrearYModificarPedidos::vencerPedidosCaducados()` omite pedidos con intentos/transacciones no terminales o con pago aplicado. Los estados desconocidos se conservan como pendientes de resolución.
 - Esto es lógica de dominio y pruebas; no habilita callbacks, rutas públicas ni cobros reales. `CULQI_ENABLED=false` permanece como valor predeterminado.
 
 

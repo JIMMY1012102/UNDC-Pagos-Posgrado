@@ -3,7 +3,7 @@
 **Para quién:** OTI, soporte y responsables que deban localizar datos o evaluar una futura normalización de nombres.  
 **Qué responde:** qué significan los nombres actuales, qué nombre español se propone y qué términos deben conservarse por compatibilidad.
 
-> Los nombres de clases ya se aplicaron (ver «Clases: nombre anterior y nombre actual»). Lo demás es una propuesta para revisión del dueño; no renombra métodos, tablas, columnas ni JSON. Se basa en las migraciones y en el código actual. Las equivalencias describen los nombres para el soporte, pero no autorizan cambiar contratos ni estructuras.
+> Los nombres de clases y funciones ya se aplicaron (ver las tablas «nombre anterior y nombre actual»). Lo demás es una propuesta para revisión del dueño; no renombra tablas, columnas ni JSON. Se basa en las migraciones y en el código actual. Las equivalencias describen los nombres para el soporte, pero no autorizan cambiar contratos ni estructuras.
 
 ## Reglas para proponer nombres
 
@@ -333,9 +333,193 @@ Cambio aplicado en la T175. En el código se dice «concepto», como en las tabl
 | Support | `AuditLog` | `RegistrarAuditoria` | Anota las acciones importantes (pedido creado, pago acreditado) sin datos personales. |
 | Support | `LegacyTreasurySchema` | `ComprobarTablasSispagos` | Avisa si falta alguna tabla o columna de SISPAGOS que la tienda necesita. Solo lee. |
 
+## Funciones: nombre anterior y nombre actual
+
+Cambio aplicado en la T182.
+
+| Clase | Función anterior | Función actual |
+|---|---|---|
+| `AgregarCabecerasSeguridad` | `contentSecurityPolicy` | `armarPoliticaContenido` |
+| `User` | `isGoogleAccount` | `esCuentaGoogle` |
+| `GeneradorRespuestasIA` | `generate` | `generarRespuesta` |
+| `ChatAsistenteController` | `faq` | `mostrarMenuPreguntas` |
+| `LimitarMensajesAsistente` | `dailyLimitReached` | `alcanzoLimiteDiario` |
+| `PedirRespuestaAgenteOtia` | `generate` | `generarRespuesta` |
+| `ResumirCatalogoParaIA` | `build` | `resumirCatalogo` |
+| `PreguntasFrecuentesAsistente` | `list` | `listarPreguntas` |
+| `PreguntasFrecuentesAsistente` | `answer` | `buscarRespuesta` |
+| `PreguntasFrecuentesAsistente` | `items` | `cargarPreguntas` |
+| `PreguntasFrecuentesAsistente` | `parse` | `extraerPreguntasDeGuia` |
+| `PreguntasFrecuentesAsistente` | `plain` | `quitarMarkdown` |
+| `LeerGuiaDeUsoParaIA` | `build` | `leerGuia` |
+| `MenuPreguntasAsistente` | `node` | `buscarOpcionDelMenu` |
+| `MenuPreguntasAsistente` | `root` | `listarTemasPrincipales` |
+| `MenuPreguntasAsistente` | `answer` | `buscarRespuesta` |
+| `MenuPreguntasAsistente` | `validate` | `validarMenu` |
+| `MenuPreguntasAsistente` | `tree` | `cargarMenu` |
+| `MenuPreguntasAsistente` | `normalize` | `armarMenu` |
+| `MenuPreguntasAsistente` | `flat` | `armarMenuConPreguntasFrecuentes` |
+| `MenuPreguntasAsistente` | `refs` | `armarListaDeOpciones` |
+| `ResponderMensajeAsistente` | `reply` | `responderMensaje` |
+| `PedirRespuestaGemini` | `generate` | `generarRespuesta` |
+| `DisponibilidadConcepto` | `isAvailable` | `sePuedePedir` |
+| `NombresYPreciosCatalogo` | `referencesFor` | `buscarNombresYPrecios` |
+| `NombresYPreciosCatalogo` | `pricingStatus` | `consultarSiCobroEnLineaEstaActivo` |
+| `PreciosOficiales` | `line` | `calcularPrecioDeConcepto` |
+| `PreciosOficiales` | `lines` | `calcularPreciosPorIds` |
+| `PreciosOficiales` | `linesForItems` | `calcularPreciosDePublicaciones` |
+| `VerCatalogoController` | `offices` | `listarOficinas` |
+| `BuscarFotoConcepto` | `urlFor` | `buscarUrlFoto` |
+| `VerificarConceptoDisponible` | `isAvailable` | `sePuedePedir` |
+| `ListarCatalogoPorOficina` | `pricingStatus` | `consultarSiCobroEnLineaEstaActivo` |
+| `ListarCatalogoPorOficina` | `referencesFor` | `buscarNombresYPrecios` |
+| `ListarCatalogoPorOficina` | `offices` | `listarOficinas` |
+| `ListarCatalogoPorOficina` | `forOffice` | `listarConceptosDeOficina` |
+| `CalcularPrecioOficialConcepto` | `line` | `calcularPrecioDeConcepto` |
+| `CalcularPrecioOficialConcepto` | `lines` | `calcularPreciosPorIds` |
+| `CalcularPrecioOficialConcepto` | `linesForItems` | `calcularPreciosDePublicaciones` |
+| `CalcularPrecioOficialConcepto` | `resolve` | `elegirPrecioVigente` |
+| `EstadoCobroEnLinea` | `status` | `consultarSiCobroEnLineaEstaActivo` |
+| `PagosDelPedido` | `blockedOrderIds` | `listarPedidosConAlgunPago` |
+| `PagosDelPedido` | `unresolvedOrderIds` | `listarPedidosConPagoSinResolver` |
+| `PagosDelPedido` | `canModify` | `sePuedeModificar` |
+| `PagosDelPedido` | `hasUnresolvedPayment` | `tienePagoSinResolver` |
+| `PagosDelPedido` | `excludeOrdersWithUnresolvedPayments` | `excluirPedidosConPagoSinResolver` |
+| `PasarelaPago` | `name` | `nombrePasarela` |
+| `PasarelaPago` | `createSession` | `armarFormulario` |
+| `PasarelaPago` | `queryStatus` | `consultarCobro` |
+| `PasarelaPago` | `parseNotification` | `leerAviso` |
+| `EstadoIntentoPago` | `isTerminal` | `esEstadoFinal` |
+| `EstadoIntentoPago` | `terminalValues` | `listarEstadosFinales` |
+| `EstadoCobroPasarela` | `isPayable` | `estaCobrado` |
+| `EstadoCobroPasarela` | `isTerminal` | `esEstadoFinal` |
+| `EstadoCobroPasarela` | `terminalValues` | `listarEstadosFinales` |
+| `CrearCargoEnCulqiController` | `store` | `crearCargo` |
+| `PrepararFormularioPagoController` | `store` | `prepararFormulario` |
+| `RecibirAvisosPasarelaController` | `store` | `recibirAviso` |
+| `RecibirAvisosPasarelaController` | `httpStatus` | `elegirCodigoHttp` |
+| `VerConstanciaPagoController` | `show` | `mostrarConstancia` |
+| `MarcarPedidoPagado` | `apply` | `marcarPedidoPagado` |
+| `MarcarPedidoPagado` | `recordIncident` | `abrirIncidencia` |
+| `MarcarPedidoPagado` | `toCents` | `convertirACentimos` |
+| `CrearCargoEnCulqi` | `charge` | `crearCargo` |
+| `CrearCargoEnCulqi` | `payload` | `armarDatosDelCargo` |
+| `CrearCargoEnCulqi` | `storeCharge` | `guardarIdDelCargo` |
+| `CrearCargoEnCulqi` | `markUnknown` | `marcarResultadoDesconocido` |
+| `CrearCargoEnCulqi` | `fail` | `armarRespuestaError` |
+| `ConexionApiCulqi` | `name` | `nombrePasarela` |
+| `ConexionApiCulqi` | `createSession` | `armarFormulario` |
+| `ConexionApiCulqi` | `queryStatus` | `consultarCobro` |
+| `ConexionApiCulqi` | `parseNotification` | `leerAviso` |
+| `ConexionApiCulqi` | `createCharge` | `crearCargo` |
+| `ConexionApiCulqi` | `http` | `prepararConexionConCulqi` |
+| `ConexionApiCulqi` | `base` | `leerDireccionApiCulqi` |
+| `ConexionApiCulqi` | `send` | `enviarPeticionACulqi` |
+| `BuscarPagosDelPedido` | `blockedOrderIds` | `listarPedidosConAlgunPago` |
+| `BuscarPagosDelPedido` | `unresolvedOrderIds` | `listarPedidosConPagoSinResolver` |
+| `BuscarPagosDelPedido` | `canModify` | `sePuedeModificar` |
+| `BuscarPagosDelPedido` | `hasUnresolvedPayment` | `tienePagoSinResolver` |
+| `BuscarPagosDelPedido` | `excludeOrdersWithUnresolvedPayments` | `excluirPedidosConPagoSinResolver` |
+| `RegistrarAvisoYConfirmarPago` | `process` | `registrarAvisoYConfirmarPago` |
+| `RegistrarAvisoYConfirmarPago` | `findAttempt` | `buscarIntentoDePago` |
+| `RegistrarAvisoYConfirmarPago` | `register` | `registrarAvisoUnaVez` |
+| `RegistrarAvisoYConfirmarPago` | `isUnfinished` | `avisoQuedoSinTerminar` |
+| `RegistrarAvisoYConfirmarPago` | `finish` | `anotarResultadoAviso` |
+| `RegistrarAvisoYConfirmarPago` | `event` | `buscarAviso` |
+| `RegistrarAvisoYConfirmarPago` | `rememberTransaction` | `guardarNumeroTransaccion` |
+| `ReconsultarPagosSinResolver` | `run` | `reconsultarPagos` |
+| `PrepararFormularioPago` | `start` | `prepararFormulario` |
+| `PrepararFormularioPago` | `sessionRequest` | `reunirDatosDelPedido` |
+| `PasarelaApagada` | `name` | `nombrePasarela` |
+| `PasarelaApagada` | `createSession` | `armarFormulario` |
+| `PasarelaApagada` | `queryStatus` | `consultarCobro` |
+| `PasarelaApagada` | `parseNotification` | `leerAviso` |
+| `ConsultarCobroEnPasarela` | `verify` | `consultarCobroYActualizarPago` |
+| `ConsultarCobroEnPasarela` | `verifyWithLock` | `consultarCobroConCandado` |
+| `AgregarYQuitarDelCarritoController` | `create` | `crearCarrito` |
+| `AgregarYQuitarDelCarritoController` | `show` | `verCarrito` |
+| `AgregarYQuitarDelCarritoController` | `add` | `agregarConcepto` |
+| `AgregarYQuitarDelCarritoController` | `remove` | `quitarConcepto` |
+| `AgregarYQuitarDelCarritoController` | `requiresToken` | `faltaTokenDelCarrito` |
+| `AgregarYQuitarDelCarritoController` | `token` | `leerTokenDelCarrito` |
+| `AgregarYQuitarDelCarritoController` | `invalidToken` | `responderTokenInvalido` |
+| `AgregarYQuitarDelCarritoController` | `notFound` | `responderCarritoNoDisponible` |
+| `CrearYModificarPedidosController` | `quote` | `cotizarCarrito` |
+| `CrearYModificarPedidosController` | `store` | `crearPedido` |
+| `CrearYModificarPedidosController` | `modify` | `modificarPedido` |
+| `CrearYModificarPedidosController` | `index` | `listarPedidos` |
+| `CrearYModificarPedidosController` | `show` | `verPedido` |
+| `ResumenAntesDePagarController` | `claim` | `vincularCarritoACuenta` |
+| `ResumenAntesDePagarController` | `summary` | `mostrarResumenAntesDePagar` |
+| `BuscarCarritoActivo` | `make` | `consultarCarritosActivos` |
+| `AgregarYQuitarDelCarrito` | `create` | `crearCarrito` |
+| `AgregarYQuitarDelCarrito` | `find` | `buscarCarrito` |
+| `AgregarYQuitarDelCarrito` | `claim` | `vincularCarritoACuenta` |
+| `AgregarYQuitarDelCarrito` | `expireDue` | `vencerCarritosCaducados` |
+| `AgregarYQuitarDelCarrito` | `forBuyer` | `buscarCarritoDelComprador` |
+| `AgregarYQuitarDelCarrito` | `add` | `agregarConcepto` |
+| `AgregarYQuitarDelCarrito` | `remove` | `quitarConcepto` |
+| `AgregarYQuitarDelCarrito` | `activeCart` | `buscarCarritoActivo` |
+| `AgregarYQuitarDelCarrito` | `snapshot` | `armarDatosDelCarrito` |
+| `CrearYModificarPedidos` | `quote` | `cotizarCarrito` |
+| `CrearYModificarPedidos` | `money` | `convertirCentimosATexto` |
+| `CrearYModificarPedidos` | `create` | `crearPedido` |
+| `CrearYModificarPedidos` | `modify` | `modificarPedido` |
+| `CrearYModificarPedidos` | `show` | `verPedido` |
+| `CrearYModificarPedidos` | `present` | `armarDatosDelPedido` |
+| `CrearYModificarPedidos` | `orderLines` | `buscarDetallesDePedidos` |
+| `CrearYModificarPedidos` | `presentLine` | `armarDatosDelDetalle` |
+| `CrearYModificarPedidos` | `listing` | `listarPedidos` |
+| `CrearYModificarPedidos` | `expireDue` | `vencerPedidosCaducados` |
+| `BuscarOficinasPosgrado` | `ids` | `listarIdsDeOficinas` |
+| `LeerConceptosPublicados` | `offices` | `listarOficinas` |
+| `LeerConceptosPublicados` | `forOffice` | `listarConceptosDeOficina` |
+| `LeerConceptosPublicados` | `referencesFor` | `buscarNombresYPrecios` |
+| `LeerConceptosPublicados` | `quoteItems` | `buscarConceptosParaCotizar` |
+| `LeerConceptosPublicados` | `availablePublications` | `consultaPublicacionesDisponibles` |
+| `CalcularTotalesTesoreria` | `summary` | `calcularTotalesDePedidos` |
+| `CalcularTotalesTesoreria` | `topConcepts` | `listarConceptosMasPedidos` |
+| `CalcularTotalesTesoreria` | `byDay` | `contarPedidosPorDia` |
+| `ListarPedidosYPagosTesoreria` | `orders` | `listarPedidosPorEstado` |
+| `ListarPedidosYPagosTesoreria` | `creditedPayments` | `listarPagosAcreditados` |
+| `RegistroIngresoYPerfilController` | `registerForm` | `mostrarRegistro` |
+| `RegistroIngresoYPerfilController` | `register` | `registrarComprador` |
+| `RegistroIngresoYPerfilController` | `login` | `iniciarSesion` |
+| `RegistroIngresoYPerfilController` | `profileForm` | `mostrarPerfil` |
+| `RegistroIngresoYPerfilController` | `saveProfile` | `guardarPerfil` |
+| `PerfilCompradorApiController` | `show` | `verPerfil` |
+| `PerfilCompradorApiController` | `state` | `consultarSiPerfilEstaCompleto` |
+| `PerfilCompradorApiController` | `update` | `guardarPerfil` |
+| `VerificarCorreoController` | `notice` | `mostrarAvisoVerificarCorreo` |
+| `VerificarCorreoController` | `verify` | `confirmarCorreo` |
+| `VerificarCorreoController` | `resend` | `reenviarEnlaceDeVerificacion` |
+| `EntrarConGoogleController` | `redirect` | `irAGoogle` |
+| `EntrarConGoogleController` | `callback` | `recibirRespuestaDeGoogle` |
+| `EntrarConGoogleController` | `logout` | `cerrarSesion` |
+| `EntrarConGoogleController` | `enabled` | `estaActivoIngresoConGoogle` |
+| `RecuperarContrasenaController` | `requestForm` | `mostrarOlvideContrasena` |
+| `RecuperarContrasenaController` | `sendLink` | `enviarEnlaceDeRecuperacion` |
+| `RecuperarContrasenaController` | `resetForm` | `mostrarCambioContrasena` |
+| `RecuperarContrasenaController` | `reset` | `cambiarContrasena` |
+| `CrearCuentaComprador` | `register` | `crearCuenta` |
+| `GuardarPerfilComprador` | `find` | `buscarPerfil` |
+| `GuardarPerfilComprador` | `isComplete` | `tienePerfilCompleto` |
+| `GuardarPerfilComprador` | `isCheckoutReady` | `tieneDatosParaPagar` |
+| `GuardarPerfilComprador` | `save` | `guardarPerfil` |
+| `GuardarPerfilComprador` | `present` | `armarDatosDelPerfil` |
+| `BuscarOCrearCuentaGoogle` | `resolve` | `buscarOCrearCuenta` |
+| `ReglasPerfilComprador` | `normalize` | `limpiarDatosDelPerfil` |
+| `ReglasPerfilComprador` | `isIsoCountry` | `esPaisValido` |
+| `ReglasPerfilComprador` | `messages` | `mensajesDeError` |
+| `ReglasPerfilComprador` | `rulesWith` | `reglasConCamposExtra` |
+| `ReglasPerfilComprador` | `rules` | `reglasDelPerfil` |
+| `RegistrarAuditoria` | `record` | `anotarEvento` |
+| `RegistrarAuditoria` | `recordOnce` | `anotarEventoUnaVez` |
+| `ComprobarTablasSispagos` | `missing` | `listarTablasYColumnasFaltantes` |
+
 ## Clases, contratos y métodos por módulo
 
-> Esta sección conserva los nombres anteriores. Para las clases ya no valen sus propuestas: los nombres vigentes son los de la tabla de arriba. Las propuestas de métodos siguen sin aplicarse.
+> Esta sección conserva los nombres anteriores. Sus propuestas ya no valen: los nombres vigentes de clases y funciones son los de las dos tablas de arriba.
 
 Los nombres propuestos son equivalencias para aprobación, no renombres. Se incluyen las clases declaradas y los métodos públicos propios de los siete módulos solicitados, además del catálogo ya documentado. Los métodos especiales `__construct` y `__invoke` se conservan por convención de PHP/Laravel. Los métodos heredados del framework no son parte del inventario del proyecto.
 

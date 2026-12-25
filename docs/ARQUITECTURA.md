@@ -59,6 +59,7 @@ Antes del merge o del despliegue del dueño con Dokploy en pre-producción, revi
   - si es un dato, estado, error o contrato, se nombra como cosa: `EstadoIntentoPago`, `PasarelaPago`;
   - sin los sufijos `Service`, `Query` ni `Provider`; se conservan los nombres que exige Laravel (`AppServiceProvider`).
 - La lista «nombre anterior → nombre actual → qué hace» está en [GLOSARIO_NOMBRES.md](GLOSARIO_NOMBRES.md).
-- Métodos y variables: todavía en inglés.
+- Funciones: en español, verbo + de qué se trata: `crearCargo`, `vencerPedidosCaducados` (T182). Las que responden sí o no se leen como pregunta: `sePuedeModificar`, `tienePagoSinResolver`, `esEstadoFinal`. Se conservan los nombres que exigen PHP y Laravel (`__construct`, `__invoke`, `handle`, `register`, `boot`, `casts`).
+- Variables, claves del JSON y códigos de resultado: todavía en inglés.
 - Tablas, columnas, rutas URL y textos de interfaz: en español. La tienda se mantiene solo en español.
 - Lo que ya existe solo se renombra con una tarea aprobada por el dueño.
