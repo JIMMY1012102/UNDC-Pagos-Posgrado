@@ -30,9 +30,9 @@ class MenuPreguntasAsistente
      *
      * @return array{id: string, etiqueta: string, respuesta: ?string, hijos: list<array{id: string, etiqueta: string}>, relacionados: list<array{id: string, etiqueta: string}>, padre: ?string, nivel: int}|null
      */
-    public function node(?string $id = null): ?array
+    public function buscarOpcionDelMenu(?string $id = null): ?array
     {
-        $tree = $this->tree();
+        $tree = $this->cargarMenu();
         $id = ($id === null || $id === '') ? self::ROOT_ID : $id;
 
         if ($id === self::ROOT_ID) {
@@ -40,7 +40,7 @@ class MenuPreguntasAsistente
                 'id' => self::ROOT_ID,
                 'etiqueta' => 'Inicio',
                 'respuesta' => null,
-                'hijos' => $this->refs($tree, $tree['raiz']),
+                'hijos' => $this->armarListaDeOpciones($tree, $tree['raiz']),
                 'relacionados' => [],
                 'padre' => null,
                 'nivel' => 0,
@@ -57,23 +57,23 @@ class MenuPreguntasAsistente
             'id' => $node['id'],
             'etiqueta' => $node['etiqueta'],
             'respuesta' => $node['respuesta'] ?? null,
-            'hijos' => $this->refs($tree, $node['hijos']),
-            'relacionados' => $this->refs($tree, $node['relacionados']),
+            'hijos' => $this->armarListaDeOpciones($tree, $node['hijos']),
+            'relacionados' => $this->armarListaDeOpciones($tree, $node['relacionados']),
             'padre' => $tree['padres'][$id] ?? self::ROOT_ID,
             'nivel' => $tree['niveles'][$id] ?? 1,
         ];
     }
 
     /** Temas de primer nivel (para el respaldo cuando la IA no responde). @return list<array{id: string, etiqueta: string}> */
-    public function root(): array
+    public function listarTemasPrincipales(): array
     {
-        return $this->node(self::ROOT_ID)['hijos'];
+        return $this->buscarOpcionDelMenu(self::ROOT_ID)['hijos'];
     }
 
     /** Respuesta de un nodo, o null si no existe o es solo un tema. */
-    public function answer(string $id): ?string
+    public function buscarRespuesta(string $id): ?string
     {
-        return $this->node($id)['respuesta'] ?? null;
+        return $this->buscarOpcionDelMenu($id)['respuesta'] ?? null;
     }
 
     /**
@@ -81,7 +81,7 @@ class MenuPreguntasAsistente
      *
      * @return list<string> errores (vacío si es válido)
      */
-    public static function validate(mixed $data): array
+    public static function validarMenu(mixed $data): array
     {
         if (! is_array($data) || ! isset($data['raiz'], $data['nodos']) || ! is_array($data['raiz']) || ! is_array($data['nodos'])) {
             return ['Estructura inválida: se esperan «raiz» y «nodos».'];
@@ -208,32 +208,32 @@ class MenuPreguntasAsistente
      *
      * @return array{raiz: list<string>, nodos: array<string, array<string, mixed>>, padres: array<string, string>, niveles: array<string, int>}
      */
-    private function tree(): array
+    private function cargarMenu(): array
     {
         $path = $this->path ?? base_path('docs/OTIA_MENU.json');
 
         if (! is_file($path) || ! is_readable($path)) {
-            return $this->flat();
+            return $this->armarMenuConPreguntasFrecuentes();
         }
 
         $key = 'asistente.menu.'.md5($path).'.'.(int) filemtime($path);
 
         return Cache::remember($key, 3600, function () use ($path): array {
             $data = json_decode((string) file_get_contents($path), true);
-            $errors = self::validate($data);
+            $errors = self::validarMenu($data);
 
             if ($errors !== []) {
                 Log::warning('OTIA: docs/OTIA_MENU.json inválido; se usa la lista plana.', ['errores' => array_slice($errors, 0, 5)]);
 
-                return $this->flat();
+                return $this->armarMenuConPreguntasFrecuentes();
             }
 
-            return $this->normalize($data);
+            return $this->armarMenu($data);
         });
     }
 
     /** @param array<string, mixed> $data */
-    private function normalize(array $data): array
+    private function armarMenu(array $data): array
     {
         $nodes = [];
 
@@ -266,15 +266,15 @@ class MenuPreguntasAsistente
     }
 
     /** Respaldo: la lista plana de T104 como un solo nivel de hojas. */
-    private function flat(): array
+    private function armarMenuConPreguntasFrecuentes(): array
     {
         $nodes = [];
 
-        foreach ($this->faq->list() as $item) {
+        foreach ($this->faq->listarPreguntas() as $item) {
             $nodes[$item['id']] = [
                 'id' => $item['id'],
                 'etiqueta' => $item['pregunta'],
-                'respuesta' => $this->faq->answer($item['id']),
+                'respuesta' => $this->faq->buscarRespuesta($item['id']),
                 'hijos' => [],
                 'relacionados' => [],
             ];
@@ -291,7 +291,7 @@ class MenuPreguntasAsistente
     }
 
     /** @return list<array{id: string, etiqueta: string}> */
-    private function refs(array $tree, array $ids): array
+    private function armarListaDeOpciones(array $tree, array $ids): array
     {
         $refs = [];
 

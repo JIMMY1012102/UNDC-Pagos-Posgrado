@@ -16,7 +16,7 @@ final class PedirRespuestaGemini implements GeneradorRespuestasIA
     ) {
     }
 
-    public function generate(string $message): string
+    public function generarRespuesta(string $message): string
     {
         $apiKey = config('services.gemini.api_key');
         $primaryModel = config('services.gemini.model');
@@ -37,12 +37,12 @@ final class PedirRespuestaGemini implements GeneradorRespuestasIA
             static fn (string $model): bool => $model !== '',
         )));
 
-        $catalog = $this->context->build();
+        $catalog = $this->context->resumirCatalogo();
         $system = InstruccionesParaIA::SYSTEM.($catalog === ''
             ? ' No tienes datos del catálogo en este momento: no des importes ni códigos.'
             : "\n\nCatálogo vigente (código · nombre · importe de referencia · categoría · oficina):\n".$catalog);
 
-        $guide = $this->guide->build();
+        $guide = $this->guide->leerGuia();
         $system .= $guide === ''
             ? ' No tienes la guía de uso de la página en este momento: si preguntan cómo usarla, di que no tienes esa información.'
             : "\n\nGUÍA DE USO DE LA PÁGINA:\n".$guide;

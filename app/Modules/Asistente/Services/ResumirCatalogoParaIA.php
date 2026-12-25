@@ -14,7 +14,7 @@ class ResumirCatalogoParaIA
     {
     }
 
-    public function build(): string
+    public function resumirCatalogo(): string
     {
         try {
             $lines = [];

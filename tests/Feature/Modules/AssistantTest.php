@@ -233,7 +233,7 @@ class AssistantTest extends TestCase
             {
             }
 
-            public function build(): string
+            public function resumirCatalogo(): string
             {
                 return '6.4 · CERTIFICADO DE ESTUDIOS MAESTRIA · S/ 72.00 · Constancias · Posgrado';
             }
@@ -447,6 +447,6 @@ class AssistantTest extends TestCase
 
     public function test_the_real_user_guide_is_loaded_from_docs(): void
     {
-        $this->assertStringContainsString('UNDC Market', (new LeerGuiaDeUsoParaIA())->build());
+        $this->assertStringContainsString('UNDC Market', (new LeerGuiaDeUsoParaIA())->leerGuia());
     }
 }

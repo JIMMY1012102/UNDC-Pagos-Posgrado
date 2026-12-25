@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Route;
 
 // Preguntas frecuentes (lectura de la guía, sin IA). Su límite `asistente-faq` se declara en
 // AppServiceProvider: en producción las rutas se guardan en caché y lo declarado aquí no se ejecuta.
-Route::get('/v1/asistente/preguntas', [ChatAsistenteController::class, 'faq'])
+Route::get('/v1/asistente/preguntas', [ChatAsistenteController::class, 'mostrarMenuPreguntas'])
     ->middleware(['web', 'throttle:asistente-faq'])
     ->name('api.asistente.preguntas.index');
 

@@ -22,7 +22,7 @@ final class ChatAsistenteController extends Controller
 
         // Pregunta del menú guiado: se responde con la guía, sin llamar a la IA.
         if (filled($data['faq_id'] ?? null)) {
-            $node = $menu->node($data['faq_id']);
+            $node = $menu->buscarOpcionDelMenu($data['faq_id']);
 
             if ($node === null || $node['respuesta'] === null) {
                 return response()->json([
@@ -41,12 +41,12 @@ final class ChatAsistenteController extends Controller
         }
 
         try {
-            $answer = $assistant->reply($data['message']);
+            $answer = $assistant->responderMensaje($data['message']);
         } catch (AsistenteNoDisponible) {
             // Proveedor caído, sin cupo (429) o sin tiempo: se ofrece la raíz del menú.
             return response()->json([
                 'success' => true,
-                'data' => ['answer' => PreguntasFrecuentesAsistente::FALLBACK, 'menu' => $menu->root()],
+                'data' => ['answer' => PreguntasFrecuentesAsistente::FALLBACK, 'menu' => $menu->listarTemasPrincipales()],
                 'message' => 'Respuesta de respaldo.',
             ])->header('Cache-Control', 'no-store');
         }
@@ -59,10 +59,10 @@ final class ChatAsistenteController extends Controller
     }
 
     /** Menú guiado: sin `nodo` devuelve la raíz; con `nodo`, ese nodo. No usa IA. */
-    public function faq(Request $request, MenuPreguntasAsistente $menu): JsonResponse
+    public function mostrarMenuPreguntas(Request $request, MenuPreguntasAsistente $menu): JsonResponse
     {
         $data = $request->validate(['nodo' => ['nullable', 'string', 'max:160']]);
-        $node = $menu->node($data['nodo'] ?? null);
+        $node = $menu->buscarOpcionDelMenu($data['nodo'] ?? null);
 
         if ($node === null) {
             return response()->json([

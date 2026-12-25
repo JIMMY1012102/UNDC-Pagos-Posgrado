@@ -11,8 +11,8 @@ final class ResponderMensajeAsistente
     {
     }
 
-    public function reply(string $message): string
+    public function responderMensaje(string $message): string
     {
-        return $this->provider->generate($message);
+        return $this->provider->generarRespuesta($message);
     }
 }
