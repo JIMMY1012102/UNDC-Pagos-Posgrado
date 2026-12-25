@@ -147,9 +147,9 @@ final class MarcarPedidoPagado
                 'ocurrido_en' => $now,
             ]);
 
-            $this->audit->record(RegistrarAuditoria::PAYMENT_CREDITED, 'transaccion_pago', (int) $transaction->id, null,
+            $this->audit->anotarEvento(RegistrarAuditoria::PAYMENT_CREDITED, 'transaccion_pago', (int) $transaction->id, null,
                 ['pedido_id' => (int) $order->id, 'origen' => 'verificacion_servidor']);
-            $this->audit->record(RegistrarAuditoria::ORDER_STATUS_CHANGED, 'pedido', (int) $order->id, null,
+            $this->audit->anotarEvento(RegistrarAuditoria::ORDER_STATUS_CHANGED, 'pedido', (int) $order->id, null,
                 ['estado_anterior' => $order->estado, 'estado_nuevo' => 'paid']);
 
             return ['result' => 'applied', 'order_id' => (int) $order->id];

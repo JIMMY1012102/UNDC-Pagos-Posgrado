@@ -34,7 +34,7 @@ class AgregarCabecerasSeguridad
         $headers->set('X-Frame-Options', 'DENY');
         $headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
         $headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=()');
-        $headers->set('Content-Security-Policy', $this->contentSecurityPolicy());
+        $headers->set('Content-Security-Policy', $this->armarPoliticaContenido());
         $headers->remove('Content-Security-Policy-Report-Only');
 
         if ($request->isSecure()) {
@@ -47,7 +47,7 @@ class AgregarCabecerasSeguridad
     }
 
     /** Con Culqi apagado la política es exactamente self::CSP. */
-    private function contentSecurityPolicy(): string
+    private function armarPoliticaContenido(): string
     {
         if (! config('payments.culqi_enabled')) {
             return self::CSP;

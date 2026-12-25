@@ -44,7 +44,7 @@ class VerConstanciaPagoController extends Controller
         }
 
         // 3. Anotar en la auditoría que se entregó la constancia (una sola vez).
-        $audit->recordOnce(RegistrarAuditoria::RECEIPT_ISSUED, 'pedido', (int) $order->id, (int) $request->user()->id);
+        $audit->anotarEventoUnaVez(RegistrarAuditoria::RECEIPT_ISSUED, 'pedido', (int) $order->id, (int) $request->user()->id);
 
         // 4. Mostrar la constancia con el detalle del pedido. «no-store» evita que el navegador la guarde.
         $lines = DB::table('tienda_detalles_pedido')->where('pedido_id', $order->id)->orderBy('id')->get();

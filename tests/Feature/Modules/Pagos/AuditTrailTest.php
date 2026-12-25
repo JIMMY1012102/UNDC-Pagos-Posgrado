@@ -89,7 +89,7 @@ class AuditTrailTest extends TestCase
     public function test_audit_context_rejects_personal_data_keys(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        app(RegistrarAuditoria::class)->record(RegistrarAuditoria::ORDER_CREATED, 'pedido', 1, null, ['telefono' => '900000000']);
+        app(RegistrarAuditoria::class)->anotarEvento(RegistrarAuditoria::ORDER_CREATED, 'pedido', 1, null, ['telefono' => '900000000']);
     }
 
     public function test_audit_records_contain_no_personal_data(): void

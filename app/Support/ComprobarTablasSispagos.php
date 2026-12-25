@@ -22,7 +22,7 @@ final class ComprobarTablasSispagos
     ];
 
     /** @return list<string> */
-    public static function missing(): array
+    public static function listarTablasYColumnasFaltantes(): array
     {
         $problems = [];
 

@@ -25,7 +25,7 @@ final class RecuperarContrasenaController extends Controller
         $email = mb_strtolower(trim($data['email']));
 
         $user = User::query()->where('email', $email)->first();
-        if ($user !== null && ! $user->isGoogleAccount()) {
+        if ($user !== null && ! $user->esCuentaGoogle()) {
             Password::broker()->sendResetLink(['email' => $email]);
         }
 
@@ -50,12 +50,12 @@ final class RecuperarContrasenaController extends Controller
         $status = Password::broker()->reset(
             ['email' => $data['email'], 'password' => $data['password'], 'password_confirmation' => $request->input('password_confirmation'), 'token' => $data['token']],
             function (User $user, string $password) use ($audit): void {
-                if ($user->isGoogleAccount()) {
+                if ($user->esCuentaGoogle()) {
                     return; // Las cuentas de Google no usan contraseña.
                 }
                 $user->forceFill(['password' => $password, 'remember_token' => Str::random(60)])->save();
                 event(new PasswordReset($user));
-                $audit->record('cuenta.contrasena_restablecida', 'usuario', (int) $user->id, (int) $user->id);
+                $audit->anotarEvento('cuenta.contrasena_restablecida', 'usuario', (int) $user->id, (int) $user->id);
             }
         );
 

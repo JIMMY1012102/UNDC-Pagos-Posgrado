@@ -11,7 +11,7 @@ Artisan::command('inspire', function () {
 
 // Lectura únicamente: detectar incompatibilidades antes de activar la tienda.
 Artisan::command('treasury:schema-check', function () {
-    $missing = \App\Support\ComprobarTablasSispagos::missing();
+    $missing = \App\Support\ComprobarTablasSispagos::listarTablasYColumnasFaltantes();
 
     if ($missing !== []) {
         foreach ($missing as $problem) {

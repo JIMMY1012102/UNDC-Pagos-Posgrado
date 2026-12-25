@@ -21,7 +21,7 @@ final class ExigirCorreoVerificadoParaPedir
             && ! $request->isMethod('GET') && ! $request->isMethod('HEAD')
             && ! $request->is('*/cotizar')
             && ! $user->hasVerifiedEmail()
-            && ! $user->isGoogleAccount()) {
+            && ! $user->esCuentaGoogle()) {
             if ($request->expectsJson()) {
                 return response()->json(['message' => 'Verifica tu correo para crear pedidos.', 'code' => 'EMAIL_NOT_VERIFIED'], 403);
             }
