@@ -103,15 +103,19 @@ async function scenario(viewport, name) {
     await selectCategory('servicios_administrativos');
     assert.match(await page.locator('#tusneResults').innerText(), /Biblioteca de prueba/);
     await page.waitForFunction(() => {
+      // Al elegir una categoría quedan a la vista sus botones y el título, bajo la cabecera fija.
       const header = document.querySelector('.portada-header').getBoundingClientRect();
+      const chips = document.querySelector('#storeCategoryChips').getBoundingClientRect();
       const results = document.querySelector('.catalog-results-heading').getBoundingClientRect();
-      return Math.abs(results.top - header.bottom - 12) < 3;
+      return Math.abs(chips.top - header.bottom - 12) < 3 && results.top >= chips.bottom && results.bottom < innerHeight;
     });
 
     assert.doesNotMatch(await page.locator('#tusneResults').innerText(), /Examen de prueba/);
     assert.equal(await page.locator('#storeCategoryChips [data-category-nav="tesis_grados"]').count(), 0,
       'No se deben inventar categorías ausentes del catálogo');
     await selectCategory('all');
+    // «Todos» sube con desplazamiento suave: se espera a que termine antes de medir las tarjetas.
+    await page.waitForFunction(() => scrollY === 0);
     assert.match(await page.locator('#tusneResults').innerText(), /Examen de prueba/);
     assert.equal(await page.locator('#catalogFilters, [data-category-filter]').count(), 0, 'Solo debe existir el menú superior de categorías');
     const product = page.locator('.catalog-product').first();
@@ -128,17 +132,21 @@ async function scenario(viewport, name) {
       'La tarjeta compacta omite categoría y código');
     assert.equal((await product.locator('.catalog-product-price').innerText()).replace(/\s+/g,' '), 'S/ 300.00');
     assert.equal(await product.locator('.category-tag, .concept-description, .concept-actions, [data-catalog-cart]').count(), 0);
-    const imageBox = await product.locator('.catalog-product-image').boundingBox();
-    const titleBox = await product.locator('.catalog-product-name').boundingBox();
-    const priceBox = await product.locator('.catalog-product-price').boundingBox();
+    // Todas las medidas se toman en el mismo instante y con el puntero fuera de las tarjetas (tienen efecto al pasar encima).
+    await page.mouse.move(0, 0);
+    await page.waitForFunction(() => document.getAnimations().every(a => a.playState !== 'running' || a.effect.getTiming().iterations === Infinity));
+    const { imageBox, titleBox, priceBox, cardBox, peerBox, bottomBox, peerBottomBox } = await page.evaluate(() => {
+      const [card, peer] = document.querySelector('.category-result-group').querySelectorAll('.catalog-product');
+      const box = el => { const { x, y, width, height } = el.getBoundingClientRect(); return { x, y, width, height }; };
+      return {
+        imageBox: box(card.querySelector('.catalog-product-image')), titleBox: box(card.querySelector('.catalog-product-name')),
+        priceBox: box(card.querySelector('.catalog-product-price')), cardBox: box(card), peerBox: box(peer),
+        bottomBox: box(card.querySelector('.store-card-bottom')), peerBottomBox: box(peer.querySelector('.store-card-bottom')),
+      };
+    });
     assert.ok(imageBox.y + imageBox.height <= titleBox.y, 'La imagen debe ir encima del nombre');
     assert.ok(titleBox.y - (imageBox.y + imageBox.height) >= 15, 'Debe haber unos 16 px entre la foto y el nombre');
     assert.ok(titleBox.y + titleBox.height <= priceBox.y, 'El precio debe ir debajo del nombre');
-    const peer = page.locator('.category-result-group').first().locator('.catalog-product').nth(1);
-    const cardBox = await product.boundingBox();
-    const peerBox = await peer.boundingBox();
-    const bottomBox = await product.locator('.store-card-bottom').boundingBox();
-    const peerBottomBox = await peer.locator('.store-card-bottom').boundingBox();
     if (viewport.width > 560) {
       assert.ok(Math.abs(cardBox.height - peerBox.height) < 1, 'Las tarjetas de la fila deben tener igual altura');
       assert.ok(Math.abs(bottomBox.y - peerBottomBox.y) < 1, 'Precio y botón deben quedar alineados al pie');
