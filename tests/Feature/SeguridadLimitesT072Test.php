@@ -53,7 +53,7 @@ class SeguridadLimitesT072Test extends TestCase
     {
         [$buyer, $code] = $this->payableOrder();
         $gateway = $this->fakeGateway();
-        app(PrepararFormularioPago::class)->start($buyer->id, $code);
+        app(PrepararFormularioPago::class)->prepararFormulario($buyer->id, $code);
 
         $gateway->nextNotification = new DatosAvisoPasarela('EV-T072', 'FAKE-'.$code.'-1', false);
         $this->postJson('/api/v1/pagos/notificaciones/fake')->assertAccepted()->assertJsonPath('status', 'rejected');

@@ -21,7 +21,7 @@ use Illuminate\Support\Facades\DB;
  */
 class VerConstanciaPagoController extends Controller
 {
-    public function show(Request $request, string $code, RegistrarAuditoria $audit): Response
+    public function mostrarConstancia(Request $request, string $code, RegistrarAuditoria $audit): Response
     {
         // 1. Buscar el pedido, solo entre los del comprador con sesión iniciada.
         $order = DB::table('tienda_pedidos')

@@ -30,7 +30,7 @@ final class PrepararFormularioPago
 {
     public function __construct(private readonly PasarelaPago $gateway) {}
 
-    public function start(int $userId, string $orderCode): array
+    public function prepararFormulario(int $userId, string $orderCode): array
     {
         // 1. ¿Hoy cobramos con Culqi? Si está apagado, ni siquiera se va al almacén.
         if (! config('payments.culqi_enabled')) {
@@ -60,7 +60,7 @@ final class PrepararFormularioPago
             }
 
             // Culqi solo necesita nombre y correo (el formulario es suyo): no exige dirección ni teléfono.
-            foreach ($this->gateway->name() === 'culqi' ? [] : [
+            foreach ($this->gateway->nombrePasarela() === 'culqi' ? [] : [
                 $order->comprador_direccion_linea_1,
                 $order->comprador_direccion_ciudad,
                 $order->comprador_direccion_region,
@@ -76,7 +76,7 @@ final class PrepararFormularioPago
             // 3. ¿Ya tiene un cobro empezado? (un intento que no esté en estado final)
             $existing = DB::table('tienda_intentos_pago')
                 ->where('pedido_id', $order->id)
-                ->whereNotIn('estado', EstadoIntentoPago::terminalValues())
+                ->whereNotIn('estado', EstadoIntentoPago::listarEstadosFinales())
                 ->orderByDesc('id')
                 ->first();
 
@@ -125,7 +125,7 @@ final class PrepararFormularioPago
             $attemptId = DB::table('tienda_intentos_pago')->insertGetId([
                 'pedido_id' => $order->id,
                 'canal' => 'gateway',
-                'proveedor' => $this->gateway->name(),
+                'proveedor' => $this->gateway->nombrePasarela(),
                 'estado' => 'initiated',
                 'idempotency_key' => $idempotencyKey,
                 'monto_solicitado' => $order->monto_total,
@@ -156,11 +156,11 @@ final class PrepararFormularioPago
         $attemptId = $created['attempt_id'];
         $idempotencyKey = $created['idempotency_key'];
 
-        // 5b. Intento nuevo: se prepara la maquinita. ConexionApiCulqi::createSession no llama a Culqi;
+        // 5b. Intento nuevo: se prepara la maquinita. ConexionApiCulqi::armarFormulario no llama a Culqi;
         //     solo arma la llave pública, el monto en céntimos, el nombre y el correo.
         //     Si algo falla, el intento se marca como fallido y se responde 503.
         try {
-            $session = $this->gateway->createSession($this->sessionRequest($order, $idempotencyKey));
+            $session = $this->gateway->armarFormulario($this->reunirDatosDelPedido($order, $idempotencyKey));
         } catch (\Throwable $e) {
             DB::table('tienda_intentos_pago')->where('id', $attemptId)->update([
                 'estado' => 'failed',
@@ -190,12 +190,12 @@ final class PrepararFormularioPago
      * Arma la solicitud para la pasarela con los datos guardados en el pedido.
      * El monto se pasa a céntimos (S/ 50.20 → 5020) para no tener errores de redondeo.
      */
-    private function sessionRequest(object $order, string $idempotencyKey): DatosParaPrepararFormulario
+    private function reunirDatosDelPedido(object $order, string $idempotencyKey): DatosParaPrepararFormulario
     {
         return new DatosParaPrepararFormulario(
             $order->codigo,
             $idempotencyKey,
-            MarcarPedidoPagado::toCents((string) $order->monto_total),
+            MarcarPedidoPagado::convertirACentimos((string) $order->monto_total),
             $order->moneda,
             [
                 'names' => $order->comprador_nombres,

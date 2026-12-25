@@ -35,10 +35,10 @@ final class CrearCargoEnCulqi
      * @param array{attempt_id:int, token_id:string, device_fingerprint_id?:?string, authentication_3ds?:?array} $input
      * @return array{status:int, body:array}
      */
-    public function charge(int $userId, string $orderCode, array $input): array
+    public function crearCargo(int $userId, string $orderCode, array $input): array
     {
         if (! config('payments.culqi_enabled')) {
-            return $this->fail(503, 'El cobro en línea no está habilitado.', 'payments_disabled');
+            return $this->armarRespuestaError(503, 'El cobro en línea no está habilitado.', 'payments_disabled');
         }
 
         $attemptId = (int) $input['attempt_id'];
@@ -49,11 +49,11 @@ final class CrearCargoEnCulqi
             $order = DB::table('tienda_pedidos')->where('codigo', $orderCode)->where('usuario_id', $userId)->first();
 
             if (! $attempt || ! $order || (int) $attempt->pedido_id !== (int) $order->id) {
-                return ['done' => $this->fail(404, 'No se encontró el intento de pago.', 'attempt_not_found')];
+                return ['done' => $this->armarRespuestaError(404, 'No se encontró el intento de pago.', 'attempt_not_found')];
             }
 
             if ($attempt->proveedor !== 'culqi') {
-                return ['done' => $this->fail(409, 'Este intento no es de Culqi.', 'attempt_not_open')];
+                return ['done' => $this->armarRespuestaError(409, 'Este intento no es de Culqi.', 'attempt_not_open')];
             }
 
             $reference = (string) $attempt->referencia_sesion_proveedor;
@@ -67,24 +67,24 @@ final class CrearCargoEnCulqi
 
             // Un resultado desconocido previo bloquea cualquier cobro nuevo de este intento.
             if (($metadata['culqi_charge_unknown'] ?? false) === true || $attempt->estado === 'uncertain') {
-                return ['done' => $this->fail(503, self::UNKNOWN['message'], self::UNKNOWN['reason'])];
+                return ['done' => $this->armarRespuestaError(503, self::UNKNOWN['message'], self::UNKNOWN['reason'])];
             }
 
             if (in_array($attempt->estado, ['authorized', 'declined', 'expired', 'cancelled', 'failed'], true)) {
-                return ['done' => $this->fail(409, 'Este intento de pago ya no está abierto.', 'attempt_not_open')];
+                return ['done' => $this->armarRespuestaError(409, 'Este intento de pago ya no está abierto.', 'attempt_not_open')];
             }
 
             if ($order->estado !== 'pending' || $order->pagado_en !== null || $order->confirmado_en !== null) {
-                return ['done' => $this->fail(409, 'Este pedido ya no se puede pagar.', 'order_not_payable')];
+                return ['done' => $this->armarRespuestaError(409, 'Este pedido ya no se puede pagar.', 'order_not_payable')];
             }
 
             // Monto y moneda salen de la base de datos, nunca del navegador.
-            $payload = $this->payload($order, $attempt, $input);
+            $payload = $this->armarDatosDelCargo($order, $attempt, $input);
 
             try {
-                $response = $this->gateway->createCharge($payload);
+                $response = $this->gateway->crearCargo($payload);
             } catch (ConnectionException) {
-                return ['done' => $this->markUnknown($attemptId, $metadata, $orderCode, 'connection')];
+                return ['done' => $this->marcarResultadoDesconocido($attemptId, $metadata, $orderCode, 'connection')];
             }
 
             $status = $response->status();
@@ -94,13 +94,13 @@ final class CrearCargoEnCulqi
                 ? $body['id'] : null;
 
             if ($status >= 500 || ($status >= 200 && $status < 300 && $body === null)) {
-                return ['done' => $this->markUnknown($attemptId, $metadata, $orderCode, 'http_'.$status)];
+                return ['done' => $this->marcarResultadoDesconocido($attemptId, $metadata, $orderCode, 'http_'.$status)];
             }
 
             if ($status >= 200 && $status < 300) {
                 // Con id de cargo: se guarda y se verifica con GET (único que decide si se pagó).
                 if ($chargeId !== null) {
-                    return $this->storeCharge($attemptId, $chargeId, $metadata, (int) $order->id, $orderCode);
+                    return $this->guardarIdDelCargo($attemptId, $chargeId, $metadata, (int) $order->id, $orderCode);
                 }
 
                 // Sin cargo: Culqi pide autenticar con 3DS (la guía lo marca con 201; el yaml, con action_code REVIEW).
@@ -108,7 +108,7 @@ final class CrearCargoEnCulqi
                     return ['done' => ['status' => 202, 'body' => ['data' => ['action' => '3ds']]]];
                 }
 
-                return ['done' => $this->markUnknown($attemptId, $metadata, $orderCode, 'unrecognized_'.$status)];
+                return ['done' => $this->marcarResultadoDesconocido($attemptId, $metadata, $orderCode, 'unrecognized_'.$status)];
             }
 
             // 4xx: Culqi no cobró. Tarjeta rechazada → el intento sigue abierto para otra tarjeta.
@@ -124,7 +124,7 @@ final class CrearCargoEnCulqi
                 'type' => is_string($body['type'] ?? null) ? mb_substr($body['type'], 0, 40) : null,
             ]);
 
-            return ['done' => $this->fail(503, 'No se pudo procesar el pago ahora. Intenta más tarde.', 'provider_error')];
+            return ['done' => $this->armarRespuestaError(503, 'No se pudo procesar el pago ahora. Intenta más tarde.', 'provider_error')];
         });
 
         if (isset($outcome['done'])) {
@@ -132,7 +132,7 @@ final class CrearCargoEnCulqi
         }
 
         // Cargo existente o recién creado: se verifica y se informa cómo quedó.
-        $this->verifier->verify((int) $outcome['verify'], 'charge');
+        $this->verifier->consultarCobroYActualizarPago((int) $outcome['verify'], 'charge');
         $attempt = DB::table('tienda_intentos_pago')->where('id', $outcome['verify'])->first();
         $order = DB::table('tienda_pedidos')->where('id', $outcome['order_id'])->first();
 
@@ -143,7 +143,7 @@ final class CrearCargoEnCulqi
     }
 
     /** @return array<string, mixed> */
-    private function payload(object $order, object $attempt, array $input): array
+    private function armarDatosDelCargo(object $order, object $attempt, array $input): array
     {
         $antifraud = array_filter([
             'first_name' => (string) $order->comprador_nombres,
@@ -154,7 +154,7 @@ final class CrearCargoEnCulqi
         ], static fn ($v): bool => $v !== null && $v !== '');
 
         $payload = [
-            'amount' => MarcarPedidoPagado::toCents((string) $order->monto_total),
+            'amount' => MarcarPedidoPagado::convertirACentimos((string) $order->monto_total),
             'currency_code' => (string) $order->moneda,
             'email' => (string) $order->comprador_correo,
             'source_id' => (string) $input['token_id'],
@@ -174,7 +174,7 @@ final class CrearCargoEnCulqi
     }
 
     /** Guarda el id del cargo como referencia del intento (respeta el índice único del proveedor). */
-    private function storeCharge(int $attemptId, string $chargeId, array $metadata, int $orderId, string $orderCode): array
+    private function guardarIdDelCargo(int $attemptId, string $chargeId, array $metadata, int $orderId, string $orderCode): array
     {
         try {
             DB::table('tienda_intentos_pago')->where('id', $attemptId)->update([
@@ -185,14 +185,14 @@ final class CrearCargoEnCulqi
             ]);
         } catch (QueryException) {
             // Referencia repetida: no se puede ligar el cargo con seguridad; queda en revisión.
-            return ['done' => $this->markUnknown($attemptId, $metadata, $orderCode, 'duplicate_reference')];
+            return ['done' => $this->marcarResultadoDesconocido($attemptId, $metadata, $orderCode, 'duplicate_reference')];
         }
 
         return ['verify' => $attemptId, 'order_id' => $orderId];
     }
 
     /** Resultado desconocido: no se reintenta, el intento queda en revisión y se avisa al comprador. */
-    private function markUnknown(int $attemptId, array $metadata, string $orderCode, string $reason): array
+    private function marcarResultadoDesconocido(int $attemptId, array $metadata, string $orderCode, string $reason): array
     {
         DB::table('tienda_intentos_pago')->where('id', $attemptId)->update([
             'estado' => 'uncertain',
@@ -204,11 +204,11 @@ final class CrearCargoEnCulqi
             'order_code' => $orderCode, 'attempt_id' => $attemptId, 'reason' => $reason,
         ]);
 
-        return $this->fail(503, self::UNKNOWN['message'], self::UNKNOWN['reason']);
+        return $this->armarRespuestaError(503, self::UNKNOWN['message'], self::UNKNOWN['reason']);
     }
 
     /** @return array{status:int, body:array} */
-    private function fail(int $status, string $message, string $reason): array
+    private function armarRespuestaError(int $status, string $message, string $reason): array
     {
         return ['status' => $status, 'body' => ['message' => $message, 'reason' => $reason]];
     }

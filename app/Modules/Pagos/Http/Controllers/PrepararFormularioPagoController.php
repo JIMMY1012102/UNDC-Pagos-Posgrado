@@ -26,10 +26,10 @@ use Illuminate\Http\Request;
  */
 final class PrepararFormularioPagoController
 {
-    public function store(Request $request, string $code, PrepararFormularioPago $service): JsonResponse
+    public function prepararFormulario(Request $request, string $code, PrepararFormularioPago $service): JsonResponse
     {
         try {
-            $result = $service->start((int) $request->user()->getAuthIdentifier(), $code);
+            $result = $service->prepararFormulario((int) $request->user()->getAuthIdentifier(), $code);
 
             return response()->json([
                 'data' => [

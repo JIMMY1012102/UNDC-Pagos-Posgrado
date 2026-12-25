@@ -134,7 +134,7 @@ final class CrearYModificarPedidos
 
             abort_unless($order->estado === 'pending' && $order->pagado_en === null && $order->confirmado_en === null
                 && ($order->vence_en === null || now()->lt($order->vence_en))
-                && $this->payments->canModify((int) $order->id), 409,
+                && $this->payments->sePuedeModificar((int) $order->id), 409,
                 'Solo puedes modificar un pedido pendiente, vigente y sin pagos iniciados.');
 
             // Do not overwrite another selection that the buyer has already started.
@@ -185,7 +185,7 @@ final class CrearYModificarPedidos
         $isPastExpiry = $order->estado === 'pending' && $order->pagado_en === null && $order->confirmado_en === null
             && $order->vence_en !== null && now()->gte($order->vence_en);
         $status = $isPastExpiry
-            ? (($hasUnresolvedPayment ?? $this->payments->hasUnresolvedPayment((int) $order->id)) ? 'payment_in_review' : 'expired')
+            ? (($hasUnresolvedPayment ?? $this->payments->tienePagoSinResolver((int) $order->id)) ? 'payment_in_review' : 'expired')
             : $order->estado;
 
         return [
@@ -194,7 +194,7 @@ final class CrearYModificarPedidos
             'paid_at' => $order->pagado_en, 'buyer_name' => $order->comprador_nombres.' '.$order->comprador_apellidos,
             'buyer_email' => $order->comprador_correo, 'payment_provider' => 'culqi', 'payment_enabled' => $this->catalog->consultarSiCobroEnLineaEstaActivo()['checkout_enabled'] && $status === 'pending' && $order->pagado_en === null && ($order->vence_en === null || now()->lt($order->vence_en)),
             'can_modify' => $status === 'pending' && $order->pagado_en === null && $order->confirmado_en === null
-                && ($canModify ?? $this->payments->canModify((int) $order->id)),
+                && ($canModify ?? $this->payments->sePuedeModificar((int) $order->id)),
             'items' => $items ?? $this->orderLines([$order->id])->map(fn ($line) => $this->presentLine($line))->all(),
             'history' => $history ?? DB::table('tienda_historial_estados_pedido')->where('pedido_id', $order->id)->orderBy('id')
                 ->get(['estado_nuevo as to_status', 'motivo as reason', 'ocurrido_en as occurred_at'])->all(),
@@ -229,11 +229,11 @@ final class CrearYModificarPedidos
         $lines = $this->orderLines($ids)->groupBy('pedido_id')->map(fn ($group) => $group->map(fn ($line) => $this->presentLine($line))->all());
         $history = DB::table('tienda_historial_estados_pedido')->whereIn('pedido_id', $ids)->orderBy('id')
             ->get(['pedido_id', 'estado_nuevo as to_status', 'motivo as reason', 'ocurrido_en as occurred_at'])->groupBy('pedido_id');
-        $blocked = $this->payments->blockedOrderIds($ids);
+        $blocked = $this->payments->listarPedidosConAlgunPago($ids);
         $expiredPendingIds = $orders->filter(fn ($order) => $order->estado === 'pending'
             && $order->pagado_en === null && $order->confirmado_en === null
             && $order->vence_en !== null && now()->gte($order->vence_en))->pluck('id')->all();
-        $unresolved = $this->payments->unresolvedOrderIds($expiredPendingIds);
+        $unresolved = $this->payments->listarPedidosConPagoSinResolver($expiredPendingIds);
         return ['items' => $orders->map(fn ($order) => $this->present($order,
             $lines->get($order->id, []),
             ($history->get($order->id) ?? collect())->map(fn ($event) => (object) ['to_status' => $event->to_status, 'reason' => $event->reason, 'occurred_at' => $event->occurred_at])->all(),
@@ -250,7 +250,7 @@ final class CrearYModificarPedidos
                 $query = DB::table('tienda_pedidos')->where('estado', 'pending')->whereNull('pagado_en')->whereNull('confirmado_en')
                     ->when($userId !== null, fn ($q) => $q->where('usuario_id', $userId))
                     ->where('vence_en', '<=', $now);
-                $ids = $this->payments->excludeOrdersWithUnresolvedPayments($query)
+                $ids = $this->payments->excluirPedidosConPagoSinResolver($query)
                     ->orderBy('id')->limit(200)->lockForUpdate()->pluck('id');
                 if ($ids->isEmpty()) return 0;
                 DB::table('tienda_pedidos')->whereIn('id', $ids)->update(['estado' => 'expired', 'updated_at' => $now]);

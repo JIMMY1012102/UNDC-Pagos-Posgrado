@@ -70,7 +70,7 @@ class PaymentEndpointsTest extends TestCase
     {
         [$buyer, $code, $orderId] = $this->payableOrder();
         $gateway = $this->fakeGateway();
-        app(PrepararFormularioPago::class)->start($buyer->id, $code);
+        app(PrepararFormularioPago::class)->prepararFormulario($buyer->id, $code);
         $gateway->nextNotification = new DatosAvisoPasarela('EV-1', 'FAKE-'.$code.'-1', true);
         $gateway->nextStatus = new RespuestaCobroPasarela(EstadoCobroPasarela::Authorized, 'AUTORIZADO', 'TX-NOTIFY', 5020, 'PEN', str_repeat('a', 64));
 
@@ -85,7 +85,7 @@ class PaymentEndpointsTest extends TestCase
     {
         [$buyer, $code, $orderId] = $this->payableOrder();
         $gateway = $this->fakeGateway();
-        app(PrepararFormularioPago::class)->start($buyer->id, $code);
+        app(PrepararFormularioPago::class)->prepararFormulario($buyer->id, $code);
         $gateway->nextNotification = new DatosAvisoPasarela('EV-NEG', 'FAKE-'.$code.'-1', true);
         $gateway->nextStatus = new RespuestaCobroPasarela(EstadoCobroPasarela::Declined, 'DENEGADO', 'TX-NEG', 5020, 'PEN', str_repeat('b', 64));
 
@@ -99,7 +99,7 @@ class PaymentEndpointsTest extends TestCase
     {
         [$buyer, $code] = $this->payableOrder();
         $gateway = $this->fakeGateway();
-        app(PrepararFormularioPago::class)->start($buyer->id, $code);
+        app(PrepararFormularioPago::class)->prepararFormulario($buyer->id, $code);
         $gateway->nextNotification = new DatosAvisoPasarela('EV-DUP', 'FAKE-'.$code.'-1', true);
         $gateway->nextStatus = new RespuestaCobroPasarela(EstadoCobroPasarela::Declined, 'DENEGADO', 'TX-DUP', 5020, 'PEN', str_repeat('c', 64));
 
@@ -115,7 +115,7 @@ class PaymentEndpointsTest extends TestCase
     {
         [$buyer, $code, $orderId] = $this->payableOrder();
         $gateway = $this->fakeGateway();
-        app(PrepararFormularioPago::class)->start($buyer->id, $code);
+        app(PrepararFormularioPago::class)->prepararFormulario($buyer->id, $code);
         $gateway->nextNotification = new DatosAvisoPasarela('EV-BAD', 'FAKE-'.$code.'-1', false);
 
         $this->postJson('/api/v1/pagos/notificaciones/fake')
