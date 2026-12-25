@@ -26,8 +26,8 @@ Artisan::command('treasury:schema-check', function () {
 })->purpose('Comprobar compatibilidad estructural con la base compartida SISPAGOS sin modificarla');
 
 Artisan::command('market:expire', function (CrearYModificarPedidos $orders, AgregarYQuitarDelCarrito $carts) {
-    $orders = $orders->expireDue();
-    $carts = $carts->expireDue();
+    $orders = $orders->vencerPedidosCaducados();
+    $carts = $carts->vencerCarritosCaducados();
     $this->info("Pedidos vencidos: {$orders}; carritos vencidos: {$carts}");
 })->purpose('Vencer pedidos y retirar carritos caducados sin eliminar historial');
 

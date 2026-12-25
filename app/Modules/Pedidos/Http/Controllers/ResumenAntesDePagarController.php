@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Validator;
 /** Une el carrito a la cuenta y muestra el resumen antes de pagar. */
 final class ResumenAntesDePagarController extends Controller
 {
-    public function claim(Request $request, AgregarYQuitarDelCarrito $carts): JsonResponse
+    public function vincularCarritoACuenta(Request $request, AgregarYQuitarDelCarrito $carts): JsonResponse
     {
         $validator = Validator::make($request->all(), [
             'cart_token' => ['required', 'string', 'regex:/^[a-f0-9]{64}$/D'],
@@ -22,18 +22,18 @@ final class ResumenAntesDePagarController extends Controller
             return response()->json(['success' => false, 'message' => 'Token de carrito inválido.'], 422)->header('Cache-Control', 'no-store');
         }
 
-        $cart = $carts->claim($validator->validated()['cart_token'], (int) $request->user()->id);
+        $cart = $carts->vincularCarritoACuenta($validator->validated()['cart_token'], (int) $request->user()->id);
 
         return $cart === null
             ? response()->json(['success' => false, 'message' => 'Carrito vencido o ya vinculado.'], 404)->header('Cache-Control', 'no-store')
             : response()->json(['success' => true, 'data' => $cart, 'message' => 'Carrito vinculado a la cuenta.'])->header('Cache-Control', 'no-store');
     }
 
-    public function summary(Request $request, AgregarYQuitarDelCarrito $carts, GuardarPerfilComprador $profiles, NombresYPreciosCatalogo $catalog): JsonResponse
+    public function mostrarResumenAntesDePagar(Request $request, AgregarYQuitarDelCarrito $carts, GuardarPerfilComprador $profiles, NombresYPreciosCatalogo $catalog): JsonResponse
     {
         $userId = (int) $request->user()->id;
         $complete = $profiles->isComplete($userId);
-        $cart = $carts->forBuyer($userId);
+        $cart = $carts->buscarCarritoDelComprador($userId);
 
         return response()->json([
             'success' => true,

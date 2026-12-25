@@ -190,12 +190,12 @@ class CompletePurchaseJourneyTest extends TestCase
         $buyer = User::factory()->create();
         $item = (int) DB::table('tienda_conceptos_catalogo')->where('slug', 'e2e-test')->value('id');
         $carts = app(\App\Modules\Pedidos\Services\AgregarYQuitarDelCarrito::class);
-        $first = $carts->create();
-        $carts->add($first['token'], $item, 2);
-        $owned = $carts->claim($first['token'], $buyer->id);
-        $second = $carts->create();
-        $carts->add($second['token'], $item, 3);
-        $merged = $carts->claim($second['token'], $buyer->id);
+        $first = $carts->crearCarrito();
+        $carts->agregarConcepto($first['token'], $item, 2);
+        $owned = $carts->vincularCarritoACuenta($first['token'], $buyer->id);
+        $second = $carts->crearCarrito();
+        $carts->agregarConcepto($second['token'], $item, 3);
+        $merged = $carts->vincularCarritoACuenta($second['token'], $buyer->id);
         $this->assertSame($owned['id'], $merged['id']);
         $this->assertSame(5, $merged['items_count']);
         $this->expectException(\Illuminate\Database\QueryException::class);

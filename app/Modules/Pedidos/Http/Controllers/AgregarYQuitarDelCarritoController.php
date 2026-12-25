@@ -13,9 +13,9 @@ use Illuminate\Support\Facades\Validator;
 /** Crea y muestra el carrito, y agrega o quita conceptos. */
 final class AgregarYQuitarDelCarritoController extends Controller
 {
-    public function create(AgregarYQuitarDelCarrito $service): JsonResponse
+    public function crearCarrito(AgregarYQuitarDelCarrito $service): JsonResponse
     {
-        $result = $service->create();
+        $result = $service->crearCarrito();
 
         return response()->json([
             'success' => true,
@@ -24,27 +24,27 @@ final class AgregarYQuitarDelCarritoController extends Controller
         ], 201)->header('Cache-Control', 'no-store');
     }
 
-    public function show(Request $request, AgregarYQuitarDelCarrito $service): JsonResponse
+    public function verCarrito(Request $request, AgregarYQuitarDelCarrito $service): JsonResponse
     {
-        $token = $this->token($request);
-        if ($this->requiresToken($request, $token)) {
-            return $this->invalidToken();
+        $token = $this->leerTokenDelCarrito($request);
+        if ($this->faltaTokenDelCarrito($request, $token)) {
+            return $this->responderTokenInvalido();
         }
 
-        $cart = $service->find($token, $request->user()?->id);
+        $cart = $service->buscarCarrito($token, $request->user()?->id);
 
-        return $cart === null ? $this->notFound() : response()->json([
+        return $cart === null ? $this->responderCarritoNoDisponible() : response()->json([
             'success' => true,
             'data' => $cart,
             'message' => 'Carrito consultado.',
         ])->header('Cache-Control', 'no-store');
     }
 
-    public function add(Request $request, AgregarYQuitarDelCarrito $service): JsonResponse
+    public function agregarConcepto(Request $request, AgregarYQuitarDelCarrito $service): JsonResponse
     {
-        $token = $this->token($request);
-        if ($this->requiresToken($request, $token)) {
-            return $this->invalidToken();
+        $token = $this->leerTokenDelCarrito($request);
+        if ($this->faltaTokenDelCarrito($request, $token)) {
+            return $this->responderTokenInvalido();
         }
 
         $validator = Validator::make($request->all(), [
@@ -62,7 +62,7 @@ final class AgregarYQuitarDelCarritoController extends Controller
         }
 
         try {
-            $cart = $service->add($token, (int) $validator->validated()['catalog_item_id'], (int) $validator->validated()['quantity'], $request->user()?->id);
+            $cart = $service->agregarConcepto($token, (int) $validator->validated()['catalog_item_id'], (int) $validator->validated()['quantity'], $request->user()?->id);
         } catch (ConceptoNoDisponible|LimiteCantidadSuperado $e) {
             $quantityLimit = $e instanceof LimiteCantidadSuperado;
 
@@ -75,42 +75,42 @@ final class AgregarYQuitarDelCarritoController extends Controller
             ], $quantityLimit ? 422 : 409)->header('Cache-Control', 'no-store');
         }
 
-        return $cart === null ? $this->notFound() : response()->json([
+        return $cart === null ? $this->responderCarritoNoDisponible() : response()->json([
             'success' => true,
             'data' => $cart,
             'message' => 'Concepto agregado al carrito.',
         ])->header('Cache-Control', 'no-store');
     }
 
-    public function remove(Request $request, int $line, AgregarYQuitarDelCarrito $service): JsonResponse
+    public function quitarConcepto(Request $request, int $line, AgregarYQuitarDelCarrito $service): JsonResponse
     {
-        $token = $this->token($request);
-        if ($this->requiresToken($request, $token)) {
-            return $this->invalidToken();
+        $token = $this->leerTokenDelCarrito($request);
+        if ($this->faltaTokenDelCarrito($request, $token)) {
+            return $this->responderTokenInvalido();
         }
 
-        $cart = $service->remove($token, $line, $request->user()?->id);
+        $cart = $service->quitarConcepto($token, $line, $request->user()?->id);
 
-        return $cart === null ? $this->notFound() : response()->json([
+        return $cart === null ? $this->responderCarritoNoDisponible() : response()->json([
             'success' => true,
             'data' => $cart,
             'message' => 'Carrito actualizado.',
         ])->header('Cache-Control', 'no-store');
     }
 
-    private function requiresToken(Request $request, ?string $token): bool
+    private function faltaTokenDelCarrito(Request $request, ?string $token): bool
     {
         return $token === null && ($request->bearerToken() !== null || $request->user() === null);
     }
 
-    private function token(Request $request): ?string
+    private function leerTokenDelCarrito(Request $request): ?string
     {
         $token = $request->bearerToken();
 
         return is_string($token) && preg_match('/^[a-f0-9]{64}$/D', $token) ? $token : null;
     }
 
-    private function invalidToken(): JsonResponse
+    private function responderTokenInvalido(): JsonResponse
     {
         return response()->json([
             'success' => false,
@@ -119,7 +119,7 @@ final class AgregarYQuitarDelCarritoController extends Controller
         ], 401)->header('Cache-Control', 'no-store');
     }
 
-    private function notFound(): JsonResponse
+    private function responderCarritoNoDisponible(): JsonResponse
     {
         return response()->json([
             'success' => false,

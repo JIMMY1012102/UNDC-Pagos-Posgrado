@@ -80,7 +80,7 @@ class AuditTrailTest extends TestCase
     {
         [, , $expiredId] = $this->payableOrder();
         DB::table('tienda_pedidos')->where('id', $expiredId)->update(['vence_en' => now()->subMinute()]);
-        app(CrearYModificarPedidos::class)->expireDue();
+        app(CrearYModificarPedidos::class)->vencerPedidosCaducados();
         $expiry = $this->events(RegistrarAuditoria::ORDER_STATUS_CHANGED, 'pedido', $expiredId)->sole();
         $this->assertNull($expiry->usuario_comprador_actor_id);
         $this->assertSame('expired', json_decode($expiry->contexto_seguro, true)['estado_nuevo']);

@@ -39,13 +39,13 @@ class SevenModuleBoundariesTest extends TestCase
         });
 
         $service = app(AgregarYQuitarDelCarrito::class);
-        $created = $service->create();
+        $created = $service->crearCarrito();
 
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('CATALOG_ITEM_UNAVAILABLE');
 
         // This test has no tm_* fixtures: an old direct SQL join would fail here.
-        $service->add($created['token'], 999, 1);
+        $service->agregarConcepto($created['token'], 999, 1);
     }
 
     public function test_pedidos_does_not_import_services_of_catalogo_or_pagos(): void
