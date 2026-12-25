@@ -10,6 +10,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
+/** Une el carrito a la cuenta y muestra el resumen antes de pagar. */
 final class ResumenAntesDePagarController extends Controller
 {
     public function claim(Request $request, AgregarYQuitarDelCarrito $carts): JsonResponse

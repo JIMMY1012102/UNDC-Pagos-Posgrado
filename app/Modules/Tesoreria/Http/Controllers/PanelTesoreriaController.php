@@ -7,6 +7,7 @@ use App\Modules\Tesoreria\Queries\ListarPedidosYPagosTesoreria;
 use Illuminate\Http\Response;
 use Illuminate\Routing\Controller;
 
+/** Muestra el panel de Tesorería. */
 class PanelTesoreriaController extends Controller
 {
     public function __invoke(ListarPedidosYPagosTesoreria $query, CalcularTotalesTesoreria $metrics): Response

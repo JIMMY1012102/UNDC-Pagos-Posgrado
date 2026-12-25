@@ -2,6 +2,7 @@
 
 namespace App\Modules\Catalogo\Services;
 
+/** Dice si el cobro en línea está encendido. No calcula precios. */
 final class EstadoCobroEnLinea
 {
     public static function status(): array

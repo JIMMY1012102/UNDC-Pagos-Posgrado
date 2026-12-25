@@ -4,6 +4,7 @@ namespace App\Modules\Catalogo\Http\Controllers;
 
 use Illuminate\Http\Request;
 
+/** Muestra la portada de la tienda o redirige al ingreso o al catálogo. */
 class PortadaTiendaController
 {
     public function __invoke(Request $request)

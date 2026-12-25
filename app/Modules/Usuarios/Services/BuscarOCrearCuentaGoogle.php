@@ -8,6 +8,7 @@ use Illuminate\Support\Str;
 use Laravel\Socialite\Two\User as GoogleUser;
 use RuntimeException;
 
+/** Busca la cuenta que corresponde a Google o la crea si es nueva. */
 final class BuscarOCrearCuentaGoogle
 {
     public function resolve(GoogleUser $google): User

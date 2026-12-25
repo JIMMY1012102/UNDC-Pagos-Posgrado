@@ -7,6 +7,7 @@ use App\Modules\Sispagos\Queries\LeerConceptosPublicados;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 
+/** Lista las oficinas y los conceptos de cada una, con su precio y su foto. */
 final class ListarCatalogoPorOficina implements NombresYPreciosCatalogo
 {
     // Mantiene la lectura de datos antiguos hasta ejecutar la migración en cada entorno.

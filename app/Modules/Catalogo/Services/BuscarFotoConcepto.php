@@ -2,6 +2,7 @@
 
 namespace App\Modules\Catalogo\Services;
 
+/** Elige la foto que corresponde al nombre de un concepto. */
 final class BuscarFotoConcepto
 {
     private const RULES = [

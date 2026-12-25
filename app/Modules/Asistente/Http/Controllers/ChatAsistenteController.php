@@ -10,6 +10,7 @@ use App\Modules\Asistente\Services\ResponderMensajeAsistente;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
+/** Recibe los mensajes del chat de OTIA y muestra su menú de preguntas. */
 final class ChatAsistenteController extends Controller
 {
     public function __invoke(Request $request, ResponderMensajeAsistente $assistant, MenuPreguntasAsistente $menu): JsonResponse

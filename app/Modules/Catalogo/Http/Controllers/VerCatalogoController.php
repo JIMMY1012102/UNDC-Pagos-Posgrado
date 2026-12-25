@@ -7,6 +7,7 @@ use App\Modules\Catalogo\Services\ListarCatalogoPorOficina;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
+/** Entrega en JSON las oficinas y los conceptos publicados. */
 final class VerCatalogoController extends Controller
 {
     // Esta clase es la puerta entre las rutas HTTP y el servicio del catálogo:

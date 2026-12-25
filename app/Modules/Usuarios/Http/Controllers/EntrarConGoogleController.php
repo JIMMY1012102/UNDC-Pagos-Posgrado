@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Auth;
 use Laravel\Socialite\Facades\Socialite;
 use Throwable;
 
+/** Permite entrar con Google. También cierra la sesión de cualquier cuenta. */
 final class EntrarConGoogleController extends Controller
 {
     public function redirect(Request $request): RedirectResponse

@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 
+/** Páginas para registrarse, ingresar con contraseña y completar el perfil. */
 final class RegistroIngresoYPerfilController extends Controller
 {
     public function registerForm(Request $request)

@@ -10,6 +10,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
+/** Crea y muestra el carrito, y agrega o quita conceptos. */
 final class AgregarYQuitarDelCarritoController extends Controller
 {
     public function create(AgregarYQuitarDelCarrito $service): JsonResponse

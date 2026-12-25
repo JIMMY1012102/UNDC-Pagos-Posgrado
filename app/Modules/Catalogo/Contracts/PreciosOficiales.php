@@ -4,6 +4,7 @@ namespace App\Modules\Catalogo\Contracts;
 
 use Illuminate\Support\Collection;
 
+/** Contrato: calcula precios de conceptos con importes oficiales del servidor. */
 interface PreciosOficiales
 {
     public function line(int $id, int $quantity): ?array;

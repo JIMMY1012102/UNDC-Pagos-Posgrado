@@ -7,6 +7,7 @@ use App\Modules\Asistente\Exceptions\AsistenteNoDisponible;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Http\Client\ConnectionException;
 
+/** Pide la respuesta al agente OTIA; si el agente no está configurado, la pide a Gemini. */
 final class PedirRespuestaAgenteOtia implements GeneradorRespuestasIA
 {
     public function __construct(private readonly PedirRespuestaGemini $legacyProvider)

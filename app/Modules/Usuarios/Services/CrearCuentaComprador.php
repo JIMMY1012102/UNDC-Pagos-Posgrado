@@ -5,6 +5,7 @@ namespace App\Modules\Usuarios\Services;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
+/** Crea el usuario y su perfil de comprador. */
 final class CrearCuentaComprador
 {
     public function __construct(private readonly GuardarPerfilComprador $profiles) {}

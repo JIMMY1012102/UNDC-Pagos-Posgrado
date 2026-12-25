@@ -5,6 +5,7 @@ namespace App\Modules\Pedidos\Queries;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
+/** Consulta base para encontrar carritos activos que no han vencido. */
 final class BuscarCarritoActivo
 {
     public static function make(): Builder

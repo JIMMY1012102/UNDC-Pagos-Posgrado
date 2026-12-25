@@ -4,11 +4,11 @@ Responsabilidad: orientación conversacional de OTIA y respuestas del catálogo,
 
 ## Estructura
 
-- `Contracts/AssistantProvider.php`: contrato del proveedor.
-- `Http/Controllers/AssistantController.php`: validación del endpoint público.
-- `Services/AssistantService.php`: coordinación del caso de uso.
-- `Services/AgentAssistantProvider.php`: adaptador Laravel hacia FastAPI, con compatibilidad Gemini HTTP mientras el agente no esté configurado.
-- `Services/GeminiAssistantProvider.php`: adaptador heredado y cadena de modelos de respaldo.
+- `Contracts/GeneradorRespuestasIA.php`: contrato del proveedor.
+- `Http/Controllers/ChatAsistenteController.php`: validación del endpoint público.
+- `Services/ResponderMensajeAsistente.php`: coordinación del caso de uso.
+- `Services/PedirRespuestaAgenteOtia.php`: adaptador Laravel hacia FastAPI, con compatibilidad Gemini HTTP mientras el agente no esté configurado.
+- `Services/PedirRespuestaGemini.php`: adaptador heredado y cadena de modelos de respaldo.
 - `Agent/`: aplicación Python/FastAPI, integración Gemini y servidor MCP.
 - `Agent/mcp_server.py`: herramientas MCP que consumen la API de Catálogo.
 - `routes.php`: endpoint propio del módulo, cargado desde el grupo API.

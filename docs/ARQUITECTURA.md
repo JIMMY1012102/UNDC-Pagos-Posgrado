@@ -19,7 +19,7 @@
 
 1. **Catalogo** muestra las publicaciones; usa un **adaptador de solo lectura Sispagos** que une `tienda_conceptos_catalogo` con los conceptos y oficinas maestros `tm_*`.
 2. **Usuarios** conserva cuentas y perfiles; las rutas originales `/tienda/login` y `/api/v1/acceso/*` no cambian.
-3. **Pedidos** mantiene carrito, precompra y pedidos pendientes con tarifas aprobadas e historial por propietario (ver [flujo de pedidos](./PEDIDOS_Y_PAGO_POSGRADO.md)); para verificar disponibilidad de un producto consume `Catalogo/Contracts/CatalogItemLookup`, **sin consultar directamente `tm_*`**.
+3. **Pedidos** mantiene carrito, precompra y pedidos pendientes con tarifas aprobadas e historial por propietario (ver [flujo de pedidos](./PEDIDOS_Y_PAGO_POSGRADO.md)); para verificar disponibilidad de un producto consume `Catalogo/Contracts/DisponibilidadConcepto`, **sin consultar directamente `tm_*`**.
 4. **Pagos** integra Culqi para cobrar con tarjeta y Yape. Solo procesa cargos cuando `CULQI_ENABLED=true` y están configuradas las llaves requeridas; no ofrece efectivo, otras billeteras ni Cuotéalo.
 5. **Tesoreria** tiene estructura para conciliación, validación y constancias, todavía sin un flujo funcional institucional validado.
 6. **Seguridad** soporta permisos, sesiones, caché y colas sin introducir endpoints administrativos.
@@ -41,7 +41,7 @@ Las vistas de módulos están agrupadas en `resources/views/modules/asistente`, 
 
 El módulo Asistente es stateless: no guarda conversaciones ni agrega tablas. Su código Laravel y Python se agrupa en `app/Modules/Asistente/`; FastAPI se ejecuta como proceso independiente. Laravel conserva la validación, los límites de frecuencia y las rutas públicas. El menú del GET entrega en `data` un nodo con sus referencias `hijos`; el parámetro `?nodo={id}` permite recorrerlo. Un `faq_id` en POST devuelve la respuesta de la guía y su nodo sin invocar Gemini. El texto libre usa Gemini mediante FastAPI/MCP cuando está configurado, o el adaptador HTTP existente; cuando el proveedor no responde, se entrega una respuesta de respaldo con `data.menu` (temas raíz). La cadena de modelos usa `GEMINI_MODEL`, `GEMINI_FALLBACK_MODELS` y la variable singular heredada `GEMINI_FALLBACK_MODEL`. Las herramientas MCP iniciales son de solo lectura y llaman a `GET /api/v1/tienda/catalogo/oficinas` y `GET /api/v1/tienda/catalogo?office_id=N`. No acceden a MariaDB ni a `tm_*`, ni crean pedidos o procesan pagos. El servicio Python requiere `fastapi`, `uvicorn`, `google-genai`, `mcp` y `httpx`, aislados en su propio entorno virtual; no se agregan dependencias Composer. El proceso interno debe escuchar en loopback y exigir el token compartido `ASSISTANT_AGENT_TOKEN`. Por ahora Gemini usa la clave del dueño; el cambio a una clave institucional con facturación configurada queda pendiente para el cierre final. No se documentan ni versionan claves.
 
-Para la Fase 2, cualquier herramienta `consultar_tarifa` deberá reutilizar `Catalogo/Services/OrderQuoteService`, de modo que presente exactamente la misma cotización que Pedidos. No debe consultar `tm_*` ni duplicar reglas de precios.
+Para la Fase 2, cualquier herramienta `consultar_tarifa` deberá reutilizar `Catalogo/Services/CalcularPrecioOficialConcepto`, de modo que presente exactamente la misma cotización que Pedidos. No debe consultar `tm_*` ni duplicar reglas de precios.
 
 ## Pruebas y despliegue
 
@@ -53,6 +53,12 @@ Antes del merge o del despliegue del dueño con Dokploy en pre-producción, revi
 
 ## Convenciones de nombres y textos
 
-- Clases, métodos y variables: en inglés.
+- Clases: en español, y el nombre dice directo qué hacen (T175):
+  - si hace un trabajo, verbo + objeto exacto: `CrearCargoEnCulqi`, `MarcarPedidoPagado`; sin verbos vagos (administrar, procesar, gestionar);
+  - si atiende peticiones HTTP, termina en `Controller`: `CrearCargoEnCulqiController`;
+  - si es un dato, estado, error o contrato, se nombra como cosa: `EstadoIntentoPago`, `PasarelaPago`;
+  - sin los sufijos `Service`, `Query` ni `Provider`; se conservan los nombres que exige Laravel (`AppServiceProvider`).
+- La lista «nombre anterior → nombre actual → qué hace» está en [GLOSARIO_NOMBRES.md](GLOSARIO_NOMBRES.md).
+- Métodos y variables: todavía en inglés.
 - Tablas, columnas, rutas URL y textos de interfaz: en español. La tienda se mantiene solo en español.
-- No se renombra nada existente.
+- Lo que ya existe solo se renombra con una tarea aprobada por el dueño.

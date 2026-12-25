@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
+/** Cotiza, crea, modifica y lista pedidos, y vence los caducados. */
 final class CrearYModificarPedidos
 {
     public function __construct(private readonly PreciosOficiales $prices, private readonly GuardarPerfilComprador $profiles, private readonly PagosDelPedido $payments, private readonly AgregarYQuitarDelCarrito $carts, private readonly NombresYPreciosCatalogo $catalog, private readonly RegistrarAuditoria $audit) {}

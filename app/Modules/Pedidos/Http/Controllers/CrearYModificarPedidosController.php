@@ -7,6 +7,7 @@ use App\Modules\Pedidos\Services\CrearYModificarPedidos;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
+/** Cotiza, crea, modifica y muestra los pedidos del comprador. */
 final class CrearYModificarPedidosController extends Controller
 {
     public function quote(Request $request, CrearYModificarPedidos $orders): JsonResponse

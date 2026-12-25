@@ -5,6 +5,7 @@ namespace App\Modules\Usuarios\Services;
 use App\Modules\Usuarios\Validation\ReglasPerfilComprador;
 use Illuminate\Support\Facades\DB;
 
+/** Guarda y lee el perfil, y dice si está completo o listo para pagar. */
 final class GuardarPerfilComprador
 {
     /** @return array<string,mixed>|null */

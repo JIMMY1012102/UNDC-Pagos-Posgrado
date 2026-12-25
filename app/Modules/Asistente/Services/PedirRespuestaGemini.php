@@ -7,6 +7,7 @@ use App\Modules\Asistente\Exceptions\AsistenteNoDisponible;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 
+/** Pide la respuesta a Gemini, con el catálogo y la guía como contexto. */
 final class PedirRespuestaGemini implements GeneradorRespuestasIA
 {
     public function __construct(

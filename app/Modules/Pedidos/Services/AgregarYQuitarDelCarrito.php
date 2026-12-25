@@ -9,6 +9,7 @@ use App\Modules\Pedidos\Exceptions\LimiteCantidadSuperado;
 use App\Modules\Pedidos\Queries\BuscarCarritoActivo;
 use Illuminate\Support\Facades\DB;
 
+/** Crea el carrito, agrega y quita conceptos, lo une a la cuenta y vence los caducados. */
 final class AgregarYQuitarDelCarrito
 {
     private const MAX_QUANTITY = 20;

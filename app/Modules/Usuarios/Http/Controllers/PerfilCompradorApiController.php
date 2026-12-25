@@ -9,6 +9,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
+/** Entrega y guarda en JSON el perfil del comprador. */
 final class PerfilCompradorApiController extends Controller
 {
     public function show(Request $request, GuardarPerfilComprador $service): JsonResponse
