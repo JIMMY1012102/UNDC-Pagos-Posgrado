@@ -9,7 +9,7 @@ use InvalidArgumentException;
  * Registro de auditoría de acciones sensibles en tienda_eventos_auditoria.
  * El contexto solo admite claves técnicas (sin datos personales).
  */
-final class AuditLog
+final class RegistrarAuditoria
 {
     public const ORDER_CREATED = 'pedido.creado';
     public const ORDER_STATUS_CHANGED = 'pedido.estado_cambiado';

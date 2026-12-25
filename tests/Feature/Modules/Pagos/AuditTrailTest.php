@@ -4,7 +4,7 @@ namespace Tests\Feature\Modules\Pagos;
 
 use App\Modules\Pagos\Services\ApplyVerifiedPaymentService;
 use App\Modules\Pedidos\Services\OrderService;
-use App\Support\AuditLog;
+use App\Support\RegistrarAuditoria;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
@@ -37,7 +37,7 @@ class AuditTrailTest extends TestCase
     {
         [$buyer, , $orderId] = $this->payableOrder();
 
-        $event = $this->events(AuditLog::ORDER_CREATED, 'pedido', $orderId)->sole();
+        $event = $this->events(RegistrarAuditoria::ORDER_CREATED, 'pedido', $orderId)->sole();
         $this->assertSame($buyer->id, (int) $event->usuario_comprador_actor_id);
         $this->assertNotNull($event->ocurrido_en);
     }
@@ -47,10 +47,10 @@ class AuditTrailTest extends TestCase
         [, , $orderId] = $this->payableOrder();
         $transactionId = $this->pay($orderId);
 
-        $credit = $this->events(AuditLog::PAYMENT_CREDITED, 'transaccion_pago', $transactionId)->sole();
+        $credit = $this->events(RegistrarAuditoria::PAYMENT_CREDITED, 'transaccion_pago', $transactionId)->sole();
         $this->assertSame($orderId, json_decode($credit->contexto_seguro, true)['pedido_id']);
         $this->assertNotNull($credit->ocurrido_en);
-        $status = $this->events(AuditLog::ORDER_STATUS_CHANGED, 'pedido', $orderId)->sole();
+        $status = $this->events(RegistrarAuditoria::ORDER_STATUS_CHANGED, 'pedido', $orderId)->sole();
         $this->assertSame('paid', json_decode($status->contexto_seguro, true)['estado_nuevo']);
     }
 
@@ -62,7 +62,7 @@ class AuditTrailTest extends TestCase
         $this->get('/tienda/mis-pedidos/'.$code.'/constancia')->assertOk();
         $this->get('/tienda/mis-pedidos/'.$code.'/constancia')->assertOk();
 
-        $event = $this->events(AuditLog::RECEIPT_ISSUED, 'pedido', $orderId)->sole();
+        $event = $this->events(RegistrarAuditoria::RECEIPT_ISSUED, 'pedido', $orderId)->sole();
         $this->assertSame($buyer->id, (int) $event->usuario_comprador_actor_id);
     }
 
@@ -70,7 +70,7 @@ class AuditTrailTest extends TestCase
     {
         [$buyer, $code, $orderId] = $this->payableOrder();
         $this->postJson('/api/v1/tienda/pedidos/'.$code.'/modificar')->assertSuccessful();
-        $cancel = $this->events(AuditLog::ORDER_STATUS_CHANGED, 'pedido', $orderId)->sole();
+        $cancel = $this->events(RegistrarAuditoria::ORDER_STATUS_CHANGED, 'pedido', $orderId)->sole();
         $this->assertSame('cancelled', json_decode($cancel->contexto_seguro, true)['estado_nuevo']);
         $this->assertSame($buyer->id, (int) $cancel->usuario_comprador_actor_id);
 
@@ -81,7 +81,7 @@ class AuditTrailTest extends TestCase
         [, , $expiredId] = $this->payableOrder();
         DB::table('tienda_pedidos')->where('id', $expiredId)->update(['vence_en' => now()->subMinute()]);
         app(OrderService::class)->expireDue();
-        $expiry = $this->events(AuditLog::ORDER_STATUS_CHANGED, 'pedido', $expiredId)->sole();
+        $expiry = $this->events(RegistrarAuditoria::ORDER_STATUS_CHANGED, 'pedido', $expiredId)->sole();
         $this->assertNull($expiry->usuario_comprador_actor_id);
         $this->assertSame('expired', json_decode($expiry->contexto_seguro, true)['estado_nuevo']);
     }
@@ -89,7 +89,7 @@ class AuditTrailTest extends TestCase
     public function test_audit_context_rejects_personal_data_keys(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        app(AuditLog::class)->record(AuditLog::ORDER_CREATED, 'pedido', 1, null, ['telefono' => '900000000']);
+        app(RegistrarAuditoria::class)->record(RegistrarAuditoria::ORDER_CREATED, 'pedido', 1, null, ['telefono' => '900000000']);
     }
 
     public function test_audit_records_contain_no_personal_data(): void

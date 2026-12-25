@@ -11,7 +11,7 @@ use Symfony\Component\HttpFoundation\Response;
  * La CSP se emite en modo real (T082) y limita los scripts al mismo origen; nunca permite
  * 'unsafe-inline', 'unsafe-eval' ni comodines.
  */
-class SecurityHeaders
+class AgregarCabecerasSeguridad
 {
     public const CSP = "default-src 'self'; "
         ."script-src 'self'; "

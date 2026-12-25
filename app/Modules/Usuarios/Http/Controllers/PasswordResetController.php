@@ -4,7 +4,7 @@ namespace App\Modules\Usuarios\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
-use App\Support\AuditLog;
+use App\Support\RegistrarAuditoria;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Password;
@@ -38,7 +38,7 @@ final class PasswordResetController extends Controller
         return view('modules.usuarios.reset-password', ['token' => $token, 'email' => (string) $request->query('email', '')]);
     }
 
-    public function reset(Request $request, AuditLog $audit)
+    public function reset(Request $request, RegistrarAuditoria $audit)
     {
         $request->merge(['email' => mb_strtolower(trim((string) $request->input('email')))]);
         $data = $request->validate([

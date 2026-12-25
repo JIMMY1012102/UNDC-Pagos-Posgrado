@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Schema;
  * The shared database must import the original schema through the institution's
  * authorized process. Store migrations intentionally do not recreate it.
  */
-final class LegacyTreasurySchema
+final class ComprobarTablasSispagos
 {
     public const REQUIRED_COLUMNS = [
         'tm_oficina' => ['oficina_id', 'oficina_nom', 'estado'],

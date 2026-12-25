@@ -1,6 +1,6 @@
 <?php
 
-use App\Support\LegacyTreasurySchema;
+use App\Support\ComprobarTablasSispagos;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -26,7 +26,7 @@ return new class extends Migration
             throw new RuntimeException("Unsupported shared treasury database driver: {$driver}");
         }
 
-        $missing = LegacyTreasurySchema::missing();
+        $missing = ComprobarTablasSispagos::missing();
         if ($missing !== []) {
             throw new RuntimeException('Cannot attach SISPAGOS foreign keys: '.implode('; ', $missing));
         }

@@ -27,7 +27,7 @@ return Application::configure(basePath: dirname(__DIR__))
             before: \Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests::class,
             prepend: \App\Modules\Usuarios\Http\Middleware\AccountMailEnabled::class,
         );
-        $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
+        $middleware->append(\App\Http\Middleware\AgregarCabecerasSeguridad::class);
         $middleware->redirectGuestsTo(fn (Request $request) => route('tienda.login'));
         $middleware->validateCsrfTokens(except: ['api/v1/pagos/notificaciones/*']);
     })

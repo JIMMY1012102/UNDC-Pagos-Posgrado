@@ -4,7 +4,7 @@ namespace App\Modules\Pagos\Services;
 
 use App\Modules\Pagos\Enums\IncidentKind;
 use App\Modules\Pagos\Enums\TransactionStatus;
-use App\Support\AuditLog;
+use App\Support\RegistrarAuditoria;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
@@ -24,7 +24,7 @@ use InvalidArgumentException;
  */
 final class ApplyVerifiedPaymentService
 {
-    public function __construct(private readonly AuditLog $audit) {}
+    public function __construct(private readonly RegistrarAuditoria $audit) {}
 
     /**
      * Acredita un cobro en su pedido, solo si la pasarela lo confirmó de servidor a servidor
@@ -147,9 +147,9 @@ final class ApplyVerifiedPaymentService
                 'ocurrido_en' => $now,
             ]);
 
-            $this->audit->record(AuditLog::PAYMENT_CREDITED, 'transaccion_pago', (int) $transaction->id, null,
+            $this->audit->record(RegistrarAuditoria::PAYMENT_CREDITED, 'transaccion_pago', (int) $transaction->id, null,
                 ['pedido_id' => (int) $order->id, 'origen' => 'verificacion_servidor']);
-            $this->audit->record(AuditLog::ORDER_STATUS_CHANGED, 'pedido', (int) $order->id, null,
+            $this->audit->record(RegistrarAuditoria::ORDER_STATUS_CHANGED, 'pedido', (int) $order->id, null,
                 ['estado_anterior' => $order->estado, 'estado_nuevo' => 'paid']);
 
             return ['result' => 'applied', 'order_id' => (int) $order->id];
