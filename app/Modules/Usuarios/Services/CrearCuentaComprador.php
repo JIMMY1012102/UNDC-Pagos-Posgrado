@@ -10,7 +10,7 @@ final class CrearCuentaComprador
 {
     public function __construct(private readonly GuardarPerfilComprador $profiles) {}
 
-    public function register(array $data): User
+    public function crearCuenta(array $data): User
     {
         return DB::transaction(function () use ($data): User {
             $user = User::query()->create([
@@ -18,7 +18,7 @@ final class CrearCuentaComprador
                 'email' => $data['email'],
                 'password' => $data['password'], // User casts this to a password hash.
             ]);
-            $this->profiles->save((int) $user->id, array_merge($data, ['contact_email' => $data['email']]));
+            $this->profiles->guardarPerfil((int) $user->id, array_merge($data, ['contact_email' => $data['email']]));
 
             return $user;
         });

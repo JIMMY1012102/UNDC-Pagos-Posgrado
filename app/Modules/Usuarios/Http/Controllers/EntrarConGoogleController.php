@@ -14,17 +14,17 @@ use Throwable;
 /** Permite entrar con Google. También cierra la sesión de cualquier cuenta. */
 final class EntrarConGoogleController extends Controller
 {
-    public function redirect(Request $request): RedirectResponse
+    public function irAGoogle(Request $request): RedirectResponse
     {
-        abort_unless($this->enabled($request), 404);
+        abort_unless($this->estaActivoIngresoConGoogle($request), 404);
 
         // Stateful OAuth 2.0: Socialite protects the redirect/callback with state.
         return Socialite::driver('google')->redirect();
     }
 
-    public function callback(Request $request, BuscarOCrearCuentaGoogle $service, GuardarPerfilComprador $profiles): RedirectResponse
+    public function recibirRespuestaDeGoogle(Request $request, BuscarOCrearCuentaGoogle $service, GuardarPerfilComprador $profiles): RedirectResponse
     {
-        abort_unless($this->enabled($request), 404);
+        abort_unless($this->estaActivoIngresoConGoogle($request), 404);
 
         if ($request->has('error')) {
             return redirect('/tienda/login')->with('auth_error', 'No se completó el inicio de sesión.');
@@ -32,7 +32,7 @@ final class EntrarConGoogleController extends Controller
 
         try {
             $google = Socialite::driver('google')->user();
-            $user = $service->resolve($google);
+            $user = $service->buscarOCrearCuenta($google);
         } catch (Throwable $e) {
             report($e);
 
@@ -49,14 +49,14 @@ final class EntrarConGoogleController extends Controller
 
         // Public catalog remains available before authentication; the first
         // authenticated visit needs a profile once, subsequent visits do not.
-        $destination = $profiles->isComplete((int) $user->id)
+        $destination = $profiles->tienePerfilCompleto((int) $user->id)
             ? '/tienda/carrito'
             : '/tienda/perfil';
 
         return redirect($destination)->with('auth_success', 'Sesión iniciada correctamente.');
     }
 
-    public function logout(Request $request): RedirectResponse
+    public function cerrarSesion(Request $request): RedirectResponse
     {
         Auth::guard('web')->logout();
         $request->session()->invalidate();
@@ -65,7 +65,7 @@ final class EntrarConGoogleController extends Controller
         return redirect($request->input('return_to') === 'login' ? '/tienda/login' : '/tienda');
     }
 
-    private function enabled(Request $request): bool
+    private function estaActivoIngresoConGoogle(Request $request): bool
     {
         return config('services.google.enabled') === true
             && filled(config('services.google.client_id'))

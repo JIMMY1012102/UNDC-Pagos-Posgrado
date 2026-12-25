@@ -12,18 +12,18 @@ use Illuminate\Support\Facades\Validator;
 /** Entrega y guarda en JSON el perfil del comprador. */
 final class PerfilCompradorApiController extends Controller
 {
-    public function show(Request $request, GuardarPerfilComprador $service): JsonResponse
+    public function verPerfil(Request $request, GuardarPerfilComprador $service): JsonResponse
     {
         return response()->json([
             'success' => true,
-            'data' => $service->find((int) $request->user()->id),
+            'data' => $service->buscarPerfil((int) $request->user()->id),
             'message' => 'Perfil del comprador consultado.',
         ])->header('Cache-Control', 'no-store');
     }
 
-    public function state(Request $request, GuardarPerfilComprador $service): JsonResponse
+    public function consultarSiPerfilEstaCompleto(Request $request, GuardarPerfilComprador $service): JsonResponse
     {
-        $complete = $service->isComplete((int) $request->user()->id);
+        $complete = $service->tienePerfilCompleto((int) $request->user()->id);
 
         return response()->json([
             'success' => true,
@@ -31,18 +31,18 @@ final class PerfilCompradorApiController extends Controller
                 'authenticated' => true,
                 'profile_complete' => $complete,
                 'next_step' => $complete ? 'tienda' : 'complete_profile',
-                'profile' => $service->find((int) $request->user()->id),
+                'profile' => $service->buscarPerfil((int) $request->user()->id),
             ],
             'message' => $complete ? 'El comprador ya completó su registro.' : 'Debe completar sus datos personales.',
         ])->header('Cache-Control', 'no-store');
     }
 
-    public function update(Request $request, GuardarPerfilComprador $service): JsonResponse
+    public function guardarPerfil(Request $request, GuardarPerfilComprador $service): JsonResponse
     {
-        $input = ReglasPerfilComprador::normalize($request->all());
-        $validator = Validator::make($input, ReglasPerfilComprador::rulesWith($input, [
+        $input = ReglasPerfilComprador::limpiarDatosDelPerfil($request->all());
+        $validator = Validator::make($input, ReglasPerfilComprador::reglasConCamposExtra($input, [
             'contact_email' => ['nullable', 'email', 'max:254'],
-        ]), ReglasPerfilComprador::messages());
+        ]), ReglasPerfilComprador::mensajesDeError());
         if ($validator->fails()) {
             return response()->json([
                 'success' => false, 'data' => null,
@@ -53,7 +53,7 @@ final class PerfilCompradorApiController extends Controller
 
         return response()->json([
             'success' => true,
-            'data' => $service->save((int) $request->user()->id, $validator->validated()),
+            'data' => $service->guardarPerfil((int) $request->user()->id, $validator->validated()),
             'message' => 'Perfil del comprador guardado.',
         ])->header('Cache-Control', 'no-store');
     }

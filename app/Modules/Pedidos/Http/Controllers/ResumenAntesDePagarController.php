@@ -32,14 +32,14 @@ final class ResumenAntesDePagarController extends Controller
     public function mostrarResumenAntesDePagar(Request $request, AgregarYQuitarDelCarrito $carts, GuardarPerfilComprador $profiles, NombresYPreciosCatalogo $catalog): JsonResponse
     {
         $userId = (int) $request->user()->id;
-        $complete = $profiles->isComplete($userId);
+        $complete = $profiles->tienePerfilCompleto($userId);
         $cart = $carts->buscarCarritoDelComprador($userId);
 
         return response()->json([
             'success' => true,
             'data' => [
                 'profile_complete' => $complete,
-                'profile' => $profiles->find($userId),
+                'profile' => $profiles->buscarPerfil($userId),
                 'cart' => $cart,
                 'next_step' => ! $complete ? 'complete_profile' : ($cart === null || $cart['items_count'] === 0 ? 'cart' : 'review'),
                 ...$catalog->consultarSiCobroEnLineaEstaActivo(),

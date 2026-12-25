@@ -613,8 +613,8 @@ class OrderFlowTest extends TestCase
             'pais' => 'PE', 'codigo_pais_telefono' => '+51', 'telefono' => '+51 987 654 321',
         ]);
         $profiles = app(\App\Modules\Usuarios\Services\GuardarPerfilComprador::class);
-        $this->assertTrue($profiles->isComplete($buyer->id));
-        $this->assertFalse($profiles->isCheckoutReady($buyer->id));
+        $this->assertTrue($profiles->tienePerfilCompleto($buyer->id));
+        $this->assertFalse($profiles->tieneDatosParaPagar($buyer->id));
 
         config(['payments.culqi_enabled' => true]);
         $this->postJson('/api/v1/tienda/pedidos', ['cart_id' => $cart])
@@ -641,7 +641,7 @@ class OrderFlowTest extends TestCase
         ])->assertOk()->assertJsonPath('data.phone', '987654321');
 
         $profiles = app(\App\Modules\Usuarios\Services\GuardarPerfilComprador::class);
-        $this->assertTrue($profiles->isCheckoutReady($buyer->id));
+        $this->assertTrue($profiles->tieneDatosParaPagar($buyer->id));
         config(['payments.culqi_enabled' => true]);
         $order = $this->postJson('/api/v1/tienda/pedidos', ['cart_id' => $cart])->assertCreated()->json('data');
         $this->assertDatabaseHas('tienda_pedidos', [
@@ -657,14 +657,14 @@ class OrderFlowTest extends TestCase
             'direccion_linea_1' => 'Av. Prueba 123', 'ciudad' => 'Mala', 'region' => 'Lima',
             'pais' => 'ZZ', 'codigo_pais_telefono' => '+51', 'telefono' => '987654321',
         ]);
-        $this->assertFalse(app(\App\Modules\Usuarios\Services\GuardarPerfilComprador::class)->isCheckoutReady($buyer->id));
+        $this->assertFalse(app(\App\Modules\Usuarios\Services\GuardarPerfilComprador::class)->tieneDatosParaPagar($buyer->id));
     }
 
     public function test_complete_personal_profile_without_address_can_open_profile_after_checkout_block(): void
     {
         config(['payments.culqi_enabled' => true]);
         [$buyer, $cart] = $this->buyerCart();
-        $this->assertTrue(app(\App\Modules\Usuarios\Services\GuardarPerfilComprador::class)->isComplete($buyer->id));
+        $this->assertTrue(app(\App\Modules\Usuarios\Services\GuardarPerfilComprador::class)->tienePerfilCompleto($buyer->id));
         $this->postJson('/api/v1/tienda/pedidos', ['cart_id' => $cart])
             ->assertUnprocessable()
             ->assertJsonPath('errors.profile.0', 'Para continuar con el pago, completa tu dirección y teléfono (incluido el código de país) en tu perfil.');

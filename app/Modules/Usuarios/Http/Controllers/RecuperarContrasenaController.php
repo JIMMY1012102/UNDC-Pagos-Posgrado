@@ -14,12 +14,12 @@ use Illuminate\Validation\Rules\Password as PasswordRule;
 /** «Olvidé mi contraseña»: solo cuentas con contraseña propia (no las de Google). */
 final class RecuperarContrasenaController extends Controller
 {
-    public function requestForm()
+    public function mostrarOlvideContrasena()
     {
         return view('modules.usuarios.forgot-password');
     }
 
-    public function sendLink(Request $request)
+    public function enviarEnlaceDeRecuperacion(Request $request)
     {
         $data = $request->validate(['email' => ['required', 'email', 'max:254']]);
         $email = mb_strtolower(trim($data['email']));
@@ -33,12 +33,12 @@ final class RecuperarContrasenaController extends Controller
         return back()->with('status', 'Si el correo está registrado, te enviamos un enlace para restablecer tu contraseña.');
     }
 
-    public function resetForm(Request $request, string $token)
+    public function mostrarCambioContrasena(Request $request, string $token)
     {
         return view('modules.usuarios.reset-password', ['token' => $token, 'email' => (string) $request->query('email', '')]);
     }
 
-    public function reset(Request $request, RegistrarAuditoria $audit)
+    public function cambiarContrasena(Request $request, RegistrarAuditoria $audit)
     {
         $request->merge(['email' => mb_strtolower(trim((string) $request->input('email')))]);
         $data = $request->validate([

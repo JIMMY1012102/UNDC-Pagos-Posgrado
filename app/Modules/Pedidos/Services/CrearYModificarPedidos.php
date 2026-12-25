@@ -52,15 +52,15 @@ final class CrearYModificarPedidos
             if ($existing) {
                 return $this->verPedido($userId, $existing->codigo);
             }
-            if (! $this->profiles->isComplete($userId)) {
+            if (! $this->profiles->tienePerfilCompleto($userId)) {
                 throw ValidationException::withMessages(['profile' => 'Completa tus datos antes de generar el pedido.']);
             }
             $checkoutEnabled = $this->catalog->consultarSiCobroEnLineaEstaActivo()['checkout_enabled'];
-            if ($checkoutEnabled && ! $this->profiles->isCheckoutReady($userId)) {
+            if ($checkoutEnabled && ! $this->profiles->tieneDatosParaPagar($userId)) {
                 throw ValidationException::withMessages(['profile' => 'Para continuar con el pago, completa tu dirección y teléfono (incluido el código de país) en tu perfil.']);
             }
             $quote = $this->cotizarCarrito($userId, $cartId);
-            $profile = $this->profiles->find($userId);
+            $profile = $this->profiles->buscarPerfil($userId);
             $email = $profile['contact_email'] ?: DB::table('users')->where('id', $userId)->value('email');
             $now = now();
             $code = 'UNDC-'.Str::upper((string) Str::ulid());
