@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 /** Solo lectura: no presupone ningún ID institucional ni crea oficinas. */
-final class PosgradoOfficesQuery
+final class BuscarOficinasPosgrado
 {
     public function ids(): Collection
     {

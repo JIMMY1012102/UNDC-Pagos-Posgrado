@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Database;
 
-use App\Modules\Sispagos\Queries\PublishedCatalogQuery;
+use App\Modules\Sispagos\Queries\LeerConceptosPublicados;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -48,7 +48,7 @@ class SharedCatalogQueryTest extends TestCase
             ['legacy_office_id' => 8, 'legacy_concept_id' => 12, 'slug' => 'no-visible', 'esta_publicado' => 1],
         ]);
 
-        $reader = new PublishedCatalogQuery();
+        $reader = new LeerConceptosPublicados();
         $result = $reader->forOffice(7);
 
         $this->assertCount(1, $result);

@@ -3,7 +3,7 @@
 namespace App\Modules\Catalogo\Services;
 
 use App\Modules\Catalogo\Contracts\CatalogReferences;
-use App\Modules\Sispagos\Queries\PublishedCatalogQuery;
+use App\Modules\Sispagos\Queries\LeerConceptosPublicados;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 
@@ -19,7 +19,7 @@ final class CatalogService implements CatalogReferences
         'administrative' => 'servicios_administrativos',
     ];
 
-    public function __construct(private readonly PublishedCatalogQuery $catalog, private readonly OrderQuoteService $prices) {}
+    public function __construct(private readonly LeerConceptosPublicados $catalog, private readonly OrderQuoteService $prices) {}
 
     public function pricingStatus(): array
     {

@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\DB;
  * Read-only integration adapter for canonical SISPAGOS offices and concepts.
  * Does not assume that tm_conceptos.centro_costo is an office foreign key.
  */
-final class PublishedCatalogQuery
+final class LeerConceptosPublicados
 {
     /** Offices with enabled, available publications; no institutional ID is assumed. */
     public function offices(): Collection

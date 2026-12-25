@@ -3,14 +3,14 @@
 namespace App\Modules\Catalogo\Services;
 
 use App\Modules\Catalogo\Contracts\OrderQuoter;
-use App\Modules\Sispagos\Queries\PublishedCatalogQuery;
+use App\Modules\Sispagos\Queries\LeerConceptosPublicados;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /** Importes oficiales publicados, nunca importes enviados por el navegador. */
 final class OrderQuoteService implements OrderQuoter
 {
-    public function __construct(private readonly PublishedCatalogQuery $catalog) {}
+    public function __construct(private readonly LeerConceptosPublicados $catalog) {}
 
     public function line(int $id, int $quantity): ?array
     {
