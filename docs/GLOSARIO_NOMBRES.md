@@ -3,7 +3,7 @@
 **Para quién:** OTI, soporte y responsables que deban localizar datos o evaluar una futura normalización de nombres.  
 **Qué responde:** qué significan los nombres actuales, qué nombre español se propone y qué términos deben conservarse por compatibilidad.
 
-> Esta es una propuesta para revisión del dueño; no renombra código, tablas, columnas ni JSON. Se basa en las migraciones y en el código actual. Las equivalencias describen los nombres para el soporte, pero no autorizan cambiar contratos ni estructuras.
+> Los nombres de clases ya se aplicaron (ver «Clases: nombre anterior y nombre actual»). Lo demás es una propuesta para revisión del dueño; no renombra métodos, tablas, columnas ni JSON. Se basa en las migraciones y en el código actual. Las equivalencias describen los nombres para el soporte, pero no autorizan cambiar contratos ni estructuras.
 
 ## Reglas para proponer nombres
 
@@ -252,7 +252,90 @@ Las columnas de negocio listadas son el nombre físico actual y, entre paréntes
 
 Las tablas `tm_oficina`, `tm_rol`, `tm_usuario`, `tm_conceptos`, `tm_recaudacion` y `tm_resultado` son maestros históricos y de solo lectura para esta aplicación. Sus columnas no forman parte de una propuesta de renombrado.
 
+## Clases: nombre anterior y nombre actual
+
+Cambio aplicado en la T175. En el código se dice «concepto», como en las tablas de SISPAGOS; en pantalla es un «trámite».
+
+| Ubicación | Nombre anterior | Nombre actual | Qué hace |
+|---|---|---|---|
+| Http/Middleware | `SecurityHeaders` | `AgregarCabecerasSeguridad` | Agrega a cada respuesta las cabeceras que protegen la página en el navegador. |
+| Asistente/Contracts | `AssistantProvider` | `GeneradorRespuestasIA` | Contrato: lo que debe saber hacer cualquier conexión con la IA del asistente. |
+| Asistente/Exceptions | `AssistantUnavailable` | `AsistenteNoDisponible` | Error: la IA del asistente no está configurada o no responde. |
+| Asistente/Http/Controllers | `AssistantController` | `ChatAsistenteController` | Recibe los mensajes del chat de OTIA y muestra su menú de preguntas. |
+| Asistente/Http/Middleware | `AssistantThrottle` | `LimitarMensajesAsistente` | Limita cuántos mensajes se pueden enviar al asistente por minuto y por día. |
+| Asistente/Services | `AgentAssistantProvider` | `PedirRespuestaAgenteOtia` | Pide la respuesta al agente OTIA; si el agente no está configurado, la pide a Gemini. |
+| Asistente/Services | `AssistantCatalogContext` | `ResumirCatalogoParaIA` | Resume el catálogo publicado en texto corto para dárselo a la IA. |
+| Asistente/Services | `AssistantFaq` | `PreguntasFrecuentesAsistente` | Preguntas y respuestas tomadas de la guía de usuario; no usa IA. |
+| Asistente/Services | `AssistantGuideContext` | `LeerGuiaDeUsoParaIA` | Lee la guía de uso de la página para dársela a la IA. |
+| Asistente/Services | `AssistantInstructions` | `InstruccionesParaIA` | Reglas que la IA debe seguir al responder. |
+| Asistente/Services | `AssistantMenu` | `MenuPreguntasAsistente` | Menú de preguntas guiadas del chat; no usa IA. |
+| Asistente/Services | `AssistantService` | `ResponderMensajeAsistente` | Devuelve la respuesta a un mensaje del chat. |
+| Asistente/Services | `GeminiAssistantProvider` | `PedirRespuestaGemini` | Pide la respuesta a Gemini, con el catálogo y la guía como contexto. |
+| Catalogo/Contracts | `CatalogItemLookup` | `DisponibilidadConcepto` | Contrato: permite a otros módulos preguntar si un concepto se puede pedir. |
+| Catalogo/Contracts | `CatalogReferences` | `NombresYPreciosCatalogo` | Contrato: entrega nombres y precios de conceptos, y si el cobro en línea está encendido. |
+| Catalogo/Contracts | `OrderQuoter` | `PreciosOficiales` | Contrato: calcula precios de conceptos con importes oficiales del servidor. |
+| Catalogo/Http/Controllers | `CatalogController` | `VerCatalogoController` | Entrega en JSON las oficinas y los conceptos publicados. |
+| Catalogo/Http/Controllers | `StoreEntryController` | `PortadaTiendaController` | Muestra la portada de la tienda o redirige al ingreso o al catálogo. |
+| Catalogo/Services | `CatalogImages` | `BuscarFotoConcepto` | Elige la foto que corresponde al nombre de un concepto. |
+| Catalogo/Services | `CatalogItemLookupService` | `VerificarConceptoDisponible` | Dice si un concepto se puede pedir: debe estar publicado y tener precio válido. |
+| Catalogo/Services | `CatalogService` | `ListarCatalogoPorOficina` | Lista las oficinas y los conceptos de cada una, con su precio y su foto. |
+| Catalogo/Services | `OrderQuoteService` | `CalcularPrecioOficialConcepto` | Calcula el precio de cada concepto con importes del servidor. El total del pedido lo suma Pedidos. |
+| Catalogo/Services | `PricingPolicy` | `EstadoCobroEnLinea` | Dice si el cobro en línea está encendido. No calcula precios. |
+| Pagos/Contracts | `OrderPaymentStatus` | `PagosDelPedido` | Contrato: permite a otros módulos saber si un pedido tiene pagos en juego. |
+| Pagos/Contracts | `PaymentGateway` | `PasarelaPago` | Contrato: lo que debe saber hacer cualquier pasarela de pago. |
+| Pagos/Data | `NotificationReference` | `DatosAvisoPasarela` | Datos resumidos de un aviso enviado por la pasarela. |
+| Pagos/Data | `PaymentSession` | `FormularioPagoListo` | Datos del formulario de pago listo para abrir en el navegador. |
+| Pagos/Data | `PaymentSessionRequest` | `DatosParaPrepararFormulario` | Datos del pedido y del comprador que se necesitan para preparar el formulario de pago. |
+| Pagos/Data | `ProviderStatusResult` | `RespuestaCobroPasarela` | Respuesta oficial de la pasarela sobre cómo quedó un cobro. |
+| Pagos/Enums | `AttemptStatus` | `EstadoIntentoPago` | Estados de un intento de pago. |
+| Pagos/Enums | `IncidentKind` | `TipoIncidenciaPago` | Tipos de problema de pago que revisa Tesorería. |
+| Pagos/Enums | `TransactionStatus` | `EstadoCobroPasarela` | Estados de un cobro según la pasarela. |
+| Pagos/Exceptions | `PaymentGatewayUnavailable` | `PasarelaNoDisponible` | Error: no se pudo hablar con la pasarela de pago. |
+| Pagos/Exceptions | `PaymentNotAllowed` | `PedidoNoSePuedePagar` | Error: explica por qué un pedido no se puede pagar ahora. |
+| Pagos/Exceptions | `PaymentsDisabled` | `CobroEnLineaApagado` | Error: alguien intentó pagar con el cobro en línea apagado. |
+| Pagos/Http/Controllers | `CulqiChargeController` | `CrearCargoEnCulqiController` | Recibe el token de Culqi que envía el navegador y pide crear el cargo. |
+| Pagos/Http/Controllers | `PaymentAttemptController` | `PrepararFormularioPagoController` | Atiende el botón «Pagar» y entrega el formulario. Todavía no cobra. |
+| Pagos/Http/Controllers | `PaymentNotificationController` | `RecibirAvisosPasarelaController` | Recibe los avisos de la pasarela. Los de Culqi se ignoran porque no vienen firmados. |
+| Pagos/Http/Controllers | `PaymentReceiptController` | `VerConstanciaPagoController` | Muestra al comprador la constancia de su pedido pagado. |
+| Pagos/Services | `ApplyVerifiedPaymentService` | `MarcarPedidoPagado` | Marca el pedido como pagado si todo cuadra; si no, abre una incidencia para Tesorería. |
+| Pagos/Services | `CulqiChargeService` | `CrearCargoEnCulqi` | Crea el cargo en Culqi con el monto de la base de datos. Aquí sí se cobra. |
+| Pagos/Services | `CulqiGateway` | `ConexionApiCulqi` | Conexión con Culqi: arma los datos del formulario, crea cargos y consulta cobros. |
+| Pagos/Services | `OrderPaymentGuard` | `BuscarPagosDelPedido` | Busca si un pedido tiene pagos en juego, para no modificarlo ni vencerlo. |
+| Pagos/Services | `ProcessPaymentNotificationService` | `RegistrarAvisoYConfirmarPago` | Registra una sola vez el aviso de la pasarela y manda a confirmar el pago. |
+| Pagos/Services | `ReconcilePaymentAttemptsService` | `ReconsultarPagosSinResolver` | Vuelve a consultar cada cierto tiempo los pagos que quedaron sin resolver. |
+| Pagos/Services | `StartPaymentAttemptService` | `PrepararFormularioPago` | Revisa el pedido, anota el intento y prepara el formulario de pago. No cobra. |
+| Pagos/Services | `UnavailablePaymentGateway` | `PasarelaApagada` | Reemplaza a la pasarela real mientras el cobro en línea está apagado. |
+| Pagos/Services | `VerifyPaymentService` | `ConsultarCobroEnPasarela` | Pregunta a la pasarela si se cobró, lo anota y, si está aprobado, manda a marcar el pedido. |
+| Pedidos/Exceptions | `CatalogItemUnavailable` | `ConceptoNoDisponible` | Error: el concepto no se puede agregar al carrito. |
+| Pedidos/Exceptions | `QuantityLimitExceeded` | `LimiteCantidadSuperado` | Error: se superó la cantidad permitida de un mismo concepto. |
+| Pedidos/Http/Controllers | `CartController` | `AgregarYQuitarDelCarritoController` | Crea y muestra el carrito, y agrega o quita conceptos. |
+| Pedidos/Http/Controllers | `OrderController` | `CrearYModificarPedidosController` | Cotiza, crea, modifica y muestra los pedidos del comprador. |
+| Pedidos/Http/Controllers | `PrepurchaseController` | `ResumenAntesDePagarController` | Une el carrito a la cuenta y muestra el resumen antes de pagar. |
+| Pedidos/Queries | `ActiveCartQuery` | `BuscarCarritoActivo` | Consulta base para encontrar carritos activos que no han vencido. |
+| Pedidos/Services | `CartService` | `AgregarYQuitarDelCarrito` | Crea el carrito, agrega y quita conceptos, lo une a la cuenta y vence los caducados. |
+| Pedidos/Services | `OrderService` | `CrearYModificarPedidos` | Cotiza, crea, modifica y lista pedidos, y vence los caducados. |
+| Sispagos/Queries | `PosgradoOfficesQuery` | `BuscarOficinasPosgrado` | Busca en SISPAGOS los ID de las oficinas de posgrado. Solo lee. |
+| Sispagos/Queries | `PublishedCatalogQuery` | `LeerConceptosPublicados` | Lee los conceptos publicados y sus datos de SISPAGOS. Solo lee. |
+| Tesoreria/Http/Controllers | `TreasuryPanelController` | `PanelTesoreriaController` | Muestra el panel de Tesorería. |
+| Tesoreria/Queries | `TreasuryMetricsQuery` | `CalcularTotalesTesoreria` | Calcula los conteos y sumas del panel de Tesorería, sin datos personales. |
+| Tesoreria/Queries | `TreasuryOverviewQuery` | `ListarPedidosYPagosTesoreria` | Lista pedidos y pagos acreditados para Tesorería, sin datos personales. |
+| Usuarios/Http/Controllers | `AccountController` | `RegistroIngresoYPerfilController` | Páginas para registrarse, ingresar con contraseña y completar el perfil. |
+| Usuarios/Http/Controllers | `BuyerProfileController` | `PerfilCompradorApiController` | Entrega y guarda en JSON el perfil del comprador. |
+| Usuarios/Http/Controllers | `EmailVerificationController` | `VerificarCorreoController` | Muestra el aviso, confirma el correo y reenvía el enlace. |
+| Usuarios/Http/Controllers | `GoogleAuthController` | `EntrarConGoogleController` | Permite entrar con Google. También cierra la sesión de cualquier cuenta. |
+| Usuarios/Http/Controllers | `PasswordResetController` | `RecuperarContrasenaController` | Atiende «Olvidé mi contraseña»: envía el enlace y guarda la contraseña nueva. |
+| Usuarios/Http/Middleware | `AccountMailEnabled` | `PermitirSoloSiCorreoActivo` | Deja pasar solo si los correos de cuentas están encendidos; si no, responde 404. |
+| Usuarios/Http/Middleware | `RequireVerifiedEmailForOrders` | `ExigirCorreoVerificadoParaPedir` | Pide el correo verificado antes de crear o modificar pedidos. |
+| Usuarios/Services | `AccountService` | `CrearCuentaComprador` | Crea el usuario y su perfil de comprador. |
+| Usuarios/Services | `BuyerProfileService` | `GuardarPerfilComprador` | Guarda y lee el perfil, y dice si está completo o listo para pagar. |
+| Usuarios/Services | `GoogleIdentityService` | `BuscarOCrearCuentaGoogle` | Busca la cuenta que corresponde a Google o la crea si es nueva. |
+| Usuarios/Validation | `BuyerProfileRules` | `ReglasPerfilComprador` | Limpia y valida los datos del perfil del comprador. |
+| Support | `AuditLog` | `RegistrarAuditoria` | Anota las acciones importantes (pedido creado, pago acreditado) sin datos personales. |
+| Support | `LegacyTreasurySchema` | `ComprobarTablasSispagos` | Avisa si falta alguna tabla o columna de SISPAGOS que la tienda necesita. Solo lee. |
+
 ## Clases, contratos y métodos por módulo
+
+> Esta sección conserva los nombres anteriores. Para las clases ya no valen sus propuestas: los nombres vigentes son los de la tabla de arriba. Las propuestas de métodos siguen sin aplicarse.
 
 Los nombres propuestos son equivalencias para aprobación, no renombres. Se incluyen las clases declaradas y los métodos públicos propios de los siete módulos solicitados, además del catálogo ya documentado. Los métodos especiales `__construct` y `__invoke` se conservan por convención de PHP/Laravel. Los métodos heredados del framework no son parte del inventario del proyecto.
 

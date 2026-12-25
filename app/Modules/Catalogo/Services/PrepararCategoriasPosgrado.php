@@ -2,7 +2,7 @@
 
 namespace App\Modules\Catalogo\Services;
 
-use App\Modules\Sispagos\Queries\PosgradoOfficesQuery;
+use App\Modules\Sispagos\Queries\BuscarOficinasPosgrado;
 use Illuminate\Support\Facades\DB;
 
 /** Predefine opciones de clasificación; no crea ni publica conceptos. */
@@ -26,7 +26,7 @@ final class PrepararCategoriasPosgrado
         'servicios_administrativos' => 'administrative',
     ];
 
-    public function __construct(private readonly PosgradoOfficesQuery $oficinas) {}
+    public function __construct(private readonly BuscarOficinasPosgrado $oficinas) {}
 
     public function ejecutar(): int
     {

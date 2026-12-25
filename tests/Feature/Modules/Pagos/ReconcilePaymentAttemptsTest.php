@@ -2,10 +2,10 @@
 
 namespace Tests\Feature\Modules\Pagos;
 
-use App\Modules\Pagos\Data\ProviderStatusResult;
-use App\Modules\Pagos\Enums\TransactionStatus;
-use App\Modules\Pagos\Services\ReconcilePaymentAttemptsService;
-use App\Modules\Pagos\Services\StartPaymentAttemptService;
+use App\Modules\Pagos\Data\RespuestaCobroPasarela;
+use App\Modules\Pagos\Enums\EstadoCobroPasarela;
+use App\Modules\Pagos\Services\ReconsultarPagosSinResolver;
+use App\Modules\Pagos\Services\PrepararFormularioPago;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -19,9 +19,9 @@ class ReconcilePaymentAttemptsTest extends TestCase
     {
         [$buyer, $code] = $this->payableOrder();
         $this->fakeGateway();
-        app(StartPaymentAttemptService::class)->start($buyer->id, $code);
+        app(PrepararFormularioPago::class)->start($buyer->id, $code);
 
-        $result = app(ReconcilePaymentAttemptsService::class)->run();
+        $result = app(ReconsultarPagosSinResolver::class)->run();
 
         $this->assertSame(['verified' => 0, 'uncertain' => 0, 'failed_queries' => 0], $result);
     }
@@ -30,11 +30,11 @@ class ReconcilePaymentAttemptsTest extends TestCase
     {
         [$buyer, $code, $orderId] = $this->payableOrder();
         $gateway = $this->fakeGateway();
-        $attempt = app(StartPaymentAttemptService::class)->start($buyer->id, $code);
+        $attempt = app(PrepararFormularioPago::class)->start($buyer->id, $code);
         $this->travel(31)->minutes();
-        $gateway->nextStatus = new ProviderStatusResult(TransactionStatus::Authorized, 'AUTORIZADO', 'TX-RECONCILE', 5020, 'PEN', str_repeat('a', 64));
+        $gateway->nextStatus = new RespuestaCobroPasarela(EstadoCobroPasarela::Authorized, 'AUTORIZADO', 'TX-RECONCILE', 5020, 'PEN', str_repeat('a', 64));
 
-        $result = app(ReconcilePaymentAttemptsService::class)->run();
+        $result = app(ReconsultarPagosSinResolver::class)->run();
 
         $this->assertSame(['verified' => 1, 'uncertain' => 0, 'failed_queries' => 0], $result);
         $this->assertSame('paid', DB::table('tienda_pedidos')->where('id', $orderId)->value('estado'));
@@ -45,13 +45,13 @@ class ReconcilePaymentAttemptsTest extends TestCase
     {
         [$buyer, $code] = $this->payableOrder();
         $this->fakeGateway();
-        $attempt = app(StartPaymentAttemptService::class)->start($buyer->id, $code);
+        $attempt = app(PrepararFormularioPago::class)->start($buyer->id, $code);
         DB::table('tienda_intentos_pago')->where('id', $attempt['attempt_id'])->update([
             'referencia_sesion_proveedor' => null,
             'iniciado_en' => now()->subHour(),
         ]);
 
-        $result = app(ReconcilePaymentAttemptsService::class)->run();
+        $result = app(ReconsultarPagosSinResolver::class)->run();
 
         $this->assertSame(['verified' => 0, 'uncertain' => 1, 'failed_queries' => 0], $result);
         $this->assertSame('uncertain', DB::table('tienda_intentos_pago')->where('id', $attempt['attempt_id'])->value('estado'));
@@ -61,10 +61,10 @@ class ReconcilePaymentAttemptsTest extends TestCase
     {
         [$buyer, $code] = $this->payableOrder();
         $this->fakeGateway();
-        $attempt = app(StartPaymentAttemptService::class)->start($buyer->id, $code);
+        $attempt = app(PrepararFormularioPago::class)->start($buyer->id, $code);
         $this->travel(31)->minutes();
 
-        $result = app(ReconcilePaymentAttemptsService::class)->run();
+        $result = app(ReconsultarPagosSinResolver::class)->run();
 
         $this->assertSame(['verified' => 0, 'uncertain' => 0, 'failed_queries' => 1], $result);
         $this->assertSame('initiated', DB::table('tienda_intentos_pago')->where('id', $attempt['attempt_id'])->value('estado'));

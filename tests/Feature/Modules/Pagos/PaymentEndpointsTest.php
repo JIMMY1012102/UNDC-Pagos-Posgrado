@@ -2,10 +2,10 @@
 
 namespace Tests\Feature\Modules\Pagos;
 
-use App\Modules\Pagos\Data\NotificationReference;
-use App\Modules\Pagos\Data\ProviderStatusResult;
-use App\Modules\Pagos\Enums\TransactionStatus;
-use App\Modules\Pagos\Services\StartPaymentAttemptService;
+use App\Modules\Pagos\Data\DatosAvisoPasarela;
+use App\Modules\Pagos\Data\RespuestaCobroPasarela;
+use App\Modules\Pagos\Enums\EstadoCobroPasarela;
+use App\Modules\Pagos\Services\PrepararFormularioPago;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -70,9 +70,9 @@ class PaymentEndpointsTest extends TestCase
     {
         [$buyer, $code, $orderId] = $this->payableOrder();
         $gateway = $this->fakeGateway();
-        app(StartPaymentAttemptService::class)->start($buyer->id, $code);
-        $gateway->nextNotification = new NotificationReference('EV-1', 'FAKE-'.$code.'-1', true);
-        $gateway->nextStatus = new ProviderStatusResult(TransactionStatus::Authorized, 'AUTORIZADO', 'TX-NOTIFY', 5020, 'PEN', str_repeat('a', 64));
+        app(PrepararFormularioPago::class)->start($buyer->id, $code);
+        $gateway->nextNotification = new DatosAvisoPasarela('EV-1', 'FAKE-'.$code.'-1', true);
+        $gateway->nextStatus = new RespuestaCobroPasarela(EstadoCobroPasarela::Authorized, 'AUTORIZADO', 'TX-NOTIFY', 5020, 'PEN', str_repeat('a', 64));
 
         $this->postJson('/api/v1/pagos/notificaciones/fake', ['estado' => 'DENEGADO'])
             ->assertAccepted()
@@ -85,9 +85,9 @@ class PaymentEndpointsTest extends TestCase
     {
         [$buyer, $code, $orderId] = $this->payableOrder();
         $gateway = $this->fakeGateway();
-        app(StartPaymentAttemptService::class)->start($buyer->id, $code);
-        $gateway->nextNotification = new NotificationReference('EV-NEG', 'FAKE-'.$code.'-1', true);
-        $gateway->nextStatus = new ProviderStatusResult(TransactionStatus::Declined, 'DENEGADO', 'TX-NEG', 5020, 'PEN', str_repeat('b', 64));
+        app(PrepararFormularioPago::class)->start($buyer->id, $code);
+        $gateway->nextNotification = new DatosAvisoPasarela('EV-NEG', 'FAKE-'.$code.'-1', true);
+        $gateway->nextStatus = new RespuestaCobroPasarela(EstadoCobroPasarela::Declined, 'DENEGADO', 'TX-NEG', 5020, 'PEN', str_repeat('b', 64));
 
         $this->postJson('/api/v1/pagos/notificaciones/fake', ['estado' => 'AUTORIZADO', 'monto' => '50.20'])
             ->assertAccepted();
@@ -99,9 +99,9 @@ class PaymentEndpointsTest extends TestCase
     {
         [$buyer, $code] = $this->payableOrder();
         $gateway = $this->fakeGateway();
-        app(StartPaymentAttemptService::class)->start($buyer->id, $code);
-        $gateway->nextNotification = new NotificationReference('EV-DUP', 'FAKE-'.$code.'-1', true);
-        $gateway->nextStatus = new ProviderStatusResult(TransactionStatus::Declined, 'DENEGADO', 'TX-DUP', 5020, 'PEN', str_repeat('c', 64));
+        app(PrepararFormularioPago::class)->start($buyer->id, $code);
+        $gateway->nextNotification = new DatosAvisoPasarela('EV-DUP', 'FAKE-'.$code.'-1', true);
+        $gateway->nextStatus = new RespuestaCobroPasarela(EstadoCobroPasarela::Declined, 'DENEGADO', 'TX-DUP', 5020, 'PEN', str_repeat('c', 64));
 
         $this->postJson('/api/v1/pagos/notificaciones/fake')->assertAccepted();
         $this->postJson('/api/v1/pagos/notificaciones/fake')
@@ -115,8 +115,8 @@ class PaymentEndpointsTest extends TestCase
     {
         [$buyer, $code, $orderId] = $this->payableOrder();
         $gateway = $this->fakeGateway();
-        app(StartPaymentAttemptService::class)->start($buyer->id, $code);
-        $gateway->nextNotification = new NotificationReference('EV-BAD', 'FAKE-'.$code.'-1', false);
+        app(PrepararFormularioPago::class)->start($buyer->id, $code);
+        $gateway->nextNotification = new DatosAvisoPasarela('EV-BAD', 'FAKE-'.$code.'-1', false);
 
         $this->postJson('/api/v1/pagos/notificaciones/fake')
             ->assertAccepted()

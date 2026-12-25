@@ -1,8 +1,8 @@
 # Proceso del trámite de pago
 
-Descripción del trámite de pago de Posgrado como proceso (enfoque de gestión de procesos ITIL / ISO 21001): actores, estados, controles y evidencia. Los estados provienen del código: `AttemptStatus` y `TransactionStatus` (`app/Modules/Pagos/Enums/`) y los valores de `tienda_pedidos.estado` usados por Pedidos y Pagos (el pedido no tiene Enum propio).
+Descripción del trámite de pago de Posgrado como proceso (enfoque de gestión de procesos ITIL / ISO 21001): actores, estados, controles y evidencia. Los estados provienen del código: `EstadoIntentoPago` y `EstadoCobroPasarela` (`app/Modules/Pagos/Enums/`) y los valores de `tienda_pedidos.estado` usados por Pedidos y Pagos (el pedido no tiene Enum propio).
 
-> **Estado:** Culqi está integrada para pagos con tarjeta y Yape. Por defecto permanece deshabilitada hasta configurar `CULQI_ENABLED=true` y las llaves requeridas; cuando está apagada se usa `UnavailablePaymentGateway`. No se ofrecen efectivo, otras billeteras ni Cuotéalo.
+> **Estado:** Culqi está integrada para pagos con tarjeta y Yape. Por defecto permanece deshabilitada hasta configurar `CULQI_ENABLED=true` y las llaves requeridas; cuando está apagada se usa `PasarelaApagada`. No se ofrecen efectivo, otras billeteras ni Cuotéalo.
 
 ## 1. Flujo por carriles
 
@@ -58,11 +58,11 @@ stateDiagram-v2
     cancelled --> [*]
 ```
 
-### Intento de pago (`AttemptStatus`)
+### Intento de pago (`EstadoIntentoPago`)
 
 ```mermaid
 stateDiagram-v2
-    [*] --> initiated: StartPaymentAttemptService
+    [*] --> initiated: PrepararFormularioPago
     initiated --> failed: no se puede preparar el checkout
     initiated --> pending_verification: consulta servidor-servidor
     initiated --> uncertain: conciliación sin sesión o estado no reconocido
@@ -86,7 +86,7 @@ stateDiagram-v2
     failed --> [*]
 ```
 
-### Transacción del proveedor (`TransactionStatus`)
+### Transacción del proveedor (`EstadoCobroPasarela`)
 
 | Estado | Se puede aplicar al pedido | Terminal |
 |---|---|---|
@@ -100,7 +100,7 @@ stateDiagram-v2
 | `invalid` | No | Sí |
 | `uncertain` | No | No |
 
-Si la respuesta del proveedor no permite confirmar el resultado, el intento queda `uncertain`. Tipos de incidencia (`IncidentKind`): `duplicate_charge`, `uncertain`, `mismatch`, `late_payment`.
+Si la respuesta del proveedor no permite confirmar el resultado, el intento queda `uncertain`. Tipos de incidencia (`TipoIncidenciaPago`): `duplicate_charge`, `uncertain`, `mismatch`, `late_payment`.
 
 ## 3. Verificación servidor-servidor
 
@@ -140,21 +140,21 @@ sequenceDiagram
 
 | Control | Dónde | Prueba automática que lo respalda |
 |---|---|---|
-| Culqi deshabilitada por defecto si faltan el interruptor o las llaves | `config/payments.php`, `AppServiceProvider`, `UnavailablePaymentGateway` | `CulqiGatewayTest`; `PaymentEndpointsTest::test_start_payment_disabled_returns_503` |
-| Los datos de la tarjeta se tokenizan en Culqi; el servidor crea el cargo | `CulqiGateway`, `CulqiChargeService` | `CulqiGatewayTest`; `tests/frontend/culqi.cjs` |
-| Inicio idempotente | `StartPaymentAttemptService` (bloqueo del pedido) | `StartPaymentAttemptTest::test_second_call_reuses_attempt_without_calling_gateway`; `PaymentEndpointsTest::test_start_payment_returns_201_then_200` |
-| Solo el propietario paga su pedido pendiente | `StartPaymentAttemptService` | `StartPaymentAttemptTest::test_other_users_order_is_not_found`, `test_expired_order_is_not_payable`; `PaymentEndpointsTest::test_guest_cannot_start_payment` |
-| Datos del comprador completos | `StartPaymentAttemptService` | `StartPaymentAttemptTest::test_incomplete_snapshot_is_rejected`; `PaymentEndpointsTest::test_start_payment_incomplete_snapshot_returns_422` |
-| Fallo de pasarela no deja intento abierto | `StartPaymentAttemptService` | `StartPaymentAttemptTest::test_gateway_failure_marks_attempt_failed` |
-| Un aviso HTTP no acredita un pago | `PaymentNotificationController` (no acredita); Culqi se confirma mediante el cargo iniciado por el servidor | `PaymentEndpointsTest::test_payload_cannot_force_payment`; `CulqiGatewayTest` |
-| Idempotencia de notificaciones del contrato genérico | `PaymentNotificationController` | `PaymentEndpointsTest::test_duplicate_event_is_processed_once` (flujo de prueba) |
-| Autoridad única de evidencia de verificación | `VerifyPaymentService` | `VerificationAuthorityTest::test_only_verify_service_writes_verification_evidence` |
-| Pedido pagado una sola vez | `ApplyVerifiedPaymentService` | `VerifyPaymentTest::test_authorized_status_marks_order_paid_once` |
-| Monto distinto abre incidencia | `ApplyVerifiedPaymentService` | `VerifyPaymentTest::test_amount_mismatch_opens_incident_and_order_stays_pending` |
-| Rechazo o estado desconocido no paga | `VerifyPaymentService` | `VerifyPaymentTest::test_declined_status_does_not_pay`, `test_unknown_state_is_uncertain_without_verification_evidence`, `test_payable_without_amount_is_uncertain` |
-| Concurrencia y resultados tardíos | `VerifyPaymentService` (bloqueo por intento) | `VerifyPaymentTest::test_concurrent_verification_returns_busy`, `test_late_response_does_not_regress_final_attempt`, `test_query_failure_changes_nothing` |
-| Conciliación periódica | `ReconcilePaymentAttemptsService` | `ReconcilePaymentAttemptsTest` (5 pruebas, incluida `test_command_is_scheduled`) |
-| Constancia solo del propietario y sin dirección/teléfono | `PaymentReceiptController` | `PaymentReceiptTest::test_owner_sees_receipt_of_paid_order`, `test_pending_order_has_no_receipt`, `test_other_user_cannot_see_receipt`, `test_receipt_does_not_show_address_or_phone` |
+| Culqi deshabilitada por defecto si faltan el interruptor o las llaves | `config/payments.php`, `AppServiceProvider`, `PasarelaApagada` | `CulqiGatewayTest`; `PaymentEndpointsTest::test_start_payment_disabled_returns_503` |
+| Los datos de la tarjeta se tokenizan en Culqi; el servidor crea el cargo | `ConexionApiCulqi`, `CrearCargoEnCulqi` | `CulqiGatewayTest`; `tests/frontend/culqi.cjs` |
+| Inicio idempotente | `PrepararFormularioPago` (bloqueo del pedido) | `StartPaymentAttemptTest::test_second_call_reuses_attempt_without_calling_gateway`; `PaymentEndpointsTest::test_start_payment_returns_201_then_200` |
+| Solo el propietario paga su pedido pendiente | `PrepararFormularioPago` | `StartPaymentAttemptTest::test_other_users_order_is_not_found`, `test_expired_order_is_not_payable`; `PaymentEndpointsTest::test_guest_cannot_start_payment` |
+| Datos del comprador completos | `PrepararFormularioPago` | `StartPaymentAttemptTest::test_incomplete_snapshot_is_rejected`; `PaymentEndpointsTest::test_start_payment_incomplete_snapshot_returns_422` |
+| Fallo de pasarela no deja intento abierto | `PrepararFormularioPago` | `StartPaymentAttemptTest::test_gateway_failure_marks_attempt_failed` |
+| Un aviso HTTP no acredita un pago | `RecibirAvisosPasarelaController` (no acredita); Culqi se confirma mediante el cargo iniciado por el servidor | `PaymentEndpointsTest::test_payload_cannot_force_payment`; `CulqiGatewayTest` |
+| Idempotencia de notificaciones del contrato genérico | `RecibirAvisosPasarelaController` | `PaymentEndpointsTest::test_duplicate_event_is_processed_once` (flujo de prueba) |
+| Autoridad única de evidencia de verificación | `ConsultarCobroEnPasarela` | `VerificationAuthorityTest::test_only_verify_service_writes_verification_evidence` |
+| Pedido pagado una sola vez | `MarcarPedidoPagado` | `VerifyPaymentTest::test_authorized_status_marks_order_paid_once` |
+| Monto distinto abre incidencia | `MarcarPedidoPagado` | `VerifyPaymentTest::test_amount_mismatch_opens_incident_and_order_stays_pending` |
+| Rechazo o estado desconocido no paga | `ConsultarCobroEnPasarela` | `VerifyPaymentTest::test_declined_status_does_not_pay`, `test_unknown_state_is_uncertain_without_verification_evidence`, `test_payable_without_amount_is_uncertain` |
+| Concurrencia y resultados tardíos | `ConsultarCobroEnPasarela` (bloqueo por intento) | `VerifyPaymentTest::test_concurrent_verification_returns_busy`, `test_late_response_does_not_regress_final_attempt`, `test_query_failure_changes_nothing` |
+| Conciliación periódica | `ReconsultarPagosSinResolver` | `ReconcilePaymentAttemptsTest` (5 pruebas, incluida `test_command_is_scheduled`) |
+| Constancia solo del propietario y sin dirección/teléfono | `VerConstanciaPagoController` | `PaymentReceiptTest::test_owner_sees_receipt_of_paid_order`, `test_pending_order_has_no_receipt`, `test_other_user_cannot_see_receipt`, `test_receipt_does_not_show_address_or_phone` |
 
 ## 5. Estado actual
 

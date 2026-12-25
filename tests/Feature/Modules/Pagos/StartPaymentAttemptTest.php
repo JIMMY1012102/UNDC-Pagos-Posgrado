@@ -3,12 +3,12 @@
 namespace Tests\Feature\Modules\Pagos;
 
 use App\Models\User;
-use App\Modules\Pagos\Contracts\PaymentGateway;
-use App\Modules\Pagos\Exceptions\PaymentGatewayUnavailable;
-use App\Modules\Pagos\Exceptions\PaymentNotAllowed;
-use App\Modules\Pagos\Exceptions\PaymentsDisabled;
-use App\Modules\Pagos\Services\StartPaymentAttemptService;
-use App\Modules\Pagos\Services\UnavailablePaymentGateway;
+use App\Modules\Pagos\Contracts\PasarelaPago;
+use App\Modules\Pagos\Exceptions\PasarelaNoDisponible;
+use App\Modules\Pagos\Exceptions\PedidoNoSePuedePagar;
+use App\Modules\Pagos\Exceptions\CobroEnLineaApagado;
+use App\Modules\Pagos\Services\PrepararFormularioPago;
+use App\Modules\Pagos\Services\PasarelaApagada;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -25,9 +25,9 @@ class StartPaymentAttemptTest extends TestCase
         $this->fakeGateway();
 
         try {
-            app(StartPaymentAttemptService::class)->start($buyer->id, $code);
-            $this->fail('Se esperaba PaymentsDisabled.');
-        } catch (PaymentsDisabled) {
+            app(PrepararFormularioPago::class)->start($buyer->id, $code);
+            $this->fail('Se esperaba CobroEnLineaApagado.');
+        } catch (CobroEnLineaApagado) {
             $this->assertSame(0, DB::table('tienda_intentos_pago')->where('pedido_id', $orderId)->count());
         }
     }
@@ -37,7 +37,7 @@ class StartPaymentAttemptTest extends TestCase
         [$buyer, $code, $orderId] = $this->payableOrder();
         $this->fakeGateway();
 
-        $result = app(StartPaymentAttemptService::class)->start($buyer->id, $code);
+        $result = app(PrepararFormularioPago::class)->start($buyer->id, $code);
 
         $this->assertDatabaseHas('tienda_intentos_pago', [
             'pedido_id' => $orderId,
@@ -54,7 +54,7 @@ class StartPaymentAttemptTest extends TestCase
     {
         [$buyer, $code, $orderId] = $this->payableOrder();
         $gateway = $this->fakeGateway();
-        $service = app(StartPaymentAttemptService::class);
+        $service = app(PrepararFormularioPago::class);
 
         $service->start($buyer->id, $code);
         $result = $service->start($buyer->id, $code);
@@ -70,9 +70,9 @@ class StartPaymentAttemptTest extends TestCase
         $this->fakeGateway();
 
         try {
-            app(StartPaymentAttemptService::class)->start(User::factory()->create()->id, $code);
-            $this->fail('Se esperaba PaymentNotAllowed.');
-        } catch (PaymentNotAllowed $exception) {
+            app(PrepararFormularioPago::class)->start(User::factory()->create()->id, $code);
+            $this->fail('Se esperaba PedidoNoSePuedePagar.');
+        } catch (PedidoNoSePuedePagar $exception) {
             $this->assertSame('order_not_found', $exception->reason);
         }
     }
@@ -84,9 +84,9 @@ class StartPaymentAttemptTest extends TestCase
         $this->fakeGateway();
 
         try {
-            app(StartPaymentAttemptService::class)->start($buyer->id, $code);
-            $this->fail('Se esperaba PaymentNotAllowed.');
-        } catch (PaymentNotAllowed $exception) {
+            app(PrepararFormularioPago::class)->start($buyer->id, $code);
+            $this->fail('Se esperaba PedidoNoSePuedePagar.');
+        } catch (PedidoNoSePuedePagar $exception) {
             $this->assertSame('order_not_payable', $exception->reason);
         }
     }
@@ -98,9 +98,9 @@ class StartPaymentAttemptTest extends TestCase
         $this->fakeGateway();
 
         try {
-            app(StartPaymentAttemptService::class)->start($buyer->id, $code);
-            $this->fail('Se esperaba PaymentNotAllowed.');
-        } catch (PaymentNotAllowed $exception) {
+            app(PrepararFormularioPago::class)->start($buyer->id, $code);
+            $this->fail('Se esperaba PedidoNoSePuedePagar.');
+        } catch (PedidoNoSePuedePagar $exception) {
             $this->assertSame('buyer_snapshot_incomplete', $exception->reason);
         }
     }
@@ -112,9 +112,9 @@ class StartPaymentAttemptTest extends TestCase
         $gateway->failCreate = true;
 
         try {
-            app(StartPaymentAttemptService::class)->start($buyer->id, $code);
-            $this->fail('Se esperaba PaymentGatewayUnavailable.');
-        } catch (PaymentGatewayUnavailable) {
+            app(PrepararFormularioPago::class)->start($buyer->id, $code);
+            $this->fail('Se esperaba PasarelaNoDisponible.');
+        } catch (PasarelaNoDisponible) {
             $attempt = DB::table('tienda_intentos_pago')->where('pedido_id', $orderId)->first();
             $this->assertSame('failed', $attempt->estado);
             $this->assertNotNull($attempt->finalizado_en);
@@ -123,6 +123,6 @@ class StartPaymentAttemptTest extends TestCase
 
     public function test_container_defaults_to_unavailable_gateway(): void
     {
-        $this->assertInstanceOf(UnavailablePaymentGateway::class, app(PaymentGateway::class));
+        $this->assertInstanceOf(PasarelaApagada::class, app(PasarelaPago::class));
     }
 }

@@ -100,7 +100,7 @@ class PrepurchaseFlowTest extends TestCase
     {
         $this->catalog();
         $buyer = User::factory()->create();
-        $carts = app(\App\Modules\Pedidos\Services\CartService::class);
+        $carts = app(\App\Modules\Pedidos\Services\AgregarYQuitarDelCarrito::class);
         $first = $carts->create();
         $carts->add($first['token'], 101, 2);
         $owned = $carts->claim($first['token'], $buyer->id);
@@ -118,7 +118,7 @@ class PrepurchaseFlowTest extends TestCase
     {
         $this->catalog();
         $buyer = User::factory()->create();
-        $carts = app(\App\Modules\Pedidos\Services\CartService::class);
+        $carts = app(\App\Modules\Pedidos\Services\AgregarYQuitarDelCarrito::class);
         $first = $carts->create();
         $carts->add($first['token'], 101, 20);
         $carts->claim($first['token'], $buyer->id);

@@ -3,7 +3,7 @@
 namespace Tests\Feature\Modules;
 
 use App\Models\User;
-use App\Modules\Usuarios\Services\BuyerProfileService;
+use App\Modules\Usuarios\Services\GuardarPerfilComprador;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
@@ -55,9 +55,9 @@ class AccountRegistrationTest extends TestCase
         $user = User::where('email', 'demo@example.test')->firstOrFail();
         $this->assertAuthenticatedAs($user);
         $this->assertTrue(Hash::check('Demo-password-2026', $user->password));
-        $this->assertTrue(app(BuyerProfileService::class)->isComplete($user->id));
+        $this->assertTrue(app(GuardarPerfilComprador::class)->isComplete($user->id));
         $this->assertSame([], $user->getRoleNames()->all());
-        $this->assertFalse(app(BuyerProfileService::class)->find($user->id)['identity_verified']);
+        $this->assertFalse(app(GuardarPerfilComprador::class)->find($user->id)['identity_verified']);
     }
 
     public function test_invalid_profile_or_password_does_not_create_an_account(): void
@@ -138,7 +138,7 @@ class AccountRegistrationTest extends TestCase
             ->assertRedirect('/tienda/login')
             ->assertSessionMissing('market_google_profile');
         $this->assertGuest();
-        $this->assertFalse(app(BuyerProfileService::class)->isComplete($user->id));
+        $this->assertFalse(app(GuardarPerfilComprador::class)->isComplete($user->id));
         $this->get('/tienda/login')->assertOk();
     }
 
@@ -195,7 +195,7 @@ class AccountRegistrationTest extends TestCase
     public function test_complete_buyer_can_edit_address_and_phone_from_profile_page(): void
     {
         $user = User::factory()->create();
-        app(BuyerProfileService::class)->save($user->id, [
+        app(GuardarPerfilComprador::class)->save($user->id, [
             'first_names' => 'Persona', 'last_names' => 'Prueba',
             'document_type' => 'DNI', 'document_number' => '00000000',
         ]);
@@ -236,7 +236,7 @@ class AccountRegistrationTest extends TestCase
     public function test_complete_personal_profile_can_open_profile_form_and_guest_is_redirected(): void
     {
         $user = User::factory()->create();
-        app(BuyerProfileService::class)->save($user->id, [
+        app(GuardarPerfilComprador::class)->save($user->id, [
             'first_names' => 'Persona', 'last_names' => 'Prueba',
             'document_type' => 'DNI', 'document_number' => '00000000',
         ]);
@@ -254,7 +254,7 @@ class AccountRegistrationTest extends TestCase
         $user = User::factory()->create([
             'email' => 'complete@example.test', 'password' => 'Demo-password-2026',
         ]);
-        app(BuyerProfileService::class)->save($user->id, [
+        app(GuardarPerfilComprador::class)->save($user->id, [
             'first_names' => 'Persona', 'last_names' => 'Prueba',
             'document_type' => 'DNI', 'document_number' => '00000000',
         ]);

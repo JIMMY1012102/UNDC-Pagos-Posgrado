@@ -3,7 +3,7 @@
 namespace Tests\Feature\Modules;
 
 use App\Models\User;
-use App\Modules\Tesoreria\Queries\TreasuryMetricsQuery;
+use App\Modules\Tesoreria\Queries\CalcularTotalesTesoreria;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Role;
 use Tests\Feature\Modules\Pagos\CreatesPayableOrder;
@@ -18,13 +18,13 @@ class TesoreriaMetricsTest extends TestCase
     {
         $this->payableOrder();
 
-        $metrics = app(TreasuryMetricsQuery::class)->summary();
+        $metrics = app(CalcularTotalesTesoreria::class)->summary();
 
         $this->assertSame(1, $metrics['orders']);
         $this->assertSame(['pending' => 1], $metrics['by_status']);
         $this->assertSame('0.00', $metrics['paid_amount']);
         $this->assertSame([['code' => 'DEMO', 'name' => 'Concepto prueba', 'total' => 2]], $metrics['top_concepts']);
-        $this->assertCount(TreasuryMetricsQuery::DAYS, $metrics['by_day']);
+        $this->assertCount(CalcularTotalesTesoreria::DAYS, $metrics['by_day']);
         $this->assertSame(1, $metrics['by_day'][now()->toDateString()]);
     }
 

@@ -2,11 +2,11 @@
 
 namespace Tests\Feature\Modules;
 
-use App\Modules\Asistente\Contracts\AssistantProvider;
-use App\Modules\Asistente\Services\AgentAssistantProvider;
-use App\Modules\Catalogo\Contracts\CatalogItemLookup;
-use App\Modules\Catalogo\Services\CatalogItemLookupService;
-use App\Modules\Pedidos\Services\CartService;
+use App\Modules\Asistente\Contracts\GeneradorRespuestasIA;
+use App\Modules\Asistente\Services\PedirRespuestaAgenteOtia;
+use App\Modules\Catalogo\Contracts\DisponibilidadConcepto;
+use App\Modules\Catalogo\Services\VerificarConceptoDisponible;
+use App\Modules\Pedidos\Services\AgregarYQuitarDelCarrito;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use RuntimeException;
 use Tests\TestCase;
@@ -21,8 +21,8 @@ class SevenModuleBoundariesTest extends TestCase
             $this->assertFileExists(app_path("Modules/{$module}/routes.php"));
         }
 
-        $this->assertInstanceOf(CatalogItemLookupService::class, app(CatalogItemLookup::class));
-        $this->assertInstanceOf(AgentAssistantProvider::class, app(AssistantProvider::class));
+        $this->assertInstanceOf(VerificarConceptoDisponible::class, app(DisponibilidadConcepto::class));
+        $this->assertInstanceOf(PedirRespuestaAgenteOtia::class, app(GeneradorRespuestasIA::class));
         $this->assertNotNull(app('router')->getRoutes()->getByName('api.tienda.catalogo.index'));
         $this->assertNotNull(app('router')->getRoutes()->getByName('api.tienda.carritos.add'));
         $this->assertNotNull(app('router')->getRoutes()->getByName('api.acceso.perfil.show'));
@@ -31,14 +31,14 @@ class SevenModuleBoundariesTest extends TestCase
 
     public function test_pedidos_asks_catalogo_instead_of_querying_the_legacy_tables_directly(): void
     {
-        $this->app->instance(CatalogItemLookup::class, new class implements CatalogItemLookup {
+        $this->app->instance(DisponibilidadConcepto::class, new class implements DisponibilidadConcepto {
             public function isAvailable(int $catalogItemId): bool
             {
                 return false;
             }
         });
 
-        $service = app(CartService::class);
+        $service = app(AgregarYQuitarDelCarrito::class);
         $created = $service->create();
 
         $this->expectException(RuntimeException::class);

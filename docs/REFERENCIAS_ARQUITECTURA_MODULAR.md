@@ -25,8 +25,8 @@
 **Monolito modular con DDD ligero: una aplicación Laravel, una MariaDB, ocho módulos.**
 Siete módulos con persistencia: `Sispagos` (6 tablas heredadas, sin alteraciones), `Catalogo` (4), `Usuarios` (4), `Pedidos` (5), `Pagos` (6), `Tesoreria` (6) y `Seguridad` (13). Total **44 tablas**. `Asistente` es el octavo módulo y no agrega tablas.
 
-- `Pedidos` solicita disponibilidad por `Catalogo\\Contracts\\CatalogItemLookup`, implementado por `CatalogItemLookupService`.
-- `Catalogo` obtiene conceptos históricos desde el adaptador de lectura `Sispagos\\Queries\\PublishedCatalogQuery`.
+- `Pedidos` solicita disponibilidad por `Catalogo\\Contracts\\DisponibilidadConcepto`, implementado por `VerificarConceptoDisponible`.
+- `Catalogo` obtiene conceptos históricos desde el adaptador de lectura `Sispagos\\Queries\\LeerConceptosPublicados`.
 - SISPAGOS es **legado externo al nuevo dominio**, con seis tablas `tm_*` preservadas; **ninguna migración nueva altera estas tablas**.
 - No se reparte la misma MariaDB en ocho bases ni se comunica SQL con JSON entre tablas.
 - No se declaran cobros reales hasta contar con pasarela autorizada y confirmación verificable.

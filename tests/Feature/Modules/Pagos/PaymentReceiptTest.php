@@ -45,7 +45,7 @@ class PaymentReceiptTest extends TestCase
                 'estado' => 'authorized', 'monto' => '50.20', 'moneda' => 'PEN',
                 'fuente_verificacion' => 'test-server-query', 'verificado_en' => now(), 'observado_en' => now(),
             ]);
-            app(\App\Modules\Pagos\Services\ApplyVerifiedPaymentService::class)->apply($transactionId);
+            app(\App\Modules\Pagos\Services\MarcarPedidoPagado::class)->apply($transactionId);
         }
         return [$buyer, $code, $orderId];
     }

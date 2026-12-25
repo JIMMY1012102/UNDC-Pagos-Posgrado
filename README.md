@@ -9,7 +9,7 @@ Tienda virtual de pagos para Posgrado de la Universidad Nacional de Cañete (UND
 | Módulo | Carpeta | Responsabilidad y avance |
 |---|---|---|
 | Sispagos | `app/Modules/Sispagos` | Adaptador de solo lectura de conceptos y oficinas históricos para el catálogo; integración institucional completa pendiente. |
-| Catalogo | `app/Modules/Catalogo` | Publicación del catálogo, cálculo y validación de precios en servidor; contrato `CatalogItemLookup`. |
+| Catalogo | `app/Modules/Catalogo` | Publicación del catálogo, cálculo y validación de precios en servidor; contrato `DisponibilidadConcepto`. |
 | Usuarios | `app/Modules/Usuarios` | Registro e inicio de sesión, perfiles e identidades Google OAuth; iniciar sesión no acredita identidad académica. |
 | Pedidos | `app/Modules/Pedidos` | Carrito, precompra y pedidos; API para cotizar, crear, consultar y modificar pedidos, y vista `/tienda/mis-pedidos`. Se crean en estado pendiente. |
 | Pagos | `app/Modules/Pagos` | Flujo de pago con Culqi para tarjeta y Yape; se habilita solo con la configuración requerida. |

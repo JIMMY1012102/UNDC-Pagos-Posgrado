@@ -2,8 +2,8 @@
 
 namespace Tests\Feature;
 
-use App\Modules\Asistente\Services\AssistantFaq;
-use App\Modules\Asistente\Services\AssistantMenu;
+use App\Modules\Asistente\Services\PreguntasFrecuentesAsistente;
+use App\Modules\Asistente\Services\MenuPreguntasAsistente;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\RateLimiter;
 use Tests\TestCase;
@@ -33,18 +33,18 @@ class AsistenteMenuArbolT105Test extends TestCase
     }
 
     /** @param array<string, mixed> $menu */
-    private function conMenu(array $menu): AssistantMenu
+    private function conMenu(array $menu): MenuPreguntasAsistente
     {
         return $this->conTexto(json_encode($menu, JSON_UNESCAPED_UNICODE));
     }
 
-    private function conTexto(string $json): AssistantMenu
+    private function conTexto(string $json): MenuPreguntasAsistente
     {
         $ruta = tempnam(sys_get_temp_dir(), 'otia-menu-');
         file_put_contents($ruta, $json);
         $this->beforeApplicationDestroyed(static fn () => @unlink($ruta));
 
-        return new AssistantMenu(new AssistantFaq, $ruta);
+        return new MenuPreguntasAsistente(new PreguntasFrecuentesAsistente, $ruta);
     }
 
     private function proveedor(): void
@@ -61,7 +61,7 @@ class AsistenteMenuArbolT105Test extends TestCase
     {
         $datos = json_decode((string) file_get_contents(base_path('docs/OTIA_MENU.json')), true);
 
-        $this->assertSame([], AssistantMenu::validate($datos));
+        $this->assertSame([], MenuPreguntasAsistente::validate($datos));
         $this->assertGreaterThanOrEqual(4, count($datos['raiz']));
         $this->assertLessThanOrEqual(6, count($datos['raiz']));
 
@@ -73,7 +73,7 @@ class AsistenteMenuArbolT105Test extends TestCase
 
     public function test_desde_inicio_se_llega_a_cualquier_respuesta_en_tres_toques_o_menos(): void
     {
-        $menu = new AssistantMenu(new AssistantFaq);
+        $menu = new MenuPreguntasAsistente(new PreguntasFrecuentesAsistente);
         $pendientes = [[$menu->node(), 0]];
         $respuestas = 0;
 
@@ -115,23 +115,23 @@ class AsistenteMenuArbolT105Test extends TestCase
 
     public function test_validacion_acepta_un_menu_correcto_con_tres_niveles(): void
     {
-        $this->assertSame([], AssistantMenu::validate($this->menuValido()));
+        $this->assertSame([], MenuPreguntasAsistente::validate($this->menuValido()));
     }
 
     public function test_validacion_detecta_ids_duplicados_hijos_rotos_y_cuatro_niveles(): void
     {
         $menu = $this->menuValido();
         $menu['nodos'][] = ['id' => 'a1', 'etiqueta' => 'Repetido', 'respuesta' => 'x'];
-        $this->assertStringContainsString('duplicado', implode('|', AssistantMenu::validate($menu)));
+        $this->assertStringContainsString('duplicado', implode('|', MenuPreguntasAsistente::validate($menu)));
 
         $menu = $this->menuValido();
         $menu['nodos'][0]['hijos'][] = 'no-existe';
-        $this->assertStringContainsString('inexistente', implode('|', AssistantMenu::validate($menu)));
+        $this->assertStringContainsString('inexistente', implode('|', MenuPreguntasAsistente::validate($menu)));
 
         $menu = $this->menuValido();
         $menu['nodos'][7] = ['id' => 'c11', 'etiqueta' => 'Nivel 3', 'hijos' => ['c111']];
         $menu['nodos'][] = ['id' => 'c111', 'etiqueta' => 'Nivel 4', 'respuesta' => 'x', 'relacionados' => ['a1']];
-        $this->assertStringContainsString('niveles', implode('|', AssistantMenu::validate($menu)));
+        $this->assertStringContainsString('niveles', implode('|', MenuPreguntasAsistente::validate($menu)));
     }
 
     public function test_validacion_detecta_ciclos(): void
@@ -139,29 +139,29 @@ class AsistenteMenuArbolT105Test extends TestCase
         $menu = $this->menuValido();
         $menu['nodos'][2] = ['id' => 'a2', 'etiqueta' => 'Vuelve', 'hijos' => ['a']];
 
-        $this->assertStringContainsString('Ciclo', implode('|', AssistantMenu::validate($menu)));
+        $this->assertStringContainsString('Ciclo', implode('|', MenuPreguntasAsistente::validate($menu)));
     }
 
     public function test_validacion_detecta_textos_largos(): void
     {
         $menu = $this->menuValido();
         $menu['nodos'][1]['etiqueta'] = str_repeat('e', 41);
-        $this->assertStringContainsString('etiqueta', implode('|', AssistantMenu::validate($menu)));
+        $this->assertStringContainsString('etiqueta', implode('|', MenuPreguntasAsistente::validate($menu)));
 
         $menu = $this->menuValido();
         $menu['nodos'][1]['respuesta'] = str_repeat('r', 351);
-        $this->assertStringContainsString('respuesta', implode('|', AssistantMenu::validate($menu)));
+        $this->assertStringContainsString('respuesta', implode('|', MenuPreguntasAsistente::validate($menu)));
     }
 
     public function test_validacion_exige_de_cuatro_a_seis_temas_y_hojas_con_respuesta(): void
     {
         $menu = $this->menuValido();
         $menu['raiz'] = ['a', 'b', 'c'];
-        $this->assertStringContainsString('entre 4 y 6', implode('|', AssistantMenu::validate($menu)));
+        $this->assertStringContainsString('entre 4 y 6', implode('|', MenuPreguntasAsistente::validate($menu)));
 
         $menu = $this->menuValido();
         unset($menu['nodos'][1]['respuesta']);
-        $this->assertStringContainsString('hoja necesita respuesta', implode('|', AssistantMenu::validate($menu)));
+        $this->assertStringContainsString('hoja necesita respuesta', implode('|', MenuPreguntasAsistente::validate($menu)));
     }
 
     public function test_con_json_roto_se_vuelve_a_la_lista_plana_de_t104(): void
@@ -169,7 +169,7 @@ class AsistenteMenuArbolT105Test extends TestCase
         $menu = $this->conTexto('{ esto no es json');
         $raiz = $menu->node();
 
-        $plana = (new AssistantFaq)->list();
+        $plana = (new PreguntasFrecuentesAsistente)->list();
         $this->assertNotEmpty($plana);
         $this->assertCount(count($plana), $raiz['hijos']);
         $this->assertNotNull($menu->answer($plana[0]['id']));
@@ -247,10 +247,10 @@ class AsistenteMenuArbolT105Test extends TestCase
         Http::fake(['*' => Http::response(['error' => ['message' => 'quota']], 429)]);
 
         $respuesta = $this->postJson('/api/v1/asistente/mensajes', ['message' => 'Hola'])->assertOk()
-            ->assertJsonPath('data.answer', AssistantFaq::FALLBACK);
+            ->assertJsonPath('data.answer', PreguntasFrecuentesAsistente::FALLBACK);
 
         $this->assertSame(
-            array_column((new AssistantMenu(new AssistantFaq))->root(), 'id'),
+            array_column((new MenuPreguntasAsistente(new PreguntasFrecuentesAsistente))->root(), 'id'),
             array_column($respuesta->json('data.menu'), 'id'),
         );
     }

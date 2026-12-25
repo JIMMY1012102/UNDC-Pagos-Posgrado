@@ -1,7 +1,7 @@
 <?php
 
-use App\Modules\Pedidos\Services\CartService;
-use App\Modules\Pedidos\Services\OrderService;
+use App\Modules\Pedidos\Services\AgregarYQuitarDelCarrito;
+use App\Modules\Pedidos\Services\CrearYModificarPedidos;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 
@@ -11,7 +11,7 @@ Artisan::command('inspire', function () {
 
 // Lectura únicamente: detectar incompatibilidades antes de activar la tienda.
 Artisan::command('treasury:schema-check', function () {
-    $missing = \App\Support\LegacyTreasurySchema::missing();
+    $missing = \App\Support\ComprobarTablasSispagos::missing();
 
     if ($missing !== []) {
         foreach ($missing as $problem) {
@@ -25,7 +25,7 @@ Artisan::command('treasury:schema-check', function () {
     return 0;
 })->purpose('Comprobar compatibilidad estructural con la base compartida SISPAGOS sin modificarla');
 
-Artisan::command('market:expire', function (OrderService $orders, CartService $carts) {
+Artisan::command('market:expire', function (CrearYModificarPedidos $orders, AgregarYQuitarDelCarrito $carts) {
     $orders = $orders->expireDue();
     $carts = $carts->expireDue();
     $this->info("Pedidos vencidos: {$orders}; carritos vencidos: {$carts}");
@@ -33,7 +33,7 @@ Artisan::command('market:expire', function (OrderService $orders, CartService $c
 
 \Illuminate\Support\Facades\Schedule::command('market:expire')->everyFiveMinutes()->withoutOverlapping();
 
-Artisan::command('pagos:conciliar-intentos', function (\App\Modules\Pagos\Services\ReconcilePaymentAttemptsService $reconciler) {
+Artisan::command('pagos:conciliar-intentos', function (\App\Modules\Pagos\Services\ReconsultarPagosSinResolver $reconciler) {
     $counts = $reconciler->run();
     $this->info("Verificados: {$counts['verified']}, inciertos: {$counts['uncertain']}, consultas fallidas: {$counts['failed_queries']}");
 })->purpose('Consulta a la pasarela los intentos de pago sin cerrar');

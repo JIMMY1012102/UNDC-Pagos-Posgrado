@@ -19,9 +19,9 @@ Se retiran los 29 productos referenciales escritos en JavaScript. Las seleccione
 | `resources/views/modules/catalogo/partials/catalog.blade.php` | Selector, estado accesible y contenedor de tarjetas. |
 | `public/js/undc-tienda.js` | Carga de oficinas y conceptos, búsqueda, tarjetas y llamadas al carrito real. |
 | `app/Modules/Catalogo/routes.php` | Direcciones públicas del catálogo. |
-| `app/Modules/Catalogo/Http/Controllers/CatalogController.php` | Respuestas JSON. |
-| `app/Modules/Catalogo/Services/CatalogService.php` | Presentación de oficinas y publicaciones. |
-| `app/Modules/Sispagos/Queries/PublishedCatalogQuery.php` | Consulta de lectura a publicaciones y maestros existentes. |
+| `app/Modules/Catalogo/Http/Controllers/VerCatalogoController.php` | Respuestas JSON. |
+| `app/Modules/Catalogo/Services/ListarCatalogoPorOficina.php` | Presentación de oficinas y publicaciones. |
+| `app/Modules/Sispagos/Queries/LeerConceptosPublicados.php` | Consulta de lectura a publicaciones y maestros existentes. |
 
 ## Límites
 

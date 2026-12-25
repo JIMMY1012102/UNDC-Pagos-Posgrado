@@ -21,7 +21,7 @@ Trabajar en laptop, mediante Git y Pull Requests. No configurar Codespaces ni de
 
 ## Límites
 - `app/Modules/Sispagos`: adaptador de solo lectura de maestros históricos `tm_*`; nunca alterar esas tablas.
-- `app/Modules/Catalogo`: publicación del catálogo, cálculo y validación de precios en servidor; expone el contrato `CatalogItemLookup`.
+- `app/Modules/Catalogo`: publicación del catálogo, cálculo y validación de precios en servidor; expone el contrato `DisponibilidadConcepto`.
 - `app/Modules/Usuarios`: cuenta, perfil del comprador y Google OAuth; iniciar sesión no acredita identidad académica.
 - `app/Modules/Pedidos`: carrito, precompra y pedidos (creación, consulta y modificación).
 - `app/Modules/Pagos`: integración Culqi para tarjeta y Yape, con habilitación condicionada a la configuración del entorno, además de verificación servidor-servidor, idempotencia, estados inciertos y trazabilidad.

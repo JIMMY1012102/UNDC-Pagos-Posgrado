@@ -69,7 +69,7 @@ class GuideInstructionTests(unittest.TestCase):
         from pathlib import Path
         from app.Modules.Asistente.Agent.service import GUIDE_RULES
 
-        php = (Path(__file__).resolve().parents[2] / "Services" / "AssistantInstructions.php").read_text(encoding="utf-8")
+        php = (Path(__file__).resolve().parents[2] / "Services" / "InstruccionesParaIA.php").read_text(encoding="utf-8")
         for fragment in ("resume los 4 pasos en UNA sola línea", "UNA sola pregunta para aclarar", "máximo de 3 a 4 líneas"):
             self.assertIn(fragment, GUIDE_RULES)
             self.assertIn(fragment, php)
@@ -79,7 +79,7 @@ class GuideInstructionTests(unittest.TestCase):
         from pathlib import Path
         from app.Modules.Asistente.Agent.service import TONE_RULES
 
-        php = (Path(__file__).resolve().parents[2] / "Services" / "AssistantInstructions.php").read_text(encoding="utf-8")
+        php = (Path(__file__).resolve().parents[2] / "Services" / "InstruccionesParaIA.php").read_text(encoding="utf-8")
         block = re.search(r"TONE_RULES = (.*?);\n", php, re.S).group(1)
         php_text = "".join(re.findall(r"'([^']*)'", block))
         self.assertEqual(php_text, TONE_RULES)
@@ -91,7 +91,7 @@ class GuideInstructionTests(unittest.TestCase):
         from pathlib import Path
         from app.Modules.Asistente.Agent.service import SECURITY_RULES
 
-        php = (Path(__file__).resolve().parents[2] / "Services" / "AssistantInstructions.php").read_text(encoding="utf-8")
+        php = (Path(__file__).resolve().parents[2] / "Services" / "InstruccionesParaIA.php").read_text(encoding="utf-8")
         block = re.search(r"SECURITY_RULES = (.*?);\n", php, re.S).group(1)
         php_text = "".join(re.findall(r"'([^']*)'", block))
         self.assertEqual(php_text, SECURITY_RULES)

@@ -2,10 +2,10 @@
 
 namespace Tests\Feature;
 
-use App\Modules\Pagos\Data\NotificationReference;
-use App\Modules\Pagos\Data\ProviderStatusResult;
-use App\Modules\Pagos\Enums\TransactionStatus;
-use App\Modules\Pagos\Services\StartPaymentAttemptService;
+use App\Modules\Pagos\Data\DatosAvisoPasarela;
+use App\Modules\Pagos\Data\RespuestaCobroPasarela;
+use App\Modules\Pagos\Enums\EstadoCobroPasarela;
+use App\Modules\Pagos\Services\PrepararFormularioPago;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -53,14 +53,14 @@ class SeguridadLimitesT072Test extends TestCase
     {
         [$buyer, $code] = $this->payableOrder();
         $gateway = $this->fakeGateway();
-        app(StartPaymentAttemptService::class)->start($buyer->id, $code);
+        app(PrepararFormularioPago::class)->start($buyer->id, $code);
 
-        $gateway->nextNotification = new NotificationReference('EV-T072', 'FAKE-'.$code.'-1', false);
+        $gateway->nextNotification = new DatosAvisoPasarela('EV-T072', 'FAKE-'.$code.'-1', false);
         $this->postJson('/api/v1/pagos/notificaciones/fake')->assertAccepted()->assertJsonPath('status', 'rejected');
         $this->assertSame(0, DB::table('tienda_eventos_notificacion_pago')->where('clave_evento', 'EV-T072')->count());
 
-        $gateway->nextNotification = new NotificationReference('EV-T072', 'FAKE-'.$code.'-1', true);
-        $gateway->nextStatus = new ProviderStatusResult(TransactionStatus::Declined, 'DENEGADO', 'TX-T072', 5020, 'PEN', str_repeat('d', 64));
+        $gateway->nextNotification = new DatosAvisoPasarela('EV-T072', 'FAKE-'.$code.'-1', true);
+        $gateway->nextStatus = new RespuestaCobroPasarela(EstadoCobroPasarela::Declined, 'DENEGADO', 'TX-T072', 5020, 'PEN', str_repeat('d', 64));
         $this->postJson('/api/v1/pagos/notificaciones/fake')->assertAccepted()->assertJsonPath('status', 'processed');
 
         $this->postJson('/api/v1/pagos/notificaciones/fake')->assertOk()->assertJsonPath('status', 'duplicate');

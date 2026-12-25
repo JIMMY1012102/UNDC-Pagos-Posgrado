@@ -1,9 +1,0 @@
-<?php
-
-namespace App\Modules\Catalogo\Contracts;
-
-/** Public read-only capability: Pedidos should not join legacy tables itself. */
-interface CatalogItemLookup
-{
-    public function isAvailable(int $catalogItemId): bool;
-}

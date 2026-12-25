@@ -2,10 +2,10 @@
 
 namespace Tests\Feature\Modules;
 
-use App\Modules\Asistente\Http\Controllers\AssistantController;
-use App\Modules\Usuarios\Http\Controllers\AccountController;
-use App\Modules\Usuarios\Http\Controllers\BuyerProfileController;
-use App\Modules\Usuarios\Http\Controllers\GoogleAuthController;
+use App\Modules\Asistente\Http\Controllers\ChatAsistenteController;
+use App\Modules\Usuarios\Http\Controllers\RegistroIngresoYPerfilController;
+use App\Modules\Usuarios\Http\Controllers\PerfilCompradorApiController;
+use App\Modules\Usuarios\Http\Controllers\EntrarConGoogleController;
 use Tests\TestCase;
 
 class ModuleStructureTest extends TestCase
@@ -25,18 +25,18 @@ class ModuleStructureTest extends TestCase
     public function test_existing_account_routes_resolve_to_the_usuarios_module(): void
     {
         $actions = [
-            'tienda.registro' => [AccountController::class, 'registerForm'],
-            'tienda.registro.store' => [AccountController::class, 'register'],
-            'tienda.login.store' => [AccountController::class, 'login'],
-            'tienda.perfil' => [AccountController::class, 'profileForm'],
-            'tienda.perfil.store' => [AccountController::class, 'saveProfile'],
-            'api.acceso.estado' => [BuyerProfileController::class, 'state'],
-            'api.acceso.perfil.show' => [BuyerProfileController::class, 'show'],
-            'api.acceso.perfil.update' => [BuyerProfileController::class, 'update'],
-            'auth.google.redirect' => [GoogleAuthController::class, 'redirect'],
-            'auth.google.callback' => [GoogleAuthController::class, 'callback'],
-            'auth.logout' => [GoogleAuthController::class, 'logout'],
-            'api.asistente.mensajes.store' => [AssistantController::class, null],
+            'tienda.registro' => [RegistroIngresoYPerfilController::class, 'registerForm'],
+            'tienda.registro.store' => [RegistroIngresoYPerfilController::class, 'register'],
+            'tienda.login.store' => [RegistroIngresoYPerfilController::class, 'login'],
+            'tienda.perfil' => [RegistroIngresoYPerfilController::class, 'profileForm'],
+            'tienda.perfil.store' => [RegistroIngresoYPerfilController::class, 'saveProfile'],
+            'api.acceso.estado' => [PerfilCompradorApiController::class, 'state'],
+            'api.acceso.perfil.show' => [PerfilCompradorApiController::class, 'show'],
+            'api.acceso.perfil.update' => [PerfilCompradorApiController::class, 'update'],
+            'auth.google.redirect' => [EntrarConGoogleController::class, 'redirect'],
+            'auth.google.callback' => [EntrarConGoogleController::class, 'callback'],
+            'auth.logout' => [EntrarConGoogleController::class, 'logout'],
+            'api.asistente.mensajes.store' => [ChatAsistenteController::class, null],
         ];
 
         foreach ($actions as $name => [$controller, $method]) {
