@@ -21,7 +21,7 @@ final class CalcularPrecioOficialConcepto implements PreciosOficiales
     public function lines(array $ids, int $quantity = 1): array
     {
         if ($quantity < 1 || $quantity > 20) return [];
-        $items = $this->catalog->quoteItems($ids);
+        $items = $this->catalog->buscarConceptosParaCotizar($ids);
 
         return $this->linesForItems($items, $quantity);
     }

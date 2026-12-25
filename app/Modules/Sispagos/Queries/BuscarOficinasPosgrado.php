@@ -10,7 +10,7 @@ use Illuminate\Support\Str;
 /** Solo lectura: no presupone ningún ID institucional ni crea oficinas. */
 final class BuscarOficinasPosgrado
 {
-    public function ids(): Collection
+    public function listarIdsDeOficinas(): Collection
     {
         if (! Schema::hasTable('tm_oficina')) {
             return collect();

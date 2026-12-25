@@ -49,12 +49,12 @@ class SharedCatalogQueryTest extends TestCase
         ]);
 
         $reader = new LeerConceptosPublicados();
-        $result = $reader->forOffice(7);
+        $result = $reader->listarConceptosDeOficina(7);
 
         $this->assertCount(1, $result);
         $this->assertSame('Concepto oficial ficticio', $result->first()->name);
         $this->assertSame('Posgrado ficticio', $result->first()->office_name);
         $this->assertEquals(15.50, $result->first()->legacy_base_amount);
-        $this->assertCount(0, $reader->forOffice(8));
+        $this->assertCount(0, $reader->listarConceptosDeOficina(8));
     }
 }

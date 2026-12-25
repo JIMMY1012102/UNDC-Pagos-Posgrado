@@ -30,7 +30,7 @@ final class ListarCatalogoPorOficina implements NombresYPreciosCatalogo
     /** Resolve all cart concepts in two queries, independently of catalog pagination. */
     public function referencesFor(array $ids): Collection
     {
-        $items = $this->catalog->quoteItems($ids);
+        $items = $this->catalog->buscarConceptosParaCotizar($ids);
         $quotes = $this->prices->linesForItems($items);
         return $items->mapWithKeys(static function (object $item) use ($quotes): array {
             $quote = $quotes[$item->catalog_item_id] ?? null;
@@ -46,7 +46,7 @@ final class ListarCatalogoPorOficina implements NombresYPreciosCatalogo
     public function offices(): Collection
     {
         // Cache only scalar arrays: production disables unserialization of PHP classes.
-        $offices = Cache::remember('catalogo.publico.v2.oficinas', 120, fn (): array => $this->catalog->offices()
+        $offices = Cache::remember('catalogo.publico.v2.oficinas', 120, fn (): array => $this->catalog->listarOficinas()
             ->map(static fn (object $office): array => [
                 'id' => (int) $office->id,
                 'name' => (string) $office->name,
@@ -60,7 +60,7 @@ final class ListarCatalogoPorOficina implements NombresYPreciosCatalogo
     public function forOffice(int $officeId): Collection
     {
         $items = Cache::remember("catalogo.publico.v2.oficina.{$officeId}", 120, function () use ($officeId): array {
-            $items = $this->catalog->forOffice($officeId);
+            $items = $this->catalog->listarConceptosDeOficina($officeId);
             $quotes = $this->prices->linesForItems($items);
 
             return $items->map(function (object $item) use ($quotes): array {
