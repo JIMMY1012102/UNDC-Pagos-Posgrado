@@ -14,7 +14,7 @@ final class PedirRespuestaAgenteOtia implements GeneradorRespuestasIA
     {
     }
 
-    public function generate(string $message): string
+    public function generarRespuesta(string $message): string
     {
         $url = rtrim((string) config('services.assistant_agent.url'), '/');
         $token = (string) config('services.assistant_agent.token');
@@ -22,7 +22,7 @@ final class PedirRespuestaAgenteOtia implements GeneradorRespuestasIA
         // Keep the current Gemini HTTP adapter working until the Python service
         // and its private shared token have been configured in this environment.
         if ($url === '' || trim($token) === '') {
-            return $this->legacyProvider->generate($message);
+            return $this->legacyProvider->generarRespuesta($message);
         }
 
         try {

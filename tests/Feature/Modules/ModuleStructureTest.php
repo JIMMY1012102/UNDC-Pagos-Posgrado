@@ -25,17 +25,17 @@ class ModuleStructureTest extends TestCase
     public function test_existing_account_routes_resolve_to_the_usuarios_module(): void
     {
         $actions = [
-            'tienda.registro' => [RegistroIngresoYPerfilController::class, 'registerForm'],
-            'tienda.registro.store' => [RegistroIngresoYPerfilController::class, 'register'],
-            'tienda.login.store' => [RegistroIngresoYPerfilController::class, 'login'],
-            'tienda.perfil' => [RegistroIngresoYPerfilController::class, 'profileForm'],
-            'tienda.perfil.store' => [RegistroIngresoYPerfilController::class, 'saveProfile'],
-            'api.acceso.estado' => [PerfilCompradorApiController::class, 'state'],
-            'api.acceso.perfil.show' => [PerfilCompradorApiController::class, 'show'],
-            'api.acceso.perfil.update' => [PerfilCompradorApiController::class, 'update'],
-            'auth.google.redirect' => [EntrarConGoogleController::class, 'redirect'],
-            'auth.google.callback' => [EntrarConGoogleController::class, 'callback'],
-            'auth.logout' => [EntrarConGoogleController::class, 'logout'],
+            'tienda.registro' => [RegistroIngresoYPerfilController::class, 'mostrarRegistro'],
+            'tienda.registro.store' => [RegistroIngresoYPerfilController::class, 'registrarComprador'],
+            'tienda.login.store' => [RegistroIngresoYPerfilController::class, 'iniciarSesion'],
+            'tienda.perfil' => [RegistroIngresoYPerfilController::class, 'mostrarPerfil'],
+            'tienda.perfil.store' => [RegistroIngresoYPerfilController::class, 'guardarPerfil'],
+            'api.acceso.estado' => [PerfilCompradorApiController::class, 'consultarSiPerfilEstaCompleto'],
+            'api.acceso.perfil.show' => [PerfilCompradorApiController::class, 'verPerfil'],
+            'api.acceso.perfil.update' => [PerfilCompradorApiController::class, 'guardarPerfil'],
+            'auth.google.redirect' => [EntrarConGoogleController::class, 'irAGoogle'],
+            'auth.google.callback' => [EntrarConGoogleController::class, 'recibirRespuestaDeGoogle'],
+            'auth.logout' => [EntrarConGoogleController::class, 'cerrarSesion'],
             'api.asistente.mensajes.store' => [ChatAsistenteController::class, null],
         ];
 

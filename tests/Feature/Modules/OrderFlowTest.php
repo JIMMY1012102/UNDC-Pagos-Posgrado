@@ -155,12 +155,12 @@ class OrderFlowTest extends TestCase
     {
         [$buyer, $cart] = $this->buyerCart();
         $carts = app(\App\Modules\Pedidos\Services\AgregarYQuitarDelCarrito::class);
-        $anonymous = $carts->create();
+        $anonymous = $carts->crearCarrito();
         DB::table('tienda_carritos')->where('id', $cart)->update([
             'vence_en' => now()->subSecond(), 'token_hash' => hash('sha256', 'retired-token'),
         ]);
 
-        $this->assertSame($anonymous['cart']['id'], $carts->claim($anonymous['token'], $buyer->id)['id']);
+        $this->assertSame($anonymous['cart']['id'], $carts->vincularCarritoACuenta($anonymous['token'], $buyer->id)['id']);
         $this->assertDatabaseHas('tienda_carritos', ['id' => $cart, 'estado' => 'expired', 'token_hash' => null]);
     }
 
@@ -267,8 +267,8 @@ class OrderFlowTest extends TestCase
     {
         [, $cart] = $this->buyerCart();
         $code = $this->postJson('/api/v1/tienda/pedidos', ['cart_id' => $cart])->json('data.code');
-        $created = app(\App\Modules\Pedidos\Services\AgregarYQuitarDelCarrito::class)->create();
-        app(\App\Modules\Pedidos\Services\AgregarYQuitarDelCarrito::class)->add($created['token'], 101, 1);
+        $created = app(\App\Modules\Pedidos\Services\AgregarYQuitarDelCarrito::class)->crearCarrito();
+        app(\App\Modules\Pedidos\Services\AgregarYQuitarDelCarrito::class)->agregarConcepto($created['token'], 101, 1);
         $this->postJson('/api/v1/tienda/pedidos/'.$code.'/modificar', ['cart_token' => $created['token']])->assertStatus(409);
         $this->assertDatabaseHas('tienda_pedidos', ['codigo' => $code, 'estado' => 'pending']);
         $this->assertDatabaseHas('tienda_detalles_carrito', ['carrito_id' => $created['cart']['id'], 'cantidad' => 1]);
@@ -279,7 +279,7 @@ class OrderFlowTest extends TestCase
     {
         [, $cart] = $this->buyerCart();
         $this->postJson('/api/v1/tienda/pedidos', ['cart_id' => $cart])->assertCreated();
-        $anonymous = app(\App\Modules\Pedidos\Services\AgregarYQuitarDelCarrito::class)->create();
+        $anonymous = app(\App\Modules\Pedidos\Services\AgregarYQuitarDelCarrito::class)->crearCarrito();
         $this->travel(25)->hours();
         $this->artisan('market:expire')->assertSuccessful();
         $this->artisan('market:expire')->assertSuccessful();
@@ -293,7 +293,7 @@ class OrderFlowTest extends TestCase
     {
         [$buyer, $cart] = $this->buyerCart();
         $orders = app(\App\Modules\Pedidos\Services\CrearYModificarPedidos::class);
-        $first = $orders->create($buyer->id, $cart);
+        $first = $orders->crearPedido($buyer->id, $cart);
         for ($i = 0; $i < 10; $i++) {
             $nextCart = DB::table('tienda_carritos')->insertGetId([
                 'usuario_id' => $buyer->id, 'estado' => 'active', 'moneda' => 'PEN', 'vence_en' => now()->addDay(),
@@ -301,7 +301,7 @@ class OrderFlowTest extends TestCase
             DB::table('tienda_detalles_carrito')->insert([
                 'carrito_id' => $nextCart, 'concepto_catalogo_id' => 101, 'cantidad' => 2,
             ]);
-            $first = $orders->create($buyer->id, $nextCart);
+            $first = $orders->crearPedido($buyer->id, $nextCart);
         }
         $orderIds = DB::table('tienda_pedidos')->where('usuario_id', $buyer->id)->pluck('id');
         DB::table('tienda_pedidos')->whereIn('id', $orderIds)->update(['vence_en' => now()->subMinute()]);
@@ -314,7 +314,7 @@ class OrderFlowTest extends TestCase
         }
         DB::enableQueryLog();
         DB::flushQueryLog();
-        $result = $orders->listing($buyer->id, 1);
+        $result = $orders->listarPedidos($buyer->id, 1);
         $queries = count(DB::getQueryLog());
         DB::disableQueryLog();
         $this->assertCount(10, $result['items']);
@@ -323,7 +323,7 @@ class OrderFlowTest extends TestCase
         $this->assertSame('payment_in_review', $result['items'][0]['status']);
         $this->assertCount(10, array_filter($result['items'], fn ($order) => $order['status'] === 'payment_in_review'));
         $this->assertLessThanOrEqual(9, $queries);
-        $this->assertCount(1, $orders->listing($buyer->id, 2)['items']);
+        $this->assertCount(1, $orders->listarPedidos($buyer->id, 2)['items']);
     }
 
     public function test_database_rejects_duplicate_order_for_same_cart(): void
@@ -375,8 +375,8 @@ class OrderFlowTest extends TestCase
         ]);
 
         $service = app(\App\Modules\Pagos\Services\MarcarPedidoPagado::class);
-        $this->assertSame(['result' => 'applied', 'order_id' => $orderId], $service->apply($transactionId));
-        $this->assertSame(['result' => 'already_applied', 'order_id' => $orderId], $service->apply($transactionId));
+        $this->assertSame(['result' => 'applied', 'order_id' => $orderId], $service->marcarPedidoPagado($transactionId));
+        $this->assertSame(['result' => 'already_applied', 'order_id' => $orderId], $service->marcarPedidoPagado($transactionId));
         $this->assertDatabaseHas('tienda_pedidos', ['id' => $orderId, 'estado' => 'paid']);
         $this->assertNotNull(DB::table('tienda_pedidos')->where('id', $orderId)->value('pagado_en'));
         $this->assertDatabaseHas('tienda_pagos_aplicados_pedidos', [
@@ -400,7 +400,7 @@ class OrderFlowTest extends TestCase
         ]);
 
         $service = app(\App\Modules\Pagos\Services\MarcarPedidoPagado::class);
-        $this->assertSame('mismatch', $service->apply($mismatchId)['result']);
+        $this->assertSame('mismatch', $service->marcarPedidoPagado($mismatchId)['result']);
         $this->assertDatabaseHas('tienda_incidencias_pago', [
             'pedido_id' => $orderId, 'transaccion_pago_id' => $mismatchId, 'tipo' => 'mismatch', 'estado' => 'open',
         ]);
@@ -411,7 +411,7 @@ class OrderFlowTest extends TestCase
             'estado' => 'authorized', 'monto' => '50.20', 'moneda' => 'USD',
             'fuente_verificacion' => 'test-server-query', 'verificado_en' => now(), 'observado_en' => now(),
         ]);
-        $this->assertSame('mismatch', $service->apply($currencyMismatchId)['result']);
+        $this->assertSame('mismatch', $service->marcarPedidoPagado($currencyMismatchId)['result']);
         $this->assertDatabaseHas('tienda_incidencias_pago', [
             'pedido_id' => $orderId, 'transaccion_pago_id' => $currencyMismatchId, 'tipo' => 'mismatch', 'estado' => 'open',
         ]);
@@ -422,7 +422,7 @@ class OrderFlowTest extends TestCase
             'estado' => 'settled', 'monto' => '50.20', 'moneda' => 'PEN',
             'fuente_verificacion' => 'test-server-query', 'verificado_en' => now(), 'observado_en' => now(),
         ]);
-        $this->assertSame('late_payment', $service->apply($lateId)['result']);
+        $this->assertSame('late_payment', $service->marcarPedidoPagado($lateId)['result']);
         $this->assertDatabaseHas('tienda_incidencias_pago', [
             'pedido_id' => $orderId, 'transaccion_pago_id' => $lateId, 'tipo' => 'late_payment', 'estado' => 'open',
         ]);
@@ -447,8 +447,8 @@ class OrderFlowTest extends TestCase
         ]);
 
         $service = app(\App\Modules\Pagos\Services\MarcarPedidoPagado::class);
-        $this->assertSame('applied', $service->apply($first)['result']);
-        $this->assertSame('duplicate_charge', $service->apply($second)['result']);
+        $this->assertSame('applied', $service->marcarPedidoPagado($first)['result']);
+        $this->assertSame('duplicate_charge', $service->marcarPedidoPagado($second)['result']);
         $this->assertDatabaseHas('tienda_incidencias_pago', [
             'pedido_id' => $orderId, 'transaccion_pago_id' => $second, 'tipo' => 'duplicate_charge', 'estado' => 'open',
         ]);
@@ -466,7 +466,7 @@ class OrderFlowTest extends TestCase
             'estado' => 'authorized', 'monto' => '50.20', 'moneda' => 'PEN', 'observado_en' => now(),
         ]);
 
-        $result = app(\App\Modules\Pagos\Services\MarcarPedidoPagado::class)->apply($transactionId);
+        $result = app(\App\Modules\Pagos\Services\MarcarPedidoPagado::class)->marcarPedidoPagado($transactionId);
         $this->assertSame('not_verified', $result['result']);
         $this->assertDatabaseHas('tienda_pedidos', ['id' => $orderId, 'estado' => 'pending', 'pagado_en' => null]);
         $this->assertDatabaseCount('tienda_pagos_aplicados_pedidos', 0);
@@ -493,7 +493,7 @@ class OrderFlowTest extends TestCase
             'observado_en' => now(), 'verificado_en' => now(),
         ]);
 
-        $result = app(\App\Modules\Pagos\Services\MarcarPedidoPagado::class)->apply($transactionId);
+        $result = app(\App\Modules\Pagos\Services\MarcarPedidoPagado::class)->marcarPedidoPagado($transactionId);
         $this->assertSame('applied', $result['result']);
         $this->assertDatabaseHas('tienda_pedidos', ['id' => $order->id, 'estado' => 'paid']);
         $this->assertDatabaseHas('tienda_pagos_aplicados_pedidos', [
@@ -524,7 +524,7 @@ class OrderFlowTest extends TestCase
             'observado_en' => now(), 'verificado_en' => now(),
         ]);
 
-        $result = app(\App\Modules\Pagos\Services\MarcarPedidoPagado::class)->apply($transactionId);
+        $result = app(\App\Modules\Pagos\Services\MarcarPedidoPagado::class)->marcarPedidoPagado($transactionId);
         $this->assertSame('late_payment', $result['result']);
         $this->assertDatabaseHas('tienda_incidencias_pago', [
             'pedido_id' => $order->id, 'transaccion_pago_id' => $transactionId, 'tipo' => 'late_payment', 'estado' => 'open',
@@ -613,8 +613,8 @@ class OrderFlowTest extends TestCase
             'pais' => 'PE', 'codigo_pais_telefono' => '+51', 'telefono' => '+51 987 654 321',
         ]);
         $profiles = app(\App\Modules\Usuarios\Services\GuardarPerfilComprador::class);
-        $this->assertTrue($profiles->isComplete($buyer->id));
-        $this->assertFalse($profiles->isCheckoutReady($buyer->id));
+        $this->assertTrue($profiles->tienePerfilCompleto($buyer->id));
+        $this->assertFalse($profiles->tieneDatosParaPagar($buyer->id));
 
         config(['payments.culqi_enabled' => true]);
         $this->postJson('/api/v1/tienda/pedidos', ['cart_id' => $cart])
@@ -641,7 +641,7 @@ class OrderFlowTest extends TestCase
         ])->assertOk()->assertJsonPath('data.phone', '987654321');
 
         $profiles = app(\App\Modules\Usuarios\Services\GuardarPerfilComprador::class);
-        $this->assertTrue($profiles->isCheckoutReady($buyer->id));
+        $this->assertTrue($profiles->tieneDatosParaPagar($buyer->id));
         config(['payments.culqi_enabled' => true]);
         $order = $this->postJson('/api/v1/tienda/pedidos', ['cart_id' => $cart])->assertCreated()->json('data');
         $this->assertDatabaseHas('tienda_pedidos', [
@@ -657,14 +657,14 @@ class OrderFlowTest extends TestCase
             'direccion_linea_1' => 'Av. Prueba 123', 'ciudad' => 'Mala', 'region' => 'Lima',
             'pais' => 'ZZ', 'codigo_pais_telefono' => '+51', 'telefono' => '987654321',
         ]);
-        $this->assertFalse(app(\App\Modules\Usuarios\Services\GuardarPerfilComprador::class)->isCheckoutReady($buyer->id));
+        $this->assertFalse(app(\App\Modules\Usuarios\Services\GuardarPerfilComprador::class)->tieneDatosParaPagar($buyer->id));
     }
 
     public function test_complete_personal_profile_without_address_can_open_profile_after_checkout_block(): void
     {
         config(['payments.culqi_enabled' => true]);
         [$buyer, $cart] = $this->buyerCart();
-        $this->assertTrue(app(\App\Modules\Usuarios\Services\GuardarPerfilComprador::class)->isComplete($buyer->id));
+        $this->assertTrue(app(\App\Modules\Usuarios\Services\GuardarPerfilComprador::class)->tienePerfilCompleto($buyer->id));
         $this->postJson('/api/v1/tienda/pedidos', ['cart_id' => $cart])
             ->assertUnprocessable()
             ->assertJsonPath('errors.profile.0', 'Para continuar con el pago, completa tu dirección y teléfono (incluido el código de país) en tu perfil.');
@@ -685,7 +685,7 @@ class OrderFlowTest extends TestCase
             'fuente_verificacion' => 'test-server-query', 'verificado_en' => now(), 'observado_en' => now(),
         ]);
 
-        $result = app(\App\Modules\Pagos\Services\MarcarPedidoPagado::class)->apply($transactionId);
+        $result = app(\App\Modules\Pagos\Services\MarcarPedidoPagado::class)->marcarPedidoPagado($transactionId);
 
         $this->assertSame('not_verified', $result['result']);
         $this->assertDatabaseHas('tienda_pedidos', ['id' => $orderId, 'estado' => 'pending', 'pagado_en' => null]);
@@ -706,11 +706,11 @@ class OrderFlowTest extends TestCase
         ]);
         $service = app(\App\Modules\Pagos\Services\MarcarPedidoPagado::class);
 
-        $this->assertSame('applied', $service->apply($transactionId)['result']);
+        $this->assertSame('applied', $service->marcarPedidoPagado($transactionId)['result']);
         $paidAt = DB::table('tienda_pedidos')->where('id', $orderId)->value('pagado_en');
         DB::table('tienda_transacciones_pago')->where('id', $transactionId)->update(['estado' => 'reversed']);
 
-        $this->assertSame('not_verified', $service->apply($transactionId)['result']);
+        $this->assertSame('not_verified', $service->marcarPedidoPagado($transactionId)['result']);
         $this->assertDatabaseHas('tienda_pedidos', ['id' => $orderId, 'estado' => 'paid', 'pagado_en' => $paidAt]);
         $this->assertSame(1, DB::table('tienda_pagos_aplicados_pedidos')->where('pedido_id', $orderId)->count());
         $this->assertSame(0, DB::table('tienda_incidencias_pago')->where('transaccion_pago_id', $transactionId)->count());
@@ -730,10 +730,10 @@ class OrderFlowTest extends TestCase
         ]);
         $service = app(\App\Modules\Pagos\Services\MarcarPedidoPagado::class);
 
-        $this->assertSame('applied', $service->apply($transactionId)['result']);
+        $this->assertSame('applied', $service->marcarPedidoPagado($transactionId)['result']);
         DB::table('tienda_transacciones_pago')->where('id', $transactionId)->update(['estado' => 'settled']);
 
-        $this->assertSame('already_applied', $service->apply($transactionId)['result']);
+        $this->assertSame('already_applied', $service->marcarPedidoPagado($transactionId)['result']);
         $this->assertSame(1, DB::table('tienda_pagos_aplicados_pedidos')->where('pedido_id', $orderId)->count());
         $this->assertDatabaseHas('tienda_pedidos', ['id' => $orderId, 'estado' => 'paid']);
         $this->travelBack();
@@ -752,7 +752,7 @@ class OrderFlowTest extends TestCase
             'fuente_verificacion' => 'test-server-query', 'verificado_en' => now(), 'observado_en' => now(),
         ]);
 
-        $result = app(\App\Modules\Pagos\Services\MarcarPedidoPagado::class)->apply($transactionId);
+        $result = app(\App\Modules\Pagos\Services\MarcarPedidoPagado::class)->marcarPedidoPagado($transactionId);
 
         $this->assertSame('late_payment', $result['result']);
         $this->assertDatabaseHas('tienda_incidencias_pago', [
@@ -778,7 +778,7 @@ class OrderFlowTest extends TestCase
                 'fuente_verificacion' => 'test-server-query', 'verificado_en' => now(), 'observado_en' => now(),
             ]);
 
-            $this->assertSame('not_verified', $service->apply($transactionId)['result']);
+            $this->assertSame('not_verified', $service->marcarPedidoPagado($transactionId)['result']);
             $this->assertDatabaseHas('tienda_pedidos', ['id' => $orderId, 'estado' => 'pending', 'pagado_en' => null]);
         }
 
@@ -802,7 +802,7 @@ class OrderFlowTest extends TestCase
             'verificado_en' => now(), 'observado_en' => $expiresAt->copy()->subMinute(),
         ]);
 
-        $result = app(\App\Modules\Pagos\Services\MarcarPedidoPagado::class)->apply($transactionId);
+        $result = app(\App\Modules\Pagos\Services\MarcarPedidoPagado::class)->marcarPedidoPagado($transactionId);
 
         $this->assertSame('applied', $result['result']);
         $this->assertDatabaseHas('tienda_pedidos', ['id' => $order->id, 'estado' => 'paid']);
@@ -826,7 +826,7 @@ class OrderFlowTest extends TestCase
             'verificado_en' => now(), 'observado_en' => $expiresAt->copy()->addMinute(),
         ]);
 
-        $result = app(\App\Modules\Pagos\Services\MarcarPedidoPagado::class)->apply($transactionId);
+        $result = app(\App\Modules\Pagos\Services\MarcarPedidoPagado::class)->marcarPedidoPagado($transactionId);
 
         $this->assertSame('late_payment', $result['result']);
         $this->assertDatabaseHas('tienda_incidencias_pago', [
@@ -850,8 +850,8 @@ class OrderFlowTest extends TestCase
         ]);
         $service = app(\App\Modules\Pagos\Services\MarcarPedidoPagado::class);
 
-        $this->assertSame('mismatch', $service->apply($transactionId)['result']);
-        $this->assertSame('mismatch', $service->apply($transactionId)['result']);
+        $this->assertSame('mismatch', $service->marcarPedidoPagado($transactionId)['result']);
+        $this->assertSame('mismatch', $service->marcarPedidoPagado($transactionId)['result']);
         $this->assertSame(1, DB::table('tienda_incidencias_pago')
             ->where('transaccion_pago_id', $transactionId)->where('tipo', 'mismatch')->where('estado', 'open')->count());
         $this->assertDatabaseHas('tienda_pedidos', ['id' => $orderId, 'estado' => 'pending', 'pagado_en' => null]);
@@ -867,7 +867,7 @@ class OrderFlowTest extends TestCase
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('La transacción de pago no existe.');
 
-        app(\App\Modules\Pagos\Services\MarcarPedidoPagado::class)->apply(PHP_INT_MAX);
+        app(\App\Modules\Pagos\Services\MarcarPedidoPagado::class)->marcarPedidoPagado(PHP_INT_MAX);
     }
 
     public function test_blank_server_verification_source_or_provider_reference_is_not_verified(): void
@@ -889,7 +889,7 @@ class OrderFlowTest extends TestCase
                 'verificado_en' => now(), 'observado_en' => now(),
             ]);
 
-            $this->assertSame('not_verified', $service->apply($transactionId)['result']);
+            $this->assertSame('not_verified', $service->marcarPedidoPagado($transactionId)['result']);
             $this->assertDatabaseHas('tienda_pedidos', ['id' => $orderId, 'estado' => 'pending', 'pagado_en' => null]);
         }
 

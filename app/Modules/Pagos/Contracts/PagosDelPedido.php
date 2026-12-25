@@ -16,17 +16,17 @@ use Illuminate\Database\Query\Builder;
 interface PagosDelPedido
 {
     // De una lista de pedidos, ¿cuáles tienen cualquier rastro de pago?
-    public function blockedOrderIds(array $ids): array;
+    public function listarPedidosConAlgunPago(array $ids): array;
 
     // De una lista de pedidos, ¿cuáles tienen un pago sin resolver o ya aplicado?
-    public function unresolvedOrderIds(array $ids): array;
+    public function listarPedidosConPagoSinResolver(array $ids): array;
 
     // ¿Se puede cambiar este pedido? Solo si nunca se intentó pagar.
-    public function canModify(int $orderId): bool;
+    public function sePuedeModificar(int $orderId): bool;
 
     // ¿Este pedido tiene un pago pendiente de resolver?
-    public function hasUnresolvedPayment(int $orderId): bool;
+    public function tienePagoSinResolver(int $orderId): bool;
 
     // Quita de una consulta los pedidos con pagos en juego (para no dejarlos vencer).
-    public function excludeOrdersWithUnresolvedPayments(Builder $orders): Builder;
+    public function excluirPedidosConPagoSinResolver(Builder $orders): Builder;
 }

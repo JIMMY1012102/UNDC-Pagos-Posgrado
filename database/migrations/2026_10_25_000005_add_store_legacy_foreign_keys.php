@@ -26,7 +26,7 @@ return new class extends Migration
             throw new RuntimeException("Unsupported shared treasury database driver: {$driver}");
         }
 
-        $missing = ComprobarTablasSispagos::missing();
+        $missing = ComprobarTablasSispagos::listarTablasYColumnasFaltantes();
         if ($missing !== []) {
             throw new RuntimeException('Cannot attach SISPAGOS foreign keys: '.implode('; ', $missing));
         }

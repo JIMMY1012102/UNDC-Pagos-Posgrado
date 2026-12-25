@@ -20,9 +20,9 @@ use Illuminate\Support\Facades\Http;
  * Archivo: ConexionApiCulqi.php
  * ──────────────────────────────────────────────────────────────────────
  * Con Culqi el navegador entrega un «token» y NUESTRO servidor crea el cargo:
- * - createSession: no llama a Culqi; solo entrega al navegador la llave pública y el monto.
- * - createCharge:  POST /v2/charges con la llave privada (lo usa CrearCargoEnCulqi).
- * - queryStatus:   GET /v2/charges/{id}; es la única fuente para dar un pedido por pagado.
+ * - armarFormulario: no llama a Culqi; solo entrega al navegador la llave pública y el monto.
+ * - crearCargo:  POST /v2/charges con la llave privada (lo usa CrearCargoEnCulqi).
+ * - consultarCobro:   GET /v2/charges/{id}; es la única fuente para dar un pedido por pagado.
  * - Avisos:        Culqi no firma sus avisos, por eso no se leen (siempre se consulta).
  * La llave privada y los datos de tarjeta nunca se registran en logs ni en errores.
  */
@@ -31,13 +31,13 @@ final class ConexionApiCulqi implements PasarelaPago
     /** Prefijo de la referencia provisional (aún sin cargo). Tras el cargo se guarda el id chr_… */
     public const PENDING_PREFIX = 'culqi-';
 
-    public function name(): string
+    public function nombrePasarela(): string
     {
         return 'culqi';
     }
 
     /** No llama a Culqi: arma el contrato que usa la pantalla para abrir el Checkout Custom. */
-    public function createSession(DatosParaPrepararFormulario $request): FormularioPagoListo
+    public function armarFormulario(DatosParaPrepararFormulario $request): FormularioPagoListo
     {
         $buyer = $request->buyer;
 
@@ -70,7 +70,7 @@ final class ConexionApiCulqi implements PasarelaPago
      * Outcome con tipo y código distintos de la venta exitosa → Declined; cualquier otra cosa queda
      * incierta (no se acredita; queda en revisión).
      */
-    public function queryStatus(string $sessionReference): RespuestaCobroPasarela
+    public function consultarCobro(string $sessionReference): RespuestaCobroPasarela
     {
         // Aún no hay cargo: nada que consultar, sin HTTP.
         if (str_starts_with($sessionReference, self::PENDING_PREFIX)) {
@@ -81,7 +81,7 @@ final class ConexionApiCulqi implements PasarelaPago
             throw new PasarelaNoDisponible('Referencia de Culqi no reconocida.');
         }
 
-        $response = $this->send(fn (): Response => $this->http()->get($this->base().'/v2/charges/'.$sessionReference));
+        $response = $this->enviarPeticionACulqi(fn (): Response => $this->prepararConexionConCulqi()->get($this->leerDireccionApiCulqi().'/v2/charges/'.$sessionReference));
 
         if (! $response->successful()) {
             throw new PasarelaNoDisponible("Culqi respondió con HTTP {$response->status()}.");
@@ -124,7 +124,7 @@ final class ConexionApiCulqi implements PasarelaPago
     }
 
     /** Culqi no firma sus avisos: no se lee ninguno. Siempre se consulta el cargo. */
-    public function parseNotification(array $payload, array $headers): ?DatosAvisoPasarela
+    public function leerAviso(array $payload, array $headers): ?DatosAvisoPasarela
     {
         return null;
     }
@@ -135,12 +135,12 @@ final class ConexionApiCulqi implements PasarelaPago
      *
      * @param array<string, mixed> $payload
      */
-    public function createCharge(array $payload): Response
+    public function crearCargo(array $payload): Response
     {
-        return $this->http()->post($this->base().'/v2/charges', $payload);
+        return $this->prepararConexionConCulqi()->post($this->leerDireccionApiCulqi().'/v2/charges', $payload);
     }
 
-    private function http(): PendingRequest
+    private function prepararConexionConCulqi(): PendingRequest
     {
         $timeout = max(1, (int) config('payments.culqi.timeout'));
 
@@ -150,12 +150,12 @@ final class ConexionApiCulqi implements PasarelaPago
             ->withHeaders(['x-culqi-product' => 'online']);
     }
 
-    private function base(): string
+    private function leerDireccionApiCulqi(): string
     {
         return rtrim((string) config('payments.culqi.api_base'), '/');
     }
 
-    private function send(\Closure $call): Response
+    private function enviarPeticionACulqi(\Closure $call): Response
     {
         try {
             return $call();

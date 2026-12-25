@@ -14,17 +14,17 @@ use Illuminate\Support\Facades\DB;
 final class LeerConceptosPublicados
 {
     /** Offices with enabled, available publications; no institutional ID is assumed. */
-    public function offices(): Collection
+    public function listarOficinas(): Collection
     {
-        return $this->availablePublications()
+        return $this->consultaPublicacionesDisponibles()
             ->select('office.oficina_id as id', 'office.oficina_nom as name')
             ->distinct()->orderBy('office.oficina_nom')->get();
     }
 
     /** @return Collection<int, object> */
-    public function forOffice(int $legacyOfficeId, int $limit = 50): Collection
+    public function listarConceptosDeOficina(int $legacyOfficeId, int $limit = 50): Collection
     {
-        return $this->availablePublications()
+        return $this->consultaPublicacionesDisponibles()
             ->where('publication.legacy_office_id', $legacyOfficeId)
             ->orderBy('concept.concepto')
             ->limit(max(1, min($limit, 100)))
@@ -47,17 +47,17 @@ final class LeerConceptosPublicados
     }
 
     /** Public reference data for cart lines, without approving checkout tariffs. */
-    public function referencesFor(array $ids): Collection
+    public function buscarNombresYPrecios(array $ids): Collection
     {
-        return $this->availablePublications()->whereIn('publication.id', $ids)->get([
+        return $this->consultaPublicacionesDisponibles()->whereIn('publication.id', $ids)->get([
             'publication.id as catalog_item_id', 'concept.concepto as name',
             'concept.costo as reference_amount',
         ])->map(self::nombreVisible(...));
     }
 
-    public function quoteItems(array $ids): Collection
+    public function buscarConceptosParaCotizar(array $ids): Collection
     {
-        return $this->availablePublications()->whereIn('publication.id', $ids)->get([
+        return $this->consultaPublicacionesDisponibles()->whereIn('publication.id', $ids)->get([
             'publication.id as catalog_item_id', 'publication.requiere_verificacion_elegibilidad as requires_eligibility_check',
             'publication.legacy_concept_id', 'publication.legacy_office_id',
             'concept.codigo_concepto', 'concept.concepto as name', 'concept.costo as reference_amount',
@@ -72,7 +72,7 @@ final class LeerConceptosPublicados
         return $fila;
     }
 
-    private function availablePublications(): Builder
+    private function consultaPublicacionesDisponibles(): Builder
     {
         return DB::table('tienda_conceptos_catalogo as publication')
             ->leftJoin('tienda_categorias as category', function ($join): void {

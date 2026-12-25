@@ -28,7 +28,7 @@ class AuditTrailTest extends TestCase
             'estado' => 'authorized', 'monto' => '50.20', 'moneda' => 'PEN',
             'fuente_verificacion' => 'test-server-query', 'verificado_en' => now(), 'observado_en' => now(),
         ]);
-        app(MarcarPedidoPagado::class)->apply($transactionId);
+        app(MarcarPedidoPagado::class)->marcarPedidoPagado($transactionId);
 
         return $transactionId;
     }
@@ -80,7 +80,7 @@ class AuditTrailTest extends TestCase
     {
         [, , $expiredId] = $this->payableOrder();
         DB::table('tienda_pedidos')->where('id', $expiredId)->update(['vence_en' => now()->subMinute()]);
-        app(CrearYModificarPedidos::class)->expireDue();
+        app(CrearYModificarPedidos::class)->vencerPedidosCaducados();
         $expiry = $this->events(RegistrarAuditoria::ORDER_STATUS_CHANGED, 'pedido', $expiredId)->sole();
         $this->assertNull($expiry->usuario_comprador_actor_id);
         $this->assertSame('expired', json_decode($expiry->contexto_seguro, true)['estado_nuevo']);
@@ -89,7 +89,7 @@ class AuditTrailTest extends TestCase
     public function test_audit_context_rejects_personal_data_keys(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        app(RegistrarAuditoria::class)->record(RegistrarAuditoria::ORDER_CREATED, 'pedido', 1, null, ['telefono' => '900000000']);
+        app(RegistrarAuditoria::class)->anotarEvento(RegistrarAuditoria::ORDER_CREATED, 'pedido', 1, null, ['telefono' => '900000000']);
     }
 
     public function test_audit_records_contain_no_personal_data(): void

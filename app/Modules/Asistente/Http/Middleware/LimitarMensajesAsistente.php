@@ -30,12 +30,12 @@ final class LimitarMensajesAsistente
         try {
             return app(ThrottleRequests::class)->handle($request, $next, $limiter);
         } catch (ThrottleRequestsException $exception) {
-            if ($limiter === 'asistente-mensajes' && $this->dailyLimitReached($request)) {
+            if ($limiter === 'asistente-mensajes' && $this->alcanzoLimiteDiario($request)) {
                 return response()->json([
                     'success' => true,
                     'data' => [
                         'answer' => PreguntasFrecuentesAsistente::FALLBACK,
-                        'menu' => $this->menu->root(),
+                        'menu' => $this->menu->listarTemasPrincipales(),
                     ],
                     'message' => 'Respuesta de respaldo.',
                 ])->header('Cache-Control', 'no-store');
@@ -45,7 +45,7 @@ final class LimitarMensajesAsistente
         }
     }
 
-    private function dailyLimitReached(Request $request): bool
+    private function alcanzoLimiteDiario(Request $request): bool
     {
         $who = $request->user() ? 'u:'.$request->user()->getAuthIdentifier() : 'ip:'.$request->ip();
         $max = max(1, (int) config('services.asistente.limite_diario', 100));

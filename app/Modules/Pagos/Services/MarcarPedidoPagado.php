@@ -32,7 +32,7 @@ final class MarcarPedidoPagado
      *
      * @return array{result: string, order_id: int}
      */
-    public function apply(int $transactionId): array
+    public function marcarPedidoPagado(int $transactionId): array
     {
         // Todo dentro de una transacción, bloqueando la transacción y el pedido mientras se revisan.
         // El 3 del final indica que se reintenta hasta 3 veces si la base de datos choca con otro proceso.
@@ -59,7 +59,7 @@ final class MarcarPedidoPagado
                 && is_string($transaction->referencia_transaccion_proveedor)
                 && trim($transaction->referencia_transaccion_proveedor) !== '';
 
-            if (! $hasServerVerification || ! $status?->isPayable()) {
+            if (! $hasServerVerification || ! $status?->estaCobrado()) {
                 return ['result' => 'not_verified', 'order_id' => (int) $order->id];
             }
 
@@ -73,7 +73,7 @@ final class MarcarPedidoPagado
                     return ['result' => 'already_applied', 'order_id' => (int) $order->id];
                 }
 
-                $this->recordIncident(
+                $this->abrirIncidencia(
                     (int) $order->id,
                     (int) $transaction->id,
                     TipoIncidenciaPago::DuplicateCharge,
@@ -86,9 +86,9 @@ final class MarcarPedidoPagado
             // Paso 3: ¿coinciden la moneda y el monto, comparados en céntimos?
             if (
                 $transaction->moneda !== $order->moneda
-                || self::toCents((string) $transaction->monto) !== self::toCents((string) $order->monto_total)
+                || self::convertirACentimos((string) $transaction->monto) !== self::convertirACentimos((string) $order->monto_total)
             ) {
-                $this->recordIncident(
+                $this->abrirIncidencia(
                     (int) $order->id,
                     (int) $transaction->id,
                     TipoIncidenciaPago::Mismatch,
@@ -114,7 +114,7 @@ final class MarcarPedidoPagado
                 || ! in_array($order->estado, ['pending', 'expired'], true)
                 || $order->pagado_en !== null
             ) {
-                $this->recordIncident(
+                $this->abrirIncidencia(
                     (int) $order->id,
                     (int) $transaction->id,
                     TipoIncidenciaPago::LatePayment,
@@ -147,9 +147,9 @@ final class MarcarPedidoPagado
                 'ocurrido_en' => $now,
             ]);
 
-            $this->audit->record(RegistrarAuditoria::PAYMENT_CREDITED, 'transaccion_pago', (int) $transaction->id, null,
+            $this->audit->anotarEvento(RegistrarAuditoria::PAYMENT_CREDITED, 'transaccion_pago', (int) $transaction->id, null,
                 ['pedido_id' => (int) $order->id, 'origen' => 'verificacion_servidor']);
-            $this->audit->record(RegistrarAuditoria::ORDER_STATUS_CHANGED, 'pedido', (int) $order->id, null,
+            $this->audit->anotarEvento(RegistrarAuditoria::ORDER_STATUS_CHANGED, 'pedido', (int) $order->id, null,
                 ['estado_anterior' => $order->estado, 'estado_nuevo' => 'paid']);
 
             return ['result' => 'applied', 'order_id' => (int) $order->id];
@@ -159,7 +159,7 @@ final class MarcarPedidoPagado
     /**
      * Abre una incidencia para Tesorería, sin repetirla si ya hay una abierta del mismo tipo.
      */
-    private function recordIncident(int $orderId, int $transactionId, TipoIncidenciaPago $kind, string $description): void
+    private function abrirIncidencia(int $orderId, int $transactionId, TipoIncidenciaPago $kind, string $description): void
     {
         $exists = DB::table('tienda_incidencias_pago')
             ->where('transaccion_pago_id', $transactionId)
@@ -184,7 +184,7 @@ final class MarcarPedidoPagado
      * Convierte un monto en texto a céntimos: "50.2" → 5020.
      * Se trabaja con el texto y no con decimales de la computadora, que pueden redondear mal.
      */
-    public static function toCents(string $amount): int
+    public static function convertirACentimos(string $amount): int
     {
         // Solo se acepta un número con hasta 2 decimales; nunca se multiplica un decimal de la computadora.
         if (! preg_match('/^\\d{1,12}(?:\\.(\\d{1,2}))?$/D', $amount, $matches)) {

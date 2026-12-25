@@ -18,22 +18,22 @@ class PreguntasFrecuentesAsistente
     }
 
     /** @return list<array{id: string, pregunta: string}> */
-    public function list(): array
+    public function listarPreguntas(): array
     {
         return array_map(
             static fn (array $item): array => ['id' => $item['id'], 'pregunta' => $item['pregunta']],
-            array_values($this->items()),
+            array_values($this->cargarPreguntas()),
         );
     }
 
     /** Respuesta en texto plano, o null si el id no existe. */
-    public function answer(string $id): ?string
+    public function buscarRespuesta(string $id): ?string
     {
-        return $this->items()[$id]['respuesta'] ?? null;
+        return $this->cargarPreguntas()[$id]['respuesta'] ?? null;
     }
 
     /** @return array<string, array{id: string, pregunta: string, respuesta: string}> */
-    private function items(): array
+    private function cargarPreguntas(): array
     {
         $path = $this->path ?? base_path('docs/GUIA_USUARIO_OTIA.md');
 
@@ -43,11 +43,11 @@ class PreguntasFrecuentesAsistente
 
         $key = 'asistente.faq.'.md5($path).'.'.(int) filemtime($path);
 
-        return Cache::remember($key, 3600, fn (): array => $this->parse((string) file_get_contents($path)));
+        return Cache::remember($key, 3600, fn (): array => $this->extraerPreguntasDeGuia((string) file_get_contents($path)));
     }
 
     /** @return array<string, array{id: string, pregunta: string, respuesta: string}> */
-    private function parse(string $markdown): array
+    private function extraerPreguntasDeGuia(string $markdown): array
     {
         $items = [];
         $parts = preg_split('/^##\s+(.+)$/m', $markdown, -1, PREG_SPLIT_DELIM_CAPTURE) ?: [];
@@ -60,7 +60,7 @@ class PreguntasFrecuentesAsistente
             }
 
             $id = Str::slug($question);
-            $answer = $this->plain($parts[$i + 1]);
+            $answer = $this->quitarMarkdown($parts[$i + 1]);
 
             if ($id === '' || $answer === '' || isset($items[$id])) {
                 continue;
@@ -73,7 +73,7 @@ class PreguntasFrecuentesAsistente
     }
 
     /** Quita el marcado Markdown para mostrarlo como texto en el chat. */
-    private function plain(string $text): string
+    private function quitarMarkdown(string $text): string
     {
         $text = preg_replace('/^#{1,6}\s+.*$/m', '', $text) ?? $text;
         $text = preg_replace('/^\s*[-*]\s+/m', '• ', $text) ?? $text;

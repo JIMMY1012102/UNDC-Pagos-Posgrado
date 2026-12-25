@@ -30,7 +30,7 @@ final class PrepararCategoriasPosgrado
 
     public function ejecutar(): int
     {
-        $oficinas = $this->oficinas->ids();
+        $oficinas = $this->oficinas->listarIdsDeOficinas();
         DB::transaction(function () use ($oficinas): void {
             foreach ($oficinas as $oficinaId) {
                 $orden = 0;

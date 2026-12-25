@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\DB;
 final class GuardarPerfilComprador
 {
     /** @return array<string,mixed>|null */
-    public function find(int $userId): ?array
+    public function buscarPerfil(int $userId): ?array
     {
         $profile = DB::table('tienda_perfiles_compradores')
             ->where('usuario_id', $userId)
@@ -22,32 +22,32 @@ final class GuardarPerfilComprador
                 'codigo_pais_telefono as phone_country_code',
             ]);
 
-        return $profile === null ? null : $this->present($profile);
+        return $profile === null ? null : $this->armarDatosDelPerfil($profile);
     }
 
-    public function isComplete(int $userId): bool
+    public function tienePerfilCompleto(int $userId): bool
     {
-        $profile = $this->find($userId);
+        $profile = $this->buscarPerfil($userId);
 
         return $profile !== null
             && collect(['first_names', 'last_names', 'document_type', 'document_number'])
                 ->every(static fn (string $key): bool => filled($profile[$key] ?? null));
     }
 
-    public function isCheckoutReady(int $userId): bool
+    public function tieneDatosParaPagar(int $userId): bool
     {
-        $profile = $this->find($userId);
+        $profile = $this->buscarPerfil($userId);
 
         return $profile !== null
             && collect(['line_1', 'city', 'state', 'country', 'phone_country_code', 'phone'])
                 ->every(static fn (string $key): bool => filled($profile[$key] ?? null))
             && preg_match('/^[0-9]{7,15}$/D', (string) $profile['phone']) === 1
             && preg_match('/^\+[1-9][0-9]{0,3}$/D', (string) $profile['phone_country_code']) === 1
-            && ReglasPerfilComprador::isIsoCountry((string) $profile['country']);
+            && ReglasPerfilComprador::esPaisValido((string) $profile['country']);
     }
 
     /** @param array<string,string|null> $input @return array<string,mixed> */
-    public function save(int $userId, array $input): array
+    public function guardarPerfil(int $userId, array $input): array
     {
         return DB::transaction(function () use ($userId, $input): array {
             $profile = DB::table('tienda_perfiles_compradores')
@@ -83,12 +83,12 @@ final class GuardarPerfilComprador
                     ->update(array_merge($data, ['updated_at' => now()]));
             }
 
-            return $this->find($userId);
+            return $this->buscarPerfil($userId);
         });
     }
 
     /** @return array<string,mixed> */
-    private function present(object $profile): array
+    private function armarDatosDelPerfil(object $profile): array
     {
         return [
             'first_names' => $profile->first_names,

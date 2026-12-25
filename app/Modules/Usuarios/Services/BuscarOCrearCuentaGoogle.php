@@ -11,7 +11,7 @@ use RuntimeException;
 /** Busca la cuenta que corresponde a Google o la crea si es nueva. */
 final class BuscarOCrearCuentaGoogle
 {
-    public function resolve(GoogleUser $google): User
+    public function buscarOCrearCuenta(GoogleUser $google): User
     {
         $subject = $google->getId();
         $email = $google->getEmail();

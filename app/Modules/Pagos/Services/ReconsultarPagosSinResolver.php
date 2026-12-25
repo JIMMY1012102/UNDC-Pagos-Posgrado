@@ -18,7 +18,7 @@ final class ReconsultarPagosSinResolver
 {
     public function __construct(private readonly ConsultarCobroEnPasarela $verifier) {}
 
-    public function run(): array
+    public function reconsultarPagos(): array
     {
         // Contadores del resultado: verificados, inciertos y consultas que fallaron.
         $counts = ['verified' => 0, 'uncertain' => 0, 'failed_queries' => 0];
@@ -46,7 +46,7 @@ final class ReconsultarPagosSinResolver
                     }
 
                     // Con número de operación, se consulta a la pasarela y se actualiza el pago.
-                    $res = $this->verifier->verify((int) $attempt->id, 'reconciliation');
+                    $res = $this->verifier->consultarCobroYActualizarPago((int) $attempt->id, 'reconciliation');
 
                     if ($res['result'] === 'no_charge') {
                         // Culqi sin cargo: no es una verificación; la clave solo aparece si hubo alguno.

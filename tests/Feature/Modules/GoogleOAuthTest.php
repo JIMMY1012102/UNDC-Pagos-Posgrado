@@ -33,7 +33,7 @@ class GoogleOAuthTest extends TestCase
 
     public function test_first_google_login_creates_unprivileged_buyer_and_provider_mapping(): void
     {
-        $user = app(BuscarOCrearCuentaGoogle::class)->resolve(
+        $user = app(BuscarOCrearCuentaGoogle::class)->buscarOCrearCuenta(
             $this->googleUser('subject-101', 'nuevo@example.test')
         );
 
@@ -50,8 +50,8 @@ class GoogleOAuthTest extends TestCase
     public function test_repeat_subject_returns_same_buyer(): void
     {
         $service = app(BuscarOCrearCuentaGoogle::class);
-        $user = $service->resolve($this->googleUser('subject-123', 'buyer@example.test'));
-        $again = $service->resolve($this->googleUser('subject-123', 'buyer@example.test'));
+        $user = $service->buscarOCrearCuenta($this->googleUser('subject-123', 'buyer@example.test'));
+        $again = $service->buscarOCrearCuenta($this->googleUser('subject-123', 'buyer@example.test'));
 
         $this->assertSame($user->id, $again->id);
         $this->assertDatabaseCount('users', 1);
@@ -63,7 +63,7 @@ class GoogleOAuthTest extends TestCase
 
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('GOOGLE_EMAIL_ALREADY_REGISTERED');
-        app(BuscarOCrearCuentaGoogle::class)->resolve(
+        app(BuscarOCrearCuentaGoogle::class)->buscarOCrearCuenta(
             $this->googleUser('other-subject', 'existing@example.test')
         );
     }
@@ -75,6 +75,6 @@ class GoogleOAuthTest extends TestCase
 
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('GOOGLE_IDENTITY_UNVERIFIED');
-        app(BuscarOCrearCuentaGoogle::class)->resolve($google);
+        app(BuscarOCrearCuentaGoogle::class)->buscarOCrearCuenta($google);
     }
 }

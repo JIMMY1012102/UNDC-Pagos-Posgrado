@@ -206,7 +206,7 @@ class CulqiGatewayTest extends TestCase
         Http::fake();
         $this->travel(31)->minutes();
 
-        $counts = app(\App\Modules\Pagos\Services\ReconsultarPagosSinResolver::class)->run();
+        $counts = app(\App\Modules\Pagos\Services\ReconsultarPagosSinResolver::class)->reconsultarPagos();
 
         $this->assertSame(1, $counts['no_charge']);
         $this->assertSame(0, $counts['verified']);
@@ -334,7 +334,7 @@ class CulqiGatewayTest extends TestCase
         $this->useCulqi();
         Http::fake();
 
-        $result = app(ConexionApiCulqi::class)->queryStatus('culqi-UNDC-1');
+        $result = app(ConexionApiCulqi::class)->consultarCobro('culqi-UNDC-1');
 
         $this->assertSame(EstadoCobroPasarela::PendingVerification, $result->status);
         $this->assertNull($result->transactionReference);
@@ -369,7 +369,7 @@ class CulqiGatewayTest extends TestCase
 
         foreach ($cases as [$body, $expected]) {
             $current = $body;
-            $result = $gateway->queryStatus(self::CHARGE);
+            $result = $gateway->consultarCobro(self::CHARGE);
             $this->assertSame($expected, $result->status, json_encode($body));
             $this->assertSame(self::CHARGE, $result->transactionReference);
             $this->assertSame(5020, $result->amountCents);
@@ -384,7 +384,7 @@ class CulqiGatewayTest extends TestCase
 
         Http::fake(['api.culqi.com/*' => Http::response($this->chargeBody(['id' => 'chr_test_otro']), 200)]);
         $this->expectException(\App\Modules\Pagos\Exceptions\PasarelaNoDisponible::class);
-        $gateway->queryStatus(self::CHARGE);
+        $gateway->consultarCobro(self::CHARGE);
     }
 
     public function test_wrong_amount_from_provider_is_not_credited(): void
@@ -409,7 +409,7 @@ class CulqiGatewayTest extends TestCase
             ->assertStatus(202);
         $this->assertNull(DB::table('tienda_pedidos')->where('id', $orderId)->value('pagado_en'));
         Http::assertNothingSent();
-        $this->assertNull(app(ConexionApiCulqi::class)->parseNotification([], []));
+        $this->assertNull(app(ConexionApiCulqi::class)->leerAviso([], []));
     }
 
     public function test_order_exposes_payment_provider(): void

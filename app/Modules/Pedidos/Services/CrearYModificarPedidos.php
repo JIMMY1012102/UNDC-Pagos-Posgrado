@@ -17,14 +17,14 @@ final class CrearYModificarPedidos
 {
     public function __construct(private readonly PreciosOficiales $prices, private readonly GuardarPerfilComprador $profiles, private readonly PagosDelPedido $payments, private readonly AgregarYQuitarDelCarrito $carts, private readonly NombresYPreciosCatalogo $catalog, private readonly RegistrarAuditoria $audit) {}
 
-    public function quote(int $userId, int $cartId): array
+    public function cotizarCarrito(int $userId, int $cartId): array
     {
-        $cart = BuscarCarritoActivo::make()->where('id', $cartId)->where('usuario_id', $userId)->first();
+        $cart = BuscarCarritoActivo::consultarCarritosActivos()->where('id', $cartId)->where('usuario_id', $userId)->first();
         abort_unless($cart, 404);
         $lines = DB::table('tienda_detalles_carrito')->where('carrito_id', $cartId)->orderBy('id')->get();
         $items = []; $total = 0;
         foreach ($lines as $line) {
-            $item = $line->beneficiario_id === null ? $this->prices->line((int) $line->concepto_catalogo_id, (int) $line->cantidad) : null;
+            $item = $line->beneficiario_id === null ? $this->prices->calcularPrecioDeConcepto((int) $line->concepto_catalogo_id, (int) $line->cantidad) : null;
             if (! $item) {
                 throw ValidationException::withMessages(['tariff' => 'Uno o más conceptos no tienen un importe oficial válido o requieren validación académica. No se generó el pedido.']);
             }
@@ -37,12 +37,12 @@ final class CrearYModificarPedidos
         return ['items' => $items, 'total_cents' => $total];
     }
 
-    public static function money(int $cents): string
+    public static function convertirCentimosATexto(int $cents): string
     {
         return intdiv($cents, 100).'.'.str_pad((string) ($cents % 100), 2, '0', STR_PAD_LEFT);
     }
 
-    public function create(int $userId, int $cartId): array
+    public function crearPedido(int $userId, int $cartId): array
     {
         return DB::transaction(function () use ($userId, $cartId): array {
             // Serializar doble clic/reintentos sobre el mismo carrito.
@@ -50,23 +50,23 @@ final class CrearYModificarPedidos
             abort_unless($cart, 404);
             $existing = DB::table('tienda_pedidos')->where('carrito_id', $cartId)->where('usuario_id', $userId)->first();
             if ($existing) {
-                return $this->show($userId, $existing->codigo);
+                return $this->verPedido($userId, $existing->codigo);
             }
-            if (! $this->profiles->isComplete($userId)) {
+            if (! $this->profiles->tienePerfilCompleto($userId)) {
                 throw ValidationException::withMessages(['profile' => 'Completa tus datos antes de generar el pedido.']);
             }
-            $checkoutEnabled = $this->catalog->pricingStatus()['checkout_enabled'];
-            if ($checkoutEnabled && ! $this->profiles->isCheckoutReady($userId)) {
+            $checkoutEnabled = $this->catalog->consultarSiCobroEnLineaEstaActivo()['checkout_enabled'];
+            if ($checkoutEnabled && ! $this->profiles->tieneDatosParaPagar($userId)) {
                 throw ValidationException::withMessages(['profile' => 'Para continuar con el pago, completa tu dirección y teléfono (incluido el código de país) en tu perfil.']);
             }
-            $quote = $this->quote($userId, $cartId);
-            $profile = $this->profiles->find($userId);
+            $quote = $this->cotizarCarrito($userId, $cartId);
+            $profile = $this->profiles->buscarPerfil($userId);
             $email = $profile['contact_email'] ?: DB::table('users')->where('id', $userId)->value('email');
             $now = now();
             $code = 'UNDC-'.Str::upper((string) Str::ulid());
             $id = DB::table('tienda_pedidos')->insertGetId([
                 'codigo' => $code, 'usuario_id' => $userId, 'carrito_id' => $cartId,
-                'estado' => 'pending', 'moneda' => 'PEN', 'monto_total' => self::money($quote['total_cents']),
+                'estado' => 'pending', 'moneda' => 'PEN', 'monto_total' => self::convertirCentimosATexto($quote['total_cents']),
                 'comprador_nombres' => $profile['first_names'], 'comprador_apellidos' => $profile['last_names'],
                 'comprador_tipo_documento' => $profile['document_type'], 'comprador_numero_documento' => $profile['document_number'],
                 'comprador_correo' => $email, 'comprador_telefono' => $profile['phone'],
@@ -84,8 +84,8 @@ final class CrearYModificarPedidos
                     'legacy_concept_id' => $line['legacy_concept_id'], 'legacy_office_id' => $line['legacy_office_id'],
                     'beneficiario_id' => null,
                     'codigo_concepto' => $line['concept_code'], 'concepto_nombre' => $line['concept_name'],
-                    'cantidad' => $line['quantity'], 'monto_unitario' => self::money($line['unit_cents']),
-                    'monto_total' => self::money($line['total_cents']),
+                    'cantidad' => $line['quantity'], 'monto_unitario' => self::convertirCentimosATexto($line['unit_cents']),
+                    'monto_total' => self::convertirCentimosATexto($line['total_cents']),
                     'beneficiario_nombres' => $profile['first_names'], 'beneficiario_apellidos' => $profile['last_names'],
                     'beneficiario_tipo_documento' => $profile['document_type'], 'beneficiario_numero_documento' => $profile['document_number'],
                     'created_at' => $now, 'updated_at' => $now,
@@ -96,16 +96,16 @@ final class CrearYModificarPedidos
                 'motivo' => 'Pedido generado con importes oficiales verificados. No acredita pago ni inicia trámite académico.', 'ocurrido_en' => $now,
             ]);
             DB::table('tienda_carritos')->where('id', $cartId)->update(['estado' => 'converted', 'updated_at' => $now]);
-            $this->audit->record(RegistrarAuditoria::ORDER_CREATED, 'pedido', (int) $id, $userId, ['estado_nuevo' => 'pending']);
-            return $this->show($userId, $code);
+            $this->audit->anotarEvento(RegistrarAuditoria::ORDER_CREATED, 'pedido', (int) $id, $userId, ['estado_nuevo' => 'pending']);
+            return $this->verPedido($userId, $code);
         });
     }
 
     /** Replace an unpaid order with an editable cart; keep its original snapshot. */
-    public function modify(int $userId, string $code, ?string $cartToken = null): array
+    public function modificarPedido(int $userId, string $code, ?string $cartToken = null): array
     {
         if ($cartToken !== null) {
-            $cart = $this->carts->find($cartToken);
+            $cart = $this->carts->buscarCarrito($cartToken);
             abort_if(($cart['items_count'] ?? 0) > 0, 409, 'Ya tienes otra selección en tu carrito. Revísala antes de modificar este pedido.');
         }
 
@@ -123,7 +123,7 @@ final class CrearYModificarPedidos
                 $context = $event ? json_decode($event->contexto ?? '{}', true) : [];
                 $action = $context['action'] ?? null;
                 if ($action === 'modify_order') {
-                    $cart = BuscarCarritoActivo::make()->where('id', $context['replacement_cart_id'] ?? 0)
+                    $cart = BuscarCarritoActivo::consultarCarritosActivos()->where('id', $context['replacement_cart_id'] ?? 0)
                         ->where('usuario_id', $userId)->first();
                     if ($cart) {
                         return ['cart_id' => (int) $cart->id];
@@ -134,11 +134,11 @@ final class CrearYModificarPedidos
 
             abort_unless($order->estado === 'pending' && $order->pagado_en === null && $order->confirmado_en === null
                 && ($order->vence_en === null || now()->lt($order->vence_en))
-                && $this->payments->canModify((int) $order->id), 409,
+                && $this->payments->sePuedeModificar((int) $order->id), 409,
                 'Solo puedes modificar un pedido pendiente, vigente y sin pagos iniciados.');
 
             // Do not overwrite another selection that the buyer has already started.
-            $active = BuscarCarritoActivo::make()->where('usuario_id', $userId)
+            $active = BuscarCarritoActivo::consultarCarritosActivos()->where('usuario_id', $userId)
                 ->whereExists(fn ($q) => $q->selectRaw('1')->from('tienda_detalles_carrito')
                     ->whereColumn('carrito_id', 'tienda_carritos.id'))->exists();
             abort_if($active, 409, 'Ya tienes otra selección en tu carrito. Revísala antes de modificar este pedido.');
@@ -166,43 +166,43 @@ final class CrearYModificarPedidos
                 'motivo' => 'El comprador volvió al carrito para modificar su selección. Se generará un nuevo pedido al confirmar.',
                 'contexto' => json_encode(['action' => 'modify_order', 'replacement_cart_id' => $cartId]), 'ocurrido_en' => $now,
             ]);
-            $this->audit->record(RegistrarAuditoria::ORDER_STATUS_CHANGED, 'pedido', (int) $order->id, $userId,
+            $this->audit->anotarEvento(RegistrarAuditoria::ORDER_STATUS_CHANGED, 'pedido', (int) $order->id, $userId,
                 ['estado_anterior' => 'pending', 'estado_nuevo' => 'cancelled']);
 
             return ['cart_id' => $cartId];
         }, 3);
     }
 
-    public function show(int $userId, string $code): array
+    public function verPedido(int $userId, string $code): array
     {
         $order = DB::table('tienda_pedidos')->where('usuario_id', $userId)->where('codigo', $code)->first();
         abort_unless($order, 404);
-        return $this->present($order);
+        return $this->armarDatosDelPedido($order);
     }
 
-    private function present(object $order, ?array $items = null, ?array $history = null, ?bool $canModify = null, ?bool $hasUnresolvedPayment = null): array
+    private function armarDatosDelPedido(object $order, ?array $items = null, ?array $history = null, ?bool $canModify = null, ?bool $hasUnresolvedPayment = null): array
     {
         $isPastExpiry = $order->estado === 'pending' && $order->pagado_en === null && $order->confirmado_en === null
             && $order->vence_en !== null && now()->gte($order->vence_en);
         $status = $isPastExpiry
-            ? (($hasUnresolvedPayment ?? $this->payments->hasUnresolvedPayment((int) $order->id)) ? 'payment_in_review' : 'expired')
+            ? (($hasUnresolvedPayment ?? $this->payments->tienePagoSinResolver((int) $order->id)) ? 'payment_in_review' : 'expired')
             : $order->estado;
 
         return [
             'code' => $order->codigo, 'status' => $status, 'currency' => $order->moneda,
             'total_amount' => $order->monto_total, 'created_at' => $order->created_at, 'expires_at' => $order->vence_en,
             'paid_at' => $order->pagado_en, 'buyer_name' => $order->comprador_nombres.' '.$order->comprador_apellidos,
-            'buyer_email' => $order->comprador_correo, 'payment_provider' => 'culqi', 'payment_enabled' => $this->catalog->pricingStatus()['checkout_enabled'] && $status === 'pending' && $order->pagado_en === null && ($order->vence_en === null || now()->lt($order->vence_en)),
+            'buyer_email' => $order->comprador_correo, 'payment_provider' => 'culqi', 'payment_enabled' => $this->catalog->consultarSiCobroEnLineaEstaActivo()['checkout_enabled'] && $status === 'pending' && $order->pagado_en === null && ($order->vence_en === null || now()->lt($order->vence_en)),
             'can_modify' => $status === 'pending' && $order->pagado_en === null && $order->confirmado_en === null
-                && ($canModify ?? $this->payments->canModify((int) $order->id)),
-            'items' => $items ?? $this->orderLines([$order->id])->map(fn ($line) => $this->presentLine($line))->all(),
+                && ($canModify ?? $this->payments->sePuedeModificar((int) $order->id)),
+            'items' => $items ?? $this->buscarDetallesDePedidos([$order->id])->map(fn ($line) => $this->armarDatosDelDetalle($line))->all(),
             'history' => $history ?? DB::table('tienda_historial_estados_pedido')->where('pedido_id', $order->id)->orderBy('id')
                 ->get(['estado_nuevo as to_status', 'motivo as reason', 'ocurrido_en as occurred_at'])->all(),
         ];
     }
 
     /** Líneas del pedido; catalog_item_id sale en la misma consulta (null si el concepto ya no está publicado). */
-    private function orderLines(array $orderIds): \Illuminate\Support\Collection
+    private function buscarDetallesDePedidos(array $orderIds): \Illuminate\Support\Collection
     {
         $published = fn (string $match) => DB::table('tienda_conceptos_catalogo as c')->selectRaw('min(c.id)')
             ->where('c.esta_publicado', true)->whereRaw($match);
@@ -212,13 +212,13 @@ final class CrearYModificarPedidos
             ->get();
     }
 
-    private function presentLine(object $line): object
+    private function armarDatosDelDetalle(object $line): object
     {
         return (object) ['catalog_item_id' => $line->catalog_item_id === null ? null : (int) $line->catalog_item_id, 'concept_name' => $line->concepto_nombre,
             'concept_code' => $line->codigo_concepto, 'quantity' => $line->cantidad, 'unit_amount' => $line->monto_unitario, 'total_amount' => $line->monto_total];
     }
 
-    public function listing(int $userId, int $page): array
+    public function listarPedidos(int $userId, int $page): array
     {
         $page = max(1, $page);
         $orders = DB::table('tienda_pedidos')->where('usuario_id', $userId)->latest('id')
@@ -226,22 +226,22 @@ final class CrearYModificarPedidos
         $hasMore = $orders->count() > 10;
         $orders = $orders->take(10);
         $ids = $orders->pluck('id')->all();
-        $lines = $this->orderLines($ids)->groupBy('pedido_id')->map(fn ($group) => $group->map(fn ($line) => $this->presentLine($line))->all());
+        $lines = $this->buscarDetallesDePedidos($ids)->groupBy('pedido_id')->map(fn ($group) => $group->map(fn ($line) => $this->armarDatosDelDetalle($line))->all());
         $history = DB::table('tienda_historial_estados_pedido')->whereIn('pedido_id', $ids)->orderBy('id')
             ->get(['pedido_id', 'estado_nuevo as to_status', 'motivo as reason', 'ocurrido_en as occurred_at'])->groupBy('pedido_id');
-        $blocked = $this->payments->blockedOrderIds($ids);
+        $blocked = $this->payments->listarPedidosConAlgunPago($ids);
         $expiredPendingIds = $orders->filter(fn ($order) => $order->estado === 'pending'
             && $order->pagado_en === null && $order->confirmado_en === null
             && $order->vence_en !== null && now()->gte($order->vence_en))->pluck('id')->all();
-        $unresolved = $this->payments->unresolvedOrderIds($expiredPendingIds);
-        return ['items' => $orders->map(fn ($order) => $this->present($order,
+        $unresolved = $this->payments->listarPedidosConPagoSinResolver($expiredPendingIds);
+        return ['items' => $orders->map(fn ($order) => $this->armarDatosDelPedido($order,
             $lines->get($order->id, []),
             ($history->get($order->id) ?? collect())->map(fn ($event) => (object) ['to_status' => $event->to_status, 'reason' => $event->reason, 'occurred_at' => $event->occurred_at])->all(),
             ! in_array($order->id, $blocked), in_array($order->id, $unresolved)))->all(), 'page' => $page, 'has_more' => $hasMore];
     }
 
     /** Bounded transactions preserve one immutable event per expiry. */
-    public function expireDue(?int $userId = null): int
+    public function vencerPedidosCaducados(?int $userId = null): int
     {
         $count = 0;
         do {
@@ -250,7 +250,7 @@ final class CrearYModificarPedidos
                 $query = DB::table('tienda_pedidos')->where('estado', 'pending')->whereNull('pagado_en')->whereNull('confirmado_en')
                     ->when($userId !== null, fn ($q) => $q->where('usuario_id', $userId))
                     ->where('vence_en', '<=', $now);
-                $ids = $this->payments->excludeOrdersWithUnresolvedPayments($query)
+                $ids = $this->payments->excluirPedidosConPagoSinResolver($query)
                     ->orderBy('id')->limit(200)->lockForUpdate()->pluck('id');
                 if ($ids->isEmpty()) return 0;
                 DB::table('tienda_pedidos')->whereIn('id', $ids)->update(['estado' => 'expired', 'updated_at' => $now]);
@@ -259,7 +259,7 @@ final class CrearYModificarPedidos
                     'motivo' => 'Venció el plazo del pedido sin confirmación de pago.', 'ocurrido_en' => $now,
                 ])->all());
                 foreach ($ids as $id) {
-                    $this->audit->record(RegistrarAuditoria::ORDER_STATUS_CHANGED, 'pedido', (int) $id, null,
+                    $this->audit->anotarEvento(RegistrarAuditoria::ORDER_STATUS_CHANGED, 'pedido', (int) $id, null,
                         ['estado_anterior' => 'pending', 'estado_nuevo' => 'expired', 'origen' => 'vencimiento']);
                 }
                 return $ids->count();

@@ -20,22 +20,22 @@ use App\Modules\Pagos\Exceptions\PasarelaNoDisponible;
  */
 final class PasarelaApagada implements PasarelaPago
 {
-    public function name(): string
+    public function nombrePasarela(): string
     {
         return 'unavailable';
     }
 
-    public function createSession(DatosParaPrepararFormulario $request): FormularioPagoListo
+    public function armarFormulario(DatosParaPrepararFormulario $request): FormularioPagoListo
     {
         throw new PasarelaNoDisponible('No hay pasarela de pago configurada.');
     }
 
-    public function queryStatus(string $sessionReference): RespuestaCobroPasarela
+    public function consultarCobro(string $sessionReference): RespuestaCobroPasarela
     {
         throw new PasarelaNoDisponible('No hay pasarela de pago configurada.');
     }
 
-    public function parseNotification(array $payload, array $headers): ?DatosAvisoPasarela
+    public function leerAviso(array $payload, array $headers): ?DatosAvisoPasarela
     {
         return null;
     }

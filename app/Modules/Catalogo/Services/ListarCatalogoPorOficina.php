@@ -22,16 +22,16 @@ final class ListarCatalogoPorOficina implements NombresYPreciosCatalogo
 
     public function __construct(private readonly LeerConceptosPublicados $catalog, private readonly CalcularPrecioOficialConcepto $prices) {}
 
-    public function pricingStatus(): array
+    public function consultarSiCobroEnLineaEstaActivo(): array
     {
-        return EstadoCobroEnLinea::status();
+        return EstadoCobroEnLinea::consultarSiCobroEnLineaEstaActivo();
     }
 
     /** Resolve all cart concepts in two queries, independently of catalog pagination. */
-    public function referencesFor(array $ids): Collection
+    public function buscarNombresYPrecios(array $ids): Collection
     {
-        $items = $this->catalog->quoteItems($ids);
-        $quotes = $this->prices->linesForItems($items);
+        $items = $this->catalog->buscarConceptosParaCotizar($ids);
+        $quotes = $this->prices->calcularPreciosDePublicaciones($items);
         return $items->mapWithKeys(static function (object $item) use ($quotes): array {
             $quote = $quotes[$item->catalog_item_id] ?? null;
             return [(int) $item->catalog_item_id => [
@@ -43,10 +43,10 @@ final class ListarCatalogoPorOficina implements NombresYPreciosCatalogo
         });
     }
 
-    public function offices(): Collection
+    public function listarOficinas(): Collection
     {
         // Cache only scalar arrays: production disables unserialization of PHP classes.
-        $offices = Cache::remember('catalogo.publico.v2.oficinas', 120, fn (): array => $this->catalog->offices()
+        $offices = Cache::remember('catalogo.publico.v2.oficinas', 120, fn (): array => $this->catalog->listarOficinas()
             ->map(static fn (object $office): array => [
                 'id' => (int) $office->id,
                 'name' => (string) $office->name,
@@ -57,11 +57,11 @@ final class ListarCatalogoPorOficina implements NombresYPreciosCatalogo
     }
 
     /** @return Collection<int, array<string, mixed>> */
-    public function forOffice(int $officeId): Collection
+    public function listarConceptosDeOficina(int $officeId): Collection
     {
         $items = Cache::remember("catalogo.publico.v2.oficina.{$officeId}", 120, function () use ($officeId): array {
-            $items = $this->catalog->forOffice($officeId);
-            $quotes = $this->prices->linesForItems($items);
+            $items = $this->catalog->listarConceptosDeOficina($officeId);
+            $quotes = $this->prices->calcularPreciosDePublicaciones($items);
 
             return $items->map(function (object $item) use ($quotes): array {
                 $quote = $quotes[$item->catalog_item_id] ?? null;
@@ -70,7 +70,7 @@ final class ListarCatalogoPorOficina implements NombresYPreciosCatalogo
                     'slug' => (string) $item->slug,
                     'code' => (string) $item->codigo_concepto,
                     'name' => (string) $item->name,
-                    'image_url' => BuscarFotoConcepto::urlFor((string) $item->name),
+                    'image_url' => BuscarFotoConcepto::buscarUrlFoto((string) $item->name),
                     'description' => $item->description,
                     'requirements' => $item->requirements,
                     'category' => self::CATEGORIAS_ANTERIORES[$item->category] ?? $item->category,
@@ -88,7 +88,7 @@ final class ListarCatalogoPorOficina implements NombresYPreciosCatalogo
             })->all();
         });
 
-        $status = EstadoCobroEnLinea::status();
+        $status = EstadoCobroEnLinea::consultarSiCobroEnLineaEstaActivo();
 
         return collect($items)->map(static fn (array $item): array => [...$item, ...$status]);
     }

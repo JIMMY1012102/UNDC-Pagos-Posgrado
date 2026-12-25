@@ -18,7 +18,7 @@ final class RegistrarAuditoria
 
     private const SAFE_KEYS = ['estado_anterior', 'estado_nuevo', 'transaccion_pago_id', 'pedido_id', 'origen'];
 
-    public function record(string $event, string $subjectType, int $subjectId, ?int $actorUserId = null, array $context = []): void
+    public function anotarEvento(string $event, string $subjectType, int $subjectId, ?int $actorUserId = null, array $context = []): void
     {
         $unsafe = array_diff(array_keys($context), self::SAFE_KEYS);
         if ($unsafe !== []) {
@@ -36,12 +36,12 @@ final class RegistrarAuditoria
     }
 
     /** Un registro por sujeto: útil para eventos que se repiten al consultar (constancia). */
-    public function recordOnce(string $event, string $subjectType, int $subjectId, ?int $actorUserId = null, array $context = []): void
+    public function anotarEventoUnaVez(string $event, string $subjectType, int $subjectId, ?int $actorUserId = null, array $context = []): void
     {
         $exists = DB::table('tienda_eventos_auditoria')->where('nombre_evento', $event)
             ->where('tipo_sujeto', $subjectType)->where('sujeto_id', $subjectId)->exists();
         if (! $exists) {
-            $this->record($event, $subjectType, $subjectId, $actorUserId, $context);
+            $this->anotarEvento($event, $subjectType, $subjectId, $actorUserId, $context);
         }
     }
 }

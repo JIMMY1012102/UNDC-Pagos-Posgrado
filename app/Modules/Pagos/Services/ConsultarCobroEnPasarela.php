@@ -30,7 +30,7 @@ final class ConsultarCobroEnPasarela
         private readonly MarcarPedidoPagado $apply,
     ) {}
 
-    public function verify(int $attemptId, string $source): array
+    public function consultarCobroYActualizarPago(int $attemptId, string $source): array
     {
         // 1. Candado de 30 segundos: si otro proceso ya verifica este intento, se responde «ocupado».
         $lock = Cache::lock("pagos:verificar:{$attemptId}", 30);
@@ -40,13 +40,13 @@ final class ConsultarCobroEnPasarela
         }
 
         try {
-            return $this->verifyWithLock($attemptId, $source);
+            return $this->consultarCobroConCandado($attemptId, $source);
         } finally {
             $lock->release();
         }
     }
 
-    private function verifyWithLock(int $attemptId, string $source): array
+    private function consultarCobroConCandado(int $attemptId, string $source): array
     {
         $attempt = DB::table('tienda_intentos_pago')->where('id', $attemptId)->first();
 
@@ -66,7 +66,7 @@ final class ConsultarCobroEnPasarela
 
         // 2. Consultar a la pasarela. Si falla, se informa «query_failed» para reintentar después.
         try {
-            $r = $this->gateway->queryStatus($attempt->referencia_sesion_proveedor);
+            $r = $this->gateway->consultarCobro($attempt->referencia_sesion_proveedor);
         } catch (\Throwable) {
             return ['result' => 'query_failed', 'transaction_id' => null];
         }
@@ -74,7 +74,7 @@ final class ConsultarCobroEnPasarela
         $status = $r->status;
 
         // Si la pasarela dice «aprobado» pero no informa monto o moneda, no se puede comprobar: queda incierto.
-        if ($status->isPayable() && ($r->amountCents === null || $r->currency === null)) {
+        if ($status->estaCobrado() && ($r->amountCents === null || $r->currency === null)) {
             $status = EstadoCobroPasarela::Uncertain;
         }
 
@@ -160,8 +160,8 @@ final class ConsultarCobroEnPasarela
         });
 
         // 5. Cobro aprobado: se intenta acreditar en el pedido.
-        if ($status->isPayable()) {
-            $res = $this->apply->apply($transactionId);
+        if ($status->estaCobrado()) {
+            $res = $this->apply->marcarPedidoPagado($transactionId);
 
             return ['result' => $res['result'], 'transaction_id' => $transactionId];
         }

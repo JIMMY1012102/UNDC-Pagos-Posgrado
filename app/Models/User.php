@@ -24,7 +24,7 @@ class User extends Authenticatable implements MustVerifyEmail
      * @return array<string, string>
      */
     /** Las cuentas de Google tienen una identidad OAuth y su contraseña es aleatoria (no la conocen). */
-    public function isGoogleAccount(): bool
+    public function esCuentaGoogle(): bool
     {
         return \Illuminate\Support\Facades\DB::table('tienda_identidades_oauth')->where('usuario_id', $this->id)->exists();
     }

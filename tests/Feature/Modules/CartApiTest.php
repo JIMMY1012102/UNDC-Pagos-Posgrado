@@ -123,9 +123,9 @@ class CartApiTest extends TestCase
 
     private function ownedCart(User $buyer): array
     {
-        $created = app(AgregarYQuitarDelCarrito::class)->create();
-        app(AgregarYQuitarDelCarrito::class)->add($created['token'], 101, 1);
-        app(AgregarYQuitarDelCarrito::class)->claim($created['token'], $buyer->id);
+        $created = app(AgregarYQuitarDelCarrito::class)->crearCarrito();
+        app(AgregarYQuitarDelCarrito::class)->agregarConcepto($created['token'], 101, 1);
+        app(AgregarYQuitarDelCarrito::class)->vincularCarritoACuenta($created['token'], $buyer->id);
 
         return $created;
     }
@@ -195,7 +195,7 @@ class CartApiTest extends TestCase
     {
         $this->makeCatalog();
         $carts = app(AgregarYQuitarDelCarrito::class);
-        $cart = $carts->create();
+        $cart = $carts->crearCarrito();
         foreach ([true, false] as $requiresEligibility) {
             DB::table('tienda_conceptos_catalogo')->where('id', 101)->update(['requiere_verificacion_elegibilidad' => $requiresEligibility]);
             if (! $requiresEligibility) DB::table('tm_conceptos')->where('id_concepto', 12)->update(['costo' => 0]);
@@ -208,10 +208,10 @@ class CartApiTest extends TestCase
     public function test_payment_flag_is_independent_from_official_pricing(): void
     {
         config(['payments.culqi_enabled' => true]);
-        $cart = app(AgregarYQuitarDelCarrito::class)->create();
+        $cart = app(AgregarYQuitarDelCarrito::class)->crearCarrito();
         $this->assertSame('official', $cart['cart']['pricing_status']);
         $this->assertTrue($cart['cart']['checkout_enabled']);
         config(['payments.culqi_enabled' => false]);
-        $this->assertFalse(app(AgregarYQuitarDelCarrito::class)->find($cart['token'])['checkout_enabled']);
+        $this->assertFalse(app(AgregarYQuitarDelCarrito::class)->buscarCarrito($cart['token'])['checkout_enabled']);
     }
 }

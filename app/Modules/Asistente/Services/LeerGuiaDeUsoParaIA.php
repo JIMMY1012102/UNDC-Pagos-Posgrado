@@ -12,7 +12,7 @@ class LeerGuiaDeUsoParaIA
     }
 
     /** Texto de la guía, o cadena vacía si el archivo no existe o está vacío. */
-    public function build(): string
+    public function leerGuia(): string
     {
         $path = $this->path ?? base_path('docs/GUIA_USUARIO_OTIA.md');
 

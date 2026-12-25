@@ -15,12 +15,12 @@ final class FakePaymentGateway implements PasarelaPago
     public ?RespuestaCobroPasarela $nextStatus = null;
     public ?DatosAvisoPasarela $nextNotification = null;
 
-    public function name(): string
+    public function nombrePasarela(): string
     {
         return 'fake';
     }
 
-    public function createSession(DatosParaPrepararFormulario $request): FormularioPagoListo
+    public function armarFormulario(DatosParaPrepararFormulario $request): FormularioPagoListo
     {
         $this->createCalls++;
 
@@ -34,12 +34,12 @@ final class FakePaymentGateway implements PasarelaPago
         ]);
     }
 
-    public function queryStatus(string $sessionReference): RespuestaCobroPasarela
+    public function consultarCobro(string $sessionReference): RespuestaCobroPasarela
     {
         return $this->nextStatus ?? throw new \RuntimeException('sin estado simulado');
     }
 
-    public function parseNotification(array $payload, array $headers): ?DatosAvisoPasarela
+    public function leerAviso(array $payload, array $headers): ?DatosAvisoPasarela
     {
         return $this->nextNotification;
     }

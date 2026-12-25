@@ -18,7 +18,7 @@ use Illuminate\Http\Request;
  */
 final class CrearCargoEnCulqiController
 {
-    public function store(Request $request, string $code, CrearCargoEnCulqi $service): JsonResponse
+    public function crearCargo(Request $request, string $code, CrearCargoEnCulqi $service): JsonResponse
     {
         $data = $request->validate([
             'attempt_id' => ['required', 'integer', 'min:1'],
@@ -32,7 +32,7 @@ final class CrearCargoEnCulqiController
             'authentication_3ds.directoryServerTransactionId' => ['nullable', 'string', 'max:200'],
         ]);
 
-        $result = $service->charge((int) $request->user()->getAuthIdentifier(), $code, $data);
+        $result = $service->crearCargo((int) $request->user()->getAuthIdentifier(), $code, $data);
 
         return response()->json($result['body'], $result['status'])->header('Cache-Control', 'no-store');
     }

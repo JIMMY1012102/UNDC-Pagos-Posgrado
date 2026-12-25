@@ -27,13 +27,13 @@ enum EstadoCobroPasarela: string
     case Uncertain = 'uncertain';
 
     // ¿Este estado permite marcar el pedido como pagado?
-    public function isPayable(): bool
+    public function estaCobrado(): bool
     {
         return in_array($this, [self::Authorized, self::Settled], true);
     }
 
     // ¿El cobro ya terminó sin dinero a favor? (rechazado, vencido, anulado, devuelto o inválido)
-    public function isTerminal(): bool
+    public function esEstadoFinal(): bool
     {
         return in_array($this, [
             self::Declined,
@@ -46,7 +46,7 @@ enum EstadoCobroPasarela: string
 
     // Los mismos estados finales, como texto, para usarlos en consultas a la base de datos.
     /** @return list<string> */
-    public static function terminalValues(): array
+    public static function listarEstadosFinales(): array
     {
         return array_map(
             static fn (self $status): string => $status->value,

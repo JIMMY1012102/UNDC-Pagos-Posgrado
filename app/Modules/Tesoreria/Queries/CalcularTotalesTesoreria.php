@@ -10,7 +10,7 @@ final class CalcularTotalesTesoreria
 {
     public const DAYS = 14;
 
-    public function summary(): array
+    public function calcularTotalesDePedidos(): array
     {
         $byStatus = DB::table('tienda_pedidos')->selectRaw('estado, COUNT(*) as total')
             ->groupBy('estado')->pluck('total', 'estado')->map(fn ($n) => (int) $n);
@@ -19,12 +19,12 @@ final class CalcularTotalesTesoreria
             'by_status' => $byStatus->sortKeys()->all(),
             'orders' => $byStatus->sum(),
             'paid_amount' => number_format((float) DB::table('tienda_pedidos')->where('estado', 'paid')->sum('monto_total'), 2, '.', ''),
-            'top_concepts' => $this->topConcepts(),
-            'by_day' => $this->byDay(),
+            'top_concepts' => $this->listarConceptosMasPedidos(),
+            'by_day' => $this->contarPedidosPorDia(),
         ];
     }
 
-    private function topConcepts(): array
+    private function listarConceptosMasPedidos(): array
     {
         return DB::table('tienda_detalles_pedido')
             ->selectRaw('codigo_concepto, concepto_nombre, SUM(cantidad) as total')
@@ -35,7 +35,7 @@ final class CalcularTotalesTesoreria
             ->all();
     }
 
-    private function byDay(): array
+    private function contarPedidosPorDia(): array
     {
         $from = Carbon::today()->subDays(self::DAYS - 1);
         $counts = DB::table('tienda_pedidos')->where('created_at', '>=', $from)

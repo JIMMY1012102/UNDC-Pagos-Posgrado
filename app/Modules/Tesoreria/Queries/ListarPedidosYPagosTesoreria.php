@@ -10,7 +10,7 @@ final class ListarPedidosYPagosTesoreria
 {
     private const LIMIT = 50;
 
-    public function orders(string $status): Collection
+    public function listarPedidosPorEstado(string $status): Collection
     {
         return DB::table('tienda_pedidos')
             ->where('estado', $status)
@@ -19,7 +19,7 @@ final class ListarPedidosYPagosTesoreria
             ->get(['id', 'codigo', 'estado', 'moneda', 'monto_total', 'vence_en', 'pagado_en', 'created_at']);
     }
 
-    public function creditedPayments(): Collection
+    public function listarPagosAcreditados(): Collection
     {
         return DB::table('tienda_transacciones_pago as t')
             ->join('tienda_pagos_aplicados_pedidos as a', 'a.transaccion_pago_id', '=', 't.id')

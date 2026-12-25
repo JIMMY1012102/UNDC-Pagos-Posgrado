@@ -22,25 +22,25 @@ use Illuminate\Support\Facades\Log;
  */
 final class RecibirAvisosPasarelaController
 {
-    public function store(
+    public function recibirAviso(
         Request $request,
         string $provider,
         PasarelaPago $gateway,
         RegistrarAvisoYConfirmarPago $notifications,
     ): JsonResponse {
         // 1. Solo se atiende si el cobro está activo y el aviso es del proveedor configurado.
-        if (! config('payments.culqi_enabled') || $provider !== $gateway->name()) {
+        if (! config('payments.culqi_enabled') || $provider !== $gateway->nombrePasarela()) {
             return response()->json(['message' => 'No encontrado.'], 404);
         }
 
         // Culqi no firma sus avisos: no hay webhook en esta fase. Se confirma recepción sin acreditar nada.
-        if ($gateway->name() === 'culqi') {
+        if ($gateway->nombrePasarela() === 'culqi') {
             return response()->json(['status' => 'ignored'], 202);
         }
 
         // 2. Leer el aviso.
         $rawBody = $request->getContent();
-        $ref = $gateway->parseNotification($request->all(), $request->headers->all());
+        $ref = $gateway->leerAviso($request->all(), $request->headers->all());
 
         if ($ref === null) {
             return response()->json(['status' => 'invalid'], 400);
@@ -58,13 +58,13 @@ final class RecibirAvisosPasarelaController
         }
 
         // 4. Procesar el aviso válido.
-        $status = $notifications->process($provider, $ref, $rawBody, retriesUnfinished: false);
+        $status = $notifications->registrarAvisoYConfirmarPago($provider, $ref, $rawBody, retriesUnfinished: false);
 
         // 5. Responder.
-        return response()->json(['status' => $status], $this->httpStatus($status));
+        return response()->json(['status' => $status], $this->elegirCodigoHttp($status));
     }
 
-    private function httpStatus(string $status): int
+    private function elegirCodigoHttp(string $status): int
     {
         return $status === 'duplicate' ? 200 : 202;
     }

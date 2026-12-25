@@ -14,18 +14,18 @@ use Illuminate\Validation\Rules\Password as PasswordRule;
 /** «Olvidé mi contraseña»: solo cuentas con contraseña propia (no las de Google). */
 final class RecuperarContrasenaController extends Controller
 {
-    public function requestForm()
+    public function mostrarOlvideContrasena()
     {
         return view('modules.usuarios.forgot-password');
     }
 
-    public function sendLink(Request $request)
+    public function enviarEnlaceDeRecuperacion(Request $request)
     {
         $data = $request->validate(['email' => ['required', 'email', 'max:254']]);
         $email = mb_strtolower(trim($data['email']));
 
         $user = User::query()->where('email', $email)->first();
-        if ($user !== null && ! $user->isGoogleAccount()) {
+        if ($user !== null && ! $user->esCuentaGoogle()) {
             Password::broker()->sendResetLink(['email' => $email]);
         }
 
@@ -33,12 +33,12 @@ final class RecuperarContrasenaController extends Controller
         return back()->with('status', 'Si el correo está registrado, te enviamos un enlace para restablecer tu contraseña.');
     }
 
-    public function resetForm(Request $request, string $token)
+    public function mostrarCambioContrasena(Request $request, string $token)
     {
         return view('modules.usuarios.reset-password', ['token' => $token, 'email' => (string) $request->query('email', '')]);
     }
 
-    public function reset(Request $request, RegistrarAuditoria $audit)
+    public function cambiarContrasena(Request $request, RegistrarAuditoria $audit)
     {
         $request->merge(['email' => mb_strtolower(trim((string) $request->input('email')))]);
         $data = $request->validate([
@@ -50,12 +50,12 @@ final class RecuperarContrasenaController extends Controller
         $status = Password::broker()->reset(
             ['email' => $data['email'], 'password' => $data['password'], 'password_confirmation' => $request->input('password_confirmation'), 'token' => $data['token']],
             function (User $user, string $password) use ($audit): void {
-                if ($user->isGoogleAccount()) {
+                if ($user->esCuentaGoogle()) {
                     return; // Las cuentas de Google no usan contraseña.
                 }
                 $user->forceFill(['password' => $password, 'remember_token' => Str::random(60)])->save();
                 event(new PasswordReset($user));
-                $audit->record('cuenta.contrasena_restablecida', 'usuario', (int) $user->id, (int) $user->id);
+                $audit->anotarEvento('cuenta.contrasena_restablecida', 'usuario', (int) $user->id, (int) $user->id);
             }
         );
 

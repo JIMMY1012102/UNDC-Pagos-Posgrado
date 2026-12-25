@@ -101,17 +101,17 @@ class PrepurchaseFlowTest extends TestCase
         $this->catalog();
         $buyer = User::factory()->create();
         $carts = app(\App\Modules\Pedidos\Services\AgregarYQuitarDelCarrito::class);
-        $first = $carts->create();
-        $carts->add($first['token'], 101, 2);
-        $owned = $carts->claim($first['token'], $buyer->id);
-        $second = $carts->create();
-        $carts->add($second['token'], 101, 3);
-        $merged = $carts->claim($second['token'], $buyer->id);
+        $first = $carts->crearCarrito();
+        $carts->agregarConcepto($first['token'], 101, 2);
+        $owned = $carts->vincularCarritoACuenta($first['token'], $buyer->id);
+        $second = $carts->crearCarrito();
+        $carts->agregarConcepto($second['token'], 101, 3);
+        $merged = $carts->vincularCarritoACuenta($second['token'], $buyer->id);
         $this->assertSame($owned['id'], $merged['id']);
         $this->assertSame(5, $merged['items_count']);
         $this->assertSame(1, DB::table('tienda_carritos')->where('usuario_id', $buyer->id)->where('estado', 'active')->count());
-        $this->assertNull($carts->find($second['token']));
-        $this->assertSame($merged['id'], $carts->forBuyer($buyer->id)['id']);
+        $this->assertNull($carts->buscarCarrito($second['token']));
+        $this->assertSame($merged['id'], $carts->buscarCarritoDelComprador($buyer->id)['id']);
     }
 
     public function test_merge_overflow_rolls_back_without_losing_either_selection(): void
@@ -119,14 +119,14 @@ class PrepurchaseFlowTest extends TestCase
         $this->catalog();
         $buyer = User::factory()->create();
         $carts = app(\App\Modules\Pedidos\Services\AgregarYQuitarDelCarrito::class);
-        $first = $carts->create();
-        $carts->add($first['token'], 101, 20);
-        $carts->claim($first['token'], $buyer->id);
-        $second = $carts->create();
-        $carts->add($second['token'], 101, 1);
+        $first = $carts->crearCarrito();
+        $carts->agregarConcepto($first['token'], 101, 20);
+        $carts->vincularCarritoACuenta($first['token'], $buyer->id);
+        $second = $carts->crearCarrito();
+        $carts->agregarConcepto($second['token'], 101, 1);
         $this->actingAs($buyer)->postJson('/api/v1/tienda/precompra/vincular-carrito', ['cart_token' => $second['token']])->assertUnprocessable();
-        $this->assertSame(20, $carts->forBuyer($buyer->id)['items_count']);
-        $this->assertSame(1, $carts->find($second['token'])['items_count']);
+        $this->assertSame(20, $carts->buscarCarritoDelComprador($buyer->id)['items_count']);
+        $this->assertSame(1, $carts->buscarCarrito($second['token'])['items_count']);
     }
 
     public function test_database_rejects_second_active_cart_but_allows_anonymous_carts(): void

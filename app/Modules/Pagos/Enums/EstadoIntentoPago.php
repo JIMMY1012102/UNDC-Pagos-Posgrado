@@ -27,7 +27,7 @@ enum EstadoIntentoPago: string
 
     // ¿El intento ya terminó sin pago? Solo estos estados lo confirman.
     // «authorized» no está aquí porque un intento pagado se cierra por otro camino.
-    public function isTerminal(): bool
+    public function esEstadoFinal(): bool
     {
         return in_array($this, [
             self::Declined,
@@ -39,7 +39,7 @@ enum EstadoIntentoPago: string
 
     // Los mismos estados finales, como texto, para usarlos en consultas a la base de datos.
     /** @return list<string> */
-    public static function terminalValues(): array
+    public static function listarEstadosFinales(): array
     {
         return array_map(
             static fn (self $status): string => $status->value,
