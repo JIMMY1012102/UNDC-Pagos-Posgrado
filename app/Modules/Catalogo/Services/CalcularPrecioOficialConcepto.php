@@ -12,22 +12,22 @@ final class CalcularPrecioOficialConcepto implements PreciosOficiales
 {
     public function __construct(private readonly LeerConceptosPublicados $catalog) {}
 
-    public function line(int $id, int $quantity): ?array
+    public function calcularPrecioDeConcepto(int $id, int $quantity): ?array
     {
-        return $this->lines([$id], $quantity)[$id] ?? null;
+        return $this->calcularPreciosPorIds([$id], $quantity)[$id] ?? null;
     }
 
     /** Resolve a complete catalog page in two queries. */
-    public function lines(array $ids, int $quantity = 1): array
+    public function calcularPreciosPorIds(array $ids, int $quantity = 1): array
     {
         if ($quantity < 1 || $quantity > 20) return [];
         $items = $this->catalog->buscarConceptosParaCotizar($ids);
 
-        return $this->linesForItems($items, $quantity);
+        return $this->calcularPreciosDePublicaciones($items, $quantity);
     }
 
     /** Cotiza publicaciones ya leídas, sin repetir el join del catálogo. */
-    public function linesForItems(Collection $items, int $quantity = 1): array
+    public function calcularPreciosDePublicaciones(Collection $items, int $quantity = 1): array
     {
         if ($quantity < 1 || $quantity > 20) return [];
         $ids = $items->pluck('catalog_item_id')->all();
@@ -39,12 +39,12 @@ final class CalcularPrecioOficialConcepto implements PreciosOficiales
         $result = [];
         foreach ($items as $item) {
             $id = (int) $item->catalog_item_id;
-            $result[$id] = $this->resolve((int) $id, $quantity, $item, $versions->get($id) ?? collect());
+            $result[$id] = $this->elegirPrecioVigente((int) $id, $quantity, $item, $versions->get($id) ?? collect());
         }
         return $result;
     }
 
-    private function resolve(int $id, int $quantity, object $item, \Illuminate\Support\Collection $prices): ?array
+    private function elegirPrecioVigente(int $id, int $quantity, object $item, \Illuminate\Support\Collection $prices): ?array
     {
         if ($item->requires_eligibility_check) return null;
         // Una tarifa vigente inequívoca; no escoger arbitrariamente entre aprobaciones.

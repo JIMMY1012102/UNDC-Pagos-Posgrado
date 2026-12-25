@@ -24,7 +24,7 @@ final class CrearYModificarPedidos
         $lines = DB::table('tienda_detalles_carrito')->where('carrito_id', $cartId)->orderBy('id')->get();
         $items = []; $total = 0;
         foreach ($lines as $line) {
-            $item = $line->beneficiario_id === null ? $this->prices->line((int) $line->concepto_catalogo_id, (int) $line->cantidad) : null;
+            $item = $line->beneficiario_id === null ? $this->prices->calcularPrecioDeConcepto((int) $line->concepto_catalogo_id, (int) $line->cantidad) : null;
             if (! $item) {
                 throw ValidationException::withMessages(['tariff' => 'Uno o más conceptos no tienen un importe oficial válido o requieren validación académica. No se generó el pedido.']);
             }
@@ -55,7 +55,7 @@ final class CrearYModificarPedidos
             if (! $this->profiles->isComplete($userId)) {
                 throw ValidationException::withMessages(['profile' => 'Completa tus datos antes de generar el pedido.']);
             }
-            $checkoutEnabled = $this->catalog->pricingStatus()['checkout_enabled'];
+            $checkoutEnabled = $this->catalog->consultarSiCobroEnLineaEstaActivo()['checkout_enabled'];
             if ($checkoutEnabled && ! $this->profiles->isCheckoutReady($userId)) {
                 throw ValidationException::withMessages(['profile' => 'Para continuar con el pago, completa tu dirección y teléfono (incluido el código de país) en tu perfil.']);
             }
@@ -192,7 +192,7 @@ final class CrearYModificarPedidos
             'code' => $order->codigo, 'status' => $status, 'currency' => $order->moneda,
             'total_amount' => $order->monto_total, 'created_at' => $order->created_at, 'expires_at' => $order->vence_en,
             'paid_at' => $order->pagado_en, 'buyer_name' => $order->comprador_nombres.' '.$order->comprador_apellidos,
-            'buyer_email' => $order->comprador_correo, 'payment_provider' => 'culqi', 'payment_enabled' => $this->catalog->pricingStatus()['checkout_enabled'] && $status === 'pending' && $order->pagado_en === null && ($order->vence_en === null || now()->lt($order->vence_en)),
+            'buyer_email' => $order->comprador_correo, 'payment_provider' => 'culqi', 'payment_enabled' => $this->catalog->consultarSiCobroEnLineaEstaActivo()['checkout_enabled'] && $status === 'pending' && $order->pagado_en === null && ($order->vence_en === null || now()->lt($order->vence_en)),
             'can_modify' => $status === 'pending' && $order->pagado_en === null && $order->confirmado_en === null
                 && ($canModify ?? $this->payments->canModify((int) $order->id)),
             'items' => $items ?? $this->orderLines([$order->id])->map(fn ($line) => $this->presentLine($line))->all(),

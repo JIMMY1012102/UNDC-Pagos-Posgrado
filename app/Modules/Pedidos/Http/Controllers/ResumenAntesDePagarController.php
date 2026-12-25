@@ -42,7 +42,7 @@ final class ResumenAntesDePagarController extends Controller
                 'profile' => $profiles->find($userId),
                 'cart' => $cart,
                 'next_step' => ! $complete ? 'complete_profile' : ($cart === null || $cart['items_count'] === 0 ? 'cart' : 'review'),
-                ...$catalog->pricingStatus(),
+                ...$catalog->consultarSiCobroEnLineaEstaActivo(),
                 'total_amount' => null,
             ],
             'message' => 'Importes oficiales; la disponibilidad de cobro se configura por separado.',

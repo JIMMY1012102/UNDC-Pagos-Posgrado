@@ -9,8 +9,8 @@ final class VerificarConceptoDisponible implements DisponibilidadConcepto
 {
     public function __construct(private readonly CalcularPrecioOficialConcepto $prices) {}
 
-    public function isAvailable(int $catalogItemId): bool
+    public function sePuedePedir(int $catalogItemId): bool
     {
-        return $this->prices->line($catalogItemId, 1) !== null;
+        return $this->prices->calcularPrecioDeConcepto($catalogItemId, 1) !== null;
     }
 }

@@ -32,7 +32,7 @@ final class BuscarFotoConcepto
         ['/^prospecto de admision de posgrado$/u', 'prospecto-admision-posgrado.webp'],
     ];
 
-    public static function urlFor(string $name): ?string
+    public static function buscarUrlFoto(string $name): ?string
     {
         $normalized = preg_replace('/\p{Mn}/u', '', \Normalizer::normalize($name, \Normalizer::FORM_D) ?: $name);
         $normalized = trim(preg_replace('/\s+/u', ' ', mb_strtolower($normalized)));

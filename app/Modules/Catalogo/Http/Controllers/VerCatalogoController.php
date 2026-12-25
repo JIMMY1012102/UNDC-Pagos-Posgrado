@@ -15,7 +15,7 @@ final class VerCatalogoController extends Controller
 
     // Historia: el navegador solicita GET /api/v1/tienda/catalogo/oficinas.
     // La ruta aplica su límite de solicitudes y Laravel llama a esta acción.
-    public function offices(ListarCatalogoPorOficina $service): JsonResponse
+    public function listarOficinas(ListarCatalogoPorOficina $service): JsonResponse
     {
         // Laravel entrega ListarCatalogoPorOficina automáticamente; el servicio busca las oficinas
         // disponibles y este controlador no consulta directamente las tablas.
@@ -23,7 +23,7 @@ final class VerCatalogoController extends Controller
         // no-store pide al navegador y a los intermediarios que no guarden la respuesta HTTP.
         return response()->json([
             'success' => true,
-            'data' => $service->offices()->values()->all(),
+            'data' => $service->listarOficinas()->values()->all(),
             'message' => 'Oficinas con catálogo disponible.',
         ])->header('Cache-Control', 'no-store');
     }
@@ -55,7 +55,7 @@ final class VerCatalogoController extends Controller
         // Finalmente, el controlador empaqueta el resultado en JSON para devolverlo al navegador.
         return response()->json([
             'success' => true,
-            'data' => $service->forOffice((int) $office)->values()->all(),
+            'data' => $service->listarConceptosDeOficina((int) $office)->values()->all(),
             'message' => 'Catálogo consultado correctamente.',
         ]);
     }

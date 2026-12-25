@@ -188,7 +188,7 @@ class CatalogApiTest extends TestCase
         DB::enableQueryLog();
         DB::flushQueryLog();
         try {
-            $references = $service->referencesFor([...$ids, 999999]);
+            $references = $service->buscarNombresYPrecios([...$ids, 999999]);
             $queries = DB::getQueryLog();
             $this->assertCount(56, $references);
             $this->assertSame(['name' => 'Concepto ficticio', 'reference_amount' => '10.00'], $references[$ids[55]]);
@@ -210,12 +210,12 @@ class CatalogApiTest extends TestCase
             'vigente_desde' => now()->subDay(),
         ]);
         $service = app(\App\Modules\Catalogo\Services\ListarCatalogoPorOficina::class);
-        $this->assertSame('23.45', $service->forOffice(7)->first()['reference_amount']);
-        $this->assertSame('23.45', $service->referencesFor([$id])[$id]['reference_amount']);
+        $this->assertSame('23.45', $service->listarConceptosDeOficina(7)->first()['reference_amount']);
+        $this->assertSame('23.45', $service->buscarNombresYPrecios([$id])[$id]['reference_amount']);
         DB::table('tienda_conceptos_catalogo')->where('id', $id)->update(['requiere_verificacion_elegibilidad' => true]);
-        $this->assertSame('10.00', $service->referencesFor([$id])[$id]['reference_amount']);
+        $this->assertSame('10.00', $service->buscarNombresYPrecios([$id])[$id]['reference_amount']);
         Cache::forget('catalogo.publico.v2.oficina.7');
-        $this->assertFalse($service->forOffice(7)->first()['orderable']);
+        $this->assertFalse($service->listarConceptosDeOficina(7)->first()['orderable']);
     }
     public function test_second_public_request_uses_array_cache_without_catalog_queries(): void
     {
@@ -265,9 +265,9 @@ class CatalogApiTest extends TestCase
             ->assertJsonPath('data.0.checkout_enabled', true)
             ->assertJsonPath('data.0.reference_amount', '10.00');
         $quotes = app(\App\Modules\Catalogo\Services\CalcularPrecioOficialConcepto::class);
-        $this->assertSame(2345, $quotes->line($id, 1)['unit_cents']);
-        $this->assertSame(4690, $quotes->lines([$id], 2)[$id]['total_cents']);
-        $references = app(\App\Modules\Catalogo\Services\ListarCatalogoPorOficina::class)->referencesFor([$id]);
+        $this->assertSame(2345, $quotes->calcularPrecioDeConcepto($id, 1)['unit_cents']);
+        $this->assertSame(4690, $quotes->calcularPreciosPorIds([$id], 2)[$id]['total_cents']);
+        $references = app(\App\Modules\Catalogo\Services\ListarCatalogoPorOficina::class)->buscarNombresYPrecios([$id]);
         $this->assertSame('23.45', $references[$id]['reference_amount']);
         $this->travel(121)->seconds();
         $this->getJson('/api/v1/tienda/catalogo?office_id=7')->assertOk()

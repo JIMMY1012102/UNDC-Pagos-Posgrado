@@ -119,7 +119,7 @@ final class AgregarYQuitarDelCarrito
             }
 
             // Pedidos asks Catalogo; it must not query SISPAGOS tables itself.
-            $valid = $this->catalog->isAvailable($catalogId);
+            $valid = $this->catalog->sePuedePedir($catalogId);
 
             if (! $valid) {
                 throw new ConceptoNoDisponible();
@@ -209,7 +209,7 @@ final class AgregarYQuitarDelCarrito
             ])->all();
 
         if ($lines !== []) {
-            $references = $this->references->referencesFor(array_column($lines, 'catalog_item_id'));
+            $references = $this->references->buscarNombresYPrecios(array_column($lines, 'catalog_item_id'));
             $lines = array_map(static fn (array $line): array => $line + (
                 $references->get($line['catalog_item_id']) ?? ['name' => null, 'reference_amount' => null]
             ), $lines);
@@ -221,7 +221,7 @@ final class AgregarYQuitarDelCarrito
             'currency' => 'PEN',
             'items' => $lines,
             'items_count' => array_sum(array_column($lines, 'quantity')),
-            ...$this->references->pricingStatus(),
+            ...$this->references->consultarSiCobroEnLineaEstaActivo(),
             'total_amount' => null,
         ];
     }

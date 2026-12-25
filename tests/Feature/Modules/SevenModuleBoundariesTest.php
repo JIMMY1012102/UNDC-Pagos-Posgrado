@@ -32,7 +32,7 @@ class SevenModuleBoundariesTest extends TestCase
     public function test_pedidos_asks_catalogo_instead_of_querying_the_legacy_tables_directly(): void
     {
         $this->app->instance(DisponibilidadConcepto::class, new class implements DisponibilidadConcepto {
-            public function isAvailable(int $catalogItemId): bool
+            public function sePuedePedir(int $catalogItemId): bool
             {
                 return false;
             }

@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Route;
 //   para que nadie sature el sistema.
 // - name() le pone un apodo a la ruta, para llamarla desde el código
 //   sin escribir la dirección completa.
-Route::get('/api/v1/tienda/catalogo/oficinas', [VerCatalogoController::class, 'offices'])
+Route::get('/api/v1/tienda/catalogo/oficinas', [VerCatalogoController::class, 'listarOficinas'])
     ->middleware('throttle:60,1,catalogo')->name('api.tienda.catalogo.oficinas');
 
 // Lista de conceptos (lo que se puede pagar) de una oficina.

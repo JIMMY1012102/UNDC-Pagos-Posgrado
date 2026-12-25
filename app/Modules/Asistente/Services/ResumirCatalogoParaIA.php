@@ -18,8 +18,8 @@ class ResumirCatalogoParaIA
     {
         try {
             $lines = [];
-            foreach ($this->catalog->offices() as $office) {
-                foreach ($this->catalog->forOffice((int) $office['id']) as $item) {
+            foreach ($this->catalog->listarOficinas() as $office) {
+                foreach ($this->catalog->listarConceptosDeOficina((int) $office['id']) as $item) {
                     $lines[] = sprintf(
                         '%s · %s · S/ %s · %s · %s',
                         $item['code'],
