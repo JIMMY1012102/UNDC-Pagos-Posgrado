@@ -4,7 +4,7 @@ namespace App\Modules\Catalogo\Http\Controllers;
 
 use Illuminate\Http\Request;
 
-class StoreEntryController
+class PortadaTiendaController
 {
     public function __invoke(Request $request)
     {

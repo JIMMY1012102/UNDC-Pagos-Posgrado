@@ -9,7 +9,7 @@ Route::view('/', 'paginas.inicio')->name('inicio');
 Route::view('/tienda/accesibilidad', 'paginas.accesibilidad')
     ->name('tienda.accesibilidad');
 
-Route::get('/tienda', \App\Modules\Catalogo\Http\Controllers\StoreEntryController::class)->name('tienda');
+Route::get('/tienda', \App\Modules\Catalogo\Http\Controllers\PortadaTiendaController::class)->name('tienda');
 
 // Siete módulos web; Asistente se registra en routes/api.php bajo middleware API.
 foreach (['Sispagos', 'Catalogo', 'Usuarios', 'Pedidos', 'Pagos', 'Tesoreria', 'Seguridad'] as $module) {

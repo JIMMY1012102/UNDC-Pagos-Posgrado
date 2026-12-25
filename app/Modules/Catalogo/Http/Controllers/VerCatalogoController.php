@@ -3,20 +3,20 @@
 namespace App\Modules\Catalogo\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-use App\Modules\Catalogo\Services\CatalogService;
+use App\Modules\Catalogo\Services\ListarCatalogoPorOficina;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-final class CatalogController extends Controller
+final class VerCatalogoController extends Controller
 {
     // Esta clase es la puerta entre las rutas HTTP y el servicio del catálogo:
     // recibe lo que pidió el navegador y devuelve una respuesta JSON.
 
     // Historia: el navegador solicita GET /api/v1/tienda/catalogo/oficinas.
     // La ruta aplica su límite de solicitudes y Laravel llama a esta acción.
-    public function offices(CatalogService $service): JsonResponse
+    public function offices(ListarCatalogoPorOficina $service): JsonResponse
     {
-        // Laravel entrega CatalogService automáticamente; el servicio busca las oficinas
+        // Laravel entrega ListarCatalogoPorOficina automáticamente; el servicio busca las oficinas
         // disponibles y este controlador no consulta directamente las tablas.
         // La colección se convierte en un arreglo para incluirla en la respuesta JSON.
         // no-store pide al navegador y a los intermediarios que no guarden la respuesta HTTP.
@@ -30,7 +30,7 @@ final class CatalogController extends Controller
     // Historia: el navegador solicita GET /api/v1/tienda/catalogo?office_id=7.
     // La ruta limita las solicitudes y, al ser un controlador de una sola acción,
     // Laravel dirige la petición a este método.
-    public function __invoke(Request $request, CatalogService $service): JsonResponse
+    public function __invoke(Request $request, ListarCatalogoPorOficina $service): JsonResponse
     {
         // Primero, el controlador lee office_id de la URL. Se exige una oficina explícita:
         // no se inventa una oficina predeterminada ni se supone una correspondencia por slug.

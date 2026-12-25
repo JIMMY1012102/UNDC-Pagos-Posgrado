@@ -184,7 +184,7 @@ class CatalogApiTest extends TestCase
         }
         $ids = DB::table('tienda_conceptos_catalogo')->where('esta_publicado', true)
             ->where('legacy_office_id', 7)->pluck('id')->all();
-        $service = app(\App\Modules\Catalogo\Services\CatalogService::class);
+        $service = app(\App\Modules\Catalogo\Services\ListarCatalogoPorOficina::class);
         DB::enableQueryLog();
         DB::flushQueryLog();
         try {
@@ -209,7 +209,7 @@ class CatalogApiTest extends TestCase
             'esta_aprobado' => true, 'referencia_aprobacion' => 'DEMO-APPROVAL',
             'vigente_desde' => now()->subDay(),
         ]);
-        $service = app(\App\Modules\Catalogo\Services\CatalogService::class);
+        $service = app(\App\Modules\Catalogo\Services\ListarCatalogoPorOficina::class);
         $this->assertSame('23.45', $service->forOffice(7)->first()['reference_amount']);
         $this->assertSame('23.45', $service->referencesFor([$id])[$id]['reference_amount']);
         DB::table('tienda_conceptos_catalogo')->where('id', $id)->update(['requiere_verificacion_elegibilidad' => true]);
@@ -264,10 +264,10 @@ class CatalogApiTest extends TestCase
         $this->getJson('/api/v1/tienda/catalogo?office_id=7')->assertOk()
             ->assertJsonPath('data.0.checkout_enabled', true)
             ->assertJsonPath('data.0.reference_amount', '10.00');
-        $quotes = app(\App\Modules\Catalogo\Services\OrderQuoteService::class);
+        $quotes = app(\App\Modules\Catalogo\Services\CalcularPrecioOficialConcepto::class);
         $this->assertSame(2345, $quotes->line($id, 1)['unit_cents']);
         $this->assertSame(4690, $quotes->lines([$id], 2)[$id]['total_cents']);
-        $references = app(\App\Modules\Catalogo\Services\CatalogService::class)->referencesFor([$id]);
+        $references = app(\App\Modules\Catalogo\Services\ListarCatalogoPorOficina::class)->referencesFor([$id]);
         $this->assertSame('23.45', $references[$id]['reference_amount']);
         $this->travel(121)->seconds();
         $this->getJson('/api/v1/tienda/catalogo?office_id=7')->assertOk()

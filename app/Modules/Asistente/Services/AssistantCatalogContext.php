@@ -2,7 +2,7 @@
 
 namespace App\Modules\Asistente\Services;
 
-use App\Modules\Catalogo\Services\CatalogService;
+use App\Modules\Catalogo\Services\ListarCatalogoPorOficina;
 use Throwable;
 
 /** Resume el catálogo publicado en texto compacto para dárselo al modelo. */
@@ -10,7 +10,7 @@ class AssistantCatalogContext
 {
     private const MAX_CHARS = 8000;
 
-    public function __construct(private readonly CatalogService $catalog)
+    public function __construct(private readonly ListarCatalogoPorOficina $catalog)
     {
     }
 

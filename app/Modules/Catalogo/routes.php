@@ -4,22 +4,22 @@
 // Una ruta es como el letrero de una ventanilla: cuando el navegador pide una dirección,
 // aquí se decide quién la atiende.
 
-use App\Modules\Catalogo\Http\Controllers\CatalogController;
+use App\Modules\Catalogo\Http\Controllers\VerCatalogoController;
 use Illuminate\Support\Facades\Route;
 
 // Lista de oficinas que tienen catálogo.
 // - Dirección: GET /api/v1/tienda/catalogo/oficinas (GET significa «solo quiero leer»).
-// - La atiende el método offices() de CatalogController y responde datos en JSON.
+// - La atiende el método offices() de VerCatalogoController y responde datos en JSON.
 // - throttle:60,1 es un límite: máximo 60 pedidos por minuto por visitante,
 //   para que nadie sature el sistema.
 // - name() le pone un apodo a la ruta, para llamarla desde el código
 //   sin escribir la dirección completa.
-Route::get('/api/v1/tienda/catalogo/oficinas', [CatalogController::class, 'offices'])
+Route::get('/api/v1/tienda/catalogo/oficinas', [VerCatalogoController::class, 'offices'])
     ->middleware('throttle:60,1,catalogo')->name('api.tienda.catalogo.oficinas');
 
 // Lista de conceptos (lo que se puede pagar) de una oficina.
 // - Dirección: GET /api/v1/tienda/catalogo?office_id=7 (7 es un ejemplo de oficina).
-// - Como aquí no se indica un método, Laravel usa __invoke() de CatalogController.
+// - Como aquí no se indica un método, Laravel usa __invoke() de VerCatalogoController.
 // - middleware(): el mismo límite de 60 pedidos por minuto.
 // - prefix(): antepone 'api/v1/tienda' a la dirección.
 // - name() aparece dos veces y los textos se unen: el apodo final es 'api.tienda.catalogo.index'.
@@ -28,7 +28,7 @@ Route::get('/api/v1/tienda/catalogo/oficinas', [CatalogController::class, 'offic
 Route::middleware('throttle:60,1,catalogo')
     ->prefix('api/v1/tienda')
     ->name('api.tienda.')
-    ->get('/catalogo', CatalogController::class)
+    ->get('/catalogo', VerCatalogoController::class)
     ->name('catalogo.index');
 
 // Página del catálogo que ve el público.

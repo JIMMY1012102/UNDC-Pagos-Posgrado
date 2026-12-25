@@ -2,12 +2,12 @@
 
 namespace App\Modules\Catalogo\Services;
 
-use App\Modules\Catalogo\Contracts\CatalogReferences;
+use App\Modules\Catalogo\Contracts\NombresYPreciosCatalogo;
 use App\Modules\Sispagos\Queries\LeerConceptosPublicados;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 
-final class CatalogService implements CatalogReferences
+final class ListarCatalogoPorOficina implements NombresYPreciosCatalogo
 {
     // Mantiene la lectura de datos antiguos hasta ejecutar la migración en cada entorno.
     private const CATEGORIAS_ANTERIORES = [
@@ -19,11 +19,11 @@ final class CatalogService implements CatalogReferences
         'administrative' => 'servicios_administrativos',
     ];
 
-    public function __construct(private readonly LeerConceptosPublicados $catalog, private readonly OrderQuoteService $prices) {}
+    public function __construct(private readonly LeerConceptosPublicados $catalog, private readonly CalcularPrecioOficialConcepto $prices) {}
 
     public function pricingStatus(): array
     {
-        return PricingPolicy::status();
+        return EstadoCobroEnLinea::status();
     }
 
     /** Resolve all cart concepts in two queries, independently of catalog pagination. */
@@ -69,7 +69,7 @@ final class CatalogService implements CatalogReferences
                     'slug' => (string) $item->slug,
                     'code' => (string) $item->codigo_concepto,
                     'name' => (string) $item->name,
-                    'image_url' => CatalogImages::urlFor((string) $item->name),
+                    'image_url' => BuscarFotoConcepto::urlFor((string) $item->name),
                     'description' => $item->description,
                     'requirements' => $item->requirements,
                     'category' => self::CATEGORIAS_ANTERIORES[$item->category] ?? $item->category,
@@ -87,7 +87,7 @@ final class CatalogService implements CatalogReferences
             })->all();
         });
 
-        $status = PricingPolicy::status();
+        $status = EstadoCobroEnLinea::status();
 
         return collect($items)->map(static fn (array $item): array => [...$item, ...$status]);
     }

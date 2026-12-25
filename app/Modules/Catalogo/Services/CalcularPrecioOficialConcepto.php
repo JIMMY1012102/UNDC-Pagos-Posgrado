@@ -2,13 +2,13 @@
 
 namespace App\Modules\Catalogo\Services;
 
-use App\Modules\Catalogo\Contracts\OrderQuoter;
+use App\Modules\Catalogo\Contracts\PreciosOficiales;
 use App\Modules\Sispagos\Queries\LeerConceptosPublicados;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /** Importes oficiales publicados, nunca importes enviados por el navegador. */
-final class OrderQuoteService implements OrderQuoter
+final class CalcularPrecioOficialConcepto implements PreciosOficiales
 {
     public function __construct(private readonly LeerConceptosPublicados $catalog) {}
 

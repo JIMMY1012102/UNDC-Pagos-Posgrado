@@ -4,12 +4,12 @@ namespace App\Providers;
 
 use App\Modules\Asistente\Contracts\AssistantProvider;
 use App\Modules\Asistente\Services\AgentAssistantProvider;
-use App\Modules\Catalogo\Contracts\CatalogItemLookup;
-use App\Modules\Catalogo\Contracts\CatalogReferences;
-use App\Modules\Catalogo\Services\CatalogService;
-use App\Modules\Catalogo\Services\CatalogItemLookupService;
-use App\Modules\Catalogo\Contracts\OrderQuoter;
-use App\Modules\Catalogo\Services\OrderQuoteService;
+use App\Modules\Catalogo\Contracts\DisponibilidadConcepto;
+use App\Modules\Catalogo\Contracts\NombresYPreciosCatalogo;
+use App\Modules\Catalogo\Services\ListarCatalogoPorOficina;
+use App\Modules\Catalogo\Services\VerificarConceptoDisponible;
+use App\Modules\Catalogo\Contracts\PreciosOficiales;
+use App\Modules\Catalogo\Services\CalcularPrecioOficialConcepto;
 use App\Modules\Pagos\Contracts\OrderPaymentStatus;
 use App\Modules\Pagos\Services\OrderPaymentGuard;
 use App\Modules\Pagos\Contracts\PaymentGateway;
@@ -24,10 +24,10 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->app->bind(CatalogItemLookup::class, CatalogItemLookupService::class);
+        $this->app->bind(DisponibilidadConcepto::class, VerificarConceptoDisponible::class);
         $this->app->bind(AssistantProvider::class, AgentAssistantProvider::class);
-        $this->app->bind(CatalogReferences::class, CatalogService::class);
-        $this->app->bind(OrderQuoter::class, OrderQuoteService::class);
+        $this->app->bind(NombresYPreciosCatalogo::class, ListarCatalogoPorOficina::class);
+        $this->app->bind(PreciosOficiales::class, CalcularPrecioOficialConcepto::class);
         $this->app->bind(OrderPaymentStatus::class, OrderPaymentGuard::class);
         // `culqi_enabled` ya exige CULQI_ENABLED=true y las llaves (config/payments.php).
         // Apagado, se usa la pasarela de reemplazo.

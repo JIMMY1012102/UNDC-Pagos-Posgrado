@@ -3,7 +3,7 @@
 namespace App\Modules\Pedidos\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-use App\Modules\Catalogo\Contracts\CatalogReferences;
+use App\Modules\Catalogo\Contracts\NombresYPreciosCatalogo;
 use App\Modules\Usuarios\Services\BuyerProfileService;
 use App\Modules\Pedidos\Services\CartService;
 use Illuminate\Http\JsonResponse;
@@ -28,7 +28,7 @@ final class PrepurchaseController extends Controller
             : response()->json(['success' => true, 'data' => $cart, 'message' => 'Carrito vinculado a la cuenta.'])->header('Cache-Control', 'no-store');
     }
 
-    public function summary(Request $request, CartService $carts, BuyerProfileService $profiles, CatalogReferences $catalog): JsonResponse
+    public function summary(Request $request, CartService $carts, BuyerProfileService $profiles, NombresYPreciosCatalogo $catalog): JsonResponse
     {
         $userId = (int) $request->user()->id;
         $complete = $profiles->isComplete($userId);

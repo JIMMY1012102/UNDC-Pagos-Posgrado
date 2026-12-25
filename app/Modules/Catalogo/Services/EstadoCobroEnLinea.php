@@ -2,7 +2,7 @@
 
 namespace App\Modules\Catalogo\Services;
 
-final class PricingPolicy
+final class EstadoCobroEnLinea
 {
     public static function status(): array
     {

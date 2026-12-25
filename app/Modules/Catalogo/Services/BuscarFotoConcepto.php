@@ -2,7 +2,7 @@
 
 namespace App\Modules\Catalogo\Services;
 
-final class CatalogImages
+final class BuscarFotoConcepto
 {
     private const RULES = [
         ['/^derecho de matricula (?:de )?doctorado$/u', 'matricula-doctorado.webp'],

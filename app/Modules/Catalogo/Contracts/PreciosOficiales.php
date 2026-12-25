@@ -4,7 +4,7 @@ namespace App\Modules\Catalogo\Contracts;
 
 use Illuminate\Support\Collection;
 
-interface OrderQuoter
+interface PreciosOficiales
 {
     public function line(int $id, int $quantity): ?array;
 
