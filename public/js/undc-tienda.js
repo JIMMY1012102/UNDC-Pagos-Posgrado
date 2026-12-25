@@ -148,11 +148,13 @@ function updateCategoryNavigation(){
 function scrollCatalogBelowHeader(){
  const results=document.querySelector('.catalog-results-heading'),catalog=$('tusneCatalog');
  if(!results||!catalog)return;
- const headerHeight=document.querySelector('.site-header')?.getBoundingClientRect().height||0;
+ const headerHeight=document.querySelector('.portada-header')?.getBoundingClientRect().height||0;
+ // Se detiene en los botones de categoría para que se vean junto con el título.
+ const target=$('storeCategoryChips')||results;
  const gap=12;
  // Deja recorrido suficiente incluso cuando la categoría tiene una sola tarjeta.
  catalog.style.minHeight=Math.max(0,window.innerHeight-headerHeight-gap)+'px';
- const top=window.scrollY+results.getBoundingClientRect().top-headerHeight-gap;
+ const top=window.scrollY+target.getBoundingClientRect().top-headerHeight-gap;
  const reducedMotion=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
  window.scrollTo({top:Math.max(0,top),behavior:reducedMotion?'instant':'smooth'});
 }
