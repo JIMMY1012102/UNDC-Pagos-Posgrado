@@ -3,8 +3,8 @@
 namespace Tests\Feature\Modules\Pagos;
 
 use App\Models\User;
-use App\Modules\Pagos\Enums\TransactionStatus;
-use App\Modules\Pagos\Services\CulqiGateway;
+use App\Modules\Pagos\Enums\EstadoCobroPasarela;
+use App\Modules\Pagos\Services\ConexionApiCulqi;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
@@ -206,7 +206,7 @@ class CulqiGatewayTest extends TestCase
         Http::fake();
         $this->travel(31)->minutes();
 
-        $counts = app(\App\Modules\Pagos\Services\ReconcilePaymentAttemptsService::class)->run();
+        $counts = app(\App\Modules\Pagos\Services\ReconsultarPagosSinResolver::class)->run();
 
         $this->assertSame(1, $counts['no_charge']);
         $this->assertSame(0, $counts['verified']);
@@ -334,9 +334,9 @@ class CulqiGatewayTest extends TestCase
         $this->useCulqi();
         Http::fake();
 
-        $result = app(CulqiGateway::class)->queryStatus('culqi-UNDC-1');
+        $result = app(ConexionApiCulqi::class)->queryStatus('culqi-UNDC-1');
 
-        $this->assertSame(TransactionStatus::PendingVerification, $result->status);
+        $this->assertSame(EstadoCobroPasarela::PendingVerification, $result->status);
         $this->assertNull($result->transactionReference);
         Http::assertNothingSent();
     }
@@ -344,22 +344,22 @@ class CulqiGatewayTest extends TestCase
     public function test_query_status_paid_rule_is_strict(): void
     {
         $this->useCulqi();
-        $gateway = app(CulqiGateway::class);
+        $gateway = app(ConexionApiCulqi::class);
         $cases = [
-            [$this->chargeBody(), TransactionStatus::Authorized],
+            [$this->chargeBody(), EstadoCobroPasarela::Authorized],
             // Cuerpo real de Culqi: venta_exitosa con paid=false sigue siendo pago autorizado.
-            [$this->chargeBody(['paid' => false]), TransactionStatus::Authorized],
-            [$this->chargeBody(['paid' => true]), TransactionStatus::Authorized],
-            [$this->chargeBody(['outcome' => ['type' => 'venta_exitosa']]), TransactionStatus::Authorized],
-            [$this->chargeBody(['outcome' => ['code' => 'AUT0000']]), TransactionStatus::Authorized],
+            [$this->chargeBody(['paid' => false]), EstadoCobroPasarela::Authorized],
+            [$this->chargeBody(['paid' => true]), EstadoCobroPasarela::Authorized],
+            [$this->chargeBody(['outcome' => ['type' => 'venta_exitosa']]), EstadoCobroPasarela::Authorized],
+            [$this->chargeBody(['outcome' => ['code' => 'AUT0000']]), EstadoCobroPasarela::Authorized],
             // Rechazo, sin outcome o con paid=true pero sin outcome: no se acredita.
-            [$this->chargeBody(['paid' => false, 'outcome' => ['type' => 'card_declined', 'code' => 'CARD_DECLINED']]), TransactionStatus::Declined],
-            [$this->chargeBody(['paid' => true, 'outcome' => ['type' => 'card_declined', 'code' => 'CARD_DECLINED']]), TransactionStatus::Declined],
-            [array_diff_key($this->chargeBody(['paid' => true]), ['outcome' => 1]), TransactionStatus::Uncertain],
-            [$this->chargeBody(['outcome' => ['type' => 'otro']]), TransactionStatus::Uncertain],
-            [$this->chargeBody(['amount_refunded' => '500', 'paid' => true]), TransactionStatus::Reversed],
-            [$this->chargeBody(['amount_refunded' => '500']), TransactionStatus::Reversed],
-            [$this->chargeBody(['capture' => false]), TransactionStatus::Uncertain],
+            [$this->chargeBody(['paid' => false, 'outcome' => ['type' => 'card_declined', 'code' => 'CARD_DECLINED']]), EstadoCobroPasarela::Declined],
+            [$this->chargeBody(['paid' => true, 'outcome' => ['type' => 'card_declined', 'code' => 'CARD_DECLINED']]), EstadoCobroPasarela::Declined],
+            [array_diff_key($this->chargeBody(['paid' => true]), ['outcome' => 1]), EstadoCobroPasarela::Uncertain],
+            [$this->chargeBody(['outcome' => ['type' => 'otro']]), EstadoCobroPasarela::Uncertain],
+            [$this->chargeBody(['amount_refunded' => '500', 'paid' => true]), EstadoCobroPasarela::Reversed],
+            [$this->chargeBody(['amount_refunded' => '500']), EstadoCobroPasarela::Reversed],
+            [$this->chargeBody(['capture' => false]), EstadoCobroPasarela::Uncertain],
         ];
 
         $current = [];
@@ -380,10 +380,10 @@ class CulqiGatewayTest extends TestCase
     public function test_query_status_rejects_other_charge_id_and_errors(): void
     {
         $this->useCulqi();
-        $gateway = app(CulqiGateway::class);
+        $gateway = app(ConexionApiCulqi::class);
 
         Http::fake(['api.culqi.com/*' => Http::response($this->chargeBody(['id' => 'chr_test_otro']), 200)]);
-        $this->expectException(\App\Modules\Pagos\Exceptions\PaymentGatewayUnavailable::class);
+        $this->expectException(\App\Modules\Pagos\Exceptions\PasarelaNoDisponible::class);
         $gateway->queryStatus(self::CHARGE);
     }
 
@@ -409,7 +409,7 @@ class CulqiGatewayTest extends TestCase
             ->assertStatus(202);
         $this->assertNull(DB::table('tienda_pedidos')->where('id', $orderId)->value('pagado_en'));
         Http::assertNothingSent();
-        $this->assertNull(app(CulqiGateway::class)->parseNotification([], []));
+        $this->assertNull(app(ConexionApiCulqi::class)->parseNotification([], []));
     }
 
     public function test_order_exposes_payment_provider(): void

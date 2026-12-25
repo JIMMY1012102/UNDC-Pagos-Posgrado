@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Log;
 /**
  * ──────────────────────────────────────────────────────────────────────
  * Cobro con Culqi: del token al cargo
- * Archivo: CulqiChargeService.php
+ * Archivo: CrearCargoEnCulqi.php
  * ──────────────────────────────────────────────────────────────────────
  * El navegador entrega un token de Culqi y este servicio crea el cargo desde el servidor:
  * 1. Revisa (con el intento bloqueado) que el intento sea del comprador, de Culqi y siga abierto.
@@ -18,17 +18,17 @@ use Illuminate\Support\Facades\Log;
  * 3. Toma monto y moneda de la base de datos, nunca del navegador.
  * 4. Crea el cargo. Con timeout, 5xx o respuesta ilegible NO reintenta: el intento queda
  *    «en revisión» (incierto) y no se vuelve a llamar a Culqi para ese intento.
- * 5. Con cargo creado, guarda su id y deja que VerifyPaymentService confirme con GET.
+ * 5. Con cargo creado, guarda su id y deja que ConsultarCobroEnPasarela confirme con GET.
  * Nunca se registran el token, los datos 3DS ni la respuesta cruda.
  */
-final class CulqiChargeService
+final class CrearCargoEnCulqi
 {
     private const GENERIC_DECLINE = 'Tu tarjeta fue rechazada. Intenta con otra tarjeta.';
     private const UNKNOWN = ['reason' => 'unknown_result', 'message' => 'Estamos verificando tu pago. No lo intentes de nuevo.'];
 
     public function __construct(
-        private readonly CulqiGateway $gateway,
-        private readonly VerifyPaymentService $verifier,
+        private readonly ConexionApiCulqi $gateway,
+        private readonly ConsultarCobroEnPasarela $verifier,
     ) {}
 
     /**
@@ -154,7 +154,7 @@ final class CulqiChargeService
         ], static fn ($v): bool => $v !== null && $v !== '');
 
         $payload = [
-            'amount' => ApplyVerifiedPaymentService::toCents((string) $order->monto_total),
+            'amount' => MarcarPedidoPagado::toCents((string) $order->monto_total),
             'currency_code' => (string) $order->moneda,
             'email' => (string) $order->comprador_correo,
             'source_id' => (string) $input['token_id'],

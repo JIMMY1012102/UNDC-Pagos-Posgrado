@@ -2,8 +2,8 @@
 
 namespace App\Modules\Pagos\Http\Controllers;
 
-use App\Modules\Pagos\Contracts\PaymentGateway;
-use App\Modules\Pagos\Services\ProcessPaymentNotificationService;
+use App\Modules\Pagos\Contracts\PasarelaPago;
+use App\Modules\Pagos\Services\RegistrarAvisoYConfirmarPago;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -11,22 +11,22 @@ use Illuminate\Support\Facades\Log;
 /**
  * ──────────────────────────────────────────────────────────────────────
  * Buzón de avisos de la pasarela
- * Archivo: PaymentNotificationController.php
+ * Archivo: RecibirAvisosPasarelaController.php
  * ──────────────────────────────────────────────────────────────────────
  * Recibe los avisos de pago de la pasarela, de servidor a servidor.
  * Funciona como un recepcionista: abre el sobre, comprueba que el sello (la firma
- * digital) sea auténtico y lo pasa a ProcessPaymentNotificationService.
+ * digital) sea auténtico y lo pasa a RegistrarAvisoYConfirmarPago.
  * Reglas que respeta:
  * - Responde HTTP 200 solo a un aviso repetido; 202 en los demás casos.
  * - El aviso no basta para dar por pagado un pedido: siempre se confirma consultando.
  */
-final class PaymentNotificationController
+final class RecibirAvisosPasarelaController
 {
     public function store(
         Request $request,
         string $provider,
-        PaymentGateway $gateway,
-        ProcessPaymentNotificationService $notifications,
+        PasarelaPago $gateway,
+        RegistrarAvisoYConfirmarPago $notifications,
     ): JsonResponse {
         // 1. Solo se atiende si el cobro está activo y el aviso es del proveedor configurado.
         if (! config('payments.culqi_enabled') || $provider !== $gateway->name()) {

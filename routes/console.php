@@ -33,7 +33,7 @@ Artisan::command('market:expire', function (OrderService $orders, CartService $c
 
 \Illuminate\Support\Facades\Schedule::command('market:expire')->everyFiveMinutes()->withoutOverlapping();
 
-Artisan::command('pagos:conciliar-intentos', function (\App\Modules\Pagos\Services\ReconcilePaymentAttemptsService $reconciler) {
+Artisan::command('pagos:conciliar-intentos', function (\App\Modules\Pagos\Services\ReconsultarPagosSinResolver $reconciler) {
     $counts = $reconciler->run();
     $this->info("Verificados: {$counts['verified']}, inciertos: {$counts['uncertain']}, consultas fallidas: {$counts['failed_queries']}");
 })->purpose('Consulta a la pasarela los intentos de pago sin cerrar');

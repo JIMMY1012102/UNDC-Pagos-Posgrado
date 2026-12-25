@@ -7,13 +7,13 @@ use Illuminate\Database\Query\Builder;
 /**
  * ──────────────────────────────────────────────────────────────────────
  * Semáforo de pagos de un pedido (contrato)
- * Archivo: OrderPaymentStatus.php
+ * Archivo: PagosDelPedido.php
  * ──────────────────────────────────────────────────────────────────────
  * Otros módulos (como Pedidos) preguntan aquí si un pedido tiene pagos en juego,
  * sin conocer las tablas de Pagos. Sirve para decidir si un pedido se puede
- * modificar o dejar vencer. La respuesta la da OrderPaymentGuard.
+ * modificar o dejar vencer. La respuesta la da BuscarPagosDelPedido.
  */
-interface OrderPaymentStatus
+interface PagosDelPedido
 {
     // De una lista de pedidos, ¿cuáles tienen cualquier rastro de pago?
     public function blockedOrderIds(array $ids): array;

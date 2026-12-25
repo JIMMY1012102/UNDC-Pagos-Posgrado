@@ -7,16 +7,16 @@ use Illuminate\Support\Facades\DB;
 /**
  * ──────────────────────────────────────────────────────────────────────
  * Revisión periódica de pagos sin resolver
- * Archivo: ReconcilePaymentAttemptsService.php
+ * Archivo: ReconsultarPagosSinResolver.php
  * ──────────────────────────────────────────────────────────────────────
  * Es como revisar la bandeja de pendientes al final del día.
  * Busca intentos de pago que siguen abiertos después de un tiempo (30 minutos por
  * defecto) y le pregunta a la pasarela cómo quedaron. Sirve, por ejemplo, cuando el
  * aviso de la pasarela no llegó. Devuelve un conteo de lo revisado.
  */
-final class ReconcilePaymentAttemptsService
+final class ReconsultarPagosSinResolver
 {
-    public function __construct(private readonly VerifyPaymentService $verifier) {}
+    public function __construct(private readonly ConsultarCobroEnPasarela $verifier) {}
 
     public function run(): array
     {

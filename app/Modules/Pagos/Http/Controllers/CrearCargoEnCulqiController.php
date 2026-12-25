@@ -2,23 +2,23 @@
 
 namespace App\Modules\Pagos\Http\Controllers;
 
-use App\Modules\Pagos\Services\CulqiChargeService;
+use App\Modules\Pagos\Services\CrearCargoEnCulqi;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 /**
  * ──────────────────────────────────────────────────────────────────────
  * Cobro con Culqi: recibe el token del navegador
- * Archivo: CulqiChargeController.php
+ * Archivo: CrearCargoEnCulqiController.php
  * ──────────────────────────────────────────────────────────────────────
  * Valida lo que manda el navegador (token, huella del dispositivo y datos 3DS) y deja el
- * resto a CulqiChargeService. El monto NO se acepta del navegador.
+ * resto a CrearCargoEnCulqi. El monto NO se acepta del navegador.
  * Respuestas: 200 (verificado), 202 (falta 3DS), 402 (tarjeta rechazada),
  * 404/409 (intento inválido), 422 (datos mal formados), 503 (apagado o resultado desconocido).
  */
-final class CulqiChargeController
+final class CrearCargoEnCulqiController
 {
-    public function store(Request $request, string $code, CulqiChargeService $service): JsonResponse
+    public function store(Request $request, string $code, CrearCargoEnCulqi $service): JsonResponse
     {
         $data = $request->validate([
             'attempt_id' => ['required', 'integer', 'min:1'],

@@ -2,8 +2,8 @@
 
 namespace App\Modules\Pagos\Services;
 
-use App\Modules\Pagos\Enums\IncidentKind;
-use App\Modules\Pagos\Enums\TransactionStatus;
+use App\Modules\Pagos\Enums\TipoIncidenciaPago;
+use App\Modules\Pagos\Enums\EstadoCobroPasarela;
 use App\Support\RegistrarAuditoria;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
@@ -11,7 +11,7 @@ use InvalidArgumentException;
 /**
  * ──────────────────────────────────────────────────────────────────────
  * Registro final del pago en el pedido
- * Archivo: ApplyVerifiedPaymentService.php
+ * Archivo: MarcarPedidoPagado.php
  * ──────────────────────────────────────────────────────────────────────
  * Es el último paso: marca el pedido como pagado, pero solo si todo cuadra.
  * Como un cajero que, antes de sellar «PAGADO», revisa el voucher:
@@ -22,7 +22,7 @@ use InvalidArgumentException;
  * Si todo está bien, registra el pago, cambia el pedido a «paid» y lo anota en la auditoría.
  * Las incidencias las revisa Tesorería; nunca se acredita algo dudoso de forma automática.
  */
-final class ApplyVerifiedPaymentService
+final class MarcarPedidoPagado
 {
     public function __construct(private readonly RegistrarAuditoria $audit) {}
 
@@ -52,7 +52,7 @@ final class ApplyVerifiedPaymentService
             }
 
             // Paso 1: ¿hay verificación de la pasarela y el estado permite cobrar?
-            $status = TransactionStatus::tryFrom((string) $transaction->estado);
+            $status = EstadoCobroPasarela::tryFrom((string) $transaction->estado);
             $hasServerVerification = $transaction->verificado_en !== null
                 && is_string($transaction->fuente_verificacion)
                 && trim($transaction->fuente_verificacion) !== ''
@@ -76,7 +76,7 @@ final class ApplyVerifiedPaymentService
                 $this->recordIncident(
                     (int) $order->id,
                     (int) $transaction->id,
-                    IncidentKind::DuplicateCharge,
+                    TipoIncidenciaPago::DuplicateCharge,
                     'Se observó otro cobro verificado para un pedido que ya tiene un pago aplicado. Requiere revisión de Tesorería.',
                 );
 
@@ -91,7 +91,7 @@ final class ApplyVerifiedPaymentService
                 $this->recordIncident(
                     (int) $order->id,
                     (int) $transaction->id,
-                    IncidentKind::Mismatch,
+                    TipoIncidenciaPago::Mismatch,
                     'El monto o la moneda del cobro verificado no coincide con la instantánea del pedido.',
                 );
 
@@ -117,7 +117,7 @@ final class ApplyVerifiedPaymentService
                 $this->recordIncident(
                     (int) $order->id,
                     (int) $transaction->id,
-                    IncidentKind::LatePayment,
+                    TipoIncidenciaPago::LatePayment,
                     'Se verificó un cobro cuando el pedido ya no estaba pendiente y vigente. No se aplicó automáticamente; requiere revisión de Tesorería.',
                 );
 
@@ -159,7 +159,7 @@ final class ApplyVerifiedPaymentService
     /**
      * Abre una incidencia para Tesorería, sin repetirla si ya hay una abierta del mismo tipo.
      */
-    private function recordIncident(int $orderId, int $transactionId, IncidentKind $kind, string $description): void
+    private function recordIncident(int $orderId, int $transactionId, TipoIncidenciaPago $kind, string $description): void
     {
         $exists = DB::table('tienda_incidencias_pago')
             ->where('transaccion_pago_id', $transactionId)

@@ -10,11 +10,11 @@ use App\Modules\Catalogo\Services\ListarCatalogoPorOficina;
 use App\Modules\Catalogo\Services\VerificarConceptoDisponible;
 use App\Modules\Catalogo\Contracts\PreciosOficiales;
 use App\Modules\Catalogo\Services\CalcularPrecioOficialConcepto;
-use App\Modules\Pagos\Contracts\OrderPaymentStatus;
-use App\Modules\Pagos\Services\OrderPaymentGuard;
-use App\Modules\Pagos\Contracts\PaymentGateway;
-use App\Modules\Pagos\Services\UnavailablePaymentGateway;
-use App\Modules\Pagos\Services\CulqiGateway;
+use App\Modules\Pagos\Contracts\PagosDelPedido;
+use App\Modules\Pagos\Services\BuscarPagosDelPedido;
+use App\Modules\Pagos\Contracts\PasarelaPago;
+use App\Modules\Pagos\Services\PasarelaApagada;
+use App\Modules\Pagos\Services\ConexionApiCulqi;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -28,11 +28,11 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(AssistantProvider::class, AgentAssistantProvider::class);
         $this->app->bind(NombresYPreciosCatalogo::class, ListarCatalogoPorOficina::class);
         $this->app->bind(PreciosOficiales::class, CalcularPrecioOficialConcepto::class);
-        $this->app->bind(OrderPaymentStatus::class, OrderPaymentGuard::class);
+        $this->app->bind(PagosDelPedido::class, BuscarPagosDelPedido::class);
         // `culqi_enabled` ya exige CULQI_ENABLED=true y las llaves (config/payments.php).
         // Apagado, se usa la pasarela de reemplazo.
-        $this->app->bind(PaymentGateway::class, fn ($app) => $app->make(
-            config('payments.culqi_enabled') ? CulqiGateway::class : UnavailablePaymentGateway::class,
+        $this->app->bind(PasarelaPago::class, fn ($app) => $app->make(
+            config('payments.culqi_enabled') ? ConexionApiCulqi::class : PasarelaApagada::class,
         ));
     }
 

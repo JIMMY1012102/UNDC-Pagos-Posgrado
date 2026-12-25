@@ -5,7 +5,7 @@ namespace App\Modules\Pagos\Data;
 /**
  * ──────────────────────────────────────────────────────────────────────
  * Solicitud para abrir el pago
- * Archivo: PaymentSessionRequest.php
+ * Archivo: DatosParaPrepararFormulario.php
  * ──────────────────────────────────────────────────────────────────────
  * Paquete con todo lo que la pasarela necesita para preparar un cobro:
  * - orderCode   → código del pedido (UNDC-...).
@@ -15,7 +15,7 @@ namespace App\Modules\Pagos\Data;
  * - currency    → moneda, por ejemplo PEN.
  * - buyer       → datos del comprador: nombre, correo, teléfono y dirección.
  */
-final readonly class PaymentSessionRequest
+final readonly class DatosParaPrepararFormulario
 {
     /** @param array{names:string, surnames:string, email:string, phone_country_code:string, phone:string, address_line_1:string, address_line_2:?string, city:string, region:string, country:string} $buyer */
     public function __construct(

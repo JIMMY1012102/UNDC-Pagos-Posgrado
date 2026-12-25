@@ -5,7 +5,7 @@ namespace App\Modules\Pagos\Exceptions;
 /**
  * ──────────────────────────────────────────────────────────────────────
  * Pago no permitido para este pedido
- * Archivo: PaymentNotAllowed.php
+ * Archivo: PedidoNoSePuedePagar.php
  * ──────────────────────────────────────────────────────────────────────
  * Error que explica por qué un pedido no se puede pagar ahora.
  * $reason guarda el motivo en palabras clave, por ejemplo:
@@ -14,7 +14,7 @@ namespace App\Modules\Pagos\Exceptions;
  * - buyer_snapshot_incomplete → faltan datos del comprador.
  * - payment_in_progress       → ya hay un pago en curso para ese pedido.
  */
-final class PaymentNotAllowed extends \RuntimeException
+final class PedidoNoSePuedePagar extends \RuntimeException
 {
     public function __construct(public readonly string $reason)
     {

@@ -2,23 +2,23 @@
 
 namespace App\Modules\Pagos\Services;
 
-use App\Modules\Pagos\Contracts\OrderPaymentStatus;
-use App\Modules\Pagos\Enums\AttemptStatus;
-use App\Modules\Pagos\Enums\TransactionStatus;
+use App\Modules\Pagos\Contracts\PagosDelPedido;
+use App\Modules\Pagos\Enums\EstadoIntentoPago;
+use App\Modules\Pagos\Enums\EstadoCobroPasarela;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
 /**
  * ──────────────────────────────────────────────────────────────────────
  * Semáforo de pagos de un pedido
- * Archivo: OrderPaymentGuard.php
+ * Archivo: BuscarPagosDelPedido.php
  * ──────────────────────────────────────────────────────────────────────
  * Responde a otros módulos si un pedido tiene pagos en juego, mirando tres tablas:
  * intentos de pago, transacciones y pagos aplicados.
  * Regla de oro: si hay un estado que no conocemos, se trata como «sin resolver».
  * Así nunca se deja vencer ni se modifica un pedido que quizá ya se cobró.
  */
-final class OrderPaymentGuard implements OrderPaymentStatus
+final class BuscarPagosDelPedido implements PagosDelPedido
 {
     // Pedidos con cualquier rastro de pago, aunque ya haya terminado.
     public function blockedOrderIds(array $ids): array
@@ -35,9 +35,9 @@ final class OrderPaymentGuard implements OrderPaymentStatus
     {
         if ($ids === []) return [];
         $unresolved = DB::table('tienda_intentos_pago')->whereIn('pedido_id', $ids)
-            ->whereNotIn('estado', AttemptStatus::terminalValues())->distinct()->pluck('pedido_id')->all();
+            ->whereNotIn('estado', EstadoIntentoPago::terminalValues())->distinct()->pluck('pedido_id')->all();
         $unresolved = array_merge($unresolved, DB::table('tienda_transacciones_pago')->whereIn('pedido_id', $ids)
-            ->whereNotIn('estado', TransactionStatus::terminalValues())->distinct()->pluck('pedido_id')->all());
+            ->whereNotIn('estado', EstadoCobroPasarela::terminalValues())->distinct()->pluck('pedido_id')->all());
         $unresolved = array_merge($unresolved, DB::table('tienda_pagos_aplicados_pedidos')
             ->whereIn('pedido_id', $ids)->distinct()->pluck('pedido_id')->all());
         return array_values(array_unique($unresolved));
@@ -60,12 +60,12 @@ final class OrderPaymentGuard implements OrderPaymentStatus
     public function hasUnresolvedPayment(int $orderId): bool
     {
         if (DB::table('tienda_intentos_pago')->where('pedido_id', $orderId)
-            ->whereNotIn('estado', AttemptStatus::terminalValues())->exists()) {
+            ->whereNotIn('estado', EstadoIntentoPago::terminalValues())->exists()) {
             return true;
         }
 
         if (DB::table('tienda_transacciones_pago')->where('pedido_id', $orderId)
-            ->whereNotIn('estado', TransactionStatus::terminalValues())->exists()) {
+            ->whereNotIn('estado', EstadoCobroPasarela::terminalValues())->exists()) {
             return true;
         }
 
@@ -83,12 +83,12 @@ final class OrderPaymentGuard implements OrderPaymentStatus
             ->whereNotExists(function (Builder $query): void {
                 $query->selectRaw('1')->from('tienda_intentos_pago')
                     ->whereColumn('tienda_intentos_pago.pedido_id', 'tienda_pedidos.id')
-                    ->whereNotIn('tienda_intentos_pago.estado', AttemptStatus::terminalValues());
+                    ->whereNotIn('tienda_intentos_pago.estado', EstadoIntentoPago::terminalValues());
             })
             ->whereNotExists(function (Builder $query): void {
                 $query->selectRaw('1')->from('tienda_transacciones_pago')
                     ->whereColumn('tienda_transacciones_pago.pedido_id', 'tienda_pedidos.id')
-                    ->whereNotIn('tienda_transacciones_pago.estado', TransactionStatus::terminalValues());
+                    ->whereNotIn('tienda_transacciones_pago.estado', EstadoCobroPasarela::terminalValues());
             })
             ->whereNotExists(function (Builder $query): void {
                 $query->selectRaw('1')->from('tienda_pagos_aplicados_pedidos')

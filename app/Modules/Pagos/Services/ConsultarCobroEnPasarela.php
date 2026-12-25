@@ -2,8 +2,8 @@
 
 namespace App\Modules\Pagos\Services;
 
-use App\Modules\Pagos\Contracts\PaymentGateway;
-use App\Modules\Pagos\Enums\TransactionStatus;
+use App\Modules\Pagos\Contracts\PasarelaPago;
+use App\Modules\Pagos\Enums\EstadoCobroPasarela;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
@@ -11,7 +11,7 @@ use InvalidArgumentException;
 /**
  * ──────────────────────────────────────────────────────────────────────
  * Confirmación del pago con la pasarela
- * Archivo: VerifyPaymentService.php
+ * Archivo: ConsultarCobroEnPasarela.php
  * ──────────────────────────────────────────────────────────────────────
  * Es el «verificador»: le pregunta a la pasarela, de servidor a servidor, cómo quedó
  * un cobro, y actualiza nuestras tablas con esa respuesta oficial.
@@ -20,14 +20,14 @@ use InvalidArgumentException;
  * 2. Consultar a la pasarela.
  * 3. Traducir su respuesta y actualizar el estado del intento.
  * 4. Guardar o actualizar la transacción con su evidencia.
- * 5. Si el cobro está aprobado, pasarlo a ApplyVerifiedPaymentService.
+ * 5. Si el cobro está aprobado, pasarlo a MarcarPedidoPagado.
  * $source indica quién pidió verificar: 'notification' (aviso) o 'reconciliation' (revisión).
  */
-final class VerifyPaymentService
+final class ConsultarCobroEnPasarela
 {
     public function __construct(
-        private readonly PaymentGateway $gateway,
-        private readonly ApplyVerifiedPaymentService $apply,
+        private readonly PasarelaPago $gateway,
+        private readonly MarcarPedidoPagado $apply,
     ) {}
 
     public function verify(int $attemptId, string $source): array
@@ -60,7 +60,7 @@ final class VerifyPaymentService
         }
 
         // Culqi sin cargo (referencia provisional): el comprador aún no pagó; el intento no cambia de estado.
-        if ($attempt->proveedor === 'culqi' && str_starts_with((string) $attempt->referencia_sesion_proveedor, CulqiGateway::PENDING_PREFIX)) {
+        if ($attempt->proveedor === 'culqi' && str_starts_with((string) $attempt->referencia_sesion_proveedor, ConexionApiCulqi::PENDING_PREFIX)) {
             return ['result' => 'no_charge', 'transaction_id' => null];
         }
 
@@ -75,17 +75,17 @@ final class VerifyPaymentService
 
         // Si la pasarela dice «aprobado» pero no informa monto o moneda, no se puede comprobar: queda incierto.
         if ($status->isPayable() && ($r->amountCents === null || $r->currency === null)) {
-            $status = TransactionStatus::Uncertain;
+            $status = EstadoCobroPasarela::Uncertain;
         }
 
         // 3. Traducir el estado del cobro al estado del intento.
         $attemptStatus = match ($status) {
-            TransactionStatus::Authorized, TransactionStatus::Settled => 'authorized',
-            TransactionStatus::Declined => 'declined',
-            TransactionStatus::Expired => 'expired',
-            TransactionStatus::Cancelled => 'cancelled',
-            TransactionStatus::PendingVerification => 'pending_verification',
-            TransactionStatus::Reversed, TransactionStatus::Invalid, TransactionStatus::Uncertain => 'uncertain',
+            EstadoCobroPasarela::Authorized, EstadoCobroPasarela::Settled => 'authorized',
+            EstadoCobroPasarela::Declined => 'declined',
+            EstadoCobroPasarela::Expired => 'expired',
+            EstadoCobroPasarela::Cancelled => 'cancelled',
+            EstadoCobroPasarela::PendingVerification => 'pending_verification',
+            EstadoCobroPasarela::Reversed, EstadoCobroPasarela::Invalid, EstadoCobroPasarela::Uncertain => 'uncertain',
         };
         $attemptUpdate = [
             'estado' => $attemptStatus,
@@ -140,7 +140,7 @@ final class VerifyPaymentService
             ];
 
             // Solo una respuesta clara cuenta como verificación: se anota cuándo y quién la pidió.
-            if ($status !== TransactionStatus::Uncertain) {
+            if ($status !== EstadoCobroPasarela::Uncertain) {
                 $values = array_merge($values, [
                     'verificado_en' => now(),
                     'fuente_verificacion' => 'server_query:'.$source,

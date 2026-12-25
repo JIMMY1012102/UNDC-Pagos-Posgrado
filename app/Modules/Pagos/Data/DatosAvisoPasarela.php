@@ -5,7 +5,7 @@ namespace App\Modules\Pagos\Data;
 /**
  * ──────────────────────────────────────────────────────────────────────
  * Resumen del aviso de pago
- * Archivo: NotificationReference.php
+ * Archivo: DatosAvisoPasarela.php
  * ──────────────────────────────────────────────────────────────────────
  * Cuando la pasarela envía un aviso, el conector lo lee y lo reduce a estos datos:
  * - eventKey             → huella única del aviso, para no procesarlo dos veces.
@@ -14,7 +14,7 @@ namespace App\Modules\Pagos\Data;
  * - transactionReference → número de transacción de la pasarela (sirve para consultarla).
  * Ojo: este resumen NO dice si el pago se aprobó; eso solo lo confirma la consulta.
  */
-final readonly class NotificationReference
+final readonly class DatosAvisoPasarela
 {
     public function __construct(
         public string $eventKey,

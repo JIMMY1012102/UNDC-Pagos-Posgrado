@@ -28,6 +28,6 @@ class VerificationAuthorityTest extends TestCase
 
         sort($files);
 
-        $this->assertSame([app_path('Modules/Pagos/Services/VerifyPaymentService.php')], $files);
+        $this->assertSame([app_path('Modules/Pagos/Services/ConsultarCobroEnPasarela.php')], $files);
     }
 }

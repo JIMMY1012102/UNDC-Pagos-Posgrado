@@ -2,40 +2,40 @@
 
 namespace App\Modules\Pagos\Services;
 
-use App\Modules\Pagos\Contracts\PaymentGateway;
-use App\Modules\Pagos\Data\NotificationReference;
-use App\Modules\Pagos\Data\PaymentSession;
-use App\Modules\Pagos\Data\PaymentSessionRequest;
-use App\Modules\Pagos\Data\ProviderStatusResult;
-use App\Modules\Pagos\Exceptions\PaymentGatewayUnavailable;
+use App\Modules\Pagos\Contracts\PasarelaPago;
+use App\Modules\Pagos\Data\DatosAvisoPasarela;
+use App\Modules\Pagos\Data\FormularioPagoListo;
+use App\Modules\Pagos\Data\DatosParaPrepararFormulario;
+use App\Modules\Pagos\Data\RespuestaCobroPasarela;
+use App\Modules\Pagos\Exceptions\PasarelaNoDisponible;
 
 /**
  * ──────────────────────────────────────────────────────────────────────
  * Pasarela de reemplazo cuando el cobro está apagado
- * Archivo: UnavailablePaymentGateway.php
+ * Archivo: PasarelaApagada.php
  * ──────────────────────────────────────────────────────────────────────
  * Mientras Culqi no esté activado, el sistema usa esta pasarela «de mentira».
  * No cobra nada: si alguien intenta pagar, responde que no hay pasarela configurada,
  * y los avisos que lleguen se ignoran. Así nunca se cobra por accidente.
  */
-final class UnavailablePaymentGateway implements PaymentGateway
+final class PasarelaApagada implements PasarelaPago
 {
     public function name(): string
     {
         return 'unavailable';
     }
 
-    public function createSession(PaymentSessionRequest $request): PaymentSession
+    public function createSession(DatosParaPrepararFormulario $request): FormularioPagoListo
     {
-        throw new PaymentGatewayUnavailable('No hay pasarela de pago configurada.');
+        throw new PasarelaNoDisponible('No hay pasarela de pago configurada.');
     }
 
-    public function queryStatus(string $sessionReference): ProviderStatusResult
+    public function queryStatus(string $sessionReference): RespuestaCobroPasarela
     {
-        throw new PaymentGatewayUnavailable('No hay pasarela de pago configurada.');
+        throw new PasarelaNoDisponible('No hay pasarela de pago configurada.');
     }
 
-    public function parseNotification(array $payload, array $headers): ?NotificationReference
+    public function parseNotification(array $payload, array $headers): ?DatosAvisoPasarela
     {
         return null;
     }

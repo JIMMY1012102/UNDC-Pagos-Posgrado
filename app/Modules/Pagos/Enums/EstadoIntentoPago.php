@@ -5,7 +5,7 @@ namespace App\Modules\Pagos\Enums;
 /**
  * ──────────────────────────────────────────────────────────────────────
  * Estados de un intento de pago
- * Archivo: AttemptStatus.php
+ * Archivo: EstadoIntentoPago.php
  * ──────────────────────────────────────────────────────────────────────
  * Un «intento» es cada vez que el comprador abre el formulario para pagar un pedido.
  * Recorrido normal:
@@ -14,7 +14,7 @@ namespace App\Modules\Pagos\Enums;
  * «uncertain» significa que no sabemos qué pasó: nunca se da por terminado,
  * porque podría haber dinero cobrado de por medio.
  */
-enum AttemptStatus: string
+enum EstadoIntentoPago: string
 {
     case Initiated = 'initiated';
     case PendingVerification = 'pending_verification';

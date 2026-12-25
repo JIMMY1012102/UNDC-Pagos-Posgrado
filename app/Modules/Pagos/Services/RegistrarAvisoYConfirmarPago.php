@@ -2,23 +2,23 @@
 
 namespace App\Modules\Pagos\Services;
 
-use App\Modules\Pagos\Data\NotificationReference;
+use App\Modules\Pagos\Data\DatosAvisoPasarela;
 use Illuminate\Support\Facades\DB;
 
 /**
  * ──────────────────────────────────────────────────────────────────────
  * Tramitador de avisos de pago
- * Archivo: ProcessPaymentNotificationService.php
+ * Archivo: RegistrarAvisoYConfirmarPago.php
  * ──────────────────────────────────────────────────────────────────────
  * Procesa un aviso de la pasarela que YA tiene la firma comprobada.
  * Es como el archivador: registra el aviso, lo relaciona con su intento de pago
  * y pide confirmar el cobro con la pasarela.
  * Reglas de la pasarela que se respetan aquí:
  * - Un mismo aviso puede llegar varias veces: se registra una sola vez (clave del evento).
- * - El aviso no es la fuente de verdad: el pago se confirma consultando (VerifyPaymentService).
+ * - El aviso no es la fuente de verdad: el pago se confirma consultando (ConsultarCobroEnPasarela).
  * - Si no se pudo terminar, se devuelve un estado que pide a la pasarela reintentar.
  */
-final class ProcessPaymentNotificationService
+final class RegistrarAvisoYConfirmarPago
 {
     // Estados del aviso en tienda_eventos_notificacion_pago.
     private const RECEIVED = 'received';
@@ -26,13 +26,13 @@ final class ProcessPaymentNotificationService
     private const FAILED = 'failed';
     private const REJECTED = 'rejected';
 
-    public function __construct(private readonly VerifyPaymentService $verifier) {}
+    public function __construct(private readonly ConsultarCobroEnPasarela $verifier) {}
 
     /**
      * @param  bool  $retriesUnfinished  true si el proveedor reintenta los avisos no terminados (Culqi no los reintenta)
      * @return 'duplicate'|'rejected'|'processed'|'failed'
      */
-    public function process(string $provider, NotificationReference $ref, string $rawBody, bool $retriesUnfinished): string
+    public function process(string $provider, DatosAvisoPasarela $ref, string $rawBody, bool $retriesUnfinished): string
     {
         // 1. ¿A qué intento de pago corresponde?
         $attemptId = $this->findAttempt($provider, $ref->sessionReference);
@@ -83,7 +83,7 @@ final class ProcessPaymentNotificationService
     }
 
     /** true si el aviso es nuevo; false si esa clave ya estaba registrada. */
-    private function register(string $provider, NotificationReference $ref, ?int $attemptId, string $rawBody): bool
+    private function register(string $provider, DatosAvisoPasarela $ref, ?int $attemptId, string $rawBody): bool
     {
         $now = now();
 

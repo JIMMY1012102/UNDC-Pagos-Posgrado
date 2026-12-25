@@ -2,18 +2,18 @@
 
 namespace App\Modules\Pagos\Services;
 
-use App\Modules\Pagos\Contracts\PaymentGateway;
-use App\Modules\Pagos\Data\PaymentSessionRequest;
-use App\Modules\Pagos\Enums\AttemptStatus;
-use App\Modules\Pagos\Exceptions\PaymentGatewayUnavailable;
-use App\Modules\Pagos\Exceptions\PaymentNotAllowed;
-use App\Modules\Pagos\Exceptions\PaymentsDisabled;
+use App\Modules\Pagos\Contracts\PasarelaPago;
+use App\Modules\Pagos\Data\DatosParaPrepararFormulario;
+use App\Modules\Pagos\Enums\EstadoIntentoPago;
+use App\Modules\Pagos\Exceptions\PasarelaNoDisponible;
+use App\Modules\Pagos\Exceptions\PedidoNoSePuedePagar;
+use App\Modules\Pagos\Exceptions\CobroEnLineaApagado;
 use Illuminate\Support\Facades\DB;
 
 /**
  * ──────────────────────────────────────────────────────────────────────
  * Preparación del cobro de un pedido
- * Archivo: StartPaymentAttemptService.php
+ * Archivo: PrepararFormularioPago.php
  * ──────────────────────────────────────────────────────────────────────
  * Es el «supervisor»: se ejecuta cuando el comprador pulsa «Pagar». Pasos:
  * 1. Comprobar que el cobro con Culqi esté encendido (si no → 503).
@@ -24,17 +24,17 @@ use Illuminate\Support\Facades\DB;
  * 4. Si no hay ninguno, anotar un intento nuevo y quitar el candado.
  * 5. Preparar la «maquinita» de Culqi: aquí NO se llama a Culqi ni se cobra nada;
  *    solo se arma una referencia provisional «culqi-…» y los datos del formulario (→ 201).
- * El cobro de verdad ocurre después, en la ruta 1b (CulqiChargeService).
+ * El cobro de verdad ocurre después, en la ruta 1b (CrearCargoEnCulqi).
  */
-final class StartPaymentAttemptService
+final class PrepararFormularioPago
 {
-    public function __construct(private readonly PaymentGateway $gateway) {}
+    public function __construct(private readonly PasarelaPago $gateway) {}
 
     public function start(int $userId, string $orderCode): array
     {
         // 1. ¿Hoy cobramos con Culqi? Si está apagado, ni siquiera se va al almacén.
         if (! config('payments.culqi_enabled')) {
-            throw new PaymentsDisabled('El cobro en línea no está habilitado.');
+            throw new CobroEnLineaApagado('El cobro en línea no está habilitado.');
         }
 
         // 2. Todo lo que toca el almacén va en una transacción: o se hace completo, o no se hace.
@@ -47,7 +47,7 @@ final class StartPaymentAttemptService
                 ->first();
 
             if (! $order) {
-                throw new PaymentNotAllowed('order_not_found');
+                throw new PedidoNoSePuedePagar('order_not_found');
             }
 
             // Solo se paga un pedido pendiente, sin pagar, sin confirmar y que no haya vencido.
@@ -56,7 +56,7 @@ final class StartPaymentAttemptService
                 || $order->confirmado_en !== null
                 || $order->vence_en === null
                 || \Illuminate\Support\Carbon::parse($order->vence_en)->lte(now())) {
-                throw new PaymentNotAllowed('order_not_payable');
+                throw new PedidoNoSePuedePagar('order_not_payable');
             }
 
             // Culqi solo necesita nombre y correo (el formulario es suyo): no exige dirección ni teléfono.
@@ -69,14 +69,14 @@ final class StartPaymentAttemptService
                 $order->comprador_codigo_pais_telefono,
             ] as $value) {
                 if (trim((string) $value) === '') {
-                    throw new PaymentNotAllowed('buyer_snapshot_incomplete');
+                    throw new PedidoNoSePuedePagar('buyer_snapshot_incomplete');
                 }
             }
 
             // 3. ¿Ya tiene un cobro empezado? (un intento que no esté en estado final)
             $existing = DB::table('tienda_intentos_pago')
                 ->where('pedido_id', $order->id)
-                ->whereNotIn('estado', AttemptStatus::terminalValues())
+                ->whereNotIn('estado', EstadoIntentoPago::terminalValues())
                 ->orderByDesc('id')
                 ->first();
 
@@ -90,7 +90,7 @@ final class StartPaymentAttemptService
                 // Si estaba en pending_verification, vuelve a initiated.
                 $culqiNoCharge = $existing->proveedor === 'culqi'
                     && in_array($existing->estado, ['initiated', 'pending_verification'], true)
-                    && str_starts_with((string) $existing->referencia_sesion_proveedor, CulqiGateway::PENDING_PREFIX)
+                    && str_starts_with((string) $existing->referencia_sesion_proveedor, ConexionApiCulqi::PENDING_PREFIX)
                     && ! isset($metadata['charge_id'])
                     && ($metadata['culqi_charge_unknown'] ?? false) !== true;
 
@@ -114,7 +114,7 @@ final class StartPaymentAttemptService
                 }
 
                 // Pago en revisión o con cargo: quizá ya se cobró. Abrir otro podría cobrar dos veces (→ 409).
-                throw new PaymentNotAllowed('payment_in_progress');
+                throw new PedidoNoSePuedePagar('payment_in_progress');
             }
 
             // 4. Primera vez: se anota un intento nuevo de Culqi. Su clave (código del pedido + número,
@@ -156,7 +156,7 @@ final class StartPaymentAttemptService
         $attemptId = $created['attempt_id'];
         $idempotencyKey = $created['idempotency_key'];
 
-        // 5b. Intento nuevo: se prepara la maquinita. CulqiGateway::createSession no llama a Culqi;
+        // 5b. Intento nuevo: se prepara la maquinita. ConexionApiCulqi::createSession no llama a Culqi;
         //     solo arma la llave pública, el monto en céntimos, el nombre y el correo.
         //     Si algo falla, el intento se marca como fallido y se responde 503.
         try {
@@ -168,7 +168,7 @@ final class StartPaymentAttemptService
                 'updated_at' => now(),
             ]);
 
-            throw new PaymentGatewayUnavailable('No se pudo iniciar el pago.', 0, $e);
+            throw new PasarelaNoDisponible('No se pudo iniciar el pago.', 0, $e);
         }
 
         // Se anota la referencia provisional «culqi-…» y los datos del formulario (sin secretos),
@@ -190,12 +190,12 @@ final class StartPaymentAttemptService
      * Arma la solicitud para la pasarela con los datos guardados en el pedido.
      * El monto se pasa a céntimos (S/ 50.20 → 5020) para no tener errores de redondeo.
      */
-    private function sessionRequest(object $order, string $idempotencyKey): PaymentSessionRequest
+    private function sessionRequest(object $order, string $idempotencyKey): DatosParaPrepararFormulario
     {
-        return new PaymentSessionRequest(
+        return new DatosParaPrepararFormulario(
             $order->codigo,
             $idempotencyKey,
-            ApplyVerifiedPaymentService::toCents((string) $order->monto_total),
+            MarcarPedidoPagado::toCents((string) $order->monto_total),
             $order->moneda,
             [
                 'names' => $order->comprador_nombres,

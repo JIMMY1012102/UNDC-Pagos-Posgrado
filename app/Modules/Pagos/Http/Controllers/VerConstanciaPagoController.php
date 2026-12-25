@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\DB;
 /**
  * ──────────────────────────────────────────────────────────────────────
  * Entrega de la constancia de pago
- * Archivo: PaymentReceiptController.php
+ * Archivo: VerConstanciaPagoController.php
  * ──────────────────────────────────────────────────────────────────────
  * Muestra la constancia de un pedido pagado. Antes de entregarla comprueba que:
  * 1. El pedido exista y sea del comprador que lo pide.
@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\DB;
  * 3. Exista el pago aplicado y la transacción que lo respalda.
  * Si algo falla, responde «no encontrado» (404) sin dar más pistas.
  */
-class PaymentReceiptController extends Controller
+class VerConstanciaPagoController extends Controller
 {
     public function show(Request $request, string $code, RegistrarAuditoria $audit): Response
     {

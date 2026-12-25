@@ -5,7 +5,7 @@ namespace App\Modules\Pagos\Data;
 /**
  * ──────────────────────────────────────────────────────────────────────
  * Formulario de pago listo para abrir
- * Archivo: PaymentSession.php
+ * Archivo: FormularioPagoListo.php
  * ──────────────────────────────────────────────────────────────────────
  * Lo que devuelve la pasarela al preparar un cobro:
  * - sessionReference → número de operación del intento.
@@ -13,7 +13,7 @@ namespace App\Modules\Pagos\Data;
  *                      (datos del cobro y direcciones de la librería de la pasarela).
  * Nunca contiene claves secretas.
  */
-final readonly class PaymentSession
+final readonly class FormularioPagoListo
 {
     /** @param array<string, mixed> $checkoutData Datos no sensibles que el navegador necesita para abrir la pasarela. */
     public function __construct(public string $sessionReference, public array $checkoutData) {}

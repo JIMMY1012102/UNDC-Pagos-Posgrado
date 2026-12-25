@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Modules\Pagos;
 
-use App\Modules\Pagos\Services\ApplyVerifiedPaymentService;
+use App\Modules\Pagos\Services\MarcarPedidoPagado;
 use App\Modules\Pedidos\Services\OrderService;
 use App\Support\RegistrarAuditoria;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -28,7 +28,7 @@ class AuditTrailTest extends TestCase
             'estado' => 'authorized', 'monto' => '50.20', 'moneda' => 'PEN',
             'fuente_verificacion' => 'test-server-query', 'verificado_en' => now(), 'observado_en' => now(),
         ]);
-        app(ApplyVerifiedPaymentService::class)->apply($transactionId);
+        app(MarcarPedidoPagado::class)->apply($transactionId);
 
         return $transactionId;
     }

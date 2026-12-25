@@ -2,25 +2,25 @@
 
 namespace Tests\Fixtures;
 
-use App\Modules\Pagos\Contracts\PaymentGateway;
-use App\Modules\Pagos\Data\NotificationReference;
-use App\Modules\Pagos\Data\PaymentSession;
-use App\Modules\Pagos\Data\PaymentSessionRequest;
-use App\Modules\Pagos\Data\ProviderStatusResult;
+use App\Modules\Pagos\Contracts\PasarelaPago;
+use App\Modules\Pagos\Data\DatosAvisoPasarela;
+use App\Modules\Pagos\Data\FormularioPagoListo;
+use App\Modules\Pagos\Data\DatosParaPrepararFormulario;
+use App\Modules\Pagos\Data\RespuestaCobroPasarela;
 
-final class FakePaymentGateway implements PaymentGateway
+final class FakePaymentGateway implements PasarelaPago
 {
     public int $createCalls = 0;
     public bool $failCreate = false;
-    public ?ProviderStatusResult $nextStatus = null;
-    public ?NotificationReference $nextNotification = null;
+    public ?RespuestaCobroPasarela $nextStatus = null;
+    public ?DatosAvisoPasarela $nextNotification = null;
 
     public function name(): string
     {
         return 'fake';
     }
 
-    public function createSession(PaymentSessionRequest $request): PaymentSession
+    public function createSession(DatosParaPrepararFormulario $request): FormularioPagoListo
     {
         $this->createCalls++;
 
@@ -28,18 +28,18 @@ final class FakePaymentGateway implements PaymentGateway
             throw new \RuntimeException('fallo simulado');
         }
 
-        return new PaymentSession('FAKE-'.$request->attemptKey, [
+        return new FormularioPagoListo('FAKE-'.$request->attemptKey, [
             'form' => 'fake',
             'amount_cents' => $request->amountCents,
         ]);
     }
 
-    public function queryStatus(string $sessionReference): ProviderStatusResult
+    public function queryStatus(string $sessionReference): RespuestaCobroPasarela
     {
         return $this->nextStatus ?? throw new \RuntimeException('sin estado simulado');
     }
 
-    public function parseNotification(array $payload, array $headers): ?NotificationReference
+    public function parseNotification(array $payload, array $headers): ?DatosAvisoPasarela
     {
         return $this->nextNotification;
     }

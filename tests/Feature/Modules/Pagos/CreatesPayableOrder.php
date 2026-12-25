@@ -3,7 +3,7 @@
 namespace Tests\Feature\Modules\Pagos;
 
 use App\Models\User;
-use App\Modules\Pagos\Contracts\PaymentGateway;
+use App\Modules\Pagos\Contracts\PasarelaPago;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -49,7 +49,7 @@ trait CreatesPayableOrder
     private function fakeGateway(): FakePaymentGateway
     {
         $fake = new FakePaymentGateway();
-        $this->app->instance(PaymentGateway::class, $fake);
+        $this->app->instance(PasarelaPago::class, $fake);
 
         return $fake;
     }

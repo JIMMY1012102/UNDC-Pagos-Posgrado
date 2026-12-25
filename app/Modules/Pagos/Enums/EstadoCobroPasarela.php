@@ -5,7 +5,7 @@ namespace App\Modules\Pagos\Enums;
 /**
  * ──────────────────────────────────────────────────────────────────────
  * Estados de un cobro (según la pasarela)
- * Archivo: TransactionStatus.php
+ * Archivo: EstadoCobroPasarela.php
  * ──────────────────────────────────────────────────────────────────────
  * Cada pasarela tiene sus propias palabras (Culqi dice AUTORIZADO, DENEGADO...).
  * Aquí está nuestro «idioma común», para que el resto del sistema no dependa de ellas.
@@ -14,7 +14,7 @@ namespace App\Modules\Pagos\Enums;
  * - declined, expired, cancelled, reversed, invalid → no hubo pago (o se devolvió).
  * - uncertain → no reconocemos el estado: se trata con cuidado y no se acredita.
  */
-enum TransactionStatus: string
+enum EstadoCobroPasarela: string
 {
     case PendingVerification = 'pending_verification';
     case Authorized = 'authorized';

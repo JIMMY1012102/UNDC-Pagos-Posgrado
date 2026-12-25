@@ -2,31 +2,31 @@
 
 namespace App\Modules\Pagos\Http\Controllers;
 
-use App\Modules\Pagos\Exceptions\PaymentGatewayUnavailable;
-use App\Modules\Pagos\Exceptions\PaymentNotAllowed;
-use App\Modules\Pagos\Exceptions\PaymentsDisabled;
-use App\Modules\Pagos\Services\StartPaymentAttemptService;
+use App\Modules\Pagos\Exceptions\PasarelaNoDisponible;
+use App\Modules\Pagos\Exceptions\PedidoNoSePuedePagar;
+use App\Modules\Pagos\Exceptions\CobroEnLineaApagado;
+use App\Modules\Pagos\Services\PrepararFormularioPago;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 /**
  * ──────────────────────────────────────────────────────────────────────
  * Botón «Pagar»: inicio del cobro
- * Archivo: PaymentAttemptController.php
+ * Archivo: PrepararFormularioPagoController.php
  * ──────────────────────────────────────────────────────────────────────
  * Es la «cajera»: atiende cuando el comprador pulsa «Pagar» en un pedido.
- * No decide nada; le pasa el encargo al supervisor (StartPaymentAttemptService)
+ * No decide nada; le pasa el encargo al supervisor (PrepararFormularioPago)
  * y traduce su respuesta para el navegador:
  * - 201 → primera vez: se creó un intento y se entrega el formulario de Culqi.
  * - 200 → volvió sin haber pagado: se reutiliza el mismo intento y el mismo formulario.
  * - 409 → hay un pago en revisión (quizá ya se cobró): no se abre otro cobro.
  * - 503 → el cobro con Culqi está apagado o no se pudo preparar el formulario.
  * - 404 / 422 → el pedido no es de este comprador o le faltan datos.
- * El cobro real (pasar la tarjeta y entregar el token) es la ruta 1b: CulqiChargeController.
+ * El cobro real (pasar la tarjeta y entregar el token) es la ruta 1b: CrearCargoEnCulqiController.
  */
-final class PaymentAttemptController
+final class PrepararFormularioPagoController
 {
-    public function store(Request $request, string $code, StartPaymentAttemptService $service): JsonResponse
+    public function store(Request $request, string $code, PrepararFormularioPago $service): JsonResponse
     {
         try {
             $result = $service->start((int) $request->user()->getAuthIdentifier(), $code);
@@ -39,11 +39,11 @@ final class PaymentAttemptController
                 ],
             ], $result['reused'] ? 200 : 201)->header('Cache-Control', 'no-store');
         // Cobro apagado o formulario imposible de preparar: «servicio no disponible».
-        } catch (PaymentsDisabled|PaymentGatewayUnavailable $e) {
+        } catch (CobroEnLineaApagado|PasarelaNoDisponible $e) {
             return response()->json(['message' => $e->getMessage()], 503)
                 ->header('Cache-Control', 'no-store');
         // El pedido no se puede pagar: se traduce el motivo a un código HTTP (payment_in_progress → 409).
-        } catch (PaymentNotAllowed $e) {
+        } catch (PedidoNoSePuedePagar $e) {
             $status = match ($e->reason) {
                 'order_not_found' => 404,
                 'buyer_snapshot_incomplete' => 422,

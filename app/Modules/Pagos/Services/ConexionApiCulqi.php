@@ -2,13 +2,13 @@
 
 namespace App\Modules\Pagos\Services;
 
-use App\Modules\Pagos\Contracts\PaymentGateway;
-use App\Modules\Pagos\Data\NotificationReference;
-use App\Modules\Pagos\Data\PaymentSession;
-use App\Modules\Pagos\Data\PaymentSessionRequest;
-use App\Modules\Pagos\Data\ProviderStatusResult;
-use App\Modules\Pagos\Enums\TransactionStatus;
-use App\Modules\Pagos\Exceptions\PaymentGatewayUnavailable;
+use App\Modules\Pagos\Contracts\PasarelaPago;
+use App\Modules\Pagos\Data\DatosAvisoPasarela;
+use App\Modules\Pagos\Data\FormularioPagoListo;
+use App\Modules\Pagos\Data\DatosParaPrepararFormulario;
+use App\Modules\Pagos\Data\RespuestaCobroPasarela;
+use App\Modules\Pagos\Enums\EstadoCobroPasarela;
+use App\Modules\Pagos\Exceptions\PasarelaNoDisponible;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
@@ -17,16 +17,16 @@ use Illuminate\Support\Facades\Http;
 /**
  * ──────────────────────────────────────────────────────────────────────
  * Conector con Culqi (tarjeta y Yape)
- * Archivo: CulqiGateway.php
+ * Archivo: ConexionApiCulqi.php
  * ──────────────────────────────────────────────────────────────────────
  * Con Culqi el navegador entrega un «token» y NUESTRO servidor crea el cargo:
  * - createSession: no llama a Culqi; solo entrega al navegador la llave pública y el monto.
- * - createCharge:  POST /v2/charges con la llave privada (lo usa CulqiChargeService).
+ * - createCharge:  POST /v2/charges con la llave privada (lo usa CrearCargoEnCulqi).
  * - queryStatus:   GET /v2/charges/{id}; es la única fuente para dar un pedido por pagado.
  * - Avisos:        Culqi no firma sus avisos, por eso no se leen (siempre se consulta).
  * La llave privada y los datos de tarjeta nunca se registran en logs ni en errores.
  */
-final class CulqiGateway implements PaymentGateway
+final class ConexionApiCulqi implements PasarelaPago
 {
     /** Prefijo de la referencia provisional (aún sin cargo). Tras el cargo se guarda el id chr_… */
     public const PENDING_PREFIX = 'culqi-';
@@ -37,11 +37,11 @@ final class CulqiGateway implements PaymentGateway
     }
 
     /** No llama a Culqi: arma el contrato que usa la pantalla para abrir el Checkout Custom. */
-    public function createSession(PaymentSessionRequest $request): PaymentSession
+    public function createSession(DatosParaPrepararFormulario $request): FormularioPagoListo
     {
         $buyer = $request->buyer;
 
-        return new PaymentSession(self::PENDING_PREFIX.$request->attemptKey, [
+        return new FormularioPagoListo(self::PENDING_PREFIX.$request->attemptKey, [
             'provider' => 'culqi',
             'public_key' => (string) config('payments.culqi.public_key'),
             'checkout_script' => (string) config('payments.culqi.checkout_script'),
@@ -70,27 +70,27 @@ final class CulqiGateway implements PaymentGateway
      * Outcome con tipo y código distintos de la venta exitosa → Declined; cualquier otra cosa queda
      * incierta (no se acredita; queda en revisión).
      */
-    public function queryStatus(string $sessionReference): ProviderStatusResult
+    public function queryStatus(string $sessionReference): RespuestaCobroPasarela
     {
         // Aún no hay cargo: nada que consultar, sin HTTP.
         if (str_starts_with($sessionReference, self::PENDING_PREFIX)) {
-            return new ProviderStatusResult(TransactionStatus::PendingVerification, 'no_charge', null, null, null, hash('sha256', $sessionReference));
+            return new RespuestaCobroPasarela(EstadoCobroPasarela::PendingVerification, 'no_charge', null, null, null, hash('sha256', $sessionReference));
         }
 
         if (preg_match('/^chr_(test|live)_[A-Za-z0-9]+$/D', $sessionReference) !== 1) {
-            throw new PaymentGatewayUnavailable('Referencia de Culqi no reconocida.');
+            throw new PasarelaNoDisponible('Referencia de Culqi no reconocida.');
         }
 
         $response = $this->send(fn (): Response => $this->http()->get($this->base().'/v2/charges/'.$sessionReference));
 
         if (! $response->successful()) {
-            throw new PaymentGatewayUnavailable("Culqi respondió con HTTP {$response->status()}.");
+            throw new PasarelaNoDisponible("Culqi respondió con HTTP {$response->status()}.");
         }
 
         $body = $response->json();
 
         if (! is_array($body) || ($body['id'] ?? null) !== $sessionReference) {
-            throw new PaymentGatewayUnavailable('La consulta de Culqi no devolvió el cargo esperado.');
+            throw new PasarelaNoDisponible('La consulta de Culqi no devolvió el cargo esperado.');
         }
 
         $refunded = $body['amount_refunded'] ?? 0;
@@ -103,17 +103,17 @@ final class CulqiGateway implements PaymentGateway
         $denied = ! $approved && $outcomeType !== '' && $outcomeCode !== '';
 
         $status = match (true) {
-            $hasRefund => TransactionStatus::Reversed,
-            ($body['capture'] ?? true) === false => TransactionStatus::Uncertain,
-            $approved => TransactionStatus::Authorized,
-            $denied => TransactionStatus::Declined,
-            default => TransactionStatus::Uncertain,
+            $hasRefund => EstadoCobroPasarela::Reversed,
+            ($body['capture'] ?? true) === false => EstadoCobroPasarela::Uncertain,
+            $approved => EstadoCobroPasarela::Authorized,
+            $denied => EstadoCobroPasarela::Declined,
+            default => EstadoCobroPasarela::Uncertain,
         };
 
         $amount = $body['amount'] ?? null;
         $currency = is_string($body['currency_code'] ?? null) ? strtoupper($body['currency_code']) : null;
 
-        return new ProviderStatusResult(
+        return new RespuestaCobroPasarela(
             $status,
             'outcome:'.($outcomeType !== '' ? $outcomeType : 'none').';paid:'.var_export($body['paid'] ?? null, true),
             $sessionReference,
@@ -124,7 +124,7 @@ final class CulqiGateway implements PaymentGateway
     }
 
     /** Culqi no firma sus avisos: no se lee ninguno. Siempre se consulta el cargo. */
-    public function parseNotification(array $payload, array $headers): ?NotificationReference
+    public function parseNotification(array $payload, array $headers): ?DatosAvisoPasarela
     {
         return null;
     }
@@ -161,7 +161,7 @@ final class CulqiGateway implements PaymentGateway
             return $call();
         } catch (ConnectionException) {
             // Sin encadenar la excepción original: puede arrastrar datos de la petición.
-            throw new PaymentGatewayUnavailable('No se pudo conectar con Culqi.');
+            throw new PasarelaNoDisponible('No se pudo conectar con Culqi.');
         }
     }
 }
