@@ -18,7 +18,7 @@ class TesoreriaMetricsTest extends TestCase
     {
         $this->payableOrder();
 
-        $metrics = app(CalcularTotalesTesoreria::class)->summary();
+        $metrics = app(CalcularTotalesTesoreria::class)->calcularTotalesDePedidos();
 
         $this->assertSame(1, $metrics['orders']);
         $this->assertSame(['pending' => 1], $metrics['by_status']);

@@ -14,10 +14,10 @@ class PanelTesoreriaController extends Controller
     {
         return response()
             ->view('modules.tesoreria.panel', [
-                'pending' => $query->orders('pending'),
-                'paid' => $query->orders('paid'),
-                'payments' => $query->creditedPayments(),
-                'metrics' => $metrics->summary(),
+                'pending' => $query->listarPedidosPorEstado('pending'),
+                'paid' => $query->listarPedidosPorEstado('paid'),
+                'payments' => $query->listarPagosAcreditados(),
+                'metrics' => $metrics->calcularTotalesDePedidos(),
             ])
             ->header('Cache-Control', 'no-store, private');
     }
