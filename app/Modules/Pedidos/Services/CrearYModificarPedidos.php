@@ -7,14 +7,14 @@ use App\Modules\Catalogo\Contracts\NombresYPreciosCatalogo;
 use App\Modules\Pagos\Contracts\PagosDelPedido;
 use App\Modules\Pedidos\Queries\BuscarCarritoActivo;
 use App\Support\RegistrarAuditoria;
-use App\Modules\Usuarios\Services\BuyerProfileService;
+use App\Modules\Usuarios\Services\GuardarPerfilComprador;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 final class CrearYModificarPedidos
 {
-    public function __construct(private readonly PreciosOficiales $prices, private readonly BuyerProfileService $profiles, private readonly PagosDelPedido $payments, private readonly AgregarYQuitarDelCarrito $carts, private readonly NombresYPreciosCatalogo $catalog, private readonly RegistrarAuditoria $audit) {}
+    public function __construct(private readonly PreciosOficiales $prices, private readonly GuardarPerfilComprador $profiles, private readonly PagosDelPedido $payments, private readonly AgregarYQuitarDelCarrito $carts, private readonly NombresYPreciosCatalogo $catalog, private readonly RegistrarAuditoria $audit) {}
 
     public function quote(int $userId, int $cartId): array
     {

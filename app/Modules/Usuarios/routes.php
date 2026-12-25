@@ -12,7 +12,7 @@
 //   Los límites «market-...» están definidos en app/Providers/AppServiceProvider.php.
 // - name(): apodo de la ruta, para llamarla desde el código sin escribir la dirección.
 
-use App\Modules\Usuarios\Http\Controllers\BuyerProfileController;
+use App\Modules\Usuarios\Http\Controllers\PerfilCompradorApiController;
 use Illuminate\Support\Facades\Route;
 
 // ── 1. Pantalla de inicio de sesión ─────────────────────────────────────────
@@ -30,11 +30,11 @@ Route::middleware(['auth', 'throttle:market-access'])
     ->name('api.acceso.')
     ->group(function (): void {
         // ¿Ya completó sus datos? Indica cuál es el siguiente paso.
-        Route::get('/estado', [BuyerProfileController::class, 'state'])->name('estado');
+        Route::get('/estado', [PerfilCompradorApiController::class, 'state'])->name('estado');
         // Consultar mis datos.
-        Route::get('/perfil', [BuyerProfileController::class, 'show'])->name('perfil.show');
+        Route::get('/perfil', [PerfilCompradorApiController::class, 'show'])->name('perfil.show');
         // Actualizar mis datos.
-        Route::put('/perfil', [BuyerProfileController::class, 'update'])->name('perfil.update');
+        Route::put('/perfil', [PerfilCompradorApiController::class, 'update'])->name('perfil.update');
     });
 
 // ── 3. Entrar con Google ────────────────────────────────────────────────────
@@ -43,9 +43,9 @@ Route::middleware(['auth', 'throttle:market-access'])
 // Límite: 15 pedidos por minuto.
 Route::middleware('throttle:market-oauth')->group(function (): void {
     // Paso de ida: envía a la persona a Google para que se identifique.
-    Route::get('/auth/google/redirect', [\App\Modules\Usuarios\Http\Controllers\GoogleAuthController::class, 'redirect'])->name('auth.google.redirect');
+    Route::get('/auth/google/redirect', [\App\Modules\Usuarios\Http\Controllers\EntrarConGoogleController::class, 'redirect'])->name('auth.google.redirect');
     // Paso de vuelta: Google devuelve a la persona y aquí se abre su sesión.
-    Route::get('/auth/google/callback', [\App\Modules\Usuarios\Http\Controllers\GoogleAuthController::class, 'callback'])->name('auth.google.callback');
+    Route::get('/auth/google/callback', [\App\Modules\Usuarios\Http\Controllers\EntrarConGoogleController::class, 'callback'])->name('auth.google.callback');
 });
 
 // ── 4. Cerrar sesión ────────────────────────────────────────────────────────
@@ -53,43 +53,43 @@ Route::middleware('throttle:market-oauth')->group(function (): void {
 // agotado los pedidos de otras rutas.
 // Sigue protegido: usa POST, exige sesión iniciada y Laravel verifica un sello secreto
 // (CSRF) que impide que otra página web cierre tu sesión sin permiso.
-Route::post('/auth/logout', [\App\Modules\Usuarios\Http\Controllers\GoogleAuthController::class, 'logout'])->middleware(['auth', 'throttle:20,1,logout'])->name('auth.logout');
+Route::post('/auth/logout', [\App\Modules\Usuarios\Http\Controllers\EntrarConGoogleController::class, 'logout'])->middleware(['auth', 'throttle:20,1,logout'])->name('auth.logout');
 
 // ── 5. Formularios de cuenta y perfil ───────────────────────────────────────
 // Todos los formularios que envían datos están protegidos con la sesión y el sello CSRF.
 
 // Mostrar el formulario de registro. Si ya iniciaste sesión, te lleva a tu perfil.
-Route::get('/tienda/registro', [\App\Modules\Usuarios\Http\Controllers\AccountController::class, 'registerForm'])->name('tienda.registro');
+Route::get('/tienda/registro', [\App\Modules\Usuarios\Http\Controllers\RegistroIngresoYPerfilController::class, 'registerForm'])->name('tienda.registro');
 
 // Crear la cuenta. Límite: 10 intentos por minuto.
 Route::middleware('throttle:market-registration')->group(function (): void {
-    Route::post('/tienda/registro', [\App\Modules\Usuarios\Http\Controllers\AccountController::class, 'register'])->name('tienda.registro.store');
+    Route::post('/tienda/registro', [\App\Modules\Usuarios\Http\Controllers\RegistroIngresoYPerfilController::class, 'register'])->name('tienda.registro.store');
 });
 
 // Iniciar sesión con correo y contraseña.
 // Límite: 10 intentos por minuto desde la misma conexión y 5 cada 5 minutos para el mismo correo.
-Route::post('/tienda/login', [\App\Modules\Usuarios\Http\Controllers\AccountController::class, 'login'])
+Route::post('/tienda/login', [\App\Modules\Usuarios\Http\Controllers\RegistroIngresoYPerfilController::class, 'login'])
     ->middleware('throttle:market-login')->name('tienda.login.store');
 
 // Mostrar el formulario de mis datos personales (requiere sesión).
-Route::get('/tienda/perfil', [\App\Modules\Usuarios\Http\Controllers\AccountController::class, 'profileForm'])->middleware('auth')->name('tienda.perfil');
+Route::get('/tienda/perfil', [\App\Modules\Usuarios\Http\Controllers\RegistroIngresoYPerfilController::class, 'profileForm'])->middleware('auth')->name('tienda.perfil');
 
 // Guardar mis datos personales (requiere sesión). Límite: 20 por minuto.
-Route::post('/tienda/perfil', [\App\Modules\Usuarios\Http\Controllers\AccountController::class, 'saveProfile'])->middleware(['auth', 'throttle:market-profile'])->name('tienda.perfil.store');
+Route::post('/tienda/perfil', [\App\Modules\Usuarios\Http\Controllers\RegistroIngresoYPerfilController::class, 'saveProfile'])->middleware(['auth', 'throttle:market-profile'])->name('tienda.perfil.store');
 
 // ── 6. Olvidé mi contraseña y verificar correo ──────────────────────────────
 // Apagado por el interruptor MARKET_ACCOUNT_MAIL_ENABLED (config/market.php) hasta que la OTI
 // entregue el SMTP: mientras esté en false, todas estas direcciones responden 404.
-Route::middleware([\App\Modules\Usuarios\Http\Middleware\AccountMailEnabled::class, 'throttle:5,1,olvide-contrasena'])->group(function (): void {
-    $reset = \App\Modules\Usuarios\Http\Controllers\PasswordResetController::class;
+Route::middleware([\App\Modules\Usuarios\Http\Middleware\PermitirSoloSiCorreoActivo::class, 'throttle:5,1,olvide-contrasena'])->group(function (): void {
+    $reset = \App\Modules\Usuarios\Http\Controllers\RecuperarContrasenaController::class;
     Route::get('/tienda/olvide-contrasena', [$reset, 'requestForm'])->name('password.request');
     Route::post('/tienda/olvide-contrasena', [$reset, 'sendLink'])->name('password.email');
     Route::get('/tienda/restablecer-contrasena/{token}', [$reset, 'resetForm'])->name('password.reset');
     Route::post('/tienda/restablecer-contrasena/{token}', [$reset, 'reset'])->name('password.update');
 });
 
-Route::middleware([\App\Modules\Usuarios\Http\Middleware\AccountMailEnabled::class, 'auth'])->group(function (): void {
-    $verify = \App\Modules\Usuarios\Http\Controllers\EmailVerificationController::class;
+Route::middleware([\App\Modules\Usuarios\Http\Middleware\PermitirSoloSiCorreoActivo::class, 'auth'])->group(function (): void {
+    $verify = \App\Modules\Usuarios\Http\Controllers\VerificarCorreoController::class;
     Route::get('/tienda/verificar-correo', [$verify, 'notice'])->name('tienda.verificacion.aviso');
     Route::get('/tienda/verificar-correo/{id}/{hash}', [$verify, 'verify'])->middleware(['signed', 'throttle:6,1,verificar-correo'])->name('verification.verify');
     Route::post('/tienda/verificar-correo/reenviar', [$verify, 'resend'])->middleware('throttle:5,1,reenviar-verificacion')->name('tienda.verificacion.reenviar');

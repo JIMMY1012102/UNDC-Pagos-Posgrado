@@ -6,7 +6,7 @@ use Closure;
 use Illuminate\Http\Request;
 
 /** Con el interruptor apagado, las rutas de correo de cuenta no existen (404). */
-final class AccountMailEnabled
+final class PermitirSoloSiCorreoActivo
 {
     public function handle(Request $request, Closure $next)
     {

@@ -3,15 +3,15 @@
 namespace App\Modules\Usuarios\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-use App\Modules\Usuarios\Services\GoogleIdentityService;
-use App\Modules\Usuarios\Services\BuyerProfileService;
+use App\Modules\Usuarios\Services\BuscarOCrearCuentaGoogle;
+use App\Modules\Usuarios\Services\GuardarPerfilComprador;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Laravel\Socialite\Facades\Socialite;
 use Throwable;
 
-final class GoogleAuthController extends Controller
+final class EntrarConGoogleController extends Controller
 {
     public function redirect(Request $request): RedirectResponse
     {
@@ -21,7 +21,7 @@ final class GoogleAuthController extends Controller
         return Socialite::driver('google')->redirect();
     }
 
-    public function callback(Request $request, GoogleIdentityService $service, BuyerProfileService $profiles): RedirectResponse
+    public function callback(Request $request, BuscarOCrearCuentaGoogle $service, GuardarPerfilComprador $profiles): RedirectResponse
     {
         abort_unless($this->enabled($request), 404);
 

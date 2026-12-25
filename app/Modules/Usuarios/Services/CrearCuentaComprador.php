@@ -5,9 +5,9 @@ namespace App\Modules\Usuarios\Services;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
-final class AccountService
+final class CrearCuentaComprador
 {
-    public function __construct(private readonly BuyerProfileService $profiles) {}
+    public function __construct(private readonly GuardarPerfilComprador $profiles) {}
 
     public function register(array $data): User
     {

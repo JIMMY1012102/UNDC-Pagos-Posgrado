@@ -12,7 +12,7 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password as PasswordRule;
 
 /** «Olvidé mi contraseña»: solo cuentas con contraseña propia (no las de Google). */
-final class PasswordResetController extends Controller
+final class RecuperarContrasenaController extends Controller
 {
     public function requestForm()
     {

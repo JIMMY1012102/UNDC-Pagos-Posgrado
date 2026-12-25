@@ -3,33 +3,33 @@
 namespace App\Modules\Usuarios\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-use App\Modules\Usuarios\Services\AccountService;
-use App\Modules\Usuarios\Services\BuyerProfileService;
-use App\Modules\Usuarios\Validation\BuyerProfileRules;
+use App\Modules\Usuarios\Services\CrearCuentaComprador;
+use App\Modules\Usuarios\Services\GuardarPerfilComprador;
+use App\Modules\Usuarios\Validation\ReglasPerfilComprador;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 
-final class AccountController extends Controller
+final class RegistroIngresoYPerfilController extends Controller
 {
     public function registerForm(Request $request)
     {
         return $request->user() ? redirect('/tienda/perfil') : view('modules.usuarios.register', ['profile' => []]);
     }
 
-    public function register(Request $request, AccountService $accounts)
+    public function register(Request $request, CrearCuentaComprador $accounts)
     {
         if ($request->user()) {
             return redirect('/tienda/perfil');
         }
-        $request->merge(BuyerProfileRules::normalize($request->all()));
+        $request->merge(ReglasPerfilComprador::normalize($request->all()));
         $request->merge(['email' => mb_strtolower(trim((string) $request->input('email')))]);
-        $data = $request->validate(BuyerProfileRules::rulesWith($request->all(), [
+        $data = $request->validate(ReglasPerfilComprador::rulesWith($request->all(), [
             'email' => ['required', 'email', 'max:254', Rule::unique('users', 'email')],
             'password' => ['required', 'string', 'max:128', 'confirmed', Password::min(12)],
-        ]), BuyerProfileRules::messages());
+        ]), ReglasPerfilComprador::messages());
         $user = $accounts->register($data);
         Auth::guard('web')->login($user);
         $request->session()->regenerate();
@@ -40,7 +40,7 @@ final class AccountController extends Controller
         return redirect('/tienda/carrito');
     }
 
-    public function login(Request $request, BuyerProfileService $profiles)
+    public function login(Request $request, GuardarPerfilComprador $profiles)
     {
         $data = $request->validate([
             'email' => ['required', 'email', 'max:254'],
@@ -55,7 +55,7 @@ final class AccountController extends Controller
         return redirect($profiles->isComplete((int) $request->user()->id) ? '/tienda/carrito' : '/tienda/perfil');
     }
 
-    public function profileForm(Request $request, BuyerProfileService $profiles)
+    public function profileForm(Request $request, GuardarPerfilComprador $profiles)
     {
         if (! $request->user()) {
             return redirect('/tienda/login');
@@ -68,13 +68,13 @@ final class AccountController extends Controller
         return response()->view('modules.usuarios.profile', ['profile' => $profile, 'hideSiteChrome' => $firstTime])->header('Cache-Control', 'no-store');
     }
 
-    public function saveProfile(Request $request, BuyerProfileService $profiles)
+    public function saveProfile(Request $request, GuardarPerfilComprador $profiles)
     {
         if (! $request->user()) {
             return redirect('/tienda/login');
         }
-        $request->merge(BuyerProfileRules::normalize($request->all()));
-        $data = $request->validate(BuyerProfileRules::rulesWith($request->all()), BuyerProfileRules::messages());
+        $request->merge(ReglasPerfilComprador::normalize($request->all()));
+        $data = $request->validate(ReglasPerfilComprador::rulesWith($request->all()), ReglasPerfilComprador::messages());
         $profiles->save((int) $request->user()->id, array_merge($data, ['contact_email' => $request->user()->email]));
         $request->session()->forget('market_google_profile');
         return redirect('/tienda/carrito');

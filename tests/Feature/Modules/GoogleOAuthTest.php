@@ -3,7 +3,7 @@
 namespace Tests\Feature\Modules;
 
 use App\Models\User;
-use App\Modules\Usuarios\Services\GoogleIdentityService;
+use App\Modules\Usuarios\Services\BuscarOCrearCuentaGoogle;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Socialite\Two\User as GoogleUser;
 use RuntimeException;
@@ -33,7 +33,7 @@ class GoogleOAuthTest extends TestCase
 
     public function test_first_google_login_creates_unprivileged_buyer_and_provider_mapping(): void
     {
-        $user = app(GoogleIdentityService::class)->resolve(
+        $user = app(BuscarOCrearCuentaGoogle::class)->resolve(
             $this->googleUser('subject-101', 'nuevo@example.test')
         );
 
@@ -49,7 +49,7 @@ class GoogleOAuthTest extends TestCase
 
     public function test_repeat_subject_returns_same_buyer(): void
     {
-        $service = app(GoogleIdentityService::class);
+        $service = app(BuscarOCrearCuentaGoogle::class);
         $user = $service->resolve($this->googleUser('subject-123', 'buyer@example.test'));
         $again = $service->resolve($this->googleUser('subject-123', 'buyer@example.test'));
 
@@ -63,7 +63,7 @@ class GoogleOAuthTest extends TestCase
 
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('GOOGLE_EMAIL_ALREADY_REGISTERED');
-        app(GoogleIdentityService::class)->resolve(
+        app(BuscarOCrearCuentaGoogle::class)->resolve(
             $this->googleUser('other-subject', 'existing@example.test')
         );
     }
@@ -75,6 +75,6 @@ class GoogleOAuthTest extends TestCase
 
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('GOOGLE_IDENTITY_UNVERIFIED');
-        app(GoogleIdentityService::class)->resolve($google);
+        app(BuscarOCrearCuentaGoogle::class)->resolve($google);
     }
 }

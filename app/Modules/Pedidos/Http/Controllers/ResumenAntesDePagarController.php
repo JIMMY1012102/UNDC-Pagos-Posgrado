@@ -4,7 +4,7 @@ namespace App\Modules\Pedidos\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Catalogo\Contracts\NombresYPreciosCatalogo;
-use App\Modules\Usuarios\Services\BuyerProfileService;
+use App\Modules\Usuarios\Services\GuardarPerfilComprador;
 use App\Modules\Pedidos\Services\AgregarYQuitarDelCarrito;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -28,7 +28,7 @@ final class ResumenAntesDePagarController extends Controller
             : response()->json(['success' => true, 'data' => $cart, 'message' => 'Carrito vinculado a la cuenta.'])->header('Cache-Control', 'no-store');
     }
 
-    public function summary(Request $request, AgregarYQuitarDelCarrito $carts, BuyerProfileService $profiles, NombresYPreciosCatalogo $catalog): JsonResponse
+    public function summary(Request $request, AgregarYQuitarDelCarrito $carts, GuardarPerfilComprador $profiles, NombresYPreciosCatalogo $catalog): JsonResponse
     {
         $userId = (int) $request->user()->id;
         $complete = $profiles->isComplete($userId);

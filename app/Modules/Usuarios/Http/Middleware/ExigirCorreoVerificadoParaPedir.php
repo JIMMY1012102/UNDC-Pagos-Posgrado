@@ -11,7 +11,7 @@ use Illuminate\Http\Request;
  * ni modificar pedidos. Consultar y cotizar sigue permitido. Con el interruptor apagado no hace nada.
  * Las cuentas de Google (con identidad OAuth) ya vienen con el correo verificado por Google.
  */
-final class RequireVerifiedEmailForOrders
+final class ExigirCorreoVerificadoParaPedir
 {
     public function handle(Request $request, Closure $next)
     {

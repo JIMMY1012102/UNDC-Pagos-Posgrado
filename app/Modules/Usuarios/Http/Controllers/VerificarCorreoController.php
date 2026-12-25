@@ -7,7 +7,7 @@ use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Http\Request;
 
 /** Verificar el correo de las cuentas de registro manual. */
-final class EmailVerificationController extends Controller
+final class VerificarCorreoController extends Controller
 {
     public function notice(Request $request)
     {

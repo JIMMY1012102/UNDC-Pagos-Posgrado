@@ -8,7 +8,7 @@ use Illuminate\Support\Str;
 use Laravel\Socialite\Two\User as GoogleUser;
 use RuntimeException;
 
-final class GoogleIdentityService
+final class BuscarOCrearCuentaGoogle
 {
     public function resolve(GoogleUser $google): User
     {

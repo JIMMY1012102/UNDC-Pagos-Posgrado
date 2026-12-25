@@ -25,7 +25,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // El interruptor de correo de cuenta corre antes que 'auth': apagado, ni los invitados ven un 302.
         $middleware->prependToPriorityList(
             before: \Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests::class,
-            prepend: \App\Modules\Usuarios\Http\Middleware\AccountMailEnabled::class,
+            prepend: \App\Modules\Usuarios\Http\Middleware\PermitirSoloSiCorreoActivo::class,
         );
         $middleware->append(\App\Http\Middleware\AgregarCabecerasSeguridad::class);
         $middleware->redirectGuestsTo(fn (Request $request) => route('tienda.login'));

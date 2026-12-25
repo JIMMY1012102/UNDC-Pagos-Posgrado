@@ -14,6 +14,6 @@ Route::get('/tienda', \App\Modules\Catalogo\Http\Controllers\PortadaTiendaContro
 // Siete módulos web; Asistente se registra en routes/api.php bajo middleware API.
 foreach (['Sispagos', 'Catalogo', 'Usuarios', 'Pedidos', 'Pagos', 'Tesoreria', 'Seguridad'] as $module) {
     // Pedidos: con el interruptor de correo encendido, exige correo verificado para crear pedidos.
-    Route::middleware($module === 'Pedidos' ? [\App\Modules\Usuarios\Http\Middleware\RequireVerifiedEmailForOrders::class] : [])
+    Route::middleware($module === 'Pedidos' ? [\App\Modules\Usuarios\Http\Middleware\ExigirCorreoVerificadoParaPedir::class] : [])
         ->group(app_path("Modules/{$module}/routes.php"));
 }

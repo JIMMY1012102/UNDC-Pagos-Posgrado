@@ -2,10 +2,10 @@
 
 namespace App\Modules\Usuarios\Services;
 
-use App\Modules\Usuarios\Validation\BuyerProfileRules;
+use App\Modules\Usuarios\Validation\ReglasPerfilComprador;
 use Illuminate\Support\Facades\DB;
 
-final class BuyerProfileService
+final class GuardarPerfilComprador
 {
     /** @return array<string,mixed>|null */
     public function find(int $userId): ?array
@@ -42,7 +42,7 @@ final class BuyerProfileService
                 ->every(static fn (string $key): bool => filled($profile[$key] ?? null))
             && preg_match('/^[0-9]{7,15}$/D', (string) $profile['phone']) === 1
             && preg_match('/^\+[1-9][0-9]{0,3}$/D', (string) $profile['phone_country_code']) === 1
-            && BuyerProfileRules::isIsoCountry((string) $profile['country']);
+            && ReglasPerfilComprador::isIsoCountry((string) $profile['country']);
     }
 
     /** @param array<string,string|null> $input @return array<string,mixed> */

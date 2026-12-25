@@ -3,15 +3,15 @@
 namespace App\Modules\Usuarios\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-use App\Modules\Usuarios\Services\BuyerProfileService;
-use App\Modules\Usuarios\Validation\BuyerProfileRules;
+use App\Modules\Usuarios\Services\GuardarPerfilComprador;
+use App\Modules\Usuarios\Validation\ReglasPerfilComprador;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
-final class BuyerProfileController extends Controller
+final class PerfilCompradorApiController extends Controller
 {
-    public function show(Request $request, BuyerProfileService $service): JsonResponse
+    public function show(Request $request, GuardarPerfilComprador $service): JsonResponse
     {
         return response()->json([
             'success' => true,
@@ -20,7 +20,7 @@ final class BuyerProfileController extends Controller
         ])->header('Cache-Control', 'no-store');
     }
 
-    public function state(Request $request, BuyerProfileService $service): JsonResponse
+    public function state(Request $request, GuardarPerfilComprador $service): JsonResponse
     {
         $complete = $service->isComplete((int) $request->user()->id);
 
@@ -36,12 +36,12 @@ final class BuyerProfileController extends Controller
         ])->header('Cache-Control', 'no-store');
     }
 
-    public function update(Request $request, BuyerProfileService $service): JsonResponse
+    public function update(Request $request, GuardarPerfilComprador $service): JsonResponse
     {
-        $input = BuyerProfileRules::normalize($request->all());
-        $validator = Validator::make($input, BuyerProfileRules::rulesWith($input, [
+        $input = ReglasPerfilComprador::normalize($request->all());
+        $validator = Validator::make($input, ReglasPerfilComprador::rulesWith($input, [
             'contact_email' => ['nullable', 'email', 'max:254'],
-        ]), BuyerProfileRules::messages());
+        ]), ReglasPerfilComprador::messages());
         if ($validator->fails()) {
             return response()->json([
                 'success' => false, 'data' => null,
