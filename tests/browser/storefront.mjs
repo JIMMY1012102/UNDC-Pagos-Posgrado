@@ -8,6 +8,36 @@ const origin = process.env.TEST_BASE_URL || 'http://127.0.0.1:8000';
 const browser = await chromium.launch({ headless: true, executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || undefined });
 let failures = 0;
 
+// En pantallas chicas el botón de accesibilidad está dentro del menú ☰.
+async function openAccessibilityPanel(page) {
+  const headerButton = page.locator('#accessibilityHeaderButton');
+  if (await headerButton.isVisible()) {
+    await headerButton.click();
+  } else {
+    await page.locator('[data-portada-menu-toggle]').click();
+    await page.locator('.portada-a11y-row').click();
+  }
+  await page.locator('#accessibilityPanel').waitFor({ state: 'visible' });
+}
+
+// El fondo del carrito lleva un adorno recortado que infla scrollWidth sin que la página se mueva.
+// Se comprueba lo que nota la persona: que la rueda no la desplace a los lados y que nada quede fuera.
+async function hasHorizontalOverflow(page) {
+  const { width, height } = page.viewportSize();
+  await page.mouse.move(width / 2, height / 2);
+  await page.mouse.wheel(400, 0);
+  await page.waitForTimeout(300);
+  return page.evaluate(() => {
+    const limit = document.documentElement.clientWidth;
+    const outside = [...document.querySelectorAll('main h1,main h2,main p,main a,main button,main input')].some(el => {
+      const rect = el.getBoundingClientRect();
+      return rect.width > 0 && rect.height > 0 && getComputedStyle(el).visibility !== 'hidden'
+        && !el.closest('.orders-table-wrap') && (rect.right > limit + 2 || rect.left < -2);
+    });
+    return scrollX > 2 || outside;
+  });
+}
+
 async function scenario(viewport, name) {
   const page = await browser.newPage({ viewport, reducedMotion: 'reduce' });
   const exceptions = [];
@@ -15,10 +45,7 @@ async function scenario(viewport, name) {
 
   const mobile = viewport.width <= 940;
   async function selectCategory(category) {
-    const menu=page.locator('.store-posgrado-menu');
-    if(await menu.getAttribute('open') === null)await menu.locator('summary').click();
-    await menu.locator(`[data-category-nav="${category}"]`).click();
-
+    await page.locator(`#storeCategoryChips [data-category-nav="${category}"]`).click();
   }
 
   try {
@@ -41,52 +68,56 @@ async function scenario(viewport, name) {
     assert.equal(await page.locator('link[href*="css/undc-tienda.css"]').count(), 1);
     assert.equal(await page.locator('script[src*="js/undc-tienda.js"]').count(), 1);
 
-    const skipLink = page.locator('body > .skip-link');
+    const skipLink = page.locator('body > .ux-skip');
     assert.equal(await skipLink.count(), 1, 'El enlace para saltar al contenido debe preceder a los controles flotantes');
     const firstFocusable = await page.locator('body').evaluate(el => {
       const candidates = [...el.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')];
       return candidates.find(node => node.getClientRects().length && getComputedStyle(node).visibility !== 'hidden')?.className || '';
     });
-    assert.match(String(firstFocusable), /skip-link/, 'El primer control por teclado debe ser Saltar al contenido');
+    assert.match(String(firstFocusable), /ux-skip/, 'El primer control por teclado debe ser Saltar al contenido');
     assert.equal(await page.locator('.catalog-support[aria-hidden="true"]').count(), 0,
       'Los controles auxiliares no pueden quedar enfocados dentro de aria-hidden');
     const floatingA11y = page.locator('#accessibilityHeaderButton');
-    await floatingA11y.waitFor();
-    const a11yBox = await floatingA11y.boundingBox();
-    assert.ok(a11yBox.y < 100, 'Accesibilidad debe estar en la cabecera');
+    if (!mobile) {
+      const a11yBox = await floatingA11y.boundingBox();
+      assert.ok(a11yBox.y < 100, 'Accesibilidad debe estar en la cabecera');
+    }
     assert.equal(await page.locator('.utility-controls [data-accessibility-toggle]').count(), 0);
-    await floatingA11y.click();
+    await openAccessibilityPanel(page);
     assert.equal(await page.locator('#accessibilityPanel').isVisible(), true);
     await page.keyboard.press('Escape');
     assert.equal(await page.locator('#accessibilityPanel').isVisible(), false);
-    assert.equal(await floatingA11y.evaluate(el => el === document.activeElement), true);
+    const focusTarget = mobile ? page.locator('[data-portada-menu-toggle]') : floatingA11y;
+    assert.equal(await focusTarget.evaluate(el => el === document.activeElement), true,
+      'Al cerrar el panel el foco vuelve a un control visible de la cabecera');
 
     assert.equal(await page.locator('#marketHome, #hero').count(), 0, 'Inicio y catálogo son pantallas separadas');
     await page.waitForFunction(() => document.querySelector('#tusneResults').textContent.includes('Examen de prueba'));
-    await page.waitForFunction(() => document.querySelectorAll('.store-posgrado-menu [data-category-nav]').length >= 3,
+    await page.waitForFunction(() => document.querySelectorAll('#storeCategoryChips [data-category-nav]').length >= 3,
       'La navegación debe construirse con las categorías devueltas por el API');
     assert.deepEqual(
-      await page.locator('.store-posgrado-menu [data-category-nav]').evaluateAll(links => links.map(link => link.dataset.categoryNav)),
+      await page.locator('#storeCategoryChips [data-category-nav]').evaluateAll(links => links.map(link => link.dataset.categoryNav)),
       ['all', 'admision', 'servicios_administrativos'],
       'La navegación debe exponer únicamente las categorías reales del catálogo de prueba'
     );
     await selectCategory('servicios_administrativos');
     assert.match(await page.locator('#tusneResults').innerText(), /Biblioteca de prueba/);
     await page.waitForFunction(() => {
-      const header = document.querySelector('.site-header').getBoundingClientRect();
+      const header = document.querySelector('.portada-header').getBoundingClientRect();
       const results = document.querySelector('.catalog-results-heading').getBoundingClientRect();
       return Math.abs(results.top - header.bottom - 12) < 3;
     });
 
     assert.doesNotMatch(await page.locator('#tusneResults').innerText(), /Examen de prueba/);
-    assert.equal(await page.locator('.store-posgrado-menu [data-category-nav="tesis_grados"]').count(), 0,
+    assert.equal(await page.locator('#storeCategoryChips [data-category-nav="tesis_grados"]').count(), 0,
       'No se deben inventar categorías ausentes del catálogo');
     await selectCategory('all');
     assert.match(await page.locator('#tusneResults').innerText(), /Examen de prueba/);
     assert.equal(await page.locator('#catalogFilters, [data-category-filter]').count(), 0, 'Solo debe existir el menú superior de categorías');
     const product = page.locator('.catalog-product').first();
     assert.equal(await product.locator('img').count(), 1);
-    assert.equal(await product.locator('.catalog-product-image img').getAttribute('src'), '/assets/portada/admision.svg');
+    assert.equal(await product.locator('.catalog-product-image img').getAttribute('src'), '/assets/catalogo/fotografias/carne-biblioteca-posgrado.webp',
+      'La tarjeta muestra la foto publicada del trámite');
     assert.doesNotMatch(await product.locator('.catalog-product-image img').getAttribute('src'), /\/storage\/catalogo\//);
     assert.equal(await product.locator('.catalog-product-name').innerText(), 'Examen de prueba');
     assert.equal(await product.locator('.catalog-product-description').innerText(), 'Información oficial del proceso de admisión.');
@@ -119,7 +150,7 @@ async function scenario(viewport, name) {
     assert.match(await page.locator('#conceptDialogContent').innerText(), /Disponible para pago en línea/);
     assert.match(await page.locator('#conceptDialogContent').innerText(), /Descripción completa del examen de prueba/);
     assert.doesNotMatch(await page.locator('#conceptDialogContent').innerText(), /Información oficial del proceso/);
-    assert.match(await page.locator('#conceptDialogContent').innerText(), /Precio/);
+    assert.match(await page.locator('#conceptDialogContent').innerText(), /Precio/i);
     assert.doesNotMatch(await page.locator('#conceptDialogContent').innerText(), /Importe referencial|No habilitado para pago|Esta tarifa referencial/);
     await page.locator('.dialog-product-image img').evaluate(img => img.decode());
     const dialogBoxForClose = await page.locator('#conceptDialog').boundingBox();
@@ -174,7 +205,8 @@ async function scenario(viewport, name) {
     }
     await page.keyboard.press('Escape');
     assert.equal(await page.locator('#conceptDialog').isVisible(), false);
-    assert.notEqual(await page.evaluate(() => getComputedStyle(document.documentElement).overflow), 'hidden', 'Al cerrar se restaura el desplazamiento del fondo');
+    // Al cerrar se restaura el desplazamiento del fondo (el evento «close» llega un instante después).
+    await page.waitForFunction(() => getComputedStyle(document.documentElement).overflow !== 'hidden');
     assert.equal(await product.locator('.catalog-product-link').evaluate(el => el === document.activeElement), true,
       'Al cerrar se devuelve el foco a la tarjeta que abrió el detalle');
     await page.locator('#search').fill('Biblioteca');
@@ -209,9 +241,9 @@ async function scenario(viewport, name) {
     assert.match(await page.locator('#cartSummaryEstimate').innerText(),/420[,.]00/);
     assert.equal(await page.locator('#cartRows .cart-service-row').count(),3);
     assert.equal(await page.locator('#cartRows .cart-service-icon').first().innerText(),'01');
-    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2),false,'El carrito no debe desbordarse horizontalmente');
-    await page.locator('.cart-modern-footer').scrollIntoViewIfNeeded();
-    assert.equal(await page.locator('.cart-modern-footer').isVisible(),true,'Las acciones del carrito deben ser accesibles con scroll');
+    assert.equal(await hasHorizontalOverflow(page),false,'El carrito no debe desbordarse horizontalmente');
+    await page.locator('#sideContinue').scrollIntoViewIfNeeded();
+    assert.equal(await page.locator('#sideContinue').isVisible(),true,'Las acciones del carrito deben ser accesibles con scroll');
     await page.locator('#sideContinue').click();
     await page.locator('#paymentPreviewTitle').waitFor({state:'visible'});
     assert.equal(await page.locator('[data-screen="review"]').count(),0,'No debe existir una pantalla antigua intermedia de revisión');
@@ -222,7 +254,7 @@ async function scenario(viewport, name) {
     assert.equal(await page.locator('#paymentPreviewItems .payment-preview-line').count(),3);
     assert.equal(await page.locator('#generateOrder').isDisabled(),true);
     assert.equal(await page.locator('.market-social-rail').count(),0);
-    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2),false,'La revisión no debe desbordarse horizontalmente');
+    assert.equal(await hasHorizontalOverflow(page),false,'La revisión no debe desbordarse horizontalmente');
     await page.locator('[data-screen="payment"] .payment-review-footer').scrollIntoViewIfNeeded();
     assert.equal(await page.locator('[data-screen="payment"] .payment-review-footer').isVisible(),true);
     await page.locator('#editPaymentBuyer').click();
@@ -238,24 +270,27 @@ async function scenario(viewport, name) {
     await page.route('**/api/v1/tienda/pedidos/UNDC-*',route=>route.fulfill({json:{data:order}}));
     const template=readFileSync(new URL('../../resources/views/modules/pedidos/orders.blade.php',import.meta.url),'utf8');
     const content=template.split("@section('content')")[1].split('@endsection')[0].replace(/\{\{ asset\('([^']+)'\) \}\}/g,(_,file)=>'/'+file).replace(/\?v=\{\{[^}]+\}\}/g,'');
-    const shell=(await page.content()).replace(/<main\b[^>]*>[\s\S]*?<\/main>/,'<main class="wrap" id="catalogo">'+content+'</main>').replace('data-market-page="cart"','data-market-page="orders"').replace(/<body class="[^"]*"/,'<body class="commerce-view market-cart-view market-orders-view light-mode"');
+    const shell=(await page.content()).replace(/<main\b[^>]*>[\s\S]*?<\/main>/,'<main class="wrap" id="catalogo">'+content+'</main>').replace('data-market-page="cart"','data-market-page="orders"').replace(/<body class="[^"]*"/,'<body class="commerce-view market-cart-view market-orders-view ux-orders-page ux-page light-mode"');
     await page.route('**/tienda/mis-pedidos*',route=>route.fulfill({contentType:'text/html',body:shell}));
     await page.locator('#sideContinue').click();
     await page.waitForFunction(()=>!document.getElementById('generateOrder').disabled);
-    assert.match(await page.locator('#orderQuoteMessage').innerText(),/oficiales verificados/);
+    assert.equal(await page.locator('#orderQuoteMessage').evaluate(el=>el.classList.contains('is-approved')),true,'La tarifa debe quedar aprobada');
+    assert.equal(await page.locator('#orderQuoteMessage').innerText(),'');
     await page.locator('#generateOrder').click();
     await page.locator('#orderDetailPanel').waitFor({state:'visible'});
     assert.match(await page.locator('#orderDetail').innerText(),/420[,.]00/);
-    assert.equal(await page.locator('.order-concepts .payment-preview-line').count(),3);
-    assert.equal(await page.locator('.order-pay-button').count(),0,'No debe ofrecerse un botón de pago mientras el pago esté deshabilitado');
-    assert.match(await page.locator('#orderDetail').innerText(),/Paga tu pedido de forma segura con Culqi antes de su fecha de vencimiento\./);
+    assert.equal(await page.locator('.pending-concepts .pending-concept-row').count(),3);
+    assert.match(await page.locator('#orderDetail').innerText(),/Solo falta pagarlo/);
+    await page.locator('.pending-pay-button').click();
+    assert.match(await page.locator('#orderDetailMessage').innerText(),/no está disponible en este momento/,
+      'Con el pago deshabilitado se avisa y no se abre el formulario');
     assert.equal(await page.getByRole('button',{name:'Modificar pedido',exact:true}).isVisible(),true);
-    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2),false,'El detalle del pedido no debe desbordarse horizontalmente');
+    assert.equal(await hasHorizontalOverflow(page),false,'El detalle del pedido no debe desbordarse horizontalmente');
     await page.goto(origin+'/tienda/mis-pedidos',{waitUntil:'domcontentloaded'});
-    await page.locator('#ordersList .order-row').waitFor();
+    await page.locator('#ordersList .orders-table-row').waitFor();
     assert.equal(await page.locator('#ordersListPanel').isVisible(),true);
-    assert.equal(await page.locator('#ordersList .order-row').count(),1);
-    await page.getByRole('button',{name:'Ver detalle →',exact:true}).click();
+    assert.equal(await page.locator('#ordersList .orders-table-row').count(),1);
+    await page.getByRole('link',{name:'Ver detalle',exact:true}).click();
     await page.route('**/api/v1/tienda/pedidos/UNDC-*/modificar',route=>route.fulfill({json:{data:{cart_id:77}}}));
     await page.getByRole('button',{name:'Modificar pedido',exact:true}).click();
     await page.waitForURL('**/tienda/carrito');
@@ -312,7 +347,8 @@ async function responsiveHome(viewport) {
   try {
     const cartToken = 'a'.repeat(64);
     let cart = { id: 7, items_count: 0, items: [] };
-    let failOfficesOnce = true;
+    // El buscador de la cabecera también pide las oficinas: fallan todas hasta pulsar «Reintentar».
+    let officesDown = true;
     let addPayload = null;
     await page.route('**/api/v1/acceso/estado', route => route.fulfill({
       status: 401,
@@ -321,8 +357,7 @@ async function responsiveHome(viewport) {
     await page.route('**/api/v1/tienda/catalogo**', route => {
       const url = new URL(route.request().url());
       if (url.pathname.endsWith('/oficinas')) {
-        if (failOfficesOnce) {
-          failOfficesOnce = false;
+        if (officesDown) {
           return route.fulfill({ status: 503, json: { message: 'Servicio temporalmente no disponible.' } });
         }
         return route.fulfill({ json: {
@@ -365,6 +400,7 @@ async function responsiveHome(viewport) {
     await page.locator('[data-portada-carousel]').waitFor();
     assert.equal(await page.locator('[data-portada-status]').innerText(), 'No pudimos cargar el catálogo. Inténtalo nuevamente.');
     assert.equal(await page.locator('[data-portada-retry]').isVisible(), true);
+    officesDown = false;
     await page.locator('[data-portada-retry]').click();
     await page.waitForFunction(() => document.querySelectorAll('[data-portada-add]').length === 4);
     assert.equal(await page.locator('[data-portada-status]').isVisible(), false);
@@ -374,8 +410,8 @@ async function responsiveHome(viewport) {
     assert.equal(await page.locator('[data-portada-item]').first().innerText().then(text => text.includes('Trámite de admisión')), true);
     assert.equal(await page.locator('[data-portada-item]').first().innerText().then(text => text.includes('Cód. A-12')), true);
     assert.equal(await page.locator('[data-portada-item]').first().innerText().then(text => text.includes('S/ 300.00')), true);
-    assert.equal(await page.locator('.portada-search input').getAttribute('name'), 'q');
-    assert.equal(await page.locator('.portada-search').getAttribute('method'), 'get');
+    assert.equal(await page.locator('.portada-header-search input').getAttribute('name'), 'q');
+    assert.equal(await page.locator('.portada-header-search').getAttribute('method'), 'get');
     assert.equal(await page.locator('[data-language-picker]').count(), 0);
     assert.equal(await page.evaluate(() => document.documentElement.lang), 'es');
     await page.locator('[data-portada-add]').first().click();
@@ -383,23 +419,26 @@ async function responsiveHome(viewport) {
     assert.deepEqual(addPayload, { catalog_item_id: 12, quantity: 1 });
     assert.equal(await page.locator('[data-portada-add]').first().getAttribute('aria-pressed'), 'true');
     assert.equal(await page.locator('[data-portada-live]').innerText(), '¡Trámite agregado al carrito!');
-    assert.equal(await page.locator('[data-portada-slide]').count(), 5);
+    assert.equal(await page.locator('[data-portada-slide]').count(), 3);
     assert.equal(await page.locator('[data-portada-categoria]').count(), 6);
     assert.equal(await page.locator('[data-portada-item]').count(), 4);
     assert.equal(await page.locator('[data-portada-slide]').nth(0).locator('img').getAttribute('fetchpriority'), 'high');
     assert.equal(await page.locator('[data-portada-slide]').nth(1).locator('img').getAttribute('loading'), 'lazy');
     await page.locator('[data-portada-next]').click();
-    await page.waitForFunction(() => document.querySelector('[data-portada-slide].is-active')?.getAttribute('aria-label') === '2 de 5');
+    await page.waitForFunction(() => document.querySelector('[data-portada-slide].is-active')?.getAttribute('aria-label') === '2 de 3');
     assert.equal(await page.locator('[data-portada-slide][aria-hidden="false"]').count(), 1);
     await page.locator('[data-portada-indicator]').nth(2).click();
-    await page.waitForFunction(() => document.querySelector('[data-portada-slide].is-active')?.getAttribute('aria-label') === '3 de 5');
+    await page.waitForFunction(() => document.querySelector('[data-portada-slide].is-active')?.getAttribute('aria-label') === '3 de 3');
     await page.locator('[data-portada-prev]').click();
-    await page.waitForFunction(() => document.querySelector('[data-portada-slide].is-active')?.getAttribute('aria-label') === '2 de 5');
-    await page.locator('[data-portada-pause]').click();
+    await page.waitForFunction(() => document.querySelector('[data-portada-slide].is-active')?.getAttribute('aria-label') === '2 de 3');
+    // Con «reducir movimiento» el carrusel empieza en pausa; el botón lo reanuda y lo vuelve a pausar.
     assert.equal(await page.locator('[data-portada-slides]').getAttribute('aria-live'), 'polite');
     assert.equal(await page.locator('[data-portada-pause]').getAttribute('aria-label'), 'Reanudar carrusel');
     await page.locator('[data-portada-pause]').click();
     assert.equal(await page.locator('[data-portada-slides]').getAttribute('aria-live'), null);
+    assert.equal(await page.locator('[data-portada-pause]').getAttribute('aria-label'), 'Pausar carrusel');
+    await page.locator('[data-portada-pause]').click();
+    assert.equal(await page.locator('[data-portada-slides]').getAttribute('aria-live'), 'polite');
     await page.locator('[data-portada-indicator]').first().click();
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(300);
@@ -407,17 +446,15 @@ async function responsiveHome(viewport) {
     assert.ok(lcp > 0, 'La portada debe exponer una medición LCP en el navegador');
     console.log('METRIC home LCP ' + viewport.width + 'px: ' + Math.round(lcp) + 'ms');
     await page.evaluate(() => scrollTo(0, 0));
-    assert.equal(await page.locator('body > .skip').count(), 2, 'Los enlaces de salto deben preceder a los controles flotantes');
+    assert.equal(await page.locator('body > .ux-skip').count(), 1, 'El enlace de salto debe preceder a los controles flotantes');
     const firstFocusable = await page.locator('body').evaluate(el => {
       const candidates = [...el.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')];
       return candidates.find(node => node.getClientRects().length && getComputedStyle(node).visibility !== 'hidden')?.className || '';
     });
-    assert.equal(firstFocusable, 'skip', 'El primer control de portada debe ser un enlace de salto');
+    assert.equal(firstFocusable, 'ux-skip', 'El primer control de portada debe ser un enlace de salto');
     assert.equal(await page.locator('.undc-footer-info a[href="https://reclamos.servicios.gob.pe/?institution_id=234"]').count(), 1,
       'El enlace debe abrir el Libro de Reclamaciones de la UNDC');
-    const floatingA11y = page.locator('#accessibilityHeaderButton');
-    await floatingA11y.waitFor();
-    await floatingA11y.click();
+    await openAccessibilityPanel(page);
     assert.equal(await page.locator('#accessibilityPanel').isVisible(), true,
       'La portada debe ofrecer el panel de accesibilidad');
     await page.keyboard.press('Escape');
@@ -474,19 +511,18 @@ async function responsiveThemeCatalog(viewport) {
     await page.goto(origin + '/tienda/catalogo', { waitUntil: 'networkidle' });
     await page.locator('.catalog-product').first().waitFor();
     await page.evaluate(() => document.fonts.ready);
-    await page.locator('#accessibilityHeaderButton').waitFor();
 
     async function theme(value) {
-      await page.locator('#accessibilityHeaderButton').click();
+      await openAccessibilityPanel(page);
       await page.locator('[data-accessibility-theme="' + value + '"]').click();
       await page.keyboard.press('Escape');
       await page.evaluate(() => scrollTo(0, 0));
       await page.waitForFunction(value =>
-        document.body.classList.contains('light-mode') === (value === 'light'), value);
+        document.body.dataset.uxTheme === value, value);
     }
     async function geometry() {
       return page.evaluate(() => {
-        const selectors = ['.site-header', '#tusneCatalog',
+        const selectors = ['.portada-header', '#tusneCatalog',
           '#catalogResultsTitle', '.catalog-product'];
         return Object.fromEntries(selectors.map(selector => {
           const element = document.querySelector(selector);
@@ -544,7 +580,7 @@ async function responsiveWelcome(viewport) {
     assert.ok(geometry.header <= viewport.width && geometry.hero <= viewport.width
       && geometry.catalog <= viewport.width, 'El diseño debe caber en el viewport');
     assert.ok(geometry.scrollWidth <= viewport.width + 2, 'La portada raíz no debe desbordarse horizontalmente');
-    assert.equal(await page.locator('[data-portada-slide]').count(), 5);
+    assert.equal(await page.locator('[data-portada-slide]').count(), 3);
     assert.equal(await page.locator('.undc-footer-info a[href*="terminos-y-condiciones"]').count(), 1);
     assert.equal(await page.locator('.undc-footer-info a[href*="pdatospersonales"]').count(), 1);
     assert.equal(await page.locator('.undc-footer-info a[href$="/tienda/accesibilidad"]').count(), 0);
@@ -571,14 +607,16 @@ async function responsiveAccountPage(viewport, kind) {
     if (kind === 'register') {
       const cardHeights = [];
       const desktop = viewport.width >= 1024;
-      const noVerticalScroll = async step => {
+      const formFitsViewport = async step => {
         if (!desktop) return;
         const metrics = await page.evaluate(() => ({
-          viewport: innerHeight, rootClient: document.documentElement.clientHeight,
-          rootScroll: document.documentElement.scrollHeight, bodyScroll: document.body.scrollHeight,
+          viewport: innerHeight, scrollY,
+          cardTop: document.querySelector('.account-data-card').getBoundingClientRect().top,
+          cardBottom: document.querySelector('.account-data-card').getBoundingClientRect().bottom,
         }));
-        assert.ok(metrics.rootScroll <= metrics.rootClient + 1 && metrics.bodyScroll <= metrics.viewport + 1,
-          'El documento no debe tener scroll vertical en el paso ' + step + ': ' + JSON.stringify(metrics));
+        // La página tiene pie institucional debajo; lo que debe caber sin desplazarse es el formulario.
+        assert.ok(metrics.scrollY === 0 && metrics.cardTop >= -1 && metrics.cardBottom <= metrics.viewport + 1,
+          'El formulario debe verse completo sin desplazarse en el paso ' + step + ': ' + JSON.stringify(metrics));
         const g = await page.evaluate(() => {
           const rect = el => {const r=el.getBoundingClientRect();return {top:r.top,bottom:r.bottom,left:r.left,right:r.right,height:r.height,width:r.width};};
           const body=document.querySelector('[data-register-step]:not([hidden]) .form-grid');
@@ -648,7 +686,7 @@ async function responsiveAccountPage(viewport, kind) {
       assert.equal(await page.locator('#account_email').isVisible(), false, 'El correo pertenece al paso Contacto');
       assert.equal(await page.locator('#account_password').isVisible(), false, 'La contraseña pertenece al paso Acceso');
       assert.equal(await page.locator('.field-error:visible').count(),0,'No mostrar errores al cargar Identidad');
-      await noVerticalScroll(1);
+      await formFitsViewport(1);
       await captureStep(1);
 
       await page.locator('#account_first_names').fill('Usuario QA');
@@ -688,7 +726,7 @@ async function responsiveAccountPage(viewport, kind) {
       }
       assert.equal(await page.locator('#account_phone_country_code').inputValue(),'+51','El código de país debe iniciar en +51');
       assert.equal(await page.locator('.field-error:visible').count(),0,'Entrar a Contacto no debe mostrar errores sin interacción');
-      await noVerticalScroll(2);
+      await formFitsViewport(2);
       if (viewport.width === 375) {
         const mobileGrid = await page.locator('[data-register-step="2"] .form-grid').evaluate(el => ({
           overflowY:getComputedStyle(el).overflowY,
@@ -706,7 +744,7 @@ async function responsiveAccountPage(viewport, kind) {
         'Continuar debe mantener la validación en línea');
       assert.equal(await page.locator('[data-register-progress-label]').innerText(), 'Paso 2 de 3');
       await page.locator('#account_email').fill('qa@example.test');
-      await noVerticalScroll(2);
+      await formFitsViewport(2);
       await captureStep(2);
 
       const cardHeight = await page.locator('.account-data-card').evaluate(el => el.getBoundingClientRect().height);
@@ -747,7 +785,7 @@ async function responsiveAccountPage(viewport, kind) {
         assert.equal(stepThreeScroll.gradientOpacity, '0',
           '[data-register-step="3"] .form-grid::after opacity calculada=' + stepThreeScroll.gradientOpacity + '; esperado=0; geometría=' + JSON.stringify(stepThreeScroll));
       }
-      await noVerticalScroll(3);
+      await formFitsViewport(3);
       await captureStep(3);
       const nextCardHeight = await page.locator('.account-data-card').evaluate(el => el.getBoundingClientRect().height);
       assert.ok(cardHeight > 0 && nextCardHeight > 0,

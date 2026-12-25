@@ -34,7 +34,7 @@ async function auditContrast(page, label) {
   const findings = await page.evaluate(() => {
     const rgb = v => { const m=v.match(/^rgba?\((.*)\)$/); if(!m)return null;return m[1].split(',').slice(0,3).map(x=>parseFloat(x.trim())/255); };
     const lum = c => c.map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((s,v,i)=>s+v*[.2126,.7152,.0722][i],0);
-    const selectors=['body','.site-header','.nav-links a','.hero h1','.hero p','.catalog-results-heading','.catalog-product-name','.catalog-product-price','.market-login-heading h1','.footer'];
+    const selectors=['body','.portada-header','.portada-nav a','.portada-hero h1','.portada-hero h2','.portada-hero p','.catalog-results-heading','.catalog-product-name','.catalog-product-price','.market-login-heading h1','.undc-footer-info'];
     return selectors.flatMap(selector => { const el=document.querySelector(selector);if(!el)return[];const s=getComputedStyle(el),fg=rgb(s.color);let bg=null,n=el;
       while(n&&!bg){const v=getComputedStyle(n).backgroundColor;if(v!=='rgba(0, 0, 0, 0)'&&v!=='transparent')bg=rgb(v);n=n.parentElement;}
       if(!fg||!bg)return[];const large=parseFloat(s.fontSize)>=24||(parseFloat(s.fontSize)>=18.66&&Number(s.fontWeight)>=700);
@@ -103,7 +103,7 @@ async function captureResponsive() {
     finally { await page.close(); }
   };
   for (const size of sizes) {
-    await run('inicio', size, async page => { await catalogMocks(page); await page.goto(origin + '/tienda', { waitUntil:'networkidle' }); await page.locator('.hero').waitFor(); });
+    await run('inicio', size, async page => { await catalogMocks(page); await page.goto(origin + '/tienda', { waitUntil:'networkidle' }); await page.locator('.portada-hero').waitFor(); });
     await run('catalogo', size, async page => { await catalogMocks(page); await page.goto(origin + '/tienda/catalogo', { waitUntil:'domcontentloaded' }); await page.locator('.catalog-product').first().waitFor(); });
     await run('catalogo-con-carrito', size, async page => {
       await catalogMocks(page);
@@ -168,14 +168,14 @@ async function captureResponsive() {
     try {
       await authMocks(ord); await orderMocks(ord);
       await ord.goto(origin + '/tienda/carrito', { waitUntil:'domcontentloaded' });
-      const template = readFileSync(new URL('../../resources/views/modules/tienda/orders.blade.php', import.meta.url), 'utf8');
+      const template = readFileSync(new URL('../../resources/views/modules/pedidos/orders.blade.php', import.meta.url), 'utf8');
       const content = template.split("@section('content')")[1].split('@endsection')[0].replace(/\{\{ asset\('([^']+)'\) \}\}/g, (_, f) => '/' + f).replace(/\?v=\{\{[^}]+\}\}/g, '');
-      const shell = (await ord.content()).replace(/<main\b[^>]*>[\s\S]*?<\/main>/, '<main class="wrap" id="catalogo">' + content + '</main>').replace('data-market-page="cart"', 'data-market-page="orders"').replace(/<body class="[^"]*"/, '<body class="commerce-view market-cart-view market-orders-view light-mode"');
+      const shell = (await ord.content()).replace(/<main\b[^>]*>[\s\S]*?<\/main>/, '<main class="wrap" id="catalogo">' + content + '</main>').replace('data-market-page="cart"', 'data-market-page="orders"').replace(/<body class="[^"]*"/, '<body class="commerce-view market-cart-view market-orders-view ux-orders-page ux-page light-mode"');
       await ord.route('**/tienda/mis-pedidos*', r => r.fulfill({ contentType:'text/html', body:shell }));
       await ord.goto(origin + '/tienda/mis-pedidos', { waitUntil:'domcontentloaded' });
-      await ord.locator('#ordersList .order-row').waitFor();
+      await ord.locator('#ordersList .orders-table-row').waitFor();
       await shot(ord, 'mis-pedidos-lista', size);
-      await ord.getByRole('button', { name:'Ver detalle →', exact:true }).click();
+      await ord.getByRole('link', { name:'Ver detalle', exact:true }).click();
       await ord.locator('#orderDetailPanel').waitFor({ state:'visible' });
       await shot(ord, 'mis-pedidos-detalle', size);
     } catch (error) { console.warn('WARN capturas de mis-pedidos fallidas ' + size.width + ': ' + String(error.message).split('\n')[0]); }
@@ -195,7 +195,7 @@ try {
   const nav=[];
   for(const route of routes){
     const page=await openPage({width:1440,height:900},route);
-    const links=await page.locator('.site-header').evaluate(el=>[...el.querySelectorAll('a[href]')].filter(a=>{const r=a.getBoundingClientRect(),s=getComputedStyle(a);return r.width>0&&r.height>0&&s.display!=='none'&&s.visibility!=='hidden';}).map(a=>({href:a.getAttribute('href'),text:a.innerText.trim().replace(/\s+/g,' ')}))).catch(()=>[]);
+    const links=await page.locator('.portada-header').evaluate(el=>[...el.querySelectorAll('a[href]')].filter(a=>{const r=a.getBoundingClientRect(),s=getComputedStyle(a);return r.width>0&&r.height>0&&s.display!=='none'&&s.visibility!=='hidden';}).map(a=>({href:a.getAttribute('href'),text:a.innerText.trim().replace(/\s+/g,' ')}))).catch(()=>[]);
     nav.push({route,links});await auditTargets(page,'desktop '+route);await auditContrast(page,route);await page.close();
   }
   // WCAG 2.2 SC 3.2.3 exige mantener el orden relativo de los mecanismos
