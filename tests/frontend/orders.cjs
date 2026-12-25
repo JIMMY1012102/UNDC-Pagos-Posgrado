@@ -108,6 +108,13 @@ test('pending Culqi button uses the existing Culqi checkout handler',async()=>{
  const elements=descendants(b.els.get('orderDetail')),pay=elements.find(el=>el.className==='pending-pay-button'&&el.children.some(child=>child.textContent==='Pagar con Culqi'));assert.ok(pay);
  pay.listeners.click();await new Promise(resolve=>setImmediate(resolve));assert.equal(b.culqiPayments.length,1);assert.equal(b.culqiPayments[0].attemptId,42);assert.equal(b.culqiPayments[0].checkout.provider,'culqi');
 });
+test('Culqi button re-enables on open and stays disabled while charging or result is unknown',async()=>{
+ const b=boot({order:{...exampleOrder,payment_provider:'culqi',payment_enabled:true}});await b.context.orderTest.detail(exampleOrder.code);
+ const pay=descendants(b.els.get('orderDetail')).find(el=>el.className==='pending-pay-button');pay.listeners.click();await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(pay.disabled,true);const callbacks=b.culqiPayments[0];callbacks.onOpen();assert.equal(pay.disabled,false);
+ callbacks.onCharging();assert.equal(pay.disabled,true);callbacks.onRetry();assert.equal(pay.disabled,false);
+ callbacks.onCharging();assert.equal(pay.disabled,true);
+});
 
 test('orders list implements live filters, status actions and safe re-order requirements',()=>{
  const source=fs.readFileSync(path.join(__dirname,'../../public/js/undc-orders.js'),'utf8');

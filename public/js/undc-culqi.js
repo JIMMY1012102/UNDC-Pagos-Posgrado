@@ -11,12 +11,13 @@ function loadAsset(url){
 function api(path,body){
  return fetch(path,{method:'POST',credentials:'same-origin',headers:{Accept:'application/json','Content-Type':'application/json','X-CSRF-TOKEN':document.querySelector('meta[name="csrf-token"]').content},body:JSON.stringify(body)});
 }
-window.payWithCulqi=async function({code,attemptId,checkout,onDone,onMessage,onRetry}){
+window.payWithCulqi=async function({code,attemptId,checkout,onDone,onMessage,onRetry,onOpen,onCharging}){
  let checkoutInstance,deviceId=null,tokenId=null,finished=false,authenticating=false;
  const message=text=>onMessage?.(text);
  const retry=text=>{finished=true;window.removeEventListener('message',handle3DSMessage);message(text);onRetry?.();};
  const refresh=()=>{if(finished)return;finished=true;window.removeEventListener('message',handle3DSMessage);onDone?.();};
  async function charge(authentication3ds){
+  onCharging?.();
   const payload={attempt_id:attemptId,token_id:tokenId,...(deviceId?{device_fingerprint_id:deviceId}:{}),...(authentication3ds?{authentication_3ds:authentication3ds}:{})};
   let response,data;
   try{response=await api(checkout.charge_url,payload);data=await response.json();}catch(error){finished=true;window.removeEventListener('message',handle3DSMessage);message('No se pudo confirmar el resultado. Revisa el estado del pedido antes de volver a pagar.');onDone?.();return;}
@@ -54,7 +55,7 @@ window.payWithCulqi=async function({code,attemptId,checkout,onDone,onMessage,onR
    if(token){tokenId=token.id;checkoutInstance.close?.();charge();}
    else if(error){message(error.user_message||'No se pudo generar el pago. Revisa los datos e inténtalo de nuevo.');}
   };
-  checkoutInstance.open();message('Completa el formulario seguro de Culqi.');
+  checkoutInstance.open();onOpen?.();message('Completa el formulario seguro de Culqi.');
  }catch(error){retry(error.message||'No se pudo abrir Culqi. Inténtalo de nuevo.');}
 };
 })();
