@@ -2,14 +2,14 @@
 
 namespace App\Modules\Tesoreria\Http\Controllers;
 
-use App\Modules\Tesoreria\Queries\TreasuryMetricsQuery;
-use App\Modules\Tesoreria\Queries\TreasuryOverviewQuery;
+use App\Modules\Tesoreria\Queries\CalcularTotalesTesoreria;
+use App\Modules\Tesoreria\Queries\ListarPedidosYPagosTesoreria;
 use Illuminate\Http\Response;
 use Illuminate\Routing\Controller;
 
-class TreasuryPanelController extends Controller
+class PanelTesoreriaController extends Controller
 {
-    public function __invoke(TreasuryOverviewQuery $query, TreasuryMetricsQuery $metrics): Response
+    public function __invoke(ListarPedidosYPagosTesoreria $query, CalcularTotalesTesoreria $metrics): Response
     {
         return response()
             ->view('modules.tesoreria.panel', [

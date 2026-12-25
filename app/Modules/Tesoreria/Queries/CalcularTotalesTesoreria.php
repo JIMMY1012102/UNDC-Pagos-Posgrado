@@ -6,7 +6,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 /** Métricas agregadas de pedidos: solo conteos y sumas, sin datos personales. */
-final class TreasuryMetricsQuery
+final class CalcularTotalesTesoreria
 {
     public const DAYS = 14;
 

@@ -6,7 +6,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /** Lectura para Tesorería: sin escrituras y sin datos personales del comprador. */
-final class TreasuryOverviewQuery
+final class ListarPedidosYPagosTesoreria
 {
     private const LIMIT = 50;
 
