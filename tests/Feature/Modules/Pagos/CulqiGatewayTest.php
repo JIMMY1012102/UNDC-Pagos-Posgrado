@@ -155,6 +155,54 @@ class CulqiGatewayTest extends TestCase
         $this->cargo($code, ['attempt_id' => $attemptId, 'token_id' => 'tkn_test_otroTokenNuevo123'])->assertOk();
     }
 
+    public function test_operacion_denegada_400_is_a_decline_and_attempt_stays_open(): void
+    {
+        [$code, $attemptId, $orderId] = $this->openAttempt();
+        Http::fake([
+            'api.culqi.com/v2/charges' => Http::sequence()
+                ->push(['object' => 'error', 'type' => 'operacion_denegada', 'code' => 'x', 'user_message' => 'texto no documentado'], 400)
+                ->push($this->chargeBody(), 200),
+            'api.culqi.com/v2/charges/*' => Http::response($this->chargeBody(), 200),
+        ]);
+
+        $this->cargo($code, ['attempt_id' => $attemptId, 'token_id' => self::TOKEN])
+            ->assertStatus(402)
+            ->assertJsonPath('reason', 'card_declined')
+            ->assertJsonPath('message', 'Tu tarjeta fue rechazada. Intenta con otra tarjeta.');
+        $this->assertSame('initiated', DB::table('tienda_intentos_pago')->where('id', $attemptId)->value('estado'));
+        $this->assertSame('pending', DB::table('tienda_pedidos')->where('id', $orderId)->value('estado'));
+        $this->assertSame(0, DB::table('tienda_transacciones_pago')->count());
+
+        // Con otro token el mismo intento se paga.
+        $this->cargo($code, ['attempt_id' => $attemptId, 'token_id' => 'tkn_test_otroTokenNuevo123'])->assertOk();
+    }
+
+    public function test_invalid_request_error_400_stays_provider_error(): void
+    {
+        [$code, $attemptId] = $this->openAttempt();
+        Http::fake(['api.culqi.com/v2/charges' => Http::response(['object' => 'error', 'type' => 'invalid_request_error'], 400)]);
+
+        $this->cargo($code, ['attempt_id' => $attemptId, 'token_id' => self::TOKEN])
+            ->assertStatus(503)->assertJsonPath('reason', 'provider_error');
+    }
+
+    public function test_operacion_denegada_with_500_stays_unknown_and_blocks_retry(): void
+    {
+        [$code, $attemptId] = $this->openAttempt();
+        $calls = 0;
+        Http::fake(['api.culqi.com/v2/charges' => function () use (&$calls) {
+            $calls++;
+
+            return Http::response(['object' => 'error', 'type' => 'operacion_denegada'], 500);
+        }]);
+
+        $this->cargo($code, ['attempt_id' => $attemptId, 'token_id' => self::TOKEN])
+            ->assertStatus(503)->assertJsonPath('reason', 'unknown_result');
+        $this->cargo($code, ['attempt_id' => $attemptId, 'token_id' => 'tkn_test_otroTokenNuevo123'])
+            ->assertStatus(503)->assertJsonPath('reason', 'unknown_result');
+        $this->assertSame(1, $calls);
+    }
+
     public function test_timeout_returns_503_and_second_post_does_not_call_culqi(): void
     {
         [$code, $attemptId] = $this->openAttempt();

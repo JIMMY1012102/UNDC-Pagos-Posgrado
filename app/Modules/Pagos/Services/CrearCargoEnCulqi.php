@@ -112,6 +112,19 @@ final class CrearCargoEnCulqi
             }
 
             // 4xx: Culqi no cobró. Tarjeta rechazada → el intento sigue abierto para otra tarjeta.
+            // `operacion_denegada` (HTTP 400, no documentada por Culqi) también es un rechazo: solo con 4xx y
+            // con el mensaje genérico (su user_message no está documentado). Cualquier otro type sigue bloqueando.
+            if ($status >= 400 && $status < 500 && ($body['type'] ?? null) === 'operacion_denegada') {
+                Log::info('Culqi rechazó la tarjeta (operacion_denegada); el intento sigue abierto.', [
+                    'order_code' => $orderCode, 'attempt_id' => $attemptId, 'http' => $status,
+                    'type' => 'operacion_denegada',
+                    'code' => is_string($body['code'] ?? null) ? mb_substr($body['code'], 0, 40) : null,
+                    'decline_code' => is_string($body['decline_code'] ?? null) ? mb_substr($body['decline_code'], 0, 40) : null,
+                ]);
+
+                return ['done' => ['status' => 402, 'body' => ['message' => self::GENERIC_DECLINE, 'reason' => 'card_declined']]];
+            }
+
             if (($body['type'] ?? null) === 'card_error') {
                 $message = is_string($body['user_message'] ?? null) && trim($body['user_message']) !== ''
                     ? mb_substr(trim($body['user_message']), 0, 300) : self::GENERIC_DECLINE;
