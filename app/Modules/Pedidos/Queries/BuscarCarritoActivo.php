@@ -5,7 +5,7 @@ namespace App\Modules\Pedidos\Queries;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
-final class ActiveCartQuery
+final class BuscarCarritoActivo
 {
     public static function make(): Builder
     {

@@ -154,7 +154,7 @@ class OrderFlowTest extends TestCase
     public function test_claim_retires_expired_owned_cart_and_clears_its_token(): void
     {
         [$buyer, $cart] = $this->buyerCart();
-        $carts = app(\App\Modules\Pedidos\Services\CartService::class);
+        $carts = app(\App\Modules\Pedidos\Services\AgregarYQuitarDelCarrito::class);
         $anonymous = $carts->create();
         DB::table('tienda_carritos')->where('id', $cart)->update([
             'vence_en' => now()->subSecond(), 'token_hash' => hash('sha256', 'retired-token'),
@@ -267,8 +267,8 @@ class OrderFlowTest extends TestCase
     {
         [, $cart] = $this->buyerCart();
         $code = $this->postJson('/api/v1/tienda/pedidos', ['cart_id' => $cart])->json('data.code');
-        $created = app(\App\Modules\Pedidos\Services\CartService::class)->create();
-        app(\App\Modules\Pedidos\Services\CartService::class)->add($created['token'], 101, 1);
+        $created = app(\App\Modules\Pedidos\Services\AgregarYQuitarDelCarrito::class)->create();
+        app(\App\Modules\Pedidos\Services\AgregarYQuitarDelCarrito::class)->add($created['token'], 101, 1);
         $this->postJson('/api/v1/tienda/pedidos/'.$code.'/modificar', ['cart_token' => $created['token']])->assertStatus(409);
         $this->assertDatabaseHas('tienda_pedidos', ['codigo' => $code, 'estado' => 'pending']);
         $this->assertDatabaseHas('tienda_detalles_carrito', ['carrito_id' => $created['cart']['id'], 'cantidad' => 1]);
@@ -279,7 +279,7 @@ class OrderFlowTest extends TestCase
     {
         [, $cart] = $this->buyerCart();
         $this->postJson('/api/v1/tienda/pedidos', ['cart_id' => $cart])->assertCreated();
-        $anonymous = app(\App\Modules\Pedidos\Services\CartService::class)->create();
+        $anonymous = app(\App\Modules\Pedidos\Services\AgregarYQuitarDelCarrito::class)->create();
         $this->travel(25)->hours();
         $this->artisan('market:expire')->assertSuccessful();
         $this->artisan('market:expire')->assertSuccessful();
@@ -292,7 +292,7 @@ class OrderFlowTest extends TestCase
     public function test_listing_batches_detail_queries_and_preserves_response(): void
     {
         [$buyer, $cart] = $this->buyerCart();
-        $orders = app(\App\Modules\Pedidos\Services\OrderService::class);
+        $orders = app(\App\Modules\Pedidos\Services\CrearYModificarPedidos::class);
         $first = $orders->create($buyer->id, $cart);
         for ($i = 0; $i < 10; $i++) {
             $nextCart = DB::table('tienda_carritos')->insertGetId([

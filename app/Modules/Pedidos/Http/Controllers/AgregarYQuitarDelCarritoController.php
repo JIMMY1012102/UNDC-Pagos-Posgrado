@@ -3,16 +3,16 @@
 namespace App\Modules\Pedidos\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-use App\Modules\Pedidos\Exceptions\CatalogItemUnavailable;
-use App\Modules\Pedidos\Exceptions\QuantityLimitExceeded;
-use App\Modules\Pedidos\Services\CartService;
+use App\Modules\Pedidos\Exceptions\ConceptoNoDisponible;
+use App\Modules\Pedidos\Exceptions\LimiteCantidadSuperado;
+use App\Modules\Pedidos\Services\AgregarYQuitarDelCarrito;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
-final class CartController extends Controller
+final class AgregarYQuitarDelCarritoController extends Controller
 {
-    public function create(CartService $service): JsonResponse
+    public function create(AgregarYQuitarDelCarrito $service): JsonResponse
     {
         $result = $service->create();
 
@@ -23,7 +23,7 @@ final class CartController extends Controller
         ], 201)->header('Cache-Control', 'no-store');
     }
 
-    public function show(Request $request, CartService $service): JsonResponse
+    public function show(Request $request, AgregarYQuitarDelCarrito $service): JsonResponse
     {
         $token = $this->token($request);
         if ($this->requiresToken($request, $token)) {
@@ -39,7 +39,7 @@ final class CartController extends Controller
         ])->header('Cache-Control', 'no-store');
     }
 
-    public function add(Request $request, CartService $service): JsonResponse
+    public function add(Request $request, AgregarYQuitarDelCarrito $service): JsonResponse
     {
         $token = $this->token($request);
         if ($this->requiresToken($request, $token)) {
@@ -62,8 +62,8 @@ final class CartController extends Controller
 
         try {
             $cart = $service->add($token, (int) $validator->validated()['catalog_item_id'], (int) $validator->validated()['quantity'], $request->user()?->id);
-        } catch (CatalogItemUnavailable|QuantityLimitExceeded $e) {
-            $quantityLimit = $e instanceof QuantityLimitExceeded;
+        } catch (ConceptoNoDisponible|LimiteCantidadSuperado $e) {
+            $quantityLimit = $e instanceof LimiteCantidadSuperado;
 
             return response()->json([
                 'success' => false,
@@ -81,7 +81,7 @@ final class CartController extends Controller
         ])->header('Cache-Control', 'no-store');
     }
 
-    public function remove(Request $request, int $line, CartService $service): JsonResponse
+    public function remove(Request $request, int $line, AgregarYQuitarDelCarrito $service): JsonResponse
     {
         $token = $this->token($request);
         if ($this->requiresToken($request, $token)) {

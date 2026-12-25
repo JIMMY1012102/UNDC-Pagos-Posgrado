@@ -5,20 +5,20 @@ namespace App\Modules\Pedidos\Services;
 use App\Modules\Catalogo\Contracts\PreciosOficiales;
 use App\Modules\Catalogo\Contracts\NombresYPreciosCatalogo;
 use App\Modules\Pagos\Contracts\PagosDelPedido;
-use App\Modules\Pedidos\Queries\ActiveCartQuery;
+use App\Modules\Pedidos\Queries\BuscarCarritoActivo;
 use App\Support\RegistrarAuditoria;
 use App\Modules\Usuarios\Services\BuyerProfileService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
-final class OrderService
+final class CrearYModificarPedidos
 {
-    public function __construct(private readonly PreciosOficiales $prices, private readonly BuyerProfileService $profiles, private readonly PagosDelPedido $payments, private readonly CartService $carts, private readonly NombresYPreciosCatalogo $catalog, private readonly RegistrarAuditoria $audit) {}
+    public function __construct(private readonly PreciosOficiales $prices, private readonly BuyerProfileService $profiles, private readonly PagosDelPedido $payments, private readonly AgregarYQuitarDelCarrito $carts, private readonly NombresYPreciosCatalogo $catalog, private readonly RegistrarAuditoria $audit) {}
 
     public function quote(int $userId, int $cartId): array
     {
-        $cart = ActiveCartQuery::make()->where('id', $cartId)->where('usuario_id', $userId)->first();
+        $cart = BuscarCarritoActivo::make()->where('id', $cartId)->where('usuario_id', $userId)->first();
         abort_unless($cart, 404);
         $lines = DB::table('tienda_detalles_carrito')->where('carrito_id', $cartId)->orderBy('id')->get();
         $items = []; $total = 0;
@@ -122,7 +122,7 @@ final class OrderService
                 $context = $event ? json_decode($event->contexto ?? '{}', true) : [];
                 $action = $context['action'] ?? null;
                 if ($action === 'modify_order') {
-                    $cart = ActiveCartQuery::make()->where('id', $context['replacement_cart_id'] ?? 0)
+                    $cart = BuscarCarritoActivo::make()->where('id', $context['replacement_cart_id'] ?? 0)
                         ->where('usuario_id', $userId)->first();
                     if ($cart) {
                         return ['cart_id' => (int) $cart->id];
@@ -137,7 +137,7 @@ final class OrderService
                 'Solo puedes modificar un pedido pendiente, vigente y sin pagos iniciados.');
 
             // Do not overwrite another selection that the buyer has already started.
-            $active = ActiveCartQuery::make()->where('usuario_id', $userId)
+            $active = BuscarCarritoActivo::make()->where('usuario_id', $userId)
                 ->whereExists(fn ($q) => $q->selectRaw('1')->from('tienda_detalles_carrito')
                     ->whereColumn('carrito_id', 'tienda_carritos.id'))->exists();
             abort_if($active, 409, 'Ya tienes otra selección en tu carrito. Revísala antes de modificar este pedido.');

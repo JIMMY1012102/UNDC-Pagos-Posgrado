@@ -3,7 +3,7 @@
 namespace Tests\Feature\Modules\Pagos;
 
 use App\Modules\Pagos\Services\MarcarPedidoPagado;
-use App\Modules\Pedidos\Services\OrderService;
+use App\Modules\Pedidos\Services\CrearYModificarPedidos;
 use App\Support\RegistrarAuditoria;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -80,7 +80,7 @@ class AuditTrailTest extends TestCase
     {
         [, , $expiredId] = $this->payableOrder();
         DB::table('tienda_pedidos')->where('id', $expiredId)->update(['vence_en' => now()->subMinute()]);
-        app(OrderService::class)->expireDue();
+        app(CrearYModificarPedidos::class)->expireDue();
         $expiry = $this->events(RegistrarAuditoria::ORDER_STATUS_CHANGED, 'pedido', $expiredId)->sole();
         $this->assertNull($expiry->usuario_comprador_actor_id);
         $this->assertSame('expired', json_decode($expiry->contexto_seguro, true)['estado_nuevo']);

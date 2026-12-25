@@ -6,7 +6,7 @@ use App\Modules\Asistente\Contracts\AssistantProvider;
 use App\Modules\Asistente\Services\AgentAssistantProvider;
 use App\Modules\Catalogo\Contracts\DisponibilidadConcepto;
 use App\Modules\Catalogo\Services\VerificarConceptoDisponible;
-use App\Modules\Pedidos\Services\CartService;
+use App\Modules\Pedidos\Services\AgregarYQuitarDelCarrito;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use RuntimeException;
 use Tests\TestCase;
@@ -38,7 +38,7 @@ class SevenModuleBoundariesTest extends TestCase
             }
         });
 
-        $service = app(CartService::class);
+        $service = app(AgregarYQuitarDelCarrito::class);
         $created = $service->create();
 
         $this->expectException(RuntimeException::class);

@@ -189,7 +189,7 @@ class CompletePurchaseJourneyTest extends TestCase
     {
         $buyer = User::factory()->create();
         $item = (int) DB::table('tienda_conceptos_catalogo')->where('slug', 'e2e-test')->value('id');
-        $carts = app(\App\Modules\Pedidos\Services\CartService::class);
+        $carts = app(\App\Modules\Pedidos\Services\AgregarYQuitarDelCarrito::class);
         $first = $carts->create();
         $carts->add($first['token'], $item, 2);
         $owned = $carts->claim($first['token'], $buyer->id);

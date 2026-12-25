@@ -4,7 +4,7 @@ namespace App\Modules\Pedidos\Exceptions;
 
 use RuntimeException;
 
-final class CatalogItemUnavailable extends RuntimeException
+final class ConceptoNoDisponible extends RuntimeException
 {
     public function __construct()
     {

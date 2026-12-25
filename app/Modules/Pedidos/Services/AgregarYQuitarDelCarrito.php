@@ -4,12 +4,12 @@ namespace App\Modules\Pedidos\Services;
 
 use App\Modules\Catalogo\Contracts\DisponibilidadConcepto;
 use App\Modules\Catalogo\Contracts\NombresYPreciosCatalogo;
-use App\Modules\Pedidos\Exceptions\CatalogItemUnavailable;
-use App\Modules\Pedidos\Exceptions\QuantityLimitExceeded;
-use App\Modules\Pedidos\Queries\ActiveCartQuery;
+use App\Modules\Pedidos\Exceptions\ConceptoNoDisponible;
+use App\Modules\Pedidos\Exceptions\LimiteCantidadSuperado;
+use App\Modules\Pedidos\Queries\BuscarCarritoActivo;
 use Illuminate\Support\Facades\DB;
 
-final class CartService
+final class AgregarYQuitarDelCarrito
 {
     private const MAX_QUANTITY = 20;
 
@@ -102,7 +102,7 @@ final class CartService
     /** @return array<string,mixed>|null */
     public function forBuyer(int $userId): ?array
     {
-        $cart = ActiveCartQuery::make()->where('usuario_id', $userId)
+        $cart = BuscarCarritoActivo::make()->where('usuario_id', $userId)
             ->latest('id')->first();
 
         return $cart ? $this->snapshot((int) $cart->id) : null;
@@ -121,7 +121,7 @@ final class CartService
             $valid = $this->catalog->isAvailable($catalogId);
 
             if (! $valid) {
-                throw new CatalogItemUnavailable();
+                throw new ConceptoNoDisponible();
             }
 
             $line = DB::table('tienda_detalles_carrito')
@@ -133,7 +133,7 @@ final class CartService
 
             if ($line) {
                 if ((int) $line->cantidad + $quantity > self::MAX_QUANTITY) {
-                    throw new QuantityLimitExceeded();
+                    throw new LimiteCantidadSuperado();
                 }
 
                 DB::table('tienda_detalles_carrito')->where('id', $line->id)->update([
@@ -179,7 +179,7 @@ final class CartService
             return null;
         }
 
-        $query = ActiveCartQuery::make()
+        $query = BuscarCarritoActivo::make()
             ->when($token !== null,
                 fn ($q) => $q->where('token_hash', hash('sha256', $token))->whereNull('usuario_id'),
                 fn ($q) => $q->where('usuario_id', $userId));

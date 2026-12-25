@@ -5,14 +5,14 @@ namespace App\Modules\Pedidos\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Modules\Catalogo\Contracts\NombresYPreciosCatalogo;
 use App\Modules\Usuarios\Services\BuyerProfileService;
-use App\Modules\Pedidos\Services\CartService;
+use App\Modules\Pedidos\Services\AgregarYQuitarDelCarrito;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
-final class PrepurchaseController extends Controller
+final class ResumenAntesDePagarController extends Controller
 {
-    public function claim(Request $request, CartService $carts): JsonResponse
+    public function claim(Request $request, AgregarYQuitarDelCarrito $carts): JsonResponse
     {
         $validator = Validator::make($request->all(), [
             'cart_token' => ['required', 'string', 'regex:/^[a-f0-9]{64}$/D'],
@@ -28,7 +28,7 @@ final class PrepurchaseController extends Controller
             : response()->json(['success' => true, 'data' => $cart, 'message' => 'Carrito vinculado a la cuenta.'])->header('Cache-Control', 'no-store');
     }
 
-    public function summary(Request $request, CartService $carts, BuyerProfileService $profiles, NombresYPreciosCatalogo $catalog): JsonResponse
+    public function summary(Request $request, AgregarYQuitarDelCarrito $carts, BuyerProfileService $profiles, NombresYPreciosCatalogo $catalog): JsonResponse
     {
         $userId = (int) $request->user()->id;
         $complete = $profiles->isComplete($userId);
