@@ -6,7 +6,7 @@ use App\Modules\Catalogo\Services\ListarCatalogoPorOficina;
 use Throwable;
 
 /** Resume el catálogo publicado en texto compacto para dárselo al modelo. */
-class AssistantCatalogContext
+class ResumirCatalogoParaIA
 {
     private const MAX_CHARS = 8000;
 

@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Modules;
 
-use App\Modules\Asistente\Http\Controllers\AssistantController;
+use App\Modules\Asistente\Http\Controllers\ChatAsistenteController;
 use App\Modules\Usuarios\Http\Controllers\RegistroIngresoYPerfilController;
 use App\Modules\Usuarios\Http\Controllers\PerfilCompradorApiController;
 use App\Modules\Usuarios\Http\Controllers\EntrarConGoogleController;
@@ -36,7 +36,7 @@ class ModuleStructureTest extends TestCase
             'auth.google.redirect' => [EntrarConGoogleController::class, 'redirect'],
             'auth.google.callback' => [EntrarConGoogleController::class, 'callback'],
             'auth.logout' => [EntrarConGoogleController::class, 'logout'],
-            'api.asistente.mensajes.store' => [AssistantController::class, null],
+            'api.asistente.mensajes.store' => [ChatAsistenteController::class, null],
         ];
 
         foreach ($actions as $name => [$controller, $method]) {

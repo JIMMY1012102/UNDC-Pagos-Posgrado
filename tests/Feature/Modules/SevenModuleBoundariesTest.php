@@ -2,8 +2,8 @@
 
 namespace Tests\Feature\Modules;
 
-use App\Modules\Asistente\Contracts\AssistantProvider;
-use App\Modules\Asistente\Services\AgentAssistantProvider;
+use App\Modules\Asistente\Contracts\GeneradorRespuestasIA;
+use App\Modules\Asistente\Services\PedirRespuestaAgenteOtia;
 use App\Modules\Catalogo\Contracts\DisponibilidadConcepto;
 use App\Modules\Catalogo\Services\VerificarConceptoDisponible;
 use App\Modules\Pedidos\Services\AgregarYQuitarDelCarrito;
@@ -22,7 +22,7 @@ class SevenModuleBoundariesTest extends TestCase
         }
 
         $this->assertInstanceOf(VerificarConceptoDisponible::class, app(DisponibilidadConcepto::class));
-        $this->assertInstanceOf(AgentAssistantProvider::class, app(AssistantProvider::class));
+        $this->assertInstanceOf(PedirRespuestaAgenteOtia::class, app(GeneradorRespuestasIA::class));
         $this->assertNotNull(app('router')->getRoutes()->getByName('api.tienda.catalogo.index'));
         $this->assertNotNull(app('router')->getRoutes()->getByName('api.tienda.carritos.add'));
         $this->assertNotNull(app('router')->getRoutes()->getByName('api.acceso.perfil.show'));

@@ -9,7 +9,7 @@ use Illuminate\Support\Str;
  * Preguntas frecuentes de OTIA tomadas de docs/GUIA_USUARIO_OTIA.md (solo lectura):
  * cada título «## ¿…?» es una pregunta y el texto que sigue es su respuesta.
  */
-class AssistantFaq
+class PreguntasFrecuentesAsistente
 {
     public const FALLBACK = 'Ahora mismo no puedo responder esa pregunta, pero aquí tienes las preguntas frecuentes.';
 

@@ -2,8 +2,8 @@
 
 namespace Tests\Feature\Modules;
 
-use App\Modules\Asistente\Services\AssistantCatalogContext;
-use App\Modules\Asistente\Services\AssistantGuideContext;
+use App\Modules\Asistente\Services\ResumirCatalogoParaIA;
+use App\Modules\Asistente\Services\LeerGuiaDeUsoParaIA;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
@@ -156,7 +156,7 @@ class AssistantTest extends TestCase
         $this->postJson('/api/v1/asistente/mensajes', ['message' => 'Hola'])
             ->assertOk()
             ->assertJsonPath('success', true)
-            ->assertJsonPath('data.answer', \App\Modules\Asistente\Services\AssistantFaq::FALLBACK)
+            ->assertJsonPath('data.answer', \App\Modules\Asistente\Services\PreguntasFrecuentesAsistente::FALLBACK)
             ->assertJsonStructure(['data' => ['menu']]);
 
         $this->assertSame(1, $attempts);
@@ -193,7 +193,7 @@ class AssistantTest extends TestCase
         $this->postJson('/api/v1/asistente/mensajes', ['message' => 'Hola'])
             ->assertOk()
             ->assertJsonPath('success', true)
-            ->assertJsonPath('data.answer', \App\Modules\Asistente\Services\AssistantFaq::FALLBACK)
+            ->assertJsonPath('data.answer', \App\Modules\Asistente\Services\PreguntasFrecuentesAsistente::FALLBACK)
             ->assertJsonStructure(['data' => ['menu']])
             ->assertDontSee('private provider detail');
 
@@ -228,7 +228,7 @@ class AssistantTest extends TestCase
             'services.assistant_agent.token' => null,
         ]);
 
-        $this->app->instance(AssistantCatalogContext::class, new class extends AssistantCatalogContext {
+        $this->app->instance(ResumirCatalogoParaIA::class, new class extends ResumirCatalogoParaIA {
             public function __construct()
             {
             }
@@ -274,7 +274,7 @@ class AssistantTest extends TestCase
             'services.assistant_agent.token' => null,
         ]);
 
-        $this->app->instance(AssistantGuideContext::class, new AssistantGuideContext($guidePath));
+        $this->app->instance(LeerGuiaDeUsoParaIA::class, new LeerGuiaDeUsoParaIA($guidePath));
 
         $requests = [];
         Http::fake(function (Request $request) use (&$requests) {
@@ -447,6 +447,6 @@ class AssistantTest extends TestCase
 
     public function test_the_real_user_guide_is_loaded_from_docs(): void
     {
-        $this->assertStringContainsString('UNDC Market', (new AssistantGuideContext())->build());
+        $this->assertStringContainsString('UNDC Market', (new LeerGuiaDeUsoParaIA())->build());
     }
 }

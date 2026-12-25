@@ -3,7 +3,7 @@
 namespace App\Modules\Asistente\Services;
 
 /** Carga la guía de uso de la página (docs/GUIA_USUARIO_OTIA.md) como segunda fuente de OTIA. */
-class AssistantGuideContext
+class LeerGuiaDeUsoParaIA
 {
     private const MAX_CHARS = 12000;
 

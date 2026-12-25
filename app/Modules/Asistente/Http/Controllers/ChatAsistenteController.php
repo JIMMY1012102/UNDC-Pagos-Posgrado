@@ -3,16 +3,16 @@
 namespace App\Modules\Asistente\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-use App\Modules\Asistente\Exceptions\AssistantUnavailable;
-use App\Modules\Asistente\Services\AssistantFaq;
-use App\Modules\Asistente\Services\AssistantMenu;
-use App\Modules\Asistente\Services\AssistantService;
+use App\Modules\Asistente\Exceptions\AsistenteNoDisponible;
+use App\Modules\Asistente\Services\PreguntasFrecuentesAsistente;
+use App\Modules\Asistente\Services\MenuPreguntasAsistente;
+use App\Modules\Asistente\Services\ResponderMensajeAsistente;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-final class AssistantController extends Controller
+final class ChatAsistenteController extends Controller
 {
-    public function __invoke(Request $request, AssistantService $assistant, AssistantMenu $menu): JsonResponse
+    public function __invoke(Request $request, ResponderMensajeAsistente $assistant, MenuPreguntasAsistente $menu): JsonResponse
     {
         $data = $request->validate([
             'message' => ['required_without:faq_id', 'nullable', 'string', 'max:4000'],
@@ -41,11 +41,11 @@ final class AssistantController extends Controller
 
         try {
             $answer = $assistant->reply($data['message']);
-        } catch (AssistantUnavailable) {
+        } catch (AsistenteNoDisponible) {
             // Proveedor caído, sin cupo (429) o sin tiempo: se ofrece la raíz del menú.
             return response()->json([
                 'success' => true,
-                'data' => ['answer' => AssistantFaq::FALLBACK, 'menu' => $menu->root()],
+                'data' => ['answer' => PreguntasFrecuentesAsistente::FALLBACK, 'menu' => $menu->root()],
                 'message' => 'Respuesta de respaldo.',
             ])->header('Cache-Control', 'no-store');
         }
@@ -58,7 +58,7 @@ final class AssistantController extends Controller
     }
 
     /** Menú guiado: sin `nodo` devuelve la raíz; con `nodo`, ese nodo. No usa IA. */
-    public function faq(Request $request, AssistantMenu $menu): JsonResponse
+    public function faq(Request $request, MenuPreguntasAsistente $menu): JsonResponse
     {
         $data = $request->validate(['nodo' => ['nullable', 'string', 'max:160']]);
         $node = $menu->node($data['nodo'] ?? null);

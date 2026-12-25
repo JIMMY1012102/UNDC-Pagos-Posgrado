@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Modules\Asistente\Services\AssistantFaq;
+use App\Modules\Asistente\Services\PreguntasFrecuentesAsistente;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\RateLimiter;
 use Tests\TestCase;
@@ -67,7 +67,7 @@ class AsistentePreguntasFrecuentesT104Test extends TestCase
         $this->postJson('/api/v1/asistente/mensajes', ['message' => 'Hola'])
             ->assertOk()
             ->assertJsonPath('success', true)
-            ->assertJsonPath('data.answer', AssistantFaq::FALLBACK)
+            ->assertJsonPath('data.answer', PreguntasFrecuentesAsistente::FALLBACK)
             ->assertJsonStructure(['data' => ['menu' => [['id', 'etiqueta']]]]);
     }
 

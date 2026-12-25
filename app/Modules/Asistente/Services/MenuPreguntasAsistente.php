@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Log;
  * Menú guiado de OTIA en árbol (docs/OTIA_MENU.json), navegable sin IA.
  * Si el JSON falta o es inválido, se vuelve a la lista plana de preguntas frecuentes (T104).
  */
-class AssistantMenu
+class MenuPreguntasAsistente
 {
     public const ROOT_ID = 'inicio';
     public const MAX_LABEL = 40;
@@ -20,7 +20,7 @@ class AssistantMenu
     public const MAX_RELATED = 3;
 
     public function __construct(
-        private readonly AssistantFaq $faq,
+        private readonly PreguntasFrecuentesAsistente $faq,
         private readonly ?string $path = null,
     ) {
     }

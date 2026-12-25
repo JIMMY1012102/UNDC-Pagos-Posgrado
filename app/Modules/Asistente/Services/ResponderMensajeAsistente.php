@@ -2,11 +2,11 @@
 
 namespace App\Modules\Asistente\Services;
 
-use App\Modules\Asistente\Contracts\AssistantProvider;
+use App\Modules\Asistente\Contracts\GeneradorRespuestasIA;
 
-final class AssistantService
+final class ResponderMensajeAsistente
 {
-    public function __construct(private readonly AssistantProvider $provider)
+    public function __construct(private readonly GeneradorRespuestasIA $provider)
     {
     }
 

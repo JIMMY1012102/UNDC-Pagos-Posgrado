@@ -6,7 +6,7 @@ namespace App\Modules\Asistente\Services;
  * Misma instrucción de sistema que usa el agente Python (Agent/service.py).
  * Si se cambia una, hay que cambiar la otra.
  */
-final class AssistantInstructions
+final class InstruccionesParaIA
 {
     public const SYSTEM = 'Eres el asistente virtual de la Escuela de Posgrado de la UNDC. '
         .'Responde siempre en español, de forma directa, breve y natural. '

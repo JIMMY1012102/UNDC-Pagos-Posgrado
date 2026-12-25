@@ -2,7 +2,7 @@
 
 namespace App\Modules\Asistente\Contracts;
 
-interface AssistantProvider
+interface GeneradorRespuestasIA
 {
     public function generate(string $message): string;
 }

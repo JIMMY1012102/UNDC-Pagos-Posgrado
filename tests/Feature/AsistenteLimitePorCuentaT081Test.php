@@ -75,7 +75,7 @@ class AsistenteLimitePorCuentaT081Test extends TestCase
     {
         $response->assertOk()
             ->assertJsonPath('success', true)
-            ->assertJsonPath('data.answer', \App\Modules\Asistente\Services\AssistantFaq::FALLBACK)
+            ->assertJsonPath('data.answer', \App\Modules\Asistente\Services\PreguntasFrecuentesAsistente::FALLBACK)
             ->assertJsonStructure(['data' => ['menu' => [['id', 'etiqueta']]]]);
     }
 

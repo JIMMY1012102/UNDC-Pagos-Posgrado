@@ -2,14 +2,14 @@
 
 namespace App\Modules\Asistente\Services;
 
-use App\Modules\Asistente\Contracts\AssistantProvider;
-use App\Modules\Asistente\Exceptions\AssistantUnavailable;
+use App\Modules\Asistente\Contracts\GeneradorRespuestasIA;
+use App\Modules\Asistente\Exceptions\AsistenteNoDisponible;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Http\Client\ConnectionException;
 
-final class AgentAssistantProvider implements AssistantProvider
+final class PedirRespuestaAgenteOtia implements GeneradorRespuestasIA
 {
-    public function __construct(private readonly GeminiAssistantProvider $legacyProvider)
+    public function __construct(private readonly PedirRespuestaGemini $legacyProvider)
     {
     }
 
@@ -30,13 +30,13 @@ final class AgentAssistantProvider implements AssistantProvider
                 ->timeout(75)
                 ->post($url.'/messages', ['message' => $message]);
         } catch (ConnectionException) {
-            throw new AssistantUnavailable(
+            throw new AsistenteNoDisponible(
                 'No se pudo conectar con el agente del asistente. Inténtalo nuevamente más tarde.',
             );
         }
 
         if (! $response->successful()) {
-            throw new AssistantUnavailable(
+            throw new AsistenteNoDisponible(
                 'El asistente no está disponible en este momento. Inténtalo nuevamente más tarde.',
             );
         }
@@ -44,7 +44,7 @@ final class AgentAssistantProvider implements AssistantProvider
         $answer = $response->json('answer');
 
         if (! is_string($answer) || trim($answer) === '') {
-            throw new AssistantUnavailable('El asistente no pudo generar una respuesta válida.');
+            throw new AsistenteNoDisponible('El asistente no pudo generar una respuesta válida.');
         }
 
         return trim($answer);

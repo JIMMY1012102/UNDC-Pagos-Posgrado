@@ -2,8 +2,8 @@
 
 namespace App\Modules\Asistente\Http\Middleware;
 
-use App\Modules\Asistente\Services\AssistantFaq;
-use App\Modules\Asistente\Services\AssistantMenu;
+use App\Modules\Asistente\Services\PreguntasFrecuentesAsistente;
+use App\Modules\Asistente\Services\MenuPreguntasAsistente;
 use Closure;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\Request;
@@ -17,9 +17,9 @@ use Symfony\Component\HttpFoundation\Response;
  * - Con texto libre aplica `asistente-mensajes`; si se agotó el tope diario responde con éxito y las
  *   preguntas frecuentes en lugar de un 429. El límite por minuto sigue devolviendo 429.
  */
-final class AssistantThrottle
+final class LimitarMensajesAsistente
 {
-    public function __construct(private readonly AssistantMenu $menu)
+    public function __construct(private readonly MenuPreguntasAsistente $menu)
     {
     }
 
@@ -34,7 +34,7 @@ final class AssistantThrottle
                 return response()->json([
                     'success' => true,
                     'data' => [
-                        'answer' => AssistantFaq::FALLBACK,
+                        'answer' => PreguntasFrecuentesAsistente::FALLBACK,
                         'menu' => $this->menu->root(),
                     ],
                     'message' => 'Respuesta de respaldo.',

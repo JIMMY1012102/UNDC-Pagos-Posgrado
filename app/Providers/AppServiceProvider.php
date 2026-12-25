@@ -2,8 +2,8 @@
 
 namespace App\Providers;
 
-use App\Modules\Asistente\Contracts\AssistantProvider;
-use App\Modules\Asistente\Services\AgentAssistantProvider;
+use App\Modules\Asistente\Contracts\GeneradorRespuestasIA;
+use App\Modules\Asistente\Services\PedirRespuestaAgenteOtia;
 use App\Modules\Catalogo\Contracts\DisponibilidadConcepto;
 use App\Modules\Catalogo\Contracts\NombresYPreciosCatalogo;
 use App\Modules\Catalogo\Services\ListarCatalogoPorOficina;
@@ -25,7 +25,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(DisponibilidadConcepto::class, VerificarConceptoDisponible::class);
-        $this->app->bind(AssistantProvider::class, AgentAssistantProvider::class);
+        $this->app->bind(GeneradorRespuestasIA::class, PedirRespuestaAgenteOtia::class);
         $this->app->bind(NombresYPreciosCatalogo::class, ListarCatalogoPorOficina::class);
         $this->app->bind(PreciosOficiales::class, CalcularPrecioOficialConcepto::class);
         $this->app->bind(PagosDelPedido::class, BuscarPagosDelPedido::class);

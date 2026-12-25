@@ -2,16 +2,16 @@
 
 namespace App\Modules\Asistente\Services;
 
-use App\Modules\Asistente\Contracts\AssistantProvider;
-use App\Modules\Asistente\Exceptions\AssistantUnavailable;
+use App\Modules\Asistente\Contracts\GeneradorRespuestasIA;
+use App\Modules\Asistente\Exceptions\AsistenteNoDisponible;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 
-final class GeminiAssistantProvider implements AssistantProvider
+final class PedirRespuestaGemini implements GeneradorRespuestasIA
 {
     public function __construct(
-        private readonly AssistantCatalogContext $context,
-        private readonly AssistantGuideContext $guide,
+        private readonly ResumirCatalogoParaIA $context,
+        private readonly LeerGuiaDeUsoParaIA $guide,
     ) {
     }
 
@@ -21,7 +21,7 @@ final class GeminiAssistantProvider implements AssistantProvider
         $primaryModel = config('services.gemini.model');
 
         if (! is_string($apiKey) || trim($apiKey) === '' || ! is_string($primaryModel) || trim($primaryModel) === '') {
-            throw new AssistantUnavailable('El asistente no está configurado todavía. Inténtalo más tarde.');
+            throw new AsistenteNoDisponible('El asistente no está configurado todavía. Inténtalo más tarde.');
         }
 
         $configuredFallbacks = config('services.gemini.fallback_models', []);
@@ -37,7 +37,7 @@ final class GeminiAssistantProvider implements AssistantProvider
         )));
 
         $catalog = $this->context->build();
-        $system = AssistantInstructions::SYSTEM.($catalog === ''
+        $system = InstruccionesParaIA::SYSTEM.($catalog === ''
             ? ' No tienes datos del catálogo en este momento: no des importes ni códigos.'
             : "\n\nCatálogo vigente (código · nombre · importe de referencia · categoría · oficina):\n".$catalog);
 
@@ -65,7 +65,7 @@ final class GeminiAssistantProvider implements AssistantProvider
             } catch (ConnectionException) {
                 // Todos los modelos usan el mismo servicio remoto: si el servidor
                 // no puede conectarse, cambiar de modelo solo repetiría el timeout.
-                throw new AssistantUnavailable(
+                throw new AsistenteNoDisponible(
                     'No se pudo conectar con el servicio del asistente. Comprueba la conexión e inténtalo nuevamente.',
                 );
             }
@@ -79,7 +79,7 @@ final class GeminiAssistantProvider implements AssistantProvider
             }
 
             if (! $response->successful()) {
-                throw new AssistantUnavailable(
+                throw new AsistenteNoDisponible(
                     'El asistente no está disponible en este momento. Inténtalo nuevamente más tarde.',
                 );
             }
@@ -91,7 +91,7 @@ final class GeminiAssistantProvider implements AssistantProvider
             }
         }
 
-        throw new AssistantUnavailable(
+        throw new AsistenteNoDisponible(
             'El asistente no está disponible en este momento. Inténtalo nuevamente más tarde.',
         );
     }
