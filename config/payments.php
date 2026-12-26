@@ -25,8 +25,11 @@ return [
             'style-src' => ['https://js.culqi.com'],
             'connect-src' => ['https://api.culqi.com', 'https://js.culqi.com', 'https://3ds.culqi.com', 'https://checkoutview.culqi.com', 'https://secure.culqi.com', 'https://centinelapi.cardinalcommerce.com', 'https://centinelapistag.cardinalcommerce.com', 'https://client.cardinaltrusted.com', 'https://cas.client.cardinaltrusted.com'],
             // checkoutview: iframe del Checkout Custom; secure.culqi.com y Cardinal: verificación 3DS (vistos en sus scripts, no en la documentación).
-            'frame-src' => ['https://js.culqi.com', 'https://checkout.culqi.com', 'https://3ds.culqi.com', 'https://checkoutview.culqi.com', 'https://secure.culqi.com', 'https://centinelapi.cardinalcommerce.com', 'https://centinelapistag.cardinalcommerce.com', 'https://client.cardinaltrusted.com', 'https://cas.client.cardinaltrusted.com'],
+            'frame-src' => ['https://api.culqi.com', 'https://js.culqi.com', 'https://checkout.culqi.com', 'https://3ds.culqi.com', 'https://checkoutview.culqi.com', 'https://secure.culqi.com', 'https://centinelapi.cardinalcommerce.com', 'https://centinelapistag.cardinalcommerce.com', 'https://client.cardinaltrusted.com', 'https://cas.client.cardinaltrusted.com'],
             'img-src' => ['https://static.culqi.com'],
+            // Verificación 3DS: la librería de Culqi envía formularios ocultos al verificador del banco (Cardinal).
+            // Sin este permiso el navegador los bloquea en silencio y el pago se queda cargando.
+            'form-action' => ['https://centinelapi.cardinalcommerce.com', 'https://centinelapistag.cardinalcommerce.com', 'https://client.cardinaltrusted.com', 'https://cas.client.cardinaltrusted.com'],
         ],
     ],
 ];
