@@ -68,7 +68,7 @@ async function boot(page,{owned=false,authenticated=false,complete=true,resume=f
   return {status:200,ok:true,json:async()=>({success:true,data})};
  };
  const context=vm.createContext({document,window:{addEventListener(){},location:{search,assign:u=>assigned.push(u)},scrollTo(){},getSelection(){return null}},localStorage:store(local),sessionStorage:store(storage),CustomEvent:class{constructor(type,options){this.type=type;this.detail=options.detail}},URLSearchParams,Intl,MutationObserver:class{observe(){}},setTimeout:()=>0,clearTimeout(){},fetch});
- const source=read('public/js/undc-tienda.js').replace(/\}\)\(\);\s*$/, 'globalThis.marketTest={openConceptDetail,selectCatalogCategory,screen,renderCart,renderTusneCatalog,addItem,removeItem,loadCatalog,loadOffices,showPaymentPreview,get tusneConcepts(){return tusneConcepts},get tusneCategories(){return tusneCategories},catalogSuggestions,chooseSearchSuggestion:index=>suggestBoxes[0].choose(index)};})();');
+ const source=read('public/js/undc-tienda.js').replace(/\}\)\(\);\s*$/, 'globalThis.marketTest={abrirDetalleDelTramite,elegirCategoria,cambiarDePantalla,mostrarCarrito,mostrarCatalogo,agregarTramiteAlCarrito,quitarTramiteDelCarrito,cargarCatalogo,cargarOficinas,mostrarRevisionDelPedido,get tusneConcepts(){return tusneConcepts},get tusneCategories(){return tusneCategories},buscarSugerencias,chooseSearchSuggestion:index=>suggestBoxes[0].choose(index)};})();');
  vm.runInContext(source,context);await new Promise(resolve=>setImmediate(resolve));
  return {ids,assigned,storage,context,html,calls};
 }
@@ -76,7 +76,7 @@ for(const page of ['catalog','cart','login'])test(page+' initializes with only i
  const app=await boot(page);assert.equal(app.ids.has('tusneCatalog'),page==='catalog');assert.equal(app.ids.has('cartRows'),page==='cart');assert.equal(app.ids.has('marketLoginEmail'),page==='login');
  assert.equal(app.ids.get('toast').textContent,undefined,'startup should not report an exception');
  assert.deepEqual(app.assigned,[]);
- app.context.marketTest.screen(page==='cart'?'login':'cart');assert.equal(app.assigned[0],page==='cart'?'/tienda/login':'/tienda/carrito');
+ app.context.marketTest.cambiarDePantalla(page==='cart'?'login':'cart');assert.equal(app.assigned[0],page==='cart'?'/tienda/login':'/tienda/carrito');
  assert.ok(app.ids.has('accessibilityPanel'));
 });
 test('anonymous login retains pending purchase instead of consuming or redirecting it',async()=>{
@@ -102,14 +102,14 @@ test('published API concepts replace browser references and add uses numeric dat
  assert.match(app.ids.get('tusneResults').innerHTML,/data-concept-detail="12"[\s\S]*?<\/button><div class="store-card-bottom"[\s\S]*?<button[^>]*data-store-cart/);
  assert.match(app.ids.get('tusneResults').innerHTML,/Por confirmar/);
  assert.ok(app.calls.some(call=>call.url==='/api/v1/tienda/catalogo?office_id=7'));
- await app.context.marketTest.addItem('12');
+ await app.context.marketTest.agregarTramiteAlCarrito('12');
  const call=app.calls.find(call=>call.url.endsWith('/items')&&call.method==='POST');
  assert.deepEqual(JSON.parse(call.body),{catalog_item_id:12,quantity:1});
  assert.equal(call.headers.Authorization,'Bearer '+'a'.repeat(64));
  assert.equal(app.ids.get('cartBadge').textContent,1);
- app.context.marketTest.openConceptDetail('12');
+ app.context.marketTest.abrirDetalleDelTramite('12');
  assert.match(app.ids.get('conceptDialogContent').innerHTML,/>Quitar</);
- await app.context.marketTest.removeItem(99);
+ await app.context.marketTest.quitarTramiteDelCarrito(99);
  assert.equal(app.ids.get('cartBadge').textContent,0);
  assert.equal(local.get('undc_tusne_reference_cart'),'["6.15"]','old references are ignored, never promoted to purchases');
 });
@@ -137,7 +137,7 @@ test('API text is escaped before rendering cards',async()=>{
  const html=app.ids.get('tusneResults').innerHTML;
  assert.ok(!html.includes('<img src=x'));
  assert.match(html,/&lt;img/);
- app.context.marketTest.openConceptDetail('12');
+ app.context.marketTest.abrirDetalleDelTramite('12');
  assert.match(app.ids.get('conceptDialogContent').innerHTML,/&lt;script&gt;/);
 });
 
@@ -164,11 +164,11 @@ test('header search finds services across categories without accents or word-ord
 
 test('search suggestions rank exact names first, limit results and select a product',async()=>{
  const app=await boot('catalog');const api=app.context.marketTest;
- const suggestions=api.catalogSuggestions('matricula');assert.ok(suggestions.length>0);assert.ok(suggestions.length<=6);
+ const suggestions=api.buscarSugerencias('matricula');assert.ok(suggestions.length>0);assert.ok(suggestions.length<=6);
  const product=suggestions[0];
- assert.equal(api.catalogSuggestions(product.name)[0].id,product.id);
- assert.equal(api.catalogSuggestions('xyz-inexistente').length,0);
- assert.equal(api.catalogSuggestions('   ').length,0);
+ assert.equal(api.buscarSugerencias(product.name)[0].id,product.id);
+ assert.equal(api.buscarSugerencias('xyz-inexistente').length,0);
+ assert.equal(api.buscarSugerencias('   ').length,0);
  const input=app.ids.get('search'),list=app.ids.get('searchSuggestions');
  input.value='matricula';input.listeners.input();
  assert.equal(list.hidden,false);assert.equal(input.attrs['aria-expanded'],'true');
@@ -181,18 +181,18 @@ test('search suggestions rank exact names first, limit results and select a prod
 test('database categories filter API concepts, survive reload and reject unknown categories',async()=>{
  const app=await boot('catalog',{catalog:[...fixture,{...fixture[0],id:14,name:'Carné de biblioteca',category:'servicios_administrativos',category_name:'Servicios administrativos'}]});
  const api=app.context.marketTest;
- api.selectCatalogCategory('servicios_administrativos');
+ api.elegirCategoria('servicios_administrativos');
  assert.match(app.ids.get('tusneResults').innerHTML,/Carné de biblioteca/);
  assert.doesNotMatch(app.ids.get('tusneResults').innerHTML,/Prospecto de admisión/);
  assert.equal(app.ids.get('catalogResultsTitle').textContent,'Servicios administrativos');
- await api.loadCatalog();
+ await api.cargarCatalogo();
  assert.equal(app.ids.get('catalogResultsTitle').textContent,'Servicios administrativos');
- api.selectCatalogCategory('tesis_grados');
+ api.elegirCategoria('tesis_grados');
  assert.equal(api.tusneCategories.some(category=>category.id==='tesis_grados'),false);
  assert.equal(app.ids.get('catalogResultsTitle').textContent,'Servicios administrativos');
- api.selectCatalogCategory('all');
+ api.elegirCategoria('all');
  assert.match(app.ids.get('tusneResults').innerHTML,/Prospecto de admisión/);
- const login=await boot('login');login.context.marketTest.selectCatalogCategory('tramites');
+ const login=await boot('login');login.context.marketTest.elegirCategoria('tramites');
  assert.deepEqual(login.assigned,['/tienda/catalogo?category=tramites']);
  assert.deepEqual(Array.from(api.tusneCategories,category=>category.name),['Admisión','Matrícula y pensiones','Servicios administrativos']);
 });
@@ -230,11 +230,11 @@ test('category filters and labels are built from the API category code and name'
  const app=await boot('catalog',{catalog:[{...fixture[0],category:'codigo_real_a',category_name:'Nombre oficial A'},{...fixture[1],category:'codigo_real_b',category_name:'Nombre oficial B'}]});
  const api=app.context.marketTest;
  assert.deepEqual(Array.from(api.tusneCategories,category=>category.name),['Nombre oficial A','Nombre oficial B']);
- api.selectCatalogCategory('codigo_real_b');
+ api.elegirCategoria('codigo_real_b');
  assert.equal(app.ids.get('catalogResultsTitle').textContent,'Nombre oficial B');
  assert.match(app.ids.get('tusneResults').innerHTML,/Matrícula de Maestría/);
  assert.doesNotMatch(app.ids.get('tusneResults').innerHTML,/Prospecto de admisión/);
- api.selectCatalogCategory('all');
+ api.elegirCategoria('all');
  assert.equal(app.ids.get('visibleConceptCount').textContent,'Mostrando 2 de 2 trámites');
 });
 
@@ -247,7 +247,7 @@ test('product cards contain category illustration, name and formatted reference 
  assert.doesNotMatch(html,/store-card-category|store-card-code|Servicios administrativos|Cód\. 6\.15/);
  assert.match(html,/catalog-product-price">S\/ 300\.00</);
  for(const removed of ['category-tag','concept-description','concept-icon','concept-actions','data-catalog-cart','Ver detalles</','Importe</'])assert.ok(!html.includes(removed),removed);
- app.context.marketTest.openConceptDetail('12');
+ app.context.marketTest.abrirDetalleDelTramite('12');
  assert.equal(app.ids.get('conceptDialog').open,true);
  const detail=app.ids.get('conceptDialogContent').innerHTML;
  assert.match(detail,/Concepto de prueba/);
@@ -262,14 +262,14 @@ test('detail uses checkout availability, optional note and complete description'
  const card=app.ids.get('tusneResults').innerHTML;
  assert.match(card,/catalog-product-description/);assert.match(card,/Descripción completa del trámite con requisitos y detalles\./);
  assert.doesNotMatch(card,/Descripción completa del trámite con requisitos y detalles\. Requisitos/);
- app.context.marketTest.openConceptDetail('12');const detail=app.ids.get('conceptDialogContent').innerHTML;
+ app.context.marketTest.abrirDetalleDelTramite('12');const detail=app.ids.get('conceptDialogContent').innerHTML;
  assert.match(detail,/Disponible para pago en línea/);assert.match(detail,/<small>Precio<\/small>/);
  assert.match(detail,/Descripción completa del trámite con requisitos y detalles/);assert.match(detail,/Nota de prueba/);
  assert.match(detail,/dialog-product-image[\s\S]*dialog-product-copy/);
  assert.doesNotMatch(detail,/Importe referencial|Esta tarifa referencial|No habilitado para pago/);
  const withoutDescription=await boot('catalog',{catalog:[{...fixture[0],code:'OTHER',description:'',checkout_enabled:false,note:''}]});
  assert.doesNotMatch(withoutDescription.ids.get('tusneResults').innerHTML,/catalog-product-description/);
- withoutDescription.context.marketTest.openConceptDetail('12');
+ withoutDescription.context.marketTest.abrirDetalleDelTramite('12');
  assert.doesNotMatch(withoutDescription.ids.get('conceptDialogContent').innerHTML,/dialog-note|dialog-description/);
 });
 test('card description falls back to its first sentence and code map stays concise',async()=>{
@@ -294,11 +294,11 @@ test('the top navigation is the only category menu and filtering still renders p
  assert.equal(app.ids.has('catalogFilters'),false);
  assert.ok(!app.html.includes('data-category-filter='));
  assert.ok(app.context.marketTest.tusneCategories.some(category=>category.id==='matricula_pensiones'));
- app.context.marketTest.selectCatalogCategory('matricula_pensiones');
+ app.context.marketTest.elegirCategoria('matricula_pensiones');
  assert.match(app.ids.get('tusneResults').innerHTML,/Matrícula de Maestría/);
  assert.doesNotMatch(app.ids.get('tusneResults').innerHTML,/Prospecto de admisión/);
  assert.equal(app.ids.get('catalogResultsTitle').textContent,'Matrícula y pensiones');
- app.context.marketTest.selectCatalogCategory('all');
+ app.context.marketTest.elegirCategoria('all');
  assert.equal(app.ids.get('visibleConceptCount').textContent,'Mostrando 2 de 2 trámites');
 });
 
@@ -312,11 +312,11 @@ test('category buttons and title are positioned below the measured sticky header
  const query=app.context.document.querySelector;
  app.context.document.querySelector=s=>s==='.catalog-results-heading'?{getBoundingClientRect:()=>({top:500})}:s==='.portada-header'?{getBoundingClientRect:()=>({height:144})}:query(s);
  app.ids.get('storeCategoryChips').getBoundingClientRect=()=>({top:430});
- app.context.marketTest.selectCatalogCategory('matricula_pensiones');
+ app.context.marketTest.elegirCategoria('matricula_pensiones');
  assert.equal(scrolled.at(-1).top,474);
  assert.equal(scrolled.at(-1).behavior,'instant');
  assert.equal(app.ids.get('tusneCatalog').style.minHeight,'612px');
- app.context.marketTest.selectCatalogCategory('all');
+ app.context.marketTest.elegirCategoria('all');
  assert.equal(scrolled.at(-1).top,0);
  assert.equal(app.ids.get('tusneCatalog').style.minHeight,'');
 });
@@ -334,7 +334,7 @@ test('cart displays API names and loads published catalogue data for header sugg
  assert.match(app.ids.get('cartSummaryEstimate').textContent,/260[,.]45/);
  assert.ok(app.calls.some(call=>call.url.includes('/catalogo?office_id=')));
  assert.equal(cart.total_amount,null);assert.equal(cart.checkout_enabled,false);
- await app.context.marketTest.removeItem(1);
+ await app.context.marketTest.quitarTramiteDelCarrito(1);
  assert.equal(app.ids.get('cartRows').children.length,0);
  assert.equal(app.ids.get('sideContinue').disabled,true);
  assert.match(app.ids.get('cartSummaryEstimate').textContent,/0[,.]00/);
@@ -351,7 +351,7 @@ test('cart never invents a total when a reference amount is missing or invalid',
 test('payment review retains cart reference amounts and quantities before the approved quote',async()=>{
  const cart={id:7,items:[{id:1,catalog_item_id:101,name:'<script>Concepto</script>',reference_amount:'125.10',quantity:2},{id:2,catalog_item_id:102,name:'Prospecto',reference_amount:'10.25',quantity:1}],items_count:3,checkout_enabled:false,total_amount:null};
  const app=await boot('cart',{cart});
- await app.context.marketTest.showPaymentPreview();
+ await app.context.marketTest.mostrarRevisionDelPedido();
  const rows=app.ids.get('paymentPreviewItems').children;
  assert.equal(rows[0].children[0].textContent,'<script>Concepto</script>');
  assert.equal(rows[0].children[0].children[0].textContent,'Posgrado · Cantidad 2');
@@ -367,7 +367,7 @@ test('payment review retains cart reference amounts and quantities before the ap
 test('payment review keeps unknown totals pending instead of showing a partial sum',async()=>{
  for(const amount of [null,undefined,'-1.00','<script>','',true]){
   const app=await boot('cart',{cart:{items:[{id:1,catalog_item_id:101,name:'Disponible',reference_amount:'10.25',quantity:1},{id:2,catalog_item_id:102,name:'Pendiente',reference_amount:amount,quantity:1}],items_count:2}});
-  await app.context.marketTest.showPaymentPreview();
+  await app.context.marketTest.mostrarRevisionDelPedido();
   assert.match(app.ids.get('paymentPreviewItems').children[0].children[1].textContent,/10[,.]25/);
   assert.equal(app.ids.get('paymentPreviewItems').children[1].children[1].textContent,'Por confirmar');
   assert.equal(app.ids.get('paymentPreviewTotal').textContent,'Por confirmar');
@@ -378,7 +378,7 @@ test('payment review keeps unknown totals pending instead of showing a partial s
 test('linked cart accepts another concept from catalog using the owner session',async()=>{
  const cart={id:55,items:[{id:1,catalog_item_id:12,quantity:1}],items_count:1};
  const app=await boot('catalog',{authenticated:true,owned:true,cart});
- await app.context.marketTest.addItem('13');
+ await app.context.marketTest.agregarTramiteAlCarrito('13');
  const call=app.calls.find(call=>call.url.endsWith('/items')&&call.method==='POST');
  assert.ok(call);assert.equal(call.headers.Authorization,undefined);
  assert.equal(call.credentials,'same-origin');assert.equal(call.headers['X-CSRF-TOKEN'],'csrf');
@@ -390,7 +390,7 @@ test('empty linked cart is reused and its remove action stays available',async()
  const app=await boot('cart',{authenticated:true,owned:true,cart});
  assert.equal(app.calls.filter(call=>call.url.endsWith('/carritos')&&call.method==='POST').length,0);
  // Removing from a restored linked cart uses session identity as well.
- await app.context.marketTest.removeItem(1);
+ await app.context.marketTest.quitarTramiteDelCarrito(1);
  const call=app.calls.find(call=>call.method==='DELETE');
  assert.equal(call.headers.Authorization,undefined);
  assert.equal(call.credentials,'same-origin');

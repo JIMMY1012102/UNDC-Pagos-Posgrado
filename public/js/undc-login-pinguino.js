@@ -14,31 +14,31 @@
   let blinkInterval;
   let stateTimer;
 
-  function show(next) {
+  function cambiarCaraDelPinguino(next) {
     state = next;
     penguin.dataset.state = next;
     states.forEach(image => image.classList.toggle('is-visible', image.dataset.penguinState === next));
   }
 
-  function isPasswordActive() {
+  function estaEscribiendoContrasena() {
     return document.activeElement === password && eye.getAttribute('aria-pressed') !== 'true';
   }
 
-  function resetBlink() {
+  function reiniciarParpadeo() {
     clearInterval(blinkInterval);
     clearTimeout(blinkTimer);
     blinkInterval = setInterval(() => {
-      if (state !== 'normal' || isPasswordActive()) return;
-      show('eyes');
+      if (state !== 'normal' || estaEscribiendoContrasena()) return;
+      cambiarCaraDelPinguino('eyes');
       blinkTimer = setTimeout(() => {
-        if (state === 'eyes') show('normal');
+        if (state === 'eyes') cambiarCaraDelPinguino('normal');
       }, 160);
     }, 3800);
   }
 
   email.addEventListener('focus', () => {
     clearTimeout(stateTimer);
-    show('normal');
+    cambiarCaraDelPinguino('normal');
     email.dispatchEvent(new Event('input'));
   });
   email.addEventListener('input', () => {
@@ -50,27 +50,27 @@
 
   password.addEventListener('focus', () => {
     clearTimeout(stateTimer);
-    show(eye.getAttribute('aria-pressed') === 'true' ? 'normal' : 'eyes');
+    cambiarCaraDelPinguino(eye.getAttribute('aria-pressed') === 'true' ? 'normal' : 'eyes');
   });
   password.addEventListener('input', () => {
-    if (document.activeElement === password) show(eye.getAttribute('aria-pressed') === 'true' ? 'normal' : 'eyes');
+    if (document.activeElement === password) cambiarCaraDelPinguino(eye.getAttribute('aria-pressed') === 'true' ? 'normal' : 'eyes');
   });
   password.addEventListener('blur', () => {
-    if (state === 'eyes') show('normal');
+    if (state === 'eyes') cambiarCaraDelPinguino('normal');
   });
   eye.addEventListener('click', () => {
-    if (document.activeElement === password) show(password.type === 'password' ? 'eyes' : 'normal');
+    if (document.activeElement === password) cambiarCaraDelPinguino(password.type === 'password' ? 'eyes' : 'normal');
   });
 
   const alert = document.querySelector('.warning[role="alert"]');
   if (alert) {
-    show('sad');
+    cambiarCaraDelPinguino('sad');
     stateTimer = setTimeout(() => {
-      if (state === 'sad') show('normal');
+      if (state === 'sad') cambiarCaraDelPinguino('normal');
     }, 2500);
   }
 
-  resetBlink();
+  reiniciarParpadeo();
 
   form.addEventListener('submit', async event => {
     if (form.dataset.enhancementFailed === 'true') return;
@@ -98,10 +98,10 @@
         if (returnedAlert) {
           if (currentAlert) currentAlert.replaceWith(returnedAlert);
           else form.before(returnedAlert);
-          show('sad');
+          cambiarCaraDelPinguino('sad');
           clearTimeout(stateTimer);
           stateTimer = setTimeout(() => {
-            if (state === 'sad') show('normal');
+            if (state === 'sad') cambiarCaraDelPinguino('normal');
           }, 2500);
           returnedAlert.focus?.();
         } else {
@@ -112,7 +112,7 @@
         return;
       }
 
-      show('celebrating');
+      cambiarCaraDelPinguino('celebrating');
       await new Promise(resolve => setTimeout(resolve, reduced() ? 0 : 1700));
       window.location.assign(finalUrl.href);
     } catch {
