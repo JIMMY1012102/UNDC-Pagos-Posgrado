@@ -4,6 +4,7 @@
 @section('bodyClass', 'commerce-view market-cart-view market-orders-view ux-orders-page')
 @push('styles')
 <link rel="stylesheet" href="{{ asset('css/undc-pedidos.css') }}?v={{ filemtime(public_path('css/undc-pedidos.css')) }}">
+<link rel="stylesheet" href="{{ asset('css/undc-confirmando-pago.css') }}?v={{ filemtime(public_path('css/undc-confirmando-pago.css')) }}">
 @endpush
 @section('content')
 
@@ -27,6 +28,21 @@
 </section>
 <p class="payment-review-footer orders-footer">Generar un pedido no realiza un cobro ni inicia un trámite académico.</p>
 </div>
+{{-- Pantalla fija mientras se confirma el pago (js/undc-confirmando-pago.js). --}}
+<div class="confirmando-pago" id="confirmandoPago" role="dialog" aria-modal="true" aria-labelledby="confirmandoPagoTitulo" aria-describedby="confirmandoPagoAviso" tabindex="-1" hidden>
+<div class="confirmando-pago-contenido">
+<div class="confirmando-pago-pinguino" aria-hidden="true"><span class="confirmando-pago-anillo"></span><div class="confirmando-pago-caras">
+<img class="es-normal" src="{{ asset('assets/login/pinguino-normal.webp') }}" width="525" height="595" alt="">
+<img class="es-parpadeo" src="{{ asset('assets/login/pinguino-ojos-cerrados.webp') }}" width="525" height="595" alt="">
+<img class="es-celebrando" src="{{ asset('assets/login/pinguino-celebrando.webp') }}" width="525" height="595" alt="">
+</div></div>
+<h2 id="confirmandoPagoTitulo">Estamos confirmando tu pago</h2>
+<p class="confirmando-pago-paso" id="confirmandoPagoPaso" role="status" aria-live="polite"></p>
+<p class="confirmando-pago-aviso" id="confirmandoPagoAviso">Puede tardar unos segundos. No cierres esta página ni vuelvas a pagar.</p>
+<p class="confirmando-pago-demora" id="confirmandoPagoDemora" role="status" hidden>Está tardando más de lo normal. Antes de volver a pagar, revisa si tu pedido ya figura como pagado.<br><a href="/tienda/mis-pedidos">Revisar mis pedidos</a></p>
+</div>
+</div>
+<script src="{{ asset('js/undc-confirmando-pago.js') }}?v={{ filemtime(public_path('js/undc-confirmando-pago.js')) }}" defer></script>
 <script src="{{ asset('js/undc-orders.js') }}?v={{ filemtime(public_path('js/undc-orders.js')) }}" defer></script>
 <script src="{{ asset('js/undc-culqi.js') }}?v={{ filemtime(public_path('js/undc-culqi.js')) }}" defer></script>
 @endsection

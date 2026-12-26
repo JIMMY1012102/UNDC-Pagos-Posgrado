@@ -34,6 +34,13 @@ test('al abrir se notifica; token y retorno 3DS notifican el inicio de cada carg
  assert.deepEqual(b.opened,[true]);assert.deepEqual(b.charging,[]);tokenize(b);await tick();await tick();assert.deepEqual(b.charging,[true]);
  b.listeners.message?.({origin:'https://shop.example',data:{parameters3DS:{eci:'05'}}});await tick();await tick();assert.deepEqual(b.charging,[true,true]);
 });
+test('la espera es una sola pantalla: avisa la verificación del banco y no usa el fondo de carga de Culqi',async()=>{
+ const b=boot([{status:202,data:{data:{action:'3ds'}}},{status:200,data:{data:{status:'paid'}}}]),pasos=[];
+ b.config.onCharging=bancoYaVerifico=>pasos.push('cobro:'+bancoYaVerifico);b.config.onBankCheck=()=>pasos.push('banco');
+ await open(b);tokenize(b);await tick();await tick();assert.deepEqual(pasos,['cobro:false','banco']);
+ assert.equal(b.threeDS.options.showLoading,false);assert.equal(b.threeDS.options.showModal,true);
+ b.listeners.message?.({origin:'https://shop.example',data:{parameters3DS:{eci:'05'}}});await tick();await tick();assert.deepEqual(pasos,['cobro:false','banco','cobro:true']);
+});
 test('fallo de red tiene resultado desconocido y no habilita reintento',async()=>{
  const b=boot([{error:'offline'}]);await open(b);tokenize(b);await tick();
  assert.deepEqual(b.done,[true]);assert.deepEqual(b.retry,[]);assert.match(b.messages.at(-1),/No se pudo confirmar el resultado/);
