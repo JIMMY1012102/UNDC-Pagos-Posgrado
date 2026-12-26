@@ -517,6 +517,188 @@ Cambio aplicado en la T182.
 | `RegistrarAuditoria` | `recordOnce` | `anotarEventoUnaVez` |
 | `ComprobarTablasSispagos` | `missing` | `listarTablasYColumnasFaltantes` |
 
+## Funciones de JavaScript: nombre anterior y nombre actual
+
+T186. Se conservan en inglés las utilidades técnicas cortas (`api`, `toast`, `esc`, `parse`, `format`, `node`).
+
+### `public/js/undc-culqi.js`
+
+| Anterior | Actual |
+|---|---|
+| `payWithCulqi` | `abrirFormularioCulqi` |
+| `loadAsset` | `cargarArchivoDeCulqi` |
+| `message` | `mostrarMensajeDePago` |
+| `retry` | `permitirReintentarPago` |
+| `refresh` | `terminarYConsultarPedido` |
+| `charge` | `enviarCobroAlServidor` |
+| `handle3DSMessage` | `recibirRespuestaDelBanco` |
+
+### `public/js/undc-orders.js`
+
+| Anterior | Actual |
+|---|---|
+| `money` | `formatearSoles` |
+| `date` | `formatearFecha` |
+| `limaDate` | `formatearFechaDeLima` |
+| `paidDetail` | `mostrarPedidoPagado` |
+| `pendingIcon` | `crearIconoDelPedido` |
+| `purchaseSteps` | `crearPasosDeCompra` |
+| `pendingDetail` | `mostrarPedidoPorPagar` |
+| `refreshAfterPayment` | `esperarConfirmacionDelPago` |
+| `pay` | `iniciarPagoDelPedido` |
+| `detail` | `abrirDetalleDelPedido` |
+| `renderOrders` | `mostrarTablaDePedidos` |
+| `list` | `cargarMisPedidos` |
+| `reorder` | `volverAPedirLoMismo` |
+| `showList` | `volverALaListaDePedidos` |
+
+### `public/js/undc-tienda.js`
+
+| Anterior | Actual |
+|---|---|
+| `applyTheme` | `aplicarTema` |
+| `localized` | `obtenerTextoEnEspanol` |
+| `categoryById` | `buscarCategoria` |
+| `categoryForItem` | `obtenerCategoriaDelTramite` |
+| `catalogCardDescription` | `obtenerDescripcionCorta` |
+| `displayName` | `quitarMayusculasDelNombre` |
+| `rebuildCatalogCategories` | `armarCategoriasDelCatalogo` |
+| `conceptDescription` | `obtenerDescripcionCompleta` |
+| `cartGlyph` | `obtenerIconoDelCarrito` |
+| `catalogReferencePrice` | `formatearPrecioDelTramite` |
+| `categoryArtSrc` | `obtenerImagenDeCategoria` |
+| `renderConceptCard` | `crearTarjetaDeTramite` |
+| `normalizeCatalogSearch` | `quitarTildesYMayusculas` |
+| `matchesCatalogSearch` | `coincideConLaBusqueda` |
+| `searchCatalog` | `buscarEnElCatalogo` |
+| `renderHomeFeaturedCard` | `crearTarjetaDestacada` |
+| `renderTusneCatalog` | `mostrarCatalogo` |
+| `openConceptDetail` | `abrirDetalleDelTramite` |
+| `screen` | `cambiarDePantalla` |
+| `updateCategoryNavigation` | `mostrarBotonesDeCategoria` |
+| `scrollCatalogBelowHeader` | `bajarHastaLasCategorias` |
+| `selectCatalogCategory` | `elegirCategoria` |
+| `setMainView` | `cambiarVistaPrincipal` |
+| `badge` | `actualizarNumeroDelCarrito` |
+| `referenceCents` | `calcularCentimosDeLaFila` |
+| `formatCents` | `formatearCentimos` |
+| `referenceEstimate` | `calcularTotalDelCarrito` |
+| `setAmount` | `animarCambioDeMonto` |
+| `renderStoreCart` | `mostrarCarritoLateral` |
+| `renderCart` | `mostrarCarrito` |
+| `appendRow` | `agregarFilaAlCarrito` |
+| `catalogMessage` | `mostrarMensajeDelCatalogo` |
+| `loadCatalog` | `cargarCatalogo` |
+| `loadOffices` | `cargarOficinas` |
+| `loadHeaderSuggestionsCatalog` | `cargarTramitesParaSugerencias` |
+| `ensureCart` | `obtenerOCrearCarrito` |
+| `loadAnonymousCart` | `cargarCarritoSinCuenta` |
+| `setCatalogCartDrawer` | `abrirOCerrarCarritoLateral` |
+| `initializeCatalogCartDrawer` | `prepararCarritoLateral` |
+| `flyCatalogItem` | `animarTramiteHaciaElCarrito` |
+| `addItem` | `agregarTramiteAlCarrito` |
+| `removeItem` | `quitarTramiteDelCarrito` |
+| `cartHasConcepts` | `tieneTramitesElCarrito` |
+| `updateCartAction` | `actualizarBotonContinuar` |
+| `authState` | `revisarSesionYPerfil` |
+| `purchase` | `empezarCompra` |
+| `continuePurchase` | `continuarCompra` |
+| `showPaymentPreview` | `mostrarRevisionDelPedido` |
+| `refreshReview` | `actualizarResumenDeCompra` |
+| `restore` | `recuperarCarritoAlEntrar` |
+| `createSuggestBox` | `crearCajaDeSugerencias` |
+| `scheduleSearchPosition` | `reubicarSugerencias` |
+| `closeSearchSuggestions` | `cerrarSugerencias` |
+| `renderSearchSuggestions` | `mostrarSugerencias` |
+| `setHeaderSearchOpen` | `abrirOCerrarBuscador` |
+| `catalogSuggestions` | `buscarSugerencias` |
+| `rank` | `calcularParecidoConLaBusqueda` |
+| `closeHeaderMenu` | `cerrarMenu` |
+| `preference` | `leerPreferencia` |
+| `savePreference` | `guardarPreferencia` |
+| `setAccessibilitySize` | `cambiarTamanoDeLetra` |
+| `setAccessibilityTheme` | `cambiarTemaDeColores` |
+| `closeAccessibility` | `cerrarPanelDeAccesibilidad` |
+| `updateSpeechRate` | `cambiarVelocidadDeLectura` |
+| `setReadingState` | `mostrarEstadoDeLectura` |
+| `speechStatus` | `mostrarMensajeDeLectura` |
+| `stopReading` | `detenerLectura` |
+| `populateVoices` | `cargarVocesDisponibles` |
+| `readText` | `leerTextoEnVozAlta` |
+| `speakNext` | `leerSiguienteParte` |
+
+### `public/js/undc-portada.js`
+
+| Anterior | Actual |
+|---|---|
+| `updateHeader` | `marcarCabeceraAlBajar` |
+| `closeMenu` | `cerrarMenu` |
+| `scrollFeatured` | `desplazarTramitesDestacados` |
+| `normalizeKey` | `convertirEnClaveSinTildes` |
+| `categoryFor` | `obtenerCategoriaDelTramite` |
+| `figureForCategory` | `obtenerImagenDeCategoria` |
+| `setCatalogueStatus` | `mostrarMensajeDelCatalogo` |
+| `announce` | `anunciarMensaje` |
+| `paintCartCount` | `actualizarNumeroDelCarrito` |
+| `loadCatalogue` | `cargarTramitesDestacados` |
+| `createCard` | `crearTarjetaDeTramite` |
+| `readCart` | `cargarCarritoActual` |
+| `ensureCart` | `obtenerOCrearCarrito` |
+| `bumpCartCount` | `animarNumeroDelCarrito` |
+| `flyToCart` | `animarTramiteHaciaElCarrito` |
+| `paint` | `mostrarDiapositivaActual` |
+| `schedule` | `programarSiguienteDiapositiva` |
+| `goTo` | `irADiapositiva` |
+
+### `public/js/undc-assistant.js`
+
+| Anterior | Actual |
+|---|---|
+| `siteThemeIsLight` | `tieneTemaClaroLaPagina` |
+| `paintTheme` | `aplicarTemaDeOtia` |
+| `syncLauncherWithCopy` | `evitarQueOtiaTapeTexto` |
+| `scheduleSync` | `programarRevisionDePosicion` |
+| `announce` | `anunciarEstadoDeVoz` |
+| `cleanForSpeech` | `limpiarTextoParaLeer` |
+| `stopSpeaking` | `detenerVoz` |
+| `speakText` | `leerRespuestaEnVozAlta` |
+| `toggleSpeak` | `leerOCallarRespuesta` |
+| `setListening` | `mostrarSiEstaEscuchando` |
+| `setOpen` | `abrirOCerrarOtia` |
+| `addMessage` | `agregarMensajeAlChat` |
+| `addTyping` | `mostrarQueEstaEscribiendo` |
+| `closeAssistant` | `cerrarOtia` |
+| `loadNode` | `cargarTemaDelMenu` |
+| `rootNode` | `crearInicioDelMenu` |
+| `optionsOf` | `obtenerOpcionesDelTema` |
+| `menuButton` | `crearBotonDelMenu` |
+| `topicIcon` | `obtenerIconoDelTema` |
+| `renderMenu` | `mostrarMenuDePreguntas` |
+| `go` | `irATema` |
+| `show` | `mostrarTema` |
+| `pick` | `elegirOpcionDelMenu` |
+| `showWelcomeFaq` | `mostrarPreguntasDeBienvenida` |
+| `addMenuGroup` | `agregarMenuAlChat` |
+| `sendMessage` | `enviarPreguntaAOtia` |
+
+### `public/js/undc-login-pinguino.js`
+
+| Anterior | Actual |
+|---|---|
+| `show` | `cambiarCaraDelPinguino` |
+| `isPasswordActive` | `estaEscribiendoContrasena` |
+| `resetBlink` | `reiniciarParpadeo` |
+
+### `public/js/undc-register.js`
+
+| Anterior | Actual |
+|---|---|
+| `updatePasswordStrength` | `mostrarFortalezaDeContrasena` |
+| `updateFieldError` | `mostrarErrorDelCampo` |
+| `validateStep` | `validarPasoDelRegistro` |
+| `updateScrollGradient` | `mostrarSiHayMasCampos` |
+| `showStep` | `mostrarPasoDelRegistro` |
+
 ## Clases, contratos y métodos por módulo
 
 > Esta sección conserva los nombres anteriores. Sus propuestas ya no valen: los nombres vigentes de clases y funciones son los de las dos tablas de arriba.

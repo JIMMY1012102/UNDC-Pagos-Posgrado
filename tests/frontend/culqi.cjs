@@ -13,7 +13,7 @@ function boot(responses=[]){
  config.onOpen=()=>opened.push(true);config.onCharging=()=>charging.push(true);
  return {context,window,listeners,threeDS,calls,scripts,messages,done,retry,opened,charging,config,get instance(){return instance;}};
 }
-async function open(b){await b.context.window.payWithCulqi(b.config);}
+async function open(b){await b.context.window.abrirFormularioCulqi(b.config);}
 function tokenize(b){b.instance.token={id:'tkn_test_token'};b.instance.culqi();}
 test('Culqi abre checkout, genera dispositivo y envía token con CSRF; 200 refresca',async()=>{
  const b=boot();await open(b);assert.equal(b.instance.opened,true);assert.deepEqual(b.scripts,['https://3ds.culqi.com','https://js.culqi.com/checkout-js']);assert.equal(b.threeDS.resetCalls,1);assert.equal(b.instance.config.settings.amount,15000);tokenize(b);await tick();

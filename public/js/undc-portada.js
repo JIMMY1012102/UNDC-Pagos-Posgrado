@@ -7,13 +7,13 @@
     const mobileMenu = document.getElementById('portada-mobile-menu');
 
     if (header) {
-        const updateHeader = () => header.classList.toggle('is-scrolled', window.scrollY > 8);
-        window.addEventListener('scroll', updateHeader, { passive: true });
-        updateHeader();
+        const marcarCabeceraAlBajar = () => header.classList.toggle('is-scrolled', window.scrollY > 8);
+        window.addEventListener('scroll', marcarCabeceraAlBajar, { passive: true });
+        marcarCabeceraAlBajar();
     }
 
     if (menuToggle && mobileMenu) {
-        const closeMenu = () => {
+        const cerrarMenu = () => {
             menuToggle.setAttribute('aria-expanded', 'false');
             menuToggle.setAttribute('aria-label', 'Abrir menú');
             mobileMenu.hidden = true;
@@ -27,18 +27,18 @@
         });
 
         mobileMenu.addEventListener('click', event => {
-            if (event.target.closest('a')) closeMenu();
+            if (event.target.closest('a')) cerrarMenu();
         });
 
         document.addEventListener('keydown', event => {
             if (event.key === 'Escape' && !mobileMenu.hidden) {
-                closeMenu();
+                cerrarMenu();
                 menuToggle.focus();
             }
         });
 
         window.addEventListener('resize', () => {
-            if (window.innerWidth > 760) closeMenu();
+            if (window.innerWidth > 760) cerrarMenu();
         }, { passive: true });
     }
 
@@ -49,13 +49,13 @@
     const liveMessage = document.querySelector('[data-portada-live]');
     const featuredPrevious = document.querySelector('[data-portada-featured-prev]');
     const featuredNext = document.querySelector('[data-portada-featured-next]');
-    const scrollFeatured = direction => {
+    const desplazarTramitesDestacados = direction => {
         if (!catalogueList) return;
         const card = catalogueList.querySelector('.portada-featured-card');
         catalogueList.scrollBy({ left: direction * (card?.getBoundingClientRect().width + 20 || catalogueList.clientWidth), behavior: 'smooth' });
     };
-    featuredPrevious?.addEventListener('click', () => scrollFeatured(-1));
-    featuredNext?.addEventListener('click', () => scrollFeatured(1));
+    featuredPrevious?.addEventListener('click', () => desplazarTramitesDestacados(-1));
+    featuredNext?.addEventListener('click', () => desplazarTramitesDestacados(1));
     const categories = [
         { slug: 'admision', label: 'Admisión', aliases: ['admision', 'admission'] },
         { slug: 'matricula_pensiones', label: 'Matrícula y pensiones', aliases: ['matricula_pensiones', 'tuition'] },
@@ -64,20 +64,20 @@
         { slug: 'tesis_grados', label: 'Tesis y grados', aliases: ['tesis_grados', 'degrees'] },
         { slug: 'servicios_administrativos', label: 'Servicios administrativos', aliases: ['servicios_administrativos', 'administrative'] },
     ];
-    const normalizeKey = value => String(value ?? '')
+    const convertirEnClaveSinTildes = value => String(value ?? '')
         .normalize('NFD')
         .replace(/[\u0300-\u036f]/g, '')
         .trim()
         .toLocaleLowerCase()
         .replace(/[^a-z0-9]+/g, '_')
         .replace(/^_+|_+$/g, '');
-    const categoryFor = item => {
-        const category = normalizeKey(item.category);
-        const name = normalizeKey(item.category_name);
-        return categories.find(group => group.aliases.includes(category) || normalizeKey(group.label) === name) ?? null;
+    const obtenerCategoriaDelTramite = item => {
+        const category = convertirEnClaveSinTildes(item.category);
+        const name = convertirEnClaveSinTildes(item.category_name);
+        return categories.find(group => group.aliases.includes(category) || convertirEnClaveSinTildes(group.label) === name) ?? null;
     };
-    const figureForCategory = item => {
-        const group = categoryFor(item);
+    const obtenerImagenDeCategoria = item => {
+        const group = obtenerCategoriaDelTramite(item);
         if (!group) return '/assets/portada/servicios-administrativos.svg';
         const figures = {
             admision: '/assets/portada/admision.svg',
@@ -115,7 +115,7 @@
         }
         return payload.data;
     };
-    const setCatalogueStatus = (message, isError = false) => {
+    const mostrarMensajeDelCatalogo = (message, isError = false) => {
         if (catalogueStatus) {
             catalogueStatus.textContent = message;
             catalogueStatus.hidden = !message;
@@ -123,12 +123,12 @@
         }
         if (catalogueRetry) catalogueRetry.hidden = !isError;
     };
-    const announce = (message, isError = false) => {
+    const anunciarMensaje = (message, isError = false) => {
         if (!liveMessage) return;
         liveMessage.textContent = message;
         liveMessage.setAttribute('role', isError ? 'alert' : 'status');
     };
-    const paintCartCount = cart => {
+    const actualizarNumeroDelCarrito = cart => {
         if (!cartCount) return;
         const count = Number(cart?.items_count ?? cart?.items?.length ?? 0);
         const safeCount = Number.isSafeInteger(count) && count >= 0 ? count : 0;
@@ -139,11 +139,11 @@
         }
     };
     let catalogueRequest = 0;
-    const loadCatalogue = async () => {
+    const cargarTramitesDestacados = async () => {
         if (!catalogueList) return;
         const request = ++catalogueRequest;
         if (catalogueRetry) catalogueRetry.disabled = true;
-        setCatalogueStatus('Consultando el catálogo oficial.');
+        mostrarMensajeDelCatalogo('Consultando el catálogo oficial.');
 
         try {
             const officeData = await requestData('/api/v1/tienda/catalogo/oficinas');
@@ -165,7 +165,7 @@
                 const link = document.querySelector(`[data-portada-categoria="${group.slug}"]`);
                 const counter = link?.querySelector('[data-portada-contador]');
                 if (!link || !counter) return;
-                const matching = items.filter(item => categoryFor(item) === group);
+                const matching = items.filter(item => obtenerCategoriaDelTramite(item) === group);
                 const slugs = [...new Set(matching.map(item => String(item.category ?? '').trim()).filter(Boolean))];
                 const visible = matching.length > 0 && slugs.length === 1;
                 link.hidden = !visible;
@@ -175,8 +175,8 @@
             });
 
             const featured = items.slice(0, 4);
-            catalogueList.replaceChildren(...featured.map(createCard));
-            setCatalogueStatus(items.length ? '' : 'No hay trámites publicados disponibles.');
+            catalogueList.replaceChildren(...featured.map(crearTarjetaDeTramite));
+            mostrarMensajeDelCatalogo(items.length ? '' : 'No hay trámites publicados disponibles.');
         } catch {
             if (request !== catalogueRequest) return;
             catalogueList.replaceChildren();
@@ -189,13 +189,13 @@
                     counter.hidden = true;
                 }
             });
-            setCatalogueStatus('No pudimos cargar el catálogo. Inténtalo nuevamente.', true);
+            mostrarMensajeDelCatalogo('No pudimos cargar el catálogo. Inténtalo nuevamente.', true);
         } finally {
             if (request === catalogueRequest && catalogueRetry) catalogueRetry.disabled = false;
         }
     };
-    function createCard(item) {
-        const group = categoryFor(item);
+    function crearTarjetaDeTramite(item) {
+        const group = obtenerCategoriaDelTramite(item);
         const card = document.createElement('li');
         card.className = 'portada-featured-card';
         card.dataset.portadaItem = '';
@@ -204,7 +204,7 @@
         art.className = 'portada-featured-art';
         art.setAttribute('aria-hidden', 'true');
         const illustration = document.createElement('img');
-        const fallback = figureForCategory(item);
+        const fallback = obtenerImagenDeCategoria(item);
         illustration.src = typeof item.image_url === 'string' && item.image_url.trim() ? item.image_url : fallback;
         illustration.onerror = () => { illustration.onerror = null; illustration.src = fallback; };
         illustration.alt = item.name;
@@ -259,20 +259,20 @@
         return card;
     }
 
-    const readCart = async () => {
+    const cargarCarritoActual = async () => {
         try {
             const cart = await requestData('/api/v1/tienda/carritos/actual');
-            paintCartCount(cart);
+            actualizarNumeroDelCarrito(cart);
         } catch (error) {
             if ([401, 404].includes(error.status)) {
-                paintCartCount(null);
+                actualizarNumeroDelCarrito(null);
                 return;
             }
-            announce('No se pudo consultar el carrito. Inténtalo nuevamente.', true);
+            anunciarMensaje('No se pudo consultar el carrito. Inténtalo nuevamente.', true);
         }
     };
     let cartRequest = null;
-    const ensureCart = () => {
+    const obtenerOCrearCarrito = () => {
         if (!cartRequest) {
             cartRequest = (async () => {
                 const token = sessionStorage.getItem('undc_cart_token');
@@ -287,7 +287,7 @@
                     throw new Error('No se pudo iniciar el carrito.');
                 }
                 sessionStorage.setItem('undc_cart_token', created.token);
-                paintCartCount(created.cart);
+                actualizarNumeroDelCarrito(created.cart);
                 return created.cart;
             })().finally(() => {
                 cartRequest = null;
@@ -296,7 +296,7 @@
         return cartRequest;
     };
     let cartBumpTimer = null;
-    const bumpCartCount = () => {
+    const animarNumeroDelCarrito = () => {
         if (!cartCount) return;
         cartCount.classList.remove('is-bumping');
         void cartCount.offsetWidth;
@@ -305,7 +305,7 @@
         cartBumpTimer = window.setTimeout(() => cartCount.classList.remove('is-bumping'), 500);
     };
     // Bolita viajera: la ilustración del trámite vuela desde su tarjeta hasta «Mi carrito».
-    const flyToCart = button => {
+    const animarTramiteHaciaElCarrito = button => {
         const card = button.closest('.portada-featured-card');
         const image = card?.querySelector('.portada-featured-art img');
         const target = [...document.querySelectorAll('.portada-cart')].find(item => item.offsetParent !== null);
@@ -344,28 +344,28 @@
         button.disabled = true;
         button.textContent = 'Agregando…';
         try {
-            await ensureCart();
+            await obtenerOCrearCarrito();
             const token = sessionStorage.getItem('undc_cart_token');
             const cart = await requestData('/api/v1/tienda/carritos/actual/items', 'POST', {
                 catalog_item_id: Number(button.dataset.catalogItemId),
                 quantity: 1,
             }, token);
-            flyToCart(button);
-            paintCartCount(cart);
-            bumpCartCount();
+            animarTramiteHaciaElCarrito(button);
+            actualizarNumeroDelCarrito(cart);
+            animarNumeroDelCarrito();
             button.innerHTML = '<span aria-hidden="true">✓</span> Agregado';
             button.setAttribute('aria-pressed', 'true');
             button.setAttribute('aria-label', 'Trámite agregado al carrito');
-            announce('¡Trámite agregado al carrito!');
+            anunciarMensaje('¡Trámite agregado al carrito!');
         } catch (error) {
             button.disabled = false;
             button.innerHTML = '<span aria-hidden="true">🛒</span> + Agregar';
-            announce(`No se pudo agregar el trámite al carrito. ${error.message}`, true);
+            anunciarMensaje(`No se pudo agregar el trámite al carrito. ${error.message}`, true);
         }
     });
-    catalogueRetry?.addEventListener('click', loadCatalogue);
-    void readCart();
-    void loadCatalogue();
+    catalogueRetry?.addEventListener('click', cargarTramitesDestacados);
+    void cargarCarritoActual();
+    void cargarTramitesDestacados();
 
     if (!carousel) return;
 
@@ -391,7 +391,7 @@
         timer = null;
     };
 
-    const paint = () => {
+    const mostrarDiapositivaActual = () => {
         slides.forEach((slide, index) => {
             const active = index === activeIndex;
             slide.classList.toggle('is-active', active);
@@ -432,39 +432,39 @@
         if (playIcon) playIcon.hidden = !paused;
     };
 
-    const schedule = () => {
+    const programarSiguienteDiapositiva = () => {
         clearTimer();
         if (paused) return;
         timer = window.setTimeout(() => {
             activeIndex = (activeIndex + 1) % slides.length;
-            paint();
-            schedule();
+            mostrarDiapositivaActual();
+            programarSiguienteDiapositiva();
         }, duration);
     };
 
-    const goTo = index => {
+    const irADiapositiva = index => {
         activeIndex = (index + slides.length) % slides.length;
-        paint();
-        schedule();
+        mostrarDiapositivaActual();
+        programarSiguienteDiapositiva();
     };
 
-    previousButton?.addEventListener('click', () => goTo(activeIndex - 1));
-    nextButton?.addEventListener('click', () => goTo(activeIndex + 1));
-    indicators.forEach((indicator, index) => indicator.addEventListener('click', () => goTo(index)));
+    previousButton?.addEventListener('click', () => irADiapositiva(activeIndex - 1));
+    nextButton?.addEventListener('click', () => irADiapositiva(activeIndex + 1));
+    indicators.forEach((indicator, index) => indicator.addEventListener('click', () => irADiapositiva(index)));
 
     pauseButton?.addEventListener('click', () => {
         paused = !paused;
-        paint();
-        schedule();
+        mostrarDiapositivaActual();
+        programarSiguienteDiapositiva();
     });
 
     carousel.addEventListener('keydown', event => {
         if (event.key === 'ArrowLeft') {
             event.preventDefault();
-            goTo(activeIndex - 1);
+            irADiapositiva(activeIndex - 1);
         } else if (event.key === 'ArrowRight') {
             event.preventDefault();
-            goTo(activeIndex + 1);
+            irADiapositiva(activeIndex + 1);
         }
     });
 
@@ -476,17 +476,17 @@
         if (touchStartX === null) return;
         const delta = event.changedTouches[0].clientX - touchStartX;
         touchStartX = null;
-        if (Math.abs(delta) > 50) goTo(activeIndex + (delta < 0 ? 1 : -1));
+        if (Math.abs(delta) > 50) irADiapositiva(activeIndex + (delta < 0 ? 1 : -1));
     }, { passive: true });
 
     reducedMotion.addEventListener?.('change', event => {
         if (event.matches) {
             paused = true;
-            paint();
+            mostrarDiapositivaActual();
             clearTimer();
         }
     });
 
-    paint();
-    schedule();
+    mostrarDiapositivaActual();
+    programarSiguienteDiapositiva();
 })();

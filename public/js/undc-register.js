@@ -38,7 +38,7 @@ document.querySelectorAll('[data-toggle-password]').forEach(function(button){
   const passwordField=byName('password');
   const strength=card.querySelector('[data-password-strength]');
   const strengthLabel=card.querySelector('[data-password-strength-label]');
-  function updatePasswordStrength(){
+  function mostrarFortalezaDeContrasena(){
     if(!passwordField||!strength||!strengthLabel)return;
     const value=passwordField.value;
     let score=0;
@@ -49,22 +49,22 @@ document.querySelectorAll('[data-toggle-password]').forEach(function(button){
     strength.dataset.level=String(score);
     strengthLabel.textContent=value.length===0?'Fortaleza de contraseña':['Por mejorar','Básica','Intermedia','Buena','Fuerte'][score];
   }
-  passwordField?.addEventListener('input',updatePasswordStrength);
-  updatePasswordStrength();
+  passwordField?.addEventListener('input',mostrarFortalezaDeContrasena);
+  mostrarFortalezaDeContrasena();
   allFields.forEach(field=>{
     field.dataset.registerInitiallyRequired=field.required?'true':'false';
     field.addEventListener('input',()=>{
-      if(field.id==='account_password')updateFieldError(byName('password_confirmation'));
-      if(touchedFields.has(field))updateFieldError(field);
+      if(field.id==='account_password')mostrarErrorDelCampo(byName('password_confirmation'));
+      if(touchedFields.has(field))mostrarErrorDelCampo(field);
     });
-    field.addEventListener('change',()=>{if(touchedFields.has(field))updateFieldError(field);});
+    field.addEventListener('change',()=>{if(touchedFields.has(field))mostrarErrorDelCampo(field);});
     field.addEventListener('focus',()=>{field.dataset.registerFocused='true';});
     field.addEventListener('blur',()=>{
       if(field.dataset.registerFocused==='true')touchedFields.add(field);
-      if(touchedFields.has(field))updateFieldError(field);
+      if(touchedFields.has(field))mostrarErrorDelCampo(field);
     });
   });
-  function updateFieldError(field,force=false){
+  function mostrarErrorDelCampo(field,force=false){
     if(!field||(!force&&!touchedFields.has(field)))return;
     if(field.id==='account_password_confirmation'){
       const password=byName('password')?.value||'';
@@ -90,16 +90,16 @@ document.querySelectorAll('[data-toggle-password]').forEach(function(button){
       field.removeAttribute('aria-describedby');
     }
   }
-  function validateStep(step){
+  function validarPasoDelRegistro(step){
     let firstInvalid=null;
     step.querySelectorAll('input,select,textarea').forEach(field=>{
-      updateFieldError(field,true);
+      mostrarErrorDelCampo(field,true);
       if(!field.validity.valid&&!firstInvalid)firstInvalid=field;
     });
     if(firstInvalid)firstInvalid.focus({preventScroll:true});
     return !firstInvalid;
   }
-  function updateScrollGradient(){
+  function mostrarSiHayMasCampos(){
     const activeStep=steps.find(step=>!step.hidden);
     card.querySelectorAll('.register-step .form-grid').forEach(grid=>{
       const isDesktop=window.innerWidth>=768;
@@ -110,10 +110,10 @@ document.querySelectorAll('[data-toggle-password]').forEach(function(button){
     });
   }
   card.querySelectorAll('.register-step .form-grid').forEach(grid=>{
-    grid.addEventListener('scroll',updateScrollGradient,{passive:true});
+    grid.addEventListener('scroll',mostrarSiHayMasCampos,{passive:true});
   });
-  window.addEventListener('resize',updateScrollGradient);
-  function showStep(number,moveFocus=true){
+  window.addEventListener('resize',mostrarSiHayMasCampos);
+  function mostrarPasoDelRegistro(number,moveFocus=true){
     steps.forEach((step,index)=>{
       const active=index===number-1;
       step.hidden=!active;
@@ -131,7 +131,7 @@ document.querySelectorAll('[data-toggle-password]').forEach(function(button){
       else segment.removeAttribute('aria-current');
       segment.setAttribute('aria-label',['Identidad','Contacto','Acceso'][index]+(state==='complete'?', completado':state==='current'?', paso actual':', pendiente'));
     });
-    updateScrollGradient();
+    mostrarSiHayMasCampos();
     if(moveFocus){
       const first=steps[number-1].querySelector('input:not([type="hidden"]),select,textarea');
       first?.focus({preventScroll:true});
@@ -139,13 +139,13 @@ document.querySelectorAll('[data-toggle-password]').forEach(function(button){
   }
   form.querySelectorAll('[data-register-next]').forEach((button,index)=>{
     button.addEventListener('click',()=>{
-      if(validateStep(steps[index]))showStep(index+2);
+      if(validarPasoDelRegistro(steps[index]))mostrarPasoDelRegistro(index+2);
     });
   });
   form.querySelectorAll('[data-register-back]').forEach(button=>{
     button.addEventListener('click',()=>{
       const current=steps.findIndex(step=>!step.hidden);
-      showStep(Math.max(1,current));
+      mostrarPasoDelRegistro(Math.max(1,current));
     });
   });
   form.addEventListener('submit',event=>{
@@ -154,10 +154,10 @@ document.querySelectorAll('[data-toggle-password]').forEach(function(button){
       step.querySelectorAll('input,select,textarea').forEach(field=>{
         field.required=field.dataset.registerInitiallyRequired==='true';
       });
-      if(!validateStep(step)){
+      if(!validarPasoDelRegistro(step)){
         event.preventDefault();
-        showStep(index+1);
-        validateStep(step);
+        mostrarPasoDelRegistro(index+1);
+        validarPasoDelRegistro(step);
         return;
       }
     }
@@ -186,5 +186,5 @@ document.querySelectorAll('[data-toggle-password]').forEach(function(button){
       }
     }
   });
-  showStep(initialStep,false);
+  mostrarPasoDelRegistro(initialStep,false);
 })();

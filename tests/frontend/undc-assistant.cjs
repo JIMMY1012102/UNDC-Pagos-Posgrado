@@ -19,7 +19,7 @@ test('T116: la mascota es el lanzador accesible ; portada con pingüino grande y
     assert.match(css, /body\.market-reference-home \.undc-assistant-launcher::after\{content:"¿Necesitas ayuda\?/);
     assert.match(css, /body\.market-reference-home \.portada-otia-pinguino\{display:block\}/);
     assert.match(portada, /market-reference-home \.undc-assistant \.undc-assistant-launcher::after \{ content: none; \}/);
-    assert.match(js, /launcher\.addEventListener\('click', \(\) => setOpen\(panel\.hidden\)\)/);
+    assert.match(js, /launcher\.addEventListener\('click', \(\) => abrirOCerrarOtia\(panel\.hidden\)\)/);
 });
 
 test('OTIA reproduce la superficie y los temas de la referencia', () => {
@@ -47,7 +47,7 @@ test('reiniciar el chat conserva el contenedor de bienvenida al reemplazar grupo
     const js = read('public/js/undc-assistant.js');
     assert.match(js, /messages\.querySelectorAll\('\.undc-assistant-message\.undc-assistant-faq'\)\.forEach\(\(old\) => old\.remove\(\)\)/);
     assert.match(js, /const welcomeFaq = root\.querySelector\('\[data-assistant-faq\]'\)/);
-    assert.match(js, /const showWelcomeFaq = \(\) => \{[\s\S]*?renderMenu\(welcomeFaq, node, false\)/);
+    assert.match(js, /const mostrarPreguntasDeBienvenida = \(\) => \{[\s\S]*?mostrarMenuDePreguntas\(welcomeFaq, node, false\)/);
 });
 
 test('las recomendaciones de conversación se muestran en tarjeta vertical y conservan navegación', () => {

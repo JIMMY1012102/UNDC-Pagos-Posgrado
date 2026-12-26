@@ -21,25 +21,25 @@
     if (!launcher || !panel || !closeButton || !messages || !form || !input || !sendButton) return;
 
     // Sin preferencia guardada, el panel sigue el tema activo del sitio.
-    const siteThemeIsLight = () => document.body.dataset.uxTheme === 'light' || document.documentElement.dataset.uxTheme === 'light';
+    const tieneTemaClaroLaPagina = () => document.body.dataset.uxTheme === 'light' || document.documentElement.dataset.uxTheme === 'light';
     let savedTheme = null;
     try { savedTheme = localStorage.getItem('undc-assistant-theme'); } catch (e) { /* sin almacenamiento */ }
-    const paintTheme = (light) => {
+    const aplicarTemaDeOtia = (light) => {
         root.classList.toggle('light', light);
         themeButton?.setAttribute('aria-pressed', String(light));
         if (themeButton) themeButton.title = light ? 'Cambiar a tema oscuro' : 'Cambiar a tema claro';
         if (themeButton) themeButton.setAttribute('aria-label', themeButton.title);
     };
-    paintTheme(savedTheme ? savedTheme === 'light' : siteThemeIsLight());
+    aplicarTemaDeOtia(savedTheme ? savedTheme === 'light' : tieneTemaClaroLaPagina());
     themeButton?.addEventListener('click', () => {
         const light = !root.classList.contains('light');
-        paintTheme(light);
+        aplicarTemaDeOtia(light);
         savedTheme = light ? 'light' : 'dark';
         try { localStorage.setItem('undc-assistant-theme', savedTheme); } catch (e) { /* sin almacenamiento */ }
     });
     if ('MutationObserver' in window) {
         new MutationObserver(() => {
-            if (!savedTheme) paintTheme(siteThemeIsLight());
+            if (!savedTheme) aplicarTemaDeOtia(tieneTemaClaroLaPagina());
         }).observe(document.body, { attributes: true, attributeFilter: ['data-ux-theme'] });
     }
 
@@ -53,7 +53,7 @@
             let frame = 0;
             const intersects = (a, b) => a.right > b.left && a.left < b.right
                 && a.bottom > b.top && a.top < b.bottom;
-            const syncLauncherWithCopy = () => {
+            const evitarQueOtiaTapeTexto = () => {
                 frame = 0;
                 const current = launcher.getBoundingClientRect();
                 const natural = {
@@ -77,18 +77,18 @@
                     root.style.setProperty('--undc-assistant-lift', appliedLift + 'px');
                 }
             };
-            const scheduleSync = () => {
-                if (!frame) frame = window.requestAnimationFrame(syncLauncherWithCopy);
+            const programarRevisionDePosicion = () => {
+                if (!frame) frame = window.requestAnimationFrame(evitarQueOtiaTapeTexto);
             };
-            window.addEventListener('scroll', scheduleSync, { passive: true });
-            window.addEventListener('resize', scheduleSync, { passive: true });
+            window.addEventListener('scroll', programarRevisionDePosicion, { passive: true });
+            window.addEventListener('resize', programarRevisionDePosicion, { passive: true });
             if ('ResizeObserver' in window) {
-                const observer = new ResizeObserver(scheduleSync);
+                const observer = new ResizeObserver(programarRevisionDePosicion);
                 protectedCopy.forEach(element => observer.observe(element));
                 observer.observe(launcher);
             }
-            launcher.querySelector('img')?.addEventListener('load', scheduleSync, { once: true });
-            scheduleSync();
+            launcher.querySelector('img')?.addEventListener('load', programarRevisionDePosicion, { once: true });
+            programarRevisionDePosicion();
         }
     }
 
@@ -98,27 +98,27 @@
     const voiceStatus = root.querySelector('[data-assistant-voice-status]');
     const autoReadButton = root.querySelector('[data-assistant-autoread]');
     const micButton = root.querySelector('[data-assistant-mic]');
-    const announce = (text) => { if (voiceStatus) voiceStatus.textContent = text; };
+    const anunciarEstadoDeVoz = (text) => { if (voiceStatus) voiceStatus.textContent = text; };
     let autoRead = false;
     try { autoRead = localStorage.getItem('undc-assistant-autoread') === '1'; } catch (e) { /* sin almacenamiento */ }
     let speakingButton = null;
 
-    const cleanForSpeech = (text) => String(text)
+    const limpiarTextoParaLeer = (text) => String(text)
         .replace(/[•*_#`>]+/g, ' ')
         .replace(/S\/\s?/g, 'soles ')
         .replace(/\s+/g, ' ')
         .trim();
 
-    const stopSpeaking = () => {
+    const detenerVoz = () => {
         if (!speech) return;
         speech.cancel();
         if (speakingButton) { speakingButton.classList.remove('is-speaking'); speakingButton = null; }
     };
 
-    const speakText = (text, button = null) => {
+    const leerRespuestaEnVozAlta = (text, button = null) => {
         if (!speech) return;
-        stopSpeaking();
-        const utterance = new SpeechSynthesisUtterance(cleanForSpeech(text));
+        detenerVoz();
+        const utterance = new SpeechSynthesisUtterance(limpiarTextoParaLeer(text));
         utterance.lang = 'es-PE';
         const voices = speech.getVoices();
         const voice = voices.find((v) => v.lang.toLowerCase() === 'es-pe')
@@ -132,9 +132,9 @@
         speech.speak(utterance);
     };
 
-    const toggleSpeak = (text, button) => {
-        if (speakingButton === button) { stopSpeaking(); return; }
-        speakText(text, button);
+    const leerOCallarRespuesta = (text, button) => {
+        if (speakingButton === button) { detenerVoz(); return; }
+        leerRespuestaEnVozAlta(text, button);
     };
 
     if (speech && autoReadButton) {
@@ -148,9 +148,9 @@
         autoReadButton.addEventListener('click', () => {
             autoRead = !autoRead;
             try { localStorage.setItem('undc-assistant-autoread', autoRead ? '1' : '0'); } catch (e) { /* sin almacenamiento */ }
-            if (!autoRead) stopSpeaking();
+            if (!autoRead) detenerVoz();
             paint();
-            announce(autoRead ? 'Lectura de respuestas activada' : 'Lectura de respuestas desactivada');
+            anunciarEstadoDeVoz(autoRead ? 'Lectura de respuestas activada' : 'Lectura de respuestas desactivada');
         });
     }
 
@@ -158,17 +158,17 @@
     let listening = false;
     if (Recognition && micButton) {
         micButton.hidden = false;
-        const setListening = (on) => {
+        const mostrarSiEstaEscuchando = (on) => {
             listening = on;
             micButton.setAttribute('aria-pressed', String(on));
             micButton.classList.toggle('is-listening', on);
             micButton.setAttribute('aria-label', on ? 'Detener el dictado' : 'Dictar con la voz');
             micButton.title = on ? 'Detener el dictado' : 'Dictar con la voz';
-            announce(on ? 'Escuchando…' : '');
+            anunciarEstadoDeVoz(on ? 'Escuchando…' : '');
         };
         micButton.addEventListener('click', () => {
             if (listening) { recognizer?.stop(); return; }
-            stopSpeaking();
+            detenerVoz();
             recognizer = new Recognition();
             recognizer.lang = 'es-PE';
             recognizer.interimResults = true;
@@ -182,23 +182,23 @@
             };
             recognizer.onerror = (event) => {
                 const denied = event.error === 'not-allowed' || event.error === 'service-not-allowed';
-                if (denied) announce('No hay permiso para usar el micrófono.');
-                else if (event.error === 'no-speech') announce('No te escuché. Inténtalo otra vez.');
-                setListening(false);
+                if (denied) anunciarEstadoDeVoz('No hay permiso para usar el micrófono.');
+                else if (event.error === 'no-speech') anunciarEstadoDeVoz('No te escuché. Inténtalo otra vez.');
+                mostrarSiEstaEscuchando(false);
             };
-            recognizer.onend = () => setListening(false);
-            try { recognizer.start(); setListening(true); } catch (e) { setListening(false); }
+            recognizer.onend = () => mostrarSiEstaEscuchando(false);
+            try { recognizer.start(); mostrarSiEstaEscuchando(true); } catch (e) { mostrarSiEstaEscuchando(false); }
         });
     }
 
-    const setOpen = (open) => {
+    const abrirOCerrarOtia = (open) => {
         panel.hidden = !open;
         launcher.setAttribute('aria-expanded', String(open));
-        if (open) { showWelcomeFaq(); window.setTimeout(() => closeButton.focus(), 0); }
-        else { stopSpeaking(); if (listening) recognizer?.stop(); }
+        if (open) { mostrarPreguntasDeBienvenida(); window.setTimeout(() => closeButton.focus(), 0); }
+        else { detenerVoz(); if (listening) recognizer?.stop(); }
     };
 
-    const addMessage = (text, role, extraClass = '') => {
+    const agregarMensajeAlChat = (text, role, extraClass = '') => {
         const item = document.createElement('div');
         item.className = 'undc-assistant-message is-' + role + (extraClass ? ' ' + extraClass : '');
         if (role === 'bot' && avatarUrl) {
@@ -225,7 +225,7 @@
                 speak.setAttribute('aria-label', 'Escuchar esta respuesta');
                 speak.title = 'Escuchar esta respuesta';
                 speak.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>';
-                speak.addEventListener('click', () => toggleSpeak(text, speak));
+                speak.addEventListener('click', () => leerOCallarRespuesta(text, speak));
                 meta.appendChild(speak);
             }
             item.appendChild(meta);
@@ -236,8 +236,8 @@
     };
 
     // Indicador «OTIA está escribiendo» con tres puntos.
-    const addTyping = () => {
-        const item = addMessage('', 'bot', 'is-pending');
+    const mostrarQueEstaEscribiendo = () => {
+        const item = agregarMensajeAlChat('', 'bot', 'is-pending');
         item.setAttribute('role', 'status');
         item.setAttribute('aria-label', 'OTIA está escribiendo');
         const paragraph = item.querySelector('p');
@@ -250,21 +250,21 @@
         return item;
     };
 
-    launcher.addEventListener('click', () => setOpen(panel.hidden));
+    launcher.addEventListener('click', () => abrirOCerrarOtia(panel.hidden));
     root.querySelector('.portada-otia-pinguino')?.addEventListener('click', () => launcher.click());
-    const closeAssistant = () => {
-        setOpen(false);
+    const cerrarOtia = () => {
+        abrirOCerrarOtia(false);
         launcher.focus();
     };
 
     closeButton.addEventListener('click', () => {
-        closeAssistant();
+        cerrarOtia();
     });
 
     document.addEventListener('keydown', (event) => {
         if (event.key === 'Escape' && !panel.hidden) {
             event.preventDefault();
-            closeAssistant();
+            cerrarOtia();
         }
     });
 
@@ -273,7 +273,7 @@
     const ROOT = 'inicio';
     const nodeCache = new Map();
 
-    const loadNode = (id = ROOT) => {
+    const cargarTemaDelMenu = (id = ROOT) => {
         if (nodeCache.has(id)) return Promise.resolve(nodeCache.get(id));
         const url = '/api/v1/asistente/preguntas' + (id === ROOT ? '' : '?nodo=' + encodeURIComponent(id));
         return fetch(url, { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
@@ -286,10 +286,10 @@
             .catch(() => null);
     };
 
-    const rootNode = (options) => ({ id: ROOT, nivel: 0, padre: null, respuesta: null, hijos: options, relacionados: [] });
-    const optionsOf = (node) => (node.hijos.length ? node.hijos : (node.relacionados || []));
+    const crearInicioDelMenu = (options) => ({ id: ROOT, nivel: 0, padre: null, respuesta: null, hijos: options, relacionados: [] });
+    const obtenerOpcionesDelTema = (node) => (node.hijos.length ? node.hijos : (node.relacionados || []));
 
-    const menuButton = (label, className, onClick) => {
+    const crearBotonDelMenu = (label, className, onClick) => {
         const button = document.createElement('button');
         button.type = 'button';
         button.className = className;
@@ -298,7 +298,7 @@
         return button;
     };
 
-    const topicIcon = (label) => {
+    const obtenerIconoDelTema = (label) => {
         const value = String(label || '').toLocaleLowerCase('es');
         if (/pago|pagar/.test(value)) return '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h3"/></svg>';
         if (/pedido|orden/.test(value)) return '<svg viewBox="0 0 24 24"><path d="M4 7h16l-1 13H5L4 7Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg>';
@@ -310,9 +310,9 @@
 
     // Dibuja las opciones del nodo y los botones «← Volver» e «Inicio» dentro de `container`.
     // `inChat` indica si se navega dentro de la conversación (agrega mensajes) o en la bienvenida (se redibuja).
-    const renderMenu = (container, node, inChat) => {
+    const mostrarMenuDePreguntas = (container, node, inChat) => {
         container.textContent = '';
-        const options = optionsOf(node);
+        const options = obtenerOpcionesDelTema(node);
         if (!options.length && node.id === ROOT) { container.hidden = true; return; }
         container.hidden = false;
         container.dataset.nivel = String(node.nivel);
@@ -345,24 +345,24 @@
         container.appendChild(optionList);
         const optionLevel = String(node.hijos.length ? node.nivel + 1 : node.nivel);
         options.forEach((option) => {
-            const button = menuButton(option.etiqueta, 'undc-assistant-faq-button', () => pick(option, container, inChat));
+            const button = crearBotonDelMenu(option.etiqueta, 'undc-assistant-faq-button', () => elegirOpcionDelMenu(option, container, inChat));
             button.dataset.nivel = optionLevel;
             if (node.nivel === 0) {
                 button.classList.add('is-topic');
                 const icon = document.createElement('span');
                 icon.className = 'undc-assistant-faq-icon';
                 icon.setAttribute('aria-hidden', 'true');
-                icon.innerHTML = topicIcon(option.etiqueta);
+                icon.innerHTML = obtenerIconoDelTema(option.etiqueta);
                 button.prepend(icon);
             }
             optionList.appendChild(button);
         });
         if (node.id !== ROOT) {
-            const go = (id) => () => loadNode(id).then((target) => { if (target) show(target, container, inChat); });
-            const back = menuButton('← Volver', 'undc-assistant-faq-button', go(node.padre || ROOT));
+            const irATema = (id) => () => cargarTemaDelMenu(id).then((target) => { if (target) mostrarTema(target, container, inChat); });
+            const back = crearBotonDelMenu('← Volver', 'undc-assistant-faq-button', irATema(node.padre || ROOT));
             back.dataset.accion = 'volver';
             back.classList.add('is-navigation');
-            const home = menuButton('Inicio', 'undc-assistant-faq-button', go(ROOT));
+            const home = crearBotonDelMenu('Inicio', 'undc-assistant-faq-button', irATema(ROOT));
             home.dataset.accion = 'inicio';
             home.classList.add('is-navigation');
             container.append(back, home);
@@ -370,28 +370,28 @@
     };
 
     // Muestra un nodo: en la bienvenida redibuja el mismo contenedor; en el chat agrega un grupo nuevo.
-    const show = (node, container, inChat) => {
-        if (!inChat) { renderMenu(container, node, false); return; }
-        addMenuGroup(node);
+    const mostrarTema = (node, container, inChat) => {
+        if (!inChat) { mostrarMenuDePreguntas(container, node, false); return; }
+        agregarMenuAlChat(node);
     };
 
     // Un tema abre sus hijos; una pregunta con respuesta se envía por faq_id (sin IA).
-    const pick = (option, container, inChat) => {
+    const elegirOpcionDelMenu = (option, container, inChat) => {
         if (sendButton.disabled) return;
-        loadNode(option.id).then((node) => {
-            if (!node || node.respuesta) { sendMessage({ text: option.etiqueta, faqId: option.id }); return; }
-            if (inChat) addMessage(option.etiqueta, 'user');
-            show(node, container, inChat);
+        cargarTemaDelMenu(option.id).then((node) => {
+            if (!node || node.respuesta) { enviarPreguntaAOtia({ text: option.etiqueta, faqId: option.id }); return; }
+            if (inChat) agregarMensajeAlChat(option.etiqueta, 'user');
+            mostrarTema(node, container, inChat);
         });
     };
 
     const welcomeFaq = root.querySelector('[data-assistant-faq]');
-    const showWelcomeFaq = () => {
-        if (welcomeFaq) loadNode(ROOT).then((node) => { if (node) renderMenu(welcomeFaq, node, false); });
+    const mostrarPreguntasDeBienvenida = () => {
+        if (welcomeFaq) cargarTemaDelMenu(ROOT).then((node) => { if (node) mostrarMenuDePreguntas(welcomeFaq, node, false); });
     };
 
     // Botones del menú al final de la conversación (reemplaza el grupo anterior).
-    const addMenuGroup = (node) => {
+    const agregarMenuAlChat = (node) => {
         messages.querySelectorAll('.undc-assistant-message.undc-assistant-faq').forEach((old) => old.remove());
         const container = document.createElement('div');
         // «undc-assistant-message» hace que «Nueva conversación» también lo borre.
@@ -401,7 +401,7 @@
         container.setAttribute('role', 'group');
         container.setAttribute('aria-label', 'Preguntas frecuentes');
         messages.appendChild(container);
-        renderMenu(container, node, true);
+        mostrarMenuDePreguntas(container, node, true);
         container.querySelector('.undc-assistant-faq-breadcrumb')?.remove();
         if (!isRoot) {
             const card = document.createElement('div');
@@ -426,18 +426,18 @@
 
     let pendingRequest = null;
 
-    const sendMessage = async ({ text, faqId = null }) => {
+    const enviarPreguntaAOtia = async ({ text, faqId = null }) => {
         const message = String(text || '').trim();
         if (!message || sendButton.disabled) return;
         if (listening) recognizer?.stop();
-        stopSpeaking();
+        detenerVoz();
 
-        addMessage(message, 'user');
+        agregarMensajeAlChat(message, 'user');
         root.classList.add('has-conversation');
         input.value = '';
         input.style.height = '';
         sendButton.disabled = true;
-        const pending = addTyping();
+        const pending = mostrarQueEstaEscribiendo();
         const controller = new AbortController();
         pendingRequest = controller;
 
@@ -459,16 +459,16 @@
                 throw new Error(payload?.message || 'No pude procesar tu consulta. Inténtalo nuevamente.');
             }
             pending.remove();
-            const bubble = addMessage(payload.data.answer, 'bot');
-            if (payload.data.nodo) addMenuGroup(payload.data.nodo);
-            else if (Array.isArray(payload.data.menu) && payload.data.menu.length) addMenuGroup(rootNode(payload.data.menu));
-            if (autoRead) speakText(payload.data.answer);
+            const bubble = agregarMensajeAlChat(payload.data.answer, 'bot');
+            if (payload.data.nodo) agregarMenuAlChat(payload.data.nodo);
+            else if (Array.isArray(payload.data.menu) && payload.data.menu.length) agregarMenuAlChat(crearInicioDelMenu(payload.data.menu));
+            if (autoRead) leerRespuestaEnVozAlta(payload.data.answer);
         } catch (error) {
             pending.remove();
             if (error.name === 'AbortError' || controller.signal.aborted) return;
-            const bubble = addMessage(error.message || 'No se pudo conectar con el asistente. Inténtalo nuevamente.', 'bot', 'is-error');
+            const bubble = agregarMensajeAlChat(error.message || 'No se pudo conectar con el asistente. Inténtalo nuevamente.', 'bot', 'is-error');
             // Sin respuesta del servidor: igual se ofrece la raíz del menú si ya está cargada.
-            if (nodeCache.has(ROOT)) addMenuGroup(nodeCache.get(ROOT));
+            if (nodeCache.has(ROOT)) agregarMenuAlChat(nodeCache.get(ROOT));
         } finally {
             if (pendingRequest === controller) {
                 pendingRequest = null;
@@ -480,7 +480,7 @@
 
     form.addEventListener('submit', (event) => {
         event.preventDefault();
-        sendMessage({ text: input.value });
+        enviarPreguntaAOtia({ text: input.value });
     });
 
     // Nueva conversación: funciona siempre; cancela la petición en curso,
@@ -488,13 +488,13 @@
     resetButton?.addEventListener('click', () => {
         if (pendingRequest) { pendingRequest.abort(); pendingRequest = null; }
         sendButton.disabled = false;
-        stopSpeaking();
+        detenerVoz();
         messages.querySelectorAll('.undc-assistant-message').forEach((item) => item.remove());
         root.classList.remove('has-conversation');
         input.value = '';
         input.style.height = '';
         messages.scrollTop = 0;
-        showWelcomeFaq();
+        mostrarPreguntasDeBienvenida();
         input.focus();
     });
 
