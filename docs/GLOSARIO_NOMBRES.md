@@ -725,7 +725,7 @@ No cambiaron las llaves del JSON, los estados guardados (`pending`, `paid`) ni l
 | `$references` | `$nombresYPrecios` | todo el archivo |
 | `$cart` | `$carritoSinCuenta` | `vincularCarritoACuenta()` |
 | `$existing` | `$carritoDeLaCuenta` | `vincularCarritoACuenta()` |
-| `$target` | `$filaRepetida` | `vincularCarritoACuenta()` |
+| `$target` | `$filaMismoConcepto` | `vincularCarritoACuenta()` |
 | `$quantity` | `$cantidadSumada` | `vincularCarritoACuenta()` |
 | `$this->catalog` | `$this->disponibilidadConcepto` | propiedad |
 | `$this->references` | `$this->nombresYPreciosCatalogo` | propiedad |
@@ -768,7 +768,7 @@ No cambiaron las llaves del JSON, los estados guardados (`pending`, `paid`) ni l
 | `$isPastExpiry` | `$estaVencido` | `armarDatosDelPedido()` |
 | `$status` | `$estadoVisible` | `armarDatosDelPedido()` |
 | `$orderIds` | `$idsPedidos` | `buscarDetallesDePedidos()` |
-| `$published` | `$conceptoPublicado` | `buscarDetallesDePedidos()` |
+| `$published` | `$consultaConceptoPublicado` | `buscarDetallesDePedidos()` |
 | `$match` | `$condicion` | `buscarDetallesDePedidos()` |
 | `$page` | `$pagina` | `listarPedidos()` |
 | `$orders` | `$pedidos` | `listarPedidos()` |

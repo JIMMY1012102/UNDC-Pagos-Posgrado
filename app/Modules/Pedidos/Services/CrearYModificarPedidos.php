@@ -204,11 +204,11 @@ final class CrearYModificarPedidos
     /** Líneas del pedido; catalog_item_id sale en la misma consulta (null si el concepto ya no está publicado). */
     private function buscarDetallesDePedidos(array $idsPedidos): \Illuminate\Support\Collection
     {
-        $conceptoPublicado = fn (string $condicion) => DB::table('tienda_conceptos_catalogo as c')->selectRaw('min(c.id)')
+        $consultaConceptoPublicado = fn (string $condicion) => DB::table('tienda_conceptos_catalogo as c')->selectRaw('min(c.id)')
             ->where('c.esta_publicado', true)->whereRaw($condicion);
         return DB::table('tienda_detalles_pedido as d')->whereIn('d.pedido_id', $idsPedidos)->orderBy('d.id')
             ->select('d.pedido_id', 'd.concepto_nombre', 'd.codigo_concepto', 'd.cantidad', 'd.monto_unitario', 'd.monto_total')
-            ->selectRaw('coalesce(('.$conceptoPublicado('c.id = d.concepto_catalogo_id')->toSql().'), ('.$conceptoPublicado('c.legacy_concept_id = d.legacy_concept_id')->toSql().')) as catalog_item_id', [true, true])
+            ->selectRaw('coalesce(('.$consultaConceptoPublicado('c.id = d.concepto_catalogo_id')->toSql().'), ('.$consultaConceptoPublicado('c.legacy_concept_id = d.legacy_concept_id')->toSql().')) as catalog_item_id', [true, true])
             ->get();
     }
 

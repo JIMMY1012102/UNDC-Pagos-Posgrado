@@ -62,15 +62,15 @@ final class AgregarYQuitarDelCarrito
             if ($carritoDeLaCuenta) {
                 $filasCarrito = DB::table('tienda_detalles_carrito')->where('carrito_id', $carritoSinCuenta->id)->orderBy('id')->get();
                 foreach ($filasCarrito as $filaCarrito) {
-                    $filaRepetida = DB::table('tienda_detalles_carrito')->where('carrito_id', $carritoDeLaCuenta->id)
+                    $filaMismoConcepto = DB::table('tienda_detalles_carrito')->where('carrito_id', $carritoDeLaCuenta->id)
                         ->where('concepto_catalogo_id', $filaCarrito->concepto_catalogo_id)->where('beneficiario_id', $filaCarrito->beneficiario_id)->first();
-                    if ($filaRepetida) {
-                        $cantidadSumada = (int) $filaRepetida->cantidad + (int) $filaCarrito->cantidad;
+                    if ($filaMismoConcepto) {
+                        $cantidadSumada = (int) $filaMismoConcepto->cantidad + (int) $filaCarrito->cantidad;
                         // Preserve both selections on overflow; never silently truncate.
                         if ($cantidadSumada > self::MAX_QUANTITY) {
                             throw \Illuminate\Validation\ValidationException::withMessages(['quantity' => 'La selección combinada supera 20 unidades. Ajusta el carrito antes de vincularlo.']);
                         }
-                        DB::table('tienda_detalles_carrito')->where('id', $filaRepetida->id)->update(['cantidad' => $cantidadSumada, 'updated_at' => now()]);
+                        DB::table('tienda_detalles_carrito')->where('id', $filaMismoConcepto->id)->update(['cantidad' => $cantidadSumada, 'updated_at' => now()]);
                         DB::table('tienda_detalles_carrito')->where('id', $filaCarrito->id)->delete();
                     } else {
                         DB::table('tienda_detalles_carrito')->where('id', $filaCarrito->id)->update(['carrito_id' => $carritoDeLaCuenta->id, 'updated_at' => now()]);

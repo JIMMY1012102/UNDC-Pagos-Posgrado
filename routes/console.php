@@ -26,9 +26,9 @@ Artisan::command('treasury:schema-check', function () {
 })->purpose('Comprobar compatibilidad estructural con la base compartida SISPAGOS sin modificarla');
 
 Artisan::command('market:expire', function (CrearYModificarPedidos $crearYModificarPedidos, AgregarYQuitarDelCarrito $agregarYQuitarDelCarrito) {
-    $pedidosVencidos = $crearYModificarPedidos->vencerPedidosCaducados();
-    $carritosVencidos = $agregarYQuitarDelCarrito->vencerCarritosCaducados();
-    $this->info("Pedidos vencidos: {$pedidosVencidos}; carritos vencidos: {$carritosVencidos}");
+    $totalPedidosVencidos = $crearYModificarPedidos->vencerPedidosCaducados();
+    $totalCarritosVencidos = $agregarYQuitarDelCarrito->vencerCarritosCaducados();
+    $this->info("Pedidos vencidos: {$totalPedidosVencidos}; carritos vencidos: {$totalCarritosVencidos}");
 })->purpose('Vencer pedidos y retirar carritos caducados sin eliminar historial');
 
 \Illuminate\Support\Facades\Schedule::command('market:expire')->everyFiveMinutes()->withoutOverlapping();
