@@ -21,33 +21,33 @@ use Illuminate\Support\Facades\DB;
 final class BuscarPagosDelPedido implements PagosDelPedido
 {
     // Pedidos con cualquier rastro de pago, aunque ya haya terminado.
-    public function listarPedidosConAlgunPago(array $ids): array
+    public function listarPedidosConAlgunPago(array $idsPedidos): array
     {
-        $blocked = [];
-        foreach (['tienda_intentos_pago', 'tienda_transacciones_pago', 'tienda_pagos_aplicados_pedidos'] as $table) {
-            $blocked = array_merge($blocked, DB::table($table)->whereIn('pedido_id', $ids)->distinct()->pluck('pedido_id')->all());
+        $idsConAlgunPago = [];
+        foreach (['tienda_intentos_pago', 'tienda_transacciones_pago', 'tienda_pagos_aplicados_pedidos'] as $tabla) {
+            $idsConAlgunPago = array_merge($idsConAlgunPago, DB::table($tabla)->whereIn('pedido_id', $idsPedidos)->distinct()->pluck('pedido_id')->all());
         }
-        return array_unique($blocked);
+        return array_unique($idsConAlgunPago);
     }
 
     /** Pedidos de la lista con un intento o cobro sin terminar, o con un pago ya aplicado. */
-    public function listarPedidosConPagoSinResolver(array $ids): array
+    public function listarPedidosConPagoSinResolver(array $idsPedidos): array
     {
-        if ($ids === []) return [];
-        $unresolved = DB::table('tienda_intentos_pago')->whereIn('pedido_id', $ids)
+        if ($idsPedidos === []) return [];
+        $idsConPagoSinResolver = DB::table('tienda_intentos_pago')->whereIn('pedido_id', $idsPedidos)
             ->whereNotIn('estado', EstadoIntentoPago::listarEstadosFinales())->distinct()->pluck('pedido_id')->all();
-        $unresolved = array_merge($unresolved, DB::table('tienda_transacciones_pago')->whereIn('pedido_id', $ids)
+        $idsConPagoSinResolver = array_merge($idsConPagoSinResolver, DB::table('tienda_transacciones_pago')->whereIn('pedido_id', $idsPedidos)
             ->whereNotIn('estado', EstadoCobroPasarela::listarEstadosFinales())->distinct()->pluck('pedido_id')->all());
-        $unresolved = array_merge($unresolved, DB::table('tienda_pagos_aplicados_pedidos')
-            ->whereIn('pedido_id', $ids)->distinct()->pluck('pedido_id')->all());
-        return array_values(array_unique($unresolved));
+        $idsConPagoSinResolver = array_merge($idsConPagoSinResolver, DB::table('tienda_pagos_aplicados_pedidos')
+            ->whereIn('pedido_id', $idsPedidos)->distinct()->pluck('pedido_id')->all());
+        return array_values(array_unique($idsConPagoSinResolver));
     }
 
     /** Un pedido solo se puede modificar si nunca se intentó pagar: cualquier rastro de pago lo bloquea. */
-    public function sePuedeModificar(int $orderId): bool
+    public function sePuedeModificar(int $idPedido): bool
     {
-        foreach (['tienda_intentos_pago', 'tienda_transacciones_pago', 'tienda_pagos_aplicados_pedidos'] as $table) {
-            if (DB::table($table)->where('pedido_id', $orderId)->exists()) {
+        foreach (['tienda_intentos_pago', 'tienda_transacciones_pago', 'tienda_pagos_aplicados_pedidos'] as $tabla) {
+            if (DB::table($tabla)->where('pedido_id', $idPedido)->exists()) {
                 return false;
             }
         }
@@ -57,19 +57,19 @@ final class BuscarPagosDelPedido implements PagosDelPedido
 
 
     /** Un pedido pendiente con un pago sin resolver se muestra «en revisión», no como vencido. */
-    public function tienePagoSinResolver(int $orderId): bool
+    public function tienePagoSinResolver(int $idPedido): bool
     {
-        if (DB::table('tienda_intentos_pago')->where('pedido_id', $orderId)
+        if (DB::table('tienda_intentos_pago')->where('pedido_id', $idPedido)
             ->whereNotIn('estado', EstadoIntentoPago::listarEstadosFinales())->exists()) {
             return true;
         }
 
-        if (DB::table('tienda_transacciones_pago')->where('pedido_id', $orderId)
+        if (DB::table('tienda_transacciones_pago')->where('pedido_id', $idPedido)
             ->whereNotIn('estado', EstadoCobroPasarela::listarEstadosFinales())->exists()) {
             return true;
         }
 
-        return DB::table('tienda_pagos_aplicados_pedidos')->where('pedido_id', $orderId)->exists();
+        return DB::table('tienda_pagos_aplicados_pedidos')->where('pedido_id', $idPedido)->exists();
     }
 
     /**
@@ -77,9 +77,9 @@ final class BuscarPagosDelPedido implements PagosDelPedido
      * Los estados desconocidos se tratan a propósito como «sin resolver»:
      * solo un estado final conocido permite que un pedido sin pagar venza.
      */
-    public function excluirPedidosConPagoSinResolver(Builder $orders): Builder
+    public function excluirPedidosConPagoSinResolver(Builder $pedidos): Builder
     {
-        return $orders
+        return $pedidos
             ->whereNotExists(function (Builder $query): void {
                 $query->selectRaw('1')->from('tienda_intentos_pago')
                     ->whereColumn('tienda_intentos_pago.pedido_id', 'tienda_pedidos.id')

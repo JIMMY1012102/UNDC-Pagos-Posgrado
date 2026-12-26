@@ -73,7 +73,7 @@ class StartPaymentAttemptTest extends TestCase
             app(PrepararFormularioPago::class)->prepararFormulario(User::factory()->create()->id, $code);
             $this->fail('Se esperaba PedidoNoSePuedePagar.');
         } catch (PedidoNoSePuedePagar $exception) {
-            $this->assertSame('order_not_found', $exception->reason);
+            $this->assertSame('order_not_found', $exception->motivo);
         }
     }
 
@@ -87,7 +87,7 @@ class StartPaymentAttemptTest extends TestCase
             app(PrepararFormularioPago::class)->prepararFormulario($buyer->id, $code);
             $this->fail('Se esperaba PedidoNoSePuedePagar.');
         } catch (PedidoNoSePuedePagar $exception) {
-            $this->assertSame('order_not_payable', $exception->reason);
+            $this->assertSame('order_not_payable', $exception->motivo);
         }
     }
 
@@ -101,7 +101,7 @@ class StartPaymentAttemptTest extends TestCase
             app(PrepararFormularioPago::class)->prepararFormulario($buyer->id, $code);
             $this->fail('Se esperaba PedidoNoSePuedePagar.');
         } catch (PedidoNoSePuedePagar $exception) {
-            $this->assertSame('buyer_snapshot_incomplete', $exception->reason);
+            $this->assertSame('buyer_snapshot_incomplete', $exception->motivo);
         }
     }
 

@@ -19,23 +19,23 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final class LimitarMensajesAsistente
 {
-    public function __construct(private readonly MenuPreguntasAsistente $menu)
+    public function __construct(private readonly MenuPreguntasAsistente $menuPreguntasAsistente)
     {
     }
 
     public function handle(Request $request, Closure $next): Response
     {
-        $limiter = $request->filled('faq_id') ? 'asistente-faq' : 'asistente-mensajes';
+        $nombreLimite = $request->filled('faq_id') ? 'asistente-faq' : 'asistente-mensajes';
 
         try {
-            return app(ThrottleRequests::class)->handle($request, $next, $limiter);
+            return app(ThrottleRequests::class)->handle($request, $next, $nombreLimite);
         } catch (ThrottleRequestsException $exception) {
-            if ($limiter === 'asistente-mensajes' && $this->alcanzoLimiteDiario($request)) {
+            if ($nombreLimite === 'asistente-mensajes' && $this->alcanzoLimiteDiario($request)) {
                 return response()->json([
                     'success' => true,
                     'data' => [
                         'answer' => PreguntasFrecuentesAsistente::FALLBACK,
-                        'menu' => $this->menu->listarTemasPrincipales(),
+                        'menu' => $this->menuPreguntasAsistente->listarTemasPrincipales(),
                     ],
                     'message' => 'Respuesta de respaldo.',
                 ])->header('Cache-Control', 'no-store');
@@ -47,9 +47,9 @@ final class LimitarMensajesAsistente
 
     private function alcanzoLimiteDiario(Request $request): bool
     {
-        $who = $request->user() ? 'u:'.$request->user()->getAuthIdentifier() : 'ip:'.$request->ip();
-        $max = max(1, (int) config('services.asistente.limite_diario', 100));
+        $quienEscribe = $request->user() ? 'u:'.$request->user()->getAuthIdentifier() : 'ip:'.$request->ip();
+        $limiteDiario = max(1, (int) config('services.asistente.limite_diario', 100));
 
-        return RateLimiter::tooManyAttempts(md5('asistente-mensajes'.'asistente-dia:'.$who), $max);
+        return RateLimiter::tooManyAttempts(md5('asistente-mensajes'.'asistente-dia:'.$quienEscribe), $limiteDiario);
     }
 }

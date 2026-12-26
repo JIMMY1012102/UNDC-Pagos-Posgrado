@@ -14,7 +14,7 @@ final class AgregarYQuitarDelCarrito
 {
     private const MAX_QUANTITY = 20;
 
-    public function __construct(private readonly DisponibilidadConcepto $catalog, private readonly NombresYPreciosCatalogo $references) {}
+    public function __construct(private readonly DisponibilidadConcepto $disponibilidadConcepto, private readonly NombresYPreciosCatalogo $nombresYPreciosCatalogo) {}
 
 
     /**
@@ -26,7 +26,7 @@ final class AgregarYQuitarDelCarrito
     public function crearCarrito(): array
     {
         $token = bin2hex(random_bytes(32));
-        $id = DB::table('tienda_carritos')->insertGetId([
+        $idCarrito = DB::table('tienda_carritos')->insertGetId([
             'token_hash' => hash('sha256', $token),
             'estado' => 'active',
             'moneda' => 'PEN',
@@ -35,165 +35,165 @@ final class AgregarYQuitarDelCarrito
             'updated_at' => now(),
         ]);
 
-        return ['token' => $token, 'cart' => $this->armarDatosDelCarrito((int) $id)];
+        return ['token' => $token, 'cart' => $this->armarDatosDelCarrito((int) $idCarrito)];
     }
 
     /** @return array<string,mixed>|null */
-    public function buscarCarrito(?string $token, ?int $userId = null): ?array
+    public function buscarCarrito(?string $token, ?int $idUsuario = null): ?array
     {
-        $cart = $this->buscarCarritoActivo($token, false, $userId);
+        $carrito = $this->buscarCarritoActivo($token, false, $idUsuario);
 
-        return $cart ? $this->armarDatosDelCarrito((int) $cart->id) : null;
+        return $carrito ? $this->armarDatosDelCarrito((int) $carrito->id) : null;
     }
 
     /** Associate an anonymous cart with the authenticated buyer once. */
-    public function vincularCarritoACuenta(string $token, int $userId): ?array
+    public function vincularCarritoACuenta(string $token, int $idUsuario): ?array
     {
-        return DB::transaction(function () use ($token, $userId): ?array {
+        return DB::transaction(function () use ($token, $idUsuario): ?array {
             // Serialize all claims and order replacements for this buyer.
-            DB::table('users')->where('id', $userId)->lockForUpdate()->first();
-            $this->vencerCarritosCaducados($userId);
-            $cart = $this->buscarCarritoActivo($token, true);
-            if ($cart === null) {
+            DB::table('users')->where('id', $idUsuario)->lockForUpdate()->first();
+            $this->vencerCarritosCaducados($idUsuario);
+            $carritoSinCuenta = $this->buscarCarritoActivo($token, true);
+            if ($carritoSinCuenta === null) {
                 return null;
             }
 
-            $existing = $this->buscarCarritoActivo(null, true, $userId);
-            if ($existing) {
-                $lines = DB::table('tienda_detalles_carrito')->where('carrito_id', $cart->id)->orderBy('id')->get();
-                foreach ($lines as $line) {
-                    $target = DB::table('tienda_detalles_carrito')->where('carrito_id', $existing->id)
-                        ->where('concepto_catalogo_id', $line->concepto_catalogo_id)->where('beneficiario_id', $line->beneficiario_id)->first();
-                    if ($target) {
-                        $quantity = (int) $target->cantidad + (int) $line->cantidad;
+            $carritoDeLaCuenta = $this->buscarCarritoActivo(null, true, $idUsuario);
+            if ($carritoDeLaCuenta) {
+                $filasCarrito = DB::table('tienda_detalles_carrito')->where('carrito_id', $carritoSinCuenta->id)->orderBy('id')->get();
+                foreach ($filasCarrito as $filaCarrito) {
+                    $filaMismoConcepto = DB::table('tienda_detalles_carrito')->where('carrito_id', $carritoDeLaCuenta->id)
+                        ->where('concepto_catalogo_id', $filaCarrito->concepto_catalogo_id)->where('beneficiario_id', $filaCarrito->beneficiario_id)->first();
+                    if ($filaMismoConcepto) {
+                        $cantidadSumada = (int) $filaMismoConcepto->cantidad + (int) $filaCarrito->cantidad;
                         // Preserve both selections on overflow; never silently truncate.
-                        if ($quantity > self::MAX_QUANTITY) {
+                        if ($cantidadSumada > self::MAX_QUANTITY) {
                             throw \Illuminate\Validation\ValidationException::withMessages(['quantity' => 'La selección combinada supera 20 unidades. Ajusta el carrito antes de vincularlo.']);
                         }
-                        DB::table('tienda_detalles_carrito')->where('id', $target->id)->update(['cantidad' => $quantity, 'updated_at' => now()]);
-                        DB::table('tienda_detalles_carrito')->where('id', $line->id)->delete();
+                        DB::table('tienda_detalles_carrito')->where('id', $filaMismoConcepto->id)->update(['cantidad' => $cantidadSumada, 'updated_at' => now()]);
+                        DB::table('tienda_detalles_carrito')->where('id', $filaCarrito->id)->delete();
                     } else {
-                        DB::table('tienda_detalles_carrito')->where('id', $line->id)->update(['carrito_id' => $existing->id, 'updated_at' => now()]);
+                        DB::table('tienda_detalles_carrito')->where('id', $filaCarrito->id)->update(['carrito_id' => $carritoDeLaCuenta->id, 'updated_at' => now()]);
                     }
                 }
-                DB::table('tienda_carritos')->where('id', $cart->id)->update(['estado' => 'merged', 'token_hash' => null, 'updated_at' => now()]);
-                return $this->armarDatosDelCarrito((int) $existing->id);
+                DB::table('tienda_carritos')->where('id', $carritoSinCuenta->id)->update(['estado' => 'merged', 'token_hash' => null, 'updated_at' => now()]);
+                return $this->armarDatosDelCarrito((int) $carritoDeLaCuenta->id);
             }
 
-            DB::table('tienda_carritos')->where('id', $cart->id)->update([
-                'usuario_id'  => $userId,
+            DB::table('tienda_carritos')->where('id', $carritoSinCuenta->id)->update([
+                'usuario_id'  => $idUsuario,
                 'token_hash' => null,
                 'updated_at' => now(),
             ]);
 
-            return $this->armarDatosDelCarrito((int) $cart->id);
+            return $this->armarDatosDelCarrito((int) $carritoSinCuenta->id);
         });
     }
 
-    public function vencerCarritosCaducados(?int $userId = null): int
+    public function vencerCarritosCaducados(?int $idUsuario = null): int
     {
-        $now = now();
+        $ahora = now();
 
         return DB::table('tienda_carritos')->where('estado', 'active')
-            ->when($userId !== null, fn ($q) => $q->where('usuario_id', $userId))
-            ->where('vence_en', '<=', $now)
-            ->update(['estado' => 'expired', 'token_hash' => null, 'updated_at' => $now]);
+            ->when($idUsuario !== null, fn ($q) => $q->where('usuario_id', $idUsuario))
+            ->where('vence_en', '<=', $ahora)
+            ->update(['estado' => 'expired', 'token_hash' => null, 'updated_at' => $ahora]);
     }
 
     /** @return array<string,mixed>|null */
-    public function buscarCarritoDelComprador(int $userId): ?array
+    public function buscarCarritoDelComprador(int $idUsuario): ?array
     {
-        $cart = BuscarCarritoActivo::consultarCarritosActivos()->where('usuario_id', $userId)
+        $carrito = BuscarCarritoActivo::consultarCarritosActivos()->where('usuario_id', $idUsuario)
             ->latest('id')->first();
 
-        return $cart ? $this->armarDatosDelCarrito((int) $cart->id) : null;
+        return $carrito ? $this->armarDatosDelCarrito((int) $carrito->id) : null;
     }
 
     /** @return array<string,mixed>|null */
-    public function agregarConcepto(?string $token, int $catalogId, int $quantity, ?int $userId = null): ?array
+    public function agregarConcepto(?string $token, int $idConcepto, int $cantidad, ?int $idUsuario = null): ?array
     {
-        return DB::transaction(function () use ($token, $catalogId, $quantity, $userId): ?array {
-            $cart = $this->buscarCarritoActivo($token, true, $userId);
-            if ($cart === null) {
+        return DB::transaction(function () use ($token, $idConcepto, $cantidad, $idUsuario): ?array {
+            $carrito = $this->buscarCarritoActivo($token, true, $idUsuario);
+            if ($carrito === null) {
                 return null;
             }
 
             // Pedidos asks Catalogo; it must not query SISPAGOS tables itself.
-            $valid = $this->catalog->sePuedePedir($catalogId);
+            $sePuedePedir = $this->disponibilidadConcepto->sePuedePedir($idConcepto);
 
-            if (! $valid) {
+            if (! $sePuedePedir) {
                 throw new ConceptoNoDisponible();
             }
 
-            $line = DB::table('tienda_detalles_carrito')
-                ->where('carrito_id', $cart->id)
-                ->where('concepto_catalogo_id', $catalogId)
+            $filaCarrito = DB::table('tienda_detalles_carrito')
+                ->where('carrito_id', $carrito->id)
+                ->where('concepto_catalogo_id', $idConcepto)
                 ->whereNull('beneficiario_id')
                 ->lockForUpdate()
                 ->first();
 
-            if ($line) {
-                if ((int) $line->cantidad + $quantity > self::MAX_QUANTITY) {
+            if ($filaCarrito) {
+                if ((int) $filaCarrito->cantidad + $cantidad > self::MAX_QUANTITY) {
                     throw new LimiteCantidadSuperado();
                 }
 
-                DB::table('tienda_detalles_carrito')->where('id', $line->id)->update([
-                    'cantidad' => (int) $line->cantidad + $quantity,
+                DB::table('tienda_detalles_carrito')->where('id', $filaCarrito->id)->update([
+                    'cantidad' => (int) $filaCarrito->cantidad + $cantidad,
                     'updated_at' => now(),
                 ]);
             } else {
                 DB::table('tienda_detalles_carrito')->insert([
-                    'carrito_id' => $cart->id,
-                    'concepto_catalogo_id' => $catalogId,
+                    'carrito_id' => $carrito->id,
+                    'concepto_catalogo_id' => $idConcepto,
                     'beneficiario_id' => null,
-                    'cantidad' => $quantity,
+                    'cantidad' => $cantidad,
                     'created_at' => now(),
                     'updated_at' => now(),
                 ]);
             }
 
-            return $this->armarDatosDelCarrito((int) $cart->id);
+            return $this->armarDatosDelCarrito((int) $carrito->id);
         });
     }
 
     /** @return array<string,mixed>|null */
-    public function quitarConcepto(?string $token, int $lineId, ?int $userId = null): ?array
+    public function quitarConcepto(?string $token, int $idFilaCarrito, ?int $idUsuario = null): ?array
     {
-        return DB::transaction(function () use ($token, $lineId, $userId): ?array {
-            $cart = $this->buscarCarritoActivo($token, true, $userId);
-            if ($cart === null) {
+        return DB::transaction(function () use ($token, $idFilaCarrito, $idUsuario): ?array {
+            $carrito = $this->buscarCarritoActivo($token, true, $idUsuario);
+            if ($carrito === null) {
                 return null;
             }
 
             DB::table('tienda_detalles_carrito')
-                ->where('carrito_id', $cart->id)
-                ->where('id', $lineId)
+                ->where('carrito_id', $carrito->id)
+                ->where('id', $idFilaCarrito)
                 ->delete();
 
-            return $this->armarDatosDelCarrito((int) $cart->id);
+            return $this->armarDatosDelCarrito((int) $carrito->id);
         });
     }
 
-    private function buscarCarritoActivo(?string $token, bool $lock = false, ?int $userId = null): ?object
+    private function buscarCarritoActivo(?string $token, bool $bloquear = false, ?int $idUsuario = null): ?object
     {
-        if ($token === null && $userId === null) {
+        if ($token === null && $idUsuario === null) {
             return null;
         }
 
         $query = BuscarCarritoActivo::consultarCarritosActivos()
             ->when($token !== null,
                 fn ($q) => $q->where('token_hash', hash('sha256', $token))->whereNull('usuario_id'),
-                fn ($q) => $q->where('usuario_id', $userId));
+                fn ($q) => $q->where('usuario_id', $idUsuario));
 
-        return ($lock ? $query->lockForUpdate() : $query)->latest('id')->first();
+        return ($bloquear ? $query->lockForUpdate() : $query)->latest('id')->first();
     }
 
     /** @return array<string,mixed> */
-    private function armarDatosDelCarrito(int $id): array
+    private function armarDatosDelCarrito(int $idCarrito): array
     {
-        $lines = DB::table('tienda_detalles_carrito as line')
+        $filasCarrito = DB::table('tienda_detalles_carrito as line')
             ->join('tienda_conceptos_catalogo as catalog', 'catalog.id', '=', 'line.concepto_catalogo_id')
-            ->where('line.carrito_id', $id)
+            ->where('line.carrito_id', $idCarrito)
             ->orderBy('line.id')
             ->get([
                 'line.id',
@@ -201,27 +201,27 @@ final class AgregarYQuitarDelCarrito
                 'line.cantidad as quantity',
                 'catalog.slug',
             ])
-            ->map(static fn (object $item): array => [
-                'id' => (int) $item->id,
-                'catalog_item_id' => (int) $item->catalog_item_id,
-                'slug' => (string) $item->slug,
-                'quantity' => (int) $item->quantity,
+            ->map(static fn (object $filaLeida): array => [
+                'id' => (int) $filaLeida->id,
+                'catalog_item_id' => (int) $filaLeida->catalog_item_id,
+                'slug' => (string) $filaLeida->slug,
+                'quantity' => (int) $filaLeida->quantity,
             ])->all();
 
-        if ($lines !== []) {
-            $references = $this->references->buscarNombresYPrecios(array_column($lines, 'catalog_item_id'));
-            $lines = array_map(static fn (array $line): array => $line + (
-                $references->get($line['catalog_item_id']) ?? ['name' => null, 'reference_amount' => null]
-            ), $lines);
+        if ($filasCarrito !== []) {
+            $nombresYPrecios = $this->nombresYPreciosCatalogo->buscarNombresYPrecios(array_column($filasCarrito, 'catalog_item_id'));
+            $filasCarrito = array_map(static fn (array $filaCarrito): array => $filaCarrito + (
+                $nombresYPrecios->get($filaCarrito['catalog_item_id']) ?? ['name' => null, 'reference_amount' => null]
+            ), $filasCarrito);
         }
 
         return [
-            'id' => $id,
+            'id' => $idCarrito,
             'status' => 'active',
             'currency' => 'PEN',
-            'items' => $lines,
-            'items_count' => array_sum(array_column($lines, 'quantity')),
-            ...$this->references->consultarSiCobroEnLineaEstaActivo(),
+            'items' => $filasCarrito,
+            'items_count' => array_sum(array_column($filasCarrito, 'quantity')),
+            ...$this->nombresYPreciosCatalogo->consultarSiCobroEnLineaEstaActivo(),
             'total_amount' => null,
         ];
     }

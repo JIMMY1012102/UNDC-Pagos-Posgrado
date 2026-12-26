@@ -28,9 +28,9 @@ final class FakePaymentGateway implements PasarelaPago
             throw new \RuntimeException('fallo simulado');
         }
 
-        return new FormularioPagoListo('FAKE-'.$request->attemptKey, [
+        return new FormularioPagoListo('FAKE-'.$request->claveDelIntento, [
             'form' => 'fake',
-            'amount_cents' => $request->amountCents,
+            'amount_cents' => $request->montoCentimos,
         ]);
     }
 

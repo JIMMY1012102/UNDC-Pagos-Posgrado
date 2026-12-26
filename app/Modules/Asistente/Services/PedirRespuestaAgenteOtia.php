@@ -10,11 +10,11 @@ use Illuminate\Http\Client\ConnectionException;
 /** Pide la respuesta al agente OTIA; si el agente no está configurado, la pide a Gemini. */
 final class PedirRespuestaAgenteOtia implements GeneradorRespuestasIA
 {
-    public function __construct(private readonly PedirRespuestaGemini $legacyProvider)
+    public function __construct(private readonly PedirRespuestaGemini $pedirRespuestaGemini)
     {
     }
 
-    public function generarRespuesta(string $message): string
+    public function generarRespuesta(string $mensaje): string
     {
         $url = rtrim((string) config('services.assistant_agent.url'), '/');
         $token = (string) config('services.assistant_agent.token');
@@ -22,14 +22,14 @@ final class PedirRespuestaAgenteOtia implements GeneradorRespuestasIA
         // Keep the current Gemini HTTP adapter working until the Python service
         // and its private shared token have been configured in this environment.
         if ($url === '' || trim($token) === '') {
-            return $this->legacyProvider->generarRespuesta($message);
+            return $this->pedirRespuestaGemini->generarRespuesta($mensaje);
         }
 
         try {
             $response = Http::acceptJson()
                 ->withToken($token)
                 ->timeout(75)
-                ->post($url.'/messages', ['message' => $message]);
+                ->post($url.'/messages', ['message' => $mensaje]);
         } catch (ConnectionException) {
             throw new AsistenteNoDisponible(
                 'No se pudo conectar con el agente del asistente. Inténtalo nuevamente más tarde.',
@@ -42,12 +42,12 @@ final class PedirRespuestaAgenteOtia implements GeneradorRespuestasIA
             );
         }
 
-        $answer = $response->json('answer');
+        $respuestaIA = $response->json('answer');
 
-        if (! is_string($answer) || trim($answer) === '') {
+        if (! is_string($respuestaIA) || trim($respuestaIA) === '') {
             throw new AsistenteNoDisponible('El asistente no pudo generar una respuesta válida.');
         }
 
-        return trim($answer);
+        return trim($respuestaIA);
     }
 }

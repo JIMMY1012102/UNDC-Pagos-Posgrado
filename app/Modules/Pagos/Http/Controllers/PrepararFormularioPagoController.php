@@ -26,25 +26,25 @@ use Illuminate\Http\Request;
  */
 final class PrepararFormularioPagoController
 {
-    public function prepararFormulario(Request $request, string $code, PrepararFormularioPago $service): JsonResponse
+    public function prepararFormulario(Request $request, string $codigoPedido, PrepararFormularioPago $prepararFormularioPago): JsonResponse
     {
         try {
-            $result = $service->prepararFormulario((int) $request->user()->getAuthIdentifier(), $code);
+            $intentoPreparado = $prepararFormularioPago->prepararFormulario((int) $request->user()->getAuthIdentifier(), $codigoPedido);
 
             return response()->json([
                 'data' => [
-                    'attempt_id' => $result['attempt_id'],
-                    'reused' => $result['reused'],
-                    'checkout' => $result['checkout'],
+                    'attempt_id' => $intentoPreparado['attempt_id'],
+                    'reused' => $intentoPreparado['reused'],
+                    'checkout' => $intentoPreparado['checkout'],
                 ],
-            ], $result['reused'] ? 200 : 201)->header('Cache-Control', 'no-store');
+            ], $intentoPreparado['reused'] ? 200 : 201)->header('Cache-Control', 'no-store');
         // Cobro apagado o formulario imposible de preparar: «servicio no disponible».
         } catch (CobroEnLineaApagado|PasarelaNoDisponible $e) {
             return response()->json(['message' => $e->getMessage()], 503)
                 ->header('Cache-Control', 'no-store');
         // El pedido no se puede pagar: se traduce el motivo a un código HTTP (payment_in_progress → 409).
         } catch (PedidoNoSePuedePagar $e) {
-            $status = match ($e->reason) {
+            $codigoHttp = match ($e->motivo) {
                 'order_not_found' => 404,
                 'buyer_snapshot_incomplete' => 422,
                 default => 409,
@@ -52,8 +52,8 @@ final class PrepararFormularioPagoController
 
             return response()->json([
                 'message' => 'No se puede iniciar el pago de este pedido.',
-                'reason' => $e->reason,
-            ], $status)->header('Cache-Control', 'no-store');
+                'reason' => $e->motivo,
+            ], $codigoHttp)->header('Cache-Control', 'no-store');
         }
     }
 }

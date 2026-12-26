@@ -15,13 +15,13 @@ final class ExigirCorreoVerificadoParaPedir
 {
     public function handle(Request $request, Closure $next)
     {
-        $user = $request->user();
+        $usuario = $request->user();
         if (config('market.account_mail_enabled') === true
-            && $user instanceof User
+            && $usuario instanceof User
             && ! $request->isMethod('GET') && ! $request->isMethod('HEAD')
             && ! $request->is('*/cotizar')
-            && ! $user->hasVerifiedEmail()
-            && ! $user->esCuentaGoogle()) {
+            && ! $usuario->hasVerifiedEmail()
+            && ! $usuario->esCuentaGoogle()) {
             if ($request->expectsJson()) {
                 return response()->json(['message' => 'Verifica tu correo para crear pedidos.', 'code' => 'EMAIL_NOT_VERIFIED'], 403);
             }

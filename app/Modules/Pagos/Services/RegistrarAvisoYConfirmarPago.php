@@ -26,97 +26,97 @@ final class RegistrarAvisoYConfirmarPago
     private const FAILED = 'failed';
     private const REJECTED = 'rejected';
 
-    public function __construct(private readonly ConsultarCobroEnPasarela $verifier) {}
+    public function __construct(private readonly ConsultarCobroEnPasarela $consultarCobroEnPasarela) {}
 
     /**
-     * @param  bool  $retriesUnfinished  true si el proveedor reintenta los avisos no terminados (Culqi no los reintenta)
+     * @param  bool  $reintentaSinTerminar  true si el proveedor reintenta los avisos no terminados (Culqi no los reintenta)
      * @return 'duplicate'|'rejected'|'processed'|'failed'
      */
-    public function registrarAvisoYConfirmarPago(string $provider, DatosAvisoPasarela $ref, string $rawBody, bool $retriesUnfinished): string
+    public function registrarAvisoYConfirmarPago(string $nombrePasarela, DatosAvisoPasarela $aviso, string $cuerpoOriginal, bool $reintentaSinTerminar): string
     {
         // 1. ¿A qué intento de pago corresponde?
-        $attemptId = $this->buscarIntentoDePago($provider, $ref->sessionReference);
+        $idIntentoPago = $this->buscarIntentoDePago($nombrePasarela, $aviso->referenciaPago);
 
         // 2. Registrar el aviso una sola vez. Si ya existía, solo se repite si quedó sin terminar.
-        if (! $this->registrarAvisoUnaVez($provider, $ref, $attemptId, $rawBody)
-            && ! ($retriesUnfinished && $this->avisoQuedoSinTerminar($provider, $ref->eventKey))) {
+        if (! $this->registrarAvisoUnaVez($nombrePasarela, $aviso, $idIntentoPago, $cuerpoOriginal)
+            && ! ($reintentaSinTerminar && $this->avisoQuedoSinTerminar($nombrePasarela, $aviso->claveAviso))) {
             return 'duplicate';
         }
 
         // 3. Aviso de un intento que no conocemos: se rechaza y queda anotado.
-        if ($attemptId === null) {
-            $this->anotarResultadoAviso($provider, $ref->eventKey, self::REJECTED, 'unknown_session');
+        if ($idIntentoPago === null) {
+            $this->anotarResultadoAviso($nombrePasarela, $aviso->claveAviso, self::REJECTED, 'unknown_session');
 
             return self::REJECTED;
         }
 
         // 4. Guardar el número de transacción: la consulta a la pasarela lo necesita.
-        if ($ref->transactionReference !== null) {
-            $this->guardarNumeroTransaccion($attemptId, $ref->transactionReference);
+        if ($aviso->referenciaTransaccion !== null) {
+            $this->guardarNumeroTransaccion($idIntentoPago, $aviso->referenciaTransaccion);
         }
 
         // 5. Confirmar el pago consultando a la pasarela (servidor a servidor).
-        $result = $this->verifier->consultarCobroYActualizarPago($attemptId, 'notification')['result'];
-        $unfinished = $retriesUnfinished ? ['query_failed', 'busy'] : ['query_failed'];
-        $state = in_array($result, $unfinished, true) ? self::FAILED : self::PROCESSED;
+        $resultado = $this->consultarCobroEnPasarela->consultarCobroYActualizarPago($idIntentoPago, 'notification')['result'];
+        $resultadosSinTerminar = $reintentaSinTerminar ? ['query_failed', 'busy'] : ['query_failed'];
+        $estadoAviso = in_array($resultado, $resultadosSinTerminar, true) ? self::FAILED : self::PROCESSED;
 
-        $this->anotarResultadoAviso($provider, $ref->eventKey, $state, $state === self::FAILED ? 'query_failed' : null);
+        $this->anotarResultadoAviso($nombrePasarela, $aviso->claveAviso, $estadoAviso, $estadoAviso === self::FAILED ? 'query_failed' : null);
 
-        return $state;
+        return $estadoAviso;
     }
 
     /**
      * Busca el intento de pago que corresponde al número de operación del aviso.
      */
-    private function buscarIntentoDePago(string $provider, ?string $sessionReference): ?int
+    private function buscarIntentoDePago(string $nombrePasarela, ?string $referenciaPago): ?int
     {
-        if ($sessionReference === null) {
+        if ($referenciaPago === null) {
             return null;
         }
 
-        $id = DB::table('tienda_intentos_pago')
-            ->where('proveedor', $provider)
-            ->where('referencia_sesion_proveedor', $sessionReference)
+        $idIntentoPago = DB::table('tienda_intentos_pago')
+            ->where('proveedor', $nombrePasarela)
+            ->where('referencia_sesion_proveedor', $referenciaPago)
             ->value('id');
 
-        return $id === null ? null : (int) $id;
+        return $idIntentoPago === null ? null : (int) $idIntentoPago;
     }
 
     /** true si el aviso es nuevo; false si esa clave ya estaba registrada. */
-    private function registrarAvisoUnaVez(string $provider, DatosAvisoPasarela $ref, ?int $attemptId, string $rawBody): bool
+    private function registrarAvisoUnaVez(string $nombrePasarela, DatosAvisoPasarela $aviso, ?int $idIntentoPago, string $cuerpoOriginal): bool
     {
-        $now = now();
+        $ahora = now();
 
         return DB::table('tienda_eventos_notificacion_pago')->insertOrIgnore([
-            'proveedor' => $provider,
-            'clave_evento' => $ref->eventKey,
-            'intento_pago_id' => $attemptId,
+            'proveedor' => $nombrePasarela,
+            'clave_evento' => $aviso->claveAviso,
+            'intento_pago_id' => $idIntentoPago,
             'estado_procesamiento' => self::RECEIVED,
-            'firma_valida' => $ref->signatureValid,
+            'firma_valida' => $aviso->firmaValida,
             // Solo una huella del contenido: no se guarda el aviso completo.
-            'payload_digest' => hash('sha256', $rawBody),
-            'recibido_en' => $now,
-            'created_at' => $now,
-            'updated_at' => $now,
+            'payload_digest' => hash('sha256', $cuerpoOriginal),
+            'recibido_en' => $ahora,
+            'created_at' => $ahora,
+            'updated_at' => $ahora,
         ]) > 0;
     }
 
     /**
      * ¿El aviso ya registrado quedó a medias (recibido o con fallo)? Entonces se puede volver a procesar.
      */
-    private function avisoQuedoSinTerminar(string $provider, string $eventKey): bool
+    private function avisoQuedoSinTerminar(string $nombrePasarela, string $claveAviso): bool
     {
-        return in_array($this->buscarAviso($provider, $eventKey)->value('estado_procesamiento'), [self::RECEIVED, self::FAILED], true);
+        return in_array($this->buscarAviso($nombrePasarela, $claveAviso)->value('estado_procesamiento'), [self::RECEIVED, self::FAILED], true);
     }
 
     /**
      * Anota cómo terminó el aviso: procesado, fallido o rechazado, y por qué.
      */
-    private function anotarResultadoAviso(string $provider, string $eventKey, string $state, ?string $reason): void
+    private function anotarResultadoAviso(string $nombrePasarela, string $claveAviso, string $estadoAviso, ?string $motivo): void
     {
-        $this->buscarAviso($provider, $eventKey)->update([
-            'estado_procesamiento' => $state,
-            'motivo_fallo' => $reason,
+        $this->buscarAviso($nombrePasarela, $claveAviso)->update([
+            'estado_procesamiento' => $estadoAviso,
+            'motivo_fallo' => $motivo,
             'procesado_en' => now(),
             'updated_at' => now(),
         ]);
@@ -125,26 +125,26 @@ final class RegistrarAvisoYConfirmarPago
     /**
      * Consulta base para ubicar un aviso por proveedor y clave.
      */
-    private function buscarAviso(string $provider, string $eventKey): \Illuminate\Database\Query\Builder
+    private function buscarAviso(string $nombrePasarela, string $claveAviso): \Illuminate\Database\Query\Builder
     {
         return DB::table('tienda_eventos_notificacion_pago')
-            ->where('proveedor', $provider)
-            ->where('clave_evento', $eventKey);
+            ->where('proveedor', $nombrePasarela)
+            ->where('clave_evento', $claveAviso);
     }
 
     /**
      * Guarda el número de transacción de la pasarela en el intento, porque la consulta lo necesita.
      * Solo se llama con avisos de firma válida, para que nadie pueda colar un número falso.
      */
-    private function guardarNumeroTransaccion(int $attemptId, string $transactionReference): void
+    private function guardarNumeroTransaccion(int $idIntentoPago, string $referenciaTransaccion): void
     {
-        DB::transaction(function () use ($attemptId, $transactionReference): void {
-            $attempt = DB::table('tienda_intentos_pago')->where('id', $attemptId)->lockForUpdate()->first();
-            $metadata = json_decode((string) $attempt?->metadatos_no_sensibles, true) ?: [];
-            $metadata['transaction_reference'] = $transactionReference;
+        DB::transaction(function () use ($idIntentoPago, $referenciaTransaccion): void {
+            $intentoPago = DB::table('tienda_intentos_pago')->where('id', $idIntentoPago)->lockForUpdate()->first();
+            $metadatos = json_decode((string) $intentoPago?->metadatos_no_sensibles, true) ?: [];
+            $metadatos['transaction_reference'] = $referenciaTransaccion;
 
-            DB::table('tienda_intentos_pago')->where('id', $attemptId)->update([
-                'metadatos_no_sensibles' => json_encode($metadata),
+            DB::table('tienda_intentos_pago')->where('id', $idIntentoPago)->update([
+                'metadatos_no_sensibles' => json_encode($metadatos),
                 'updated_at' => now(),
             ]);
         });

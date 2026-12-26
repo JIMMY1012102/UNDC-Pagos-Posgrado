@@ -42,7 +42,7 @@ enum EstadoIntentoPago: string
     public static function listarEstadosFinales(): array
     {
         return array_map(
-            static fn (self $status): string => $status->value,
+            static fn (self $estado): string => $estado->value,
             [self::Declined, self::Expired, self::Cancelled, self::Failed],
         );
     }

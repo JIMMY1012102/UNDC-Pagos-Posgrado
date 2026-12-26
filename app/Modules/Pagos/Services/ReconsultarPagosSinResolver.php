@@ -16,49 +16,49 @@ use Illuminate\Support\Facades\DB;
  */
 final class ReconsultarPagosSinResolver
 {
-    public function __construct(private readonly ConsultarCobroEnPasarela $verifier) {}
+    public function __construct(private readonly ConsultarCobroEnPasarela $consultarCobroEnPasarela) {}
 
     public function reconsultarPagos(): array
     {
         // Contadores del resultado: verificados, inciertos y consultas que fallaron.
-        $counts = ['verified' => 0, 'uncertain' => 0, 'failed_queries' => 0];
-        $limit = now()->subMinutes((int) config('payments.attempt_reconcile_after_minutes', 30));
+        $conteo = ['verified' => 0, 'uncertain' => 0, 'failed_queries' => 0];
+        $fechaLimite = now()->subMinutes((int) config('payments.attempt_reconcile_after_minutes', 30));
 
         // Intentos abiertos o inciertos más antiguos que el límite, de 100 en 100.
         DB::table('tienda_intentos_pago')
             ->whereIn('estado', ['initiated', 'pending_verification', 'uncertain'])
-            ->where('iniciado_en', '<', $limit)
+            ->where('iniciado_en', '<', $fechaLimite)
             ->orderBy('id')
-            ->chunkById(100, function ($attempts) use (&$counts): void {
-                foreach ($attempts as $attempt) {
+            ->chunkById(100, function ($intentosPago) use (&$conteo): void {
+                foreach ($intentosPago as $intentoPago) {
                     // Sin número de operación no hay nada que consultar: queda como incierto.
-                    if ($attempt->referencia_sesion_proveedor === null) {
-                        if ($attempt->estado !== 'uncertain') {
-                            DB::table('tienda_intentos_pago')->where('id', $attempt->id)->update([
+                    if ($intentoPago->referencia_sesion_proveedor === null) {
+                        if ($intentoPago->estado !== 'uncertain') {
+                            DB::table('tienda_intentos_pago')->where('id', $intentoPago->id)->update([
                                 'estado' => 'uncertain',
                                 'updated_at' => now(),
                             ]);
                         }
 
-                        $counts['uncertain']++;
+                        $conteo['uncertain']++;
 
                         continue;
                     }
 
                     // Con número de operación, se consulta a la pasarela y se actualiza el pago.
-                    $res = $this->verifier->consultarCobroYActualizarPago((int) $attempt->id, 'reconciliation');
+                    $resultadoConsulta = $this->consultarCobroEnPasarela->consultarCobroYActualizarPago((int) $intentoPago->id, 'reconciliation');
 
-                    if ($res['result'] === 'no_charge') {
+                    if ($resultadoConsulta['result'] === 'no_charge') {
                         // Culqi sin cargo: no es una verificación; la clave solo aparece si hubo alguno.
-                        $counts['no_charge'] = ($counts['no_charge'] ?? 0) + 1;
-                    } elseif ($res['result'] === 'query_failed') {
-                        $counts['failed_queries']++;
+                        $conteo['no_charge'] = ($conteo['no_charge'] ?? 0) + 1;
+                    } elseif ($resultadoConsulta['result'] === 'query_failed') {
+                        $conteo['failed_queries']++;
                     } else {
-                        $counts['verified']++;
+                        $conteo['verified']++;
                     }
                 }
             });
 
-        return $counts;
+        return $conteo;
     }
 }

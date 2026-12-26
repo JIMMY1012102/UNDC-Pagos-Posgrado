@@ -45,15 +45,15 @@ class AppServiceProvider extends ServiceProvider
                     ->withInput($request->only('email'))
                     ->withHeaders($headers);
             };
-            $email = mb_strtolower(trim((string) $request->input('email')));
+            $correo = mb_strtolower(trim((string) $request->input('email')));
 
-            $limits = [Limit::perMinute(10)->by($request->ip())->response($response)];
+            $limites = [Limit::perMinute(10)->by($request->ip())->response($response)];
             // Sin correo la validación falla antes de autenticar: no hay cuenta que proteger.
-            if ($email !== '') {
-                $limits[] = Limit::perMinutes(5, 5)->by('login-email:'.sha1($email))->response($response);
+            if ($correo !== '') {
+                $limites[] = Limit::perMinutes(5, 5)->by('login-email:'.sha1($correo))->response($response);
             }
 
-            return $limits;
+            return $limites;
         });
 
         // Menú de preguntas frecuentes (sin IA): límite por minuto propio, sin tope diario.
@@ -62,18 +62,18 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('asistente-mensajes', function (Request $request) {
             // Con sesión cuenta cada cuenta; los visitantes siguen limitados por IP.
-            $who = $request->user() ? 'u:'.$request->user()->getAuthIdentifier() : 'ip:'.$request->ip();
+            $quienEscribe = $request->user() ? 'u:'.$request->user()->getAuthIdentifier() : 'ip:'.$request->ip();
 
             return [
-                Limit::perMinute(20)->by('asistente-min:'.$who),
+                Limit::perMinute(20)->by('asistente-min:'.$quienEscribe),
                 Limit::perDay(max(1, (int) config('services.asistente.limite_diario', 100)))
-                    ->by('asistente-dia:'.$who),
+                    ->by('asistente-dia:'.$quienEscribe),
             ];
         });
 
         foreach (['market-access' => 30, 'market-oauth' => 15,
-            'market-registration' => 10, 'market-profile' => 20] as $name => $attempts) {
-            RateLimiter::for($name, fn (Request $request) => Limit::perMinute($attempts)
+            'market-registration' => 10, 'market-profile' => 20] as $nombreLimite => $intentosPorMinuto) {
+            RateLimiter::for($nombreLimite, fn (Request $request) => Limit::perMinute($intentosPorMinuto)
                 ->by($request->user()?->getAuthIdentifier() ?? $request->ip()));
         }
     }

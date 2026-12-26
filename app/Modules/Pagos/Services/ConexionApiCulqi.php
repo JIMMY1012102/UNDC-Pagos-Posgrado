@@ -37,28 +37,28 @@ final class ConexionApiCulqi implements PasarelaPago
     }
 
     /** No llama a Culqi: arma el contrato que usa la pantalla para abrir el Checkout Custom. */
-    public function armarFormulario(DatosParaPrepararFormulario $request): FormularioPagoListo
+    public function armarFormulario(DatosParaPrepararFormulario $datosDelPago): FormularioPagoListo
     {
-        $buyer = $request->buyer;
+        $comprador = $datosDelPago->comprador;
 
-        return new FormularioPagoListo(self::PENDING_PREFIX.$request->attemptKey, [
+        return new FormularioPagoListo(self::PENDING_PREFIX.$datosDelPago->claveDelIntento, [
             'provider' => 'culqi',
             'public_key' => (string) config('payments.culqi.public_key'),
             'checkout_script' => (string) config('payments.culqi.checkout_script'),
             'three_ds_script' => (string) config('payments.culqi.three_ds_script'),
             'title' => (string) config('payments.culqi.title'),
-            'currency' => $request->currency,
-            'amount' => $request->amountCents,
+            'currency' => $datosDelPago->moneda,
+            'amount' => $datosDelPago->montoCentimos,
             'client' => [
-                'email' => (string) ($buyer['email'] ?? ''),
-                'firstName' => (string) ($buyer['names'] ?? ''),
-                'lastName' => (string) ($buyer['surnames'] ?? ''),
+                'email' => (string) ($comprador['email'] ?? ''),
+                'firstName' => (string) ($comprador['names'] ?? ''),
+                'lastName' => (string) ($comprador['surnames'] ?? ''),
             ],
             'payment_methods' => [
                 'tarjeta' => true, 'yape' => true, 'billetera' => false,
                 'bancaMovil' => false, 'agente' => false, 'cuotealo' => false,
             ],
-            'charge_url' => '/api/v1/tienda/pedidos/'.rawurlencode($request->orderCode).'/pago/culqi/cargo',
+            'charge_url' => '/api/v1/tienda/pedidos/'.rawurlencode($datosDelPago->codigoPedido).'/pago/culqi/cargo',
         ]);
     }
 
@@ -70,61 +70,61 @@ final class ConexionApiCulqi implements PasarelaPago
      * Outcome con tipo y código distintos de la venta exitosa → Declined; cualquier otra cosa queda
      * incierta (no se acredita; queda en revisión).
      */
-    public function consultarCobro(string $sessionReference): RespuestaCobroPasarela
+    public function consultarCobro(string $referenciaPago): RespuestaCobroPasarela
     {
         // Aún no hay cargo: nada que consultar, sin HTTP.
-        if (str_starts_with($sessionReference, self::PENDING_PREFIX)) {
-            return new RespuestaCobroPasarela(EstadoCobroPasarela::PendingVerification, 'no_charge', null, null, null, hash('sha256', $sessionReference));
+        if (str_starts_with($referenciaPago, self::PENDING_PREFIX)) {
+            return new RespuestaCobroPasarela(EstadoCobroPasarela::PendingVerification, 'no_charge', null, null, null, hash('sha256', $referenciaPago));
         }
 
-        if (preg_match('/^chr_(test|live)_[A-Za-z0-9]+$/D', $sessionReference) !== 1) {
+        if (preg_match('/^chr_(test|live)_[A-Za-z0-9]+$/D', $referenciaPago) !== 1) {
             throw new PasarelaNoDisponible('Referencia de Culqi no reconocida.');
         }
 
-        $response = $this->enviarPeticionACulqi(fn (): Response => $this->prepararConexionConCulqi()->get($this->leerDireccionApiCulqi().'/v2/charges/'.$sessionReference));
+        $respuestaCulqi = $this->enviarPeticionACulqi(fn (): Response => $this->prepararConexionConCulqi()->get($this->leerDireccionApiCulqi().'/v2/charges/'.$referenciaPago));
 
-        if (! $response->successful()) {
-            throw new PasarelaNoDisponible("Culqi respondió con HTTP {$response->status()}.");
+        if (! $respuestaCulqi->successful()) {
+            throw new PasarelaNoDisponible("Culqi respondió con HTTP {$respuestaCulqi->status()}.");
         }
 
-        $body = $response->json();
+        $cuerpoRespuesta = $respuestaCulqi->json();
 
-        if (! is_array($body) || ($body['id'] ?? null) !== $sessionReference) {
+        if (! is_array($cuerpoRespuesta) || ($cuerpoRespuesta['id'] ?? null) !== $referenciaPago) {
             throw new PasarelaNoDisponible('La consulta de Culqi no devolvió el cargo esperado.');
         }
 
-        $refunded = $body['amount_refunded'] ?? 0;
-        $hasRefund = ! (is_numeric($refunded) && (int) $refunded === 0) && $refunded !== null && $refunded !== '';
+        $montoDevuelto = $cuerpoRespuesta['amount_refunded'] ?? 0;
+        $tieneDevolucion = ! (is_numeric($montoDevuelto) && (int) $montoDevuelto === 0) && $montoDevuelto !== null && $montoDevuelto !== '';
 
-        $outcome = is_array($body['outcome'] ?? null) ? $body['outcome'] : [];
-        $outcomeType = is_string($outcome['type'] ?? null) ? $outcome['type'] : '';
-        $outcomeCode = is_string($outcome['code'] ?? null) ? $outcome['code'] : '';
-        $approved = $outcomeType === 'venta_exitosa' || $outcomeCode === 'AUT0000';
-        $denied = ! $approved && $outcomeType !== '' && $outcomeCode !== '';
+        $resultadoCulqi = is_array($cuerpoRespuesta['outcome'] ?? null) ? $cuerpoRespuesta['outcome'] : [];
+        $tipoResultado = is_string($resultadoCulqi['type'] ?? null) ? $resultadoCulqi['type'] : '';
+        $codigoResultado = is_string($resultadoCulqi['code'] ?? null) ? $resultadoCulqi['code'] : '';
+        $aprobado = $tipoResultado === 'venta_exitosa' || $codigoResultado === 'AUT0000';
+        $rechazado = ! $aprobado && $tipoResultado !== '' && $codigoResultado !== '';
 
-        $status = match (true) {
-            $hasRefund => EstadoCobroPasarela::Reversed,
-            ($body['capture'] ?? true) === false => EstadoCobroPasarela::Uncertain,
-            $approved => EstadoCobroPasarela::Authorized,
-            $denied => EstadoCobroPasarela::Declined,
+        $estadoCobro = match (true) {
+            $tieneDevolucion => EstadoCobroPasarela::Reversed,
+            ($cuerpoRespuesta['capture'] ?? true) === false => EstadoCobroPasarela::Uncertain,
+            $aprobado => EstadoCobroPasarela::Authorized,
+            $rechazado => EstadoCobroPasarela::Declined,
             default => EstadoCobroPasarela::Uncertain,
         };
 
-        $amount = $body['amount'] ?? null;
-        $currency = is_string($body['currency_code'] ?? null) ? strtoupper($body['currency_code']) : null;
+        $monto = $cuerpoRespuesta['amount'] ?? null;
+        $moneda = is_string($cuerpoRespuesta['currency_code'] ?? null) ? strtoupper($cuerpoRespuesta['currency_code']) : null;
 
         return new RespuestaCobroPasarela(
-            $status,
-            'outcome:'.($outcomeType !== '' ? $outcomeType : 'none').';paid:'.var_export($body['paid'] ?? null, true),
-            $sessionReference,
-            (is_int($amount) || is_string($amount)) && preg_match('/^\d{1,14}$/D', (string) $amount) ? (int) $amount : null,
-            in_array($currency, ['PEN', 'USD'], true) ? $currency : null,
-            hash('sha256', $response->body()),
+            $estadoCobro,
+            'outcome:'.($tipoResultado !== '' ? $tipoResultado : 'none').';paid:'.var_export($cuerpoRespuesta['paid'] ?? null, true),
+            $referenciaPago,
+            (is_int($monto) || is_string($monto)) && preg_match('/^\d{1,14}$/D', (string) $monto) ? (int) $monto : null,
+            in_array($moneda, ['PEN', 'USD'], true) ? $moneda : null,
+            hash('sha256', $respuestaCulqi->body()),
         );
     }
 
     /** Culqi no firma sus avisos: no se lee ninguno. Siempre se consulta el cargo. */
-    public function leerAviso(array $payload, array $headers): ?DatosAvisoPasarela
+    public function leerAviso(array $datosDelAviso, array $cabeceras): ?DatosAvisoPasarela
     {
         return null;
     }
@@ -133,19 +133,19 @@ final class ConexionApiCulqi implements PasarelaPago
      * Crea el cargo (POST /v2/charges). Devuelve la respuesta tal cual; quien llama decide.
      * Puede lanzar ConnectionException (timeout o sin conexión): en ese caso el resultado es desconocido.
      *
-     * @param array<string, mixed> $payload
+     * @param array<string, mixed> $datosDelCargo
      */
-    public function crearCargo(array $payload): Response
+    public function crearCargo(array $datosDelCargo): Response
     {
-        return $this->prepararConexionConCulqi()->post($this->leerDireccionApiCulqi().'/v2/charges', $payload);
+        return $this->prepararConexionConCulqi()->post($this->leerDireccionApiCulqi().'/v2/charges', $datosDelCargo);
     }
 
     private function prepararConexionConCulqi(): PendingRequest
     {
-        $timeout = max(1, (int) config('payments.culqi.timeout'));
+        $segundosDeEspera = max(1, (int) config('payments.culqi.timeout'));
 
         return Http::asJson()->acceptJson()
-            ->timeout($timeout)->connectTimeout($timeout)
+            ->timeout($segundosDeEspera)->connectTimeout($segundosDeEspera)
             ->withToken((string) config('payments.culqi.secret_key'))
             ->withHeaders(['x-culqi-product' => 'online']);
     }
@@ -155,10 +155,10 @@ final class ConexionApiCulqi implements PasarelaPago
         return rtrim((string) config('payments.culqi.api_base'), '/');
     }
 
-    private function enviarPeticionACulqi(\Closure $call): Response
+    private function enviarPeticionACulqi(\Closure $enviarPeticion): Response
     {
         try {
-            return $call();
+            return $enviarPeticion();
         } catch (ConnectionException) {
             // Sin encadenar la excepción original: puede arrastrar datos de la petición.
             throw new PasarelaNoDisponible('No se pudo conectar con Culqi.');

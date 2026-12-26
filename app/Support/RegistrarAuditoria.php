@@ -18,30 +18,30 @@ final class RegistrarAuditoria
 
     private const SAFE_KEYS = ['estado_anterior', 'estado_nuevo', 'transaccion_pago_id', 'pedido_id', 'origen'];
 
-    public function anotarEvento(string $event, string $subjectType, int $subjectId, ?int $actorUserId = null, array $context = []): void
+    public function anotarEvento(string $nombreEvento, string $tipoSujeto, int $idSujeto, ?int $idUsuarioActor = null, array $contexto = []): void
     {
-        $unsafe = array_diff(array_keys($context), self::SAFE_KEYS);
-        if ($unsafe !== []) {
-            throw new InvalidArgumentException('Clave de auditoría no permitida: '.implode(', ', $unsafe));
+        $clavesNoPermitidas = array_diff(array_keys($contexto), self::SAFE_KEYS);
+        if ($clavesNoPermitidas !== []) {
+            throw new InvalidArgumentException('Clave de auditoría no permitida: '.implode(', ', $clavesNoPermitidas));
         }
 
         DB::table('tienda_eventos_auditoria')->insert([
-            'usuario_comprador_actor_id' => $actorUserId,
-            'nombre_evento' => $event,
-            'tipo_sujeto' => $subjectType,
-            'sujeto_id' => $subjectId,
-            'contexto_seguro' => $context === [] ? null : json_encode($context),
+            'usuario_comprador_actor_id' => $idUsuarioActor,
+            'nombre_evento' => $nombreEvento,
+            'tipo_sujeto' => $tipoSujeto,
+            'sujeto_id' => $idSujeto,
+            'contexto_seguro' => $contexto === [] ? null : json_encode($contexto),
             'ocurrido_en' => now(),
         ]);
     }
 
     /** Un registro por sujeto: útil para eventos que se repiten al consultar (constancia). */
-    public function anotarEventoUnaVez(string $event, string $subjectType, int $subjectId, ?int $actorUserId = null, array $context = []): void
+    public function anotarEventoUnaVez(string $nombreEvento, string $tipoSujeto, int $idSujeto, ?int $idUsuarioActor = null, array $contexto = []): void
     {
-        $exists = DB::table('tienda_eventos_auditoria')->where('nombre_evento', $event)
-            ->where('tipo_sujeto', $subjectType)->where('sujeto_id', $subjectId)->exists();
-        if (! $exists) {
-            $this->anotarEvento($event, $subjectType, $subjectId, $actorUserId, $context);
+        $yaEstaAnotado = DB::table('tienda_eventos_auditoria')->where('nombre_evento', $nombreEvento)
+            ->where('tipo_sujeto', $tipoSujeto)->where('sujeto_id', $idSujeto)->exists();
+        if (! $yaEstaAnotado) {
+            $this->anotarEvento($nombreEvento, $tipoSujeto, $idSujeto, $idUsuarioActor, $contexto);
         }
     }
 }

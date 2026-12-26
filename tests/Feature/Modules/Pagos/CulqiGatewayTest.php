@@ -384,8 +384,8 @@ class CulqiGatewayTest extends TestCase
 
         $result = app(ConexionApiCulqi::class)->consultarCobro('culqi-UNDC-1');
 
-        $this->assertSame(EstadoCobroPasarela::PendingVerification, $result->status);
-        $this->assertNull($result->transactionReference);
+        $this->assertSame(EstadoCobroPasarela::PendingVerification, $result->estadoCobro);
+        $this->assertNull($result->referenciaTransaccion);
         Http::assertNothingSent();
     }
 
@@ -418,10 +418,10 @@ class CulqiGatewayTest extends TestCase
         foreach ($cases as [$body, $expected]) {
             $current = $body;
             $result = $gateway->consultarCobro(self::CHARGE);
-            $this->assertSame($expected, $result->status, json_encode($body));
-            $this->assertSame(self::CHARGE, $result->transactionReference);
-            $this->assertSame(5020, $result->amountCents);
-            $this->assertSame('PEN', $result->currency);
+            $this->assertSame($expected, $result->estadoCobro, json_encode($body));
+            $this->assertSame(self::CHARGE, $result->referenciaTransaccion);
+            $this->assertSame(5020, $result->montoCentimos);
+            $this->assertSame('PEN', $result->moneda);
         }
     }
 

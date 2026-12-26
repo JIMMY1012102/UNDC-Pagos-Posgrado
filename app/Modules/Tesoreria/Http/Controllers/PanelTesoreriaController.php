@@ -10,14 +10,14 @@ use Illuminate\Routing\Controller;
 /** Muestra el panel de Tesorería. */
 class PanelTesoreriaController extends Controller
 {
-    public function __invoke(ListarPedidosYPagosTesoreria $query, CalcularTotalesTesoreria $metrics): Response
+    public function __invoke(ListarPedidosYPagosTesoreria $listarPedidosYPagosTesoreria, CalcularTotalesTesoreria $calcularTotalesTesoreria): Response
     {
         return response()
             ->view('modules.tesoreria.panel', [
-                'pending' => $query->listarPedidosPorEstado('pending'),
-                'paid' => $query->listarPedidosPorEstado('paid'),
-                'payments' => $query->listarPagosAcreditados(),
-                'metrics' => $metrics->calcularTotalesDePedidos(),
+                'pending' => $listarPedidosYPagosTesoreria->listarPedidosPorEstado('pending'),
+                'paid' => $listarPedidosYPagosTesoreria->listarPedidosPorEstado('paid'),
+                'payments' => $listarPedidosYPagosTesoreria->listarPagosAcreditados(),
+                'metrics' => $calcularTotalesTesoreria->calcularTotalesDePedidos(),
             ])
             ->header('Cache-Control', 'no-store, private');
     }

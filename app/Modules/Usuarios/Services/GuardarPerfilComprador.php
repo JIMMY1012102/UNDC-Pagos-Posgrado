@@ -9,10 +9,10 @@ use Illuminate\Support\Facades\DB;
 final class GuardarPerfilComprador
 {
     /** @return array<string,mixed>|null */
-    public function buscarPerfil(int $userId): ?array
+    public function buscarPerfil(int $idUsuario): ?array
     {
-        $profile = DB::table('tienda_perfiles_compradores')
-            ->where('usuario_id', $userId)
+        $perfil = DB::table('tienda_perfiles_compradores')
+            ->where('usuario_id', $idUsuario)
             ->first([
                 'id', 'usuario_id as user_id', 'nombres as first_names', 'apellidos as last_names',
                 'tipo_documento as document_type', 'numero_documento as document_number',
@@ -22,38 +22,38 @@ final class GuardarPerfilComprador
                 'codigo_pais_telefono as phone_country_code',
             ]);
 
-        return $profile === null ? null : $this->armarDatosDelPerfil($profile);
+        return $perfil === null ? null : $this->armarDatosDelPerfil($perfil);
     }
 
-    public function tienePerfilCompleto(int $userId): bool
+    public function tienePerfilCompleto(int $idUsuario): bool
     {
-        $profile = $this->buscarPerfil($userId);
+        $perfil = $this->buscarPerfil($idUsuario);
 
-        return $profile !== null
+        return $perfil !== null
             && collect(['first_names', 'last_names', 'document_type', 'document_number'])
-                ->every(static fn (string $key): bool => filled($profile[$key] ?? null));
+                ->every(static fn (string $campo): bool => filled($perfil[$campo] ?? null));
     }
 
-    public function tieneDatosParaPagar(int $userId): bool
+    public function tieneDatosParaPagar(int $idUsuario): bool
     {
-        $profile = $this->buscarPerfil($userId);
+        $perfil = $this->buscarPerfil($idUsuario);
 
-        return $profile !== null
+        return $perfil !== null
             && collect(['line_1', 'city', 'state', 'country', 'phone_country_code', 'phone'])
-                ->every(static fn (string $key): bool => filled($profile[$key] ?? null))
-            && preg_match('/^[0-9]{7,15}$/D', (string) $profile['phone']) === 1
-            && preg_match('/^\+[1-9][0-9]{0,3}$/D', (string) $profile['phone_country_code']) === 1
-            && ReglasPerfilComprador::esPaisValido((string) $profile['country']);
+                ->every(static fn (string $campo): bool => filled($perfil[$campo] ?? null))
+            && preg_match('/^[0-9]{7,15}$/D', (string) $perfil['phone']) === 1
+            && preg_match('/^\+[1-9][0-9]{0,3}$/D', (string) $perfil['phone_country_code']) === 1
+            && ReglasPerfilComprador::esPaisValido((string) $perfil['country']);
     }
 
-    /** @param array<string,string|null> $input @return array<string,mixed> */
-    public function guardarPerfil(int $userId, array $input): array
+    /** @param array<string,string|null> $datosPerfil @return array<string,mixed> */
+    public function guardarPerfil(int $idUsuario, array $datosPerfil): array
     {
-        return DB::transaction(function () use ($userId, $input): array {
-            $profile = DB::table('tienda_perfiles_compradores')
-                ->where('usuario_id', $userId)->lockForUpdate()->first();
+        return DB::transaction(function () use ($idUsuario, $datosPerfil): array {
+            $perfil = DB::table('tienda_perfiles_compradores')
+                ->where('usuario_id', $idUsuario)->lockForUpdate()->first();
 
-            $columns = [
+            $columnasPorCampo = [
                 'first_names' => 'nombres',
                 'last_names' => 'apellidos',
                 'document_type' => 'tipo_documento',
@@ -67,42 +67,42 @@ final class GuardarPerfilComprador
                 'country' => 'pais',
                 'phone_country_code' => 'codigo_pais_telefono',
             ];
-            $data = [];
-            foreach ($columns as $inputKey => $column) {
-                if (array_key_exists($inputKey, $input)) {
-                    $data[$column] = $input[$inputKey];
+            $datosPorColumna = [];
+            foreach ($columnasPorCampo as $campo => $columna) {
+                if (array_key_exists($campo, $datosPerfil)) {
+                    $datosPorColumna[$columna] = $datosPerfil[$campo];
                 }
             }
 
-            if ($profile === null) {
-                DB::table('tienda_perfiles_compradores')->insert(array_merge($data, [
-                    'usuario_id' => $userId, 'created_at' => now(), 'updated_at' => now(),
+            if ($perfil === null) {
+                DB::table('tienda_perfiles_compradores')->insert(array_merge($datosPorColumna, [
+                    'usuario_id' => $idUsuario, 'created_at' => now(), 'updated_at' => now(),
                 ]));
             } else {
-                DB::table('tienda_perfiles_compradores')->where('id', $profile->id)
-                    ->update(array_merge($data, ['updated_at' => now()]));
+                DB::table('tienda_perfiles_compradores')->where('id', $perfil->id)
+                    ->update(array_merge($datosPorColumna, ['updated_at' => now()]));
             }
 
-            return $this->buscarPerfil($userId);
+            return $this->buscarPerfil($idUsuario);
         });
     }
 
     /** @return array<string,mixed> */
-    private function armarDatosDelPerfil(object $profile): array
+    private function armarDatosDelPerfil(object $perfil): array
     {
         return [
-            'first_names' => $profile->first_names,
-            'last_names' => $profile->last_names,
-            'document_type' => $profile->document_type,
-            'document_number' => $profile->document_number,
-            'phone' => $profile->phone,
-            'contact_email' => $profile->contact_email,
-            'line_1' => $profile->line_1,
-            'line_2' => $profile->line_2,
-            'city' => $profile->city,
-            'state' => $profile->state,
-            'country' => $profile->country,
-            'phone_country_code' => $profile->phone_country_code,
+            'first_names' => $perfil->first_names,
+            'last_names' => $perfil->last_names,
+            'document_type' => $perfil->document_type,
+            'document_number' => $perfil->document_number,
+            'phone' => $perfil->phone,
+            'contact_email' => $perfil->contact_email,
+            'line_1' => $perfil->line_1,
+            'line_2' => $perfil->line_2,
+            'city' => $perfil->city,
+            'state' => $perfil->state,
+            'country' => $perfil->country,
+            'phone_country_code' => $perfil->phone_country_code,
             'identity_verified' => false,
             'student_status_verified' => false,
         ];

@@ -61,6 +61,7 @@ Antes del merge o del despliegue del dueño con Dokploy en pre-producción, revi
 - La lista «nombre anterior → nombre actual → qué hace» está en [GLOSARIO_NOMBRES.md](GLOSARIO_NOMBRES.md).
 - Funciones: en español, verbo + de qué se trata: `crearCargo`, `vencerPedidosCaducados` (T182). Las que responden sí o no se leen como pregunta: `sePuedeModificar`, `tienePagoSinResolver`, `esEstadoFinal`. Se conservan los nombres que exigen PHP y Laravel (`__construct`, `__invoke`, `handle`, `register`, `boot`, `casts`).
 - Funciones de JavaScript: la misma regla (T186): `iniciarPagoDelPedido`, `mostrarCarrito`. Lo técnico y corto queda en inglés: `api`, `toast`, `parse`.
+- Variables del backend: en español lo que es del negocio (`$pedido`, `$idUsuario`, `$intentoPago`); en inglés lo técnico y corto (`$request`, `$query`, `$token`, `$e`). Los objetos que entrega Laravel llevan el nombre de su clase: `$this->marcarPedidoPagado` (T187).
 - Variables, claves del JSON y códigos de resultado: todavía en inglés.
 - Tablas, columnas, rutas URL y textos de interfaz: en español. La tienda se mantiene solo en español.
 - Lo que ya existe solo se renombra con una tarea aprobada por el dueño.

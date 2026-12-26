@@ -24,7 +24,7 @@ use InvalidArgumentException;
  */
 final class MarcarPedidoPagado
 {
-    public function __construct(private readonly RegistrarAuditoria $audit) {}
+    public function __construct(private readonly RegistrarAuditoria $registrarAuditoria) {}
 
     /**
      * Acredita un cobro en su pedido, solo si la pasarela lo confirmó de servidor a servidor
@@ -32,148 +32,148 @@ final class MarcarPedidoPagado
      *
      * @return array{result: string, order_id: int}
      */
-    public function marcarPedidoPagado(int $transactionId): array
+    public function marcarPedidoPagado(int $idTransaccion): array
     {
         // Todo dentro de una transacción, bloqueando la transacción y el pedido mientras se revisan.
         // El 3 del final indica que se reintenta hasta 3 veces si la base de datos choca con otro proceso.
-        return DB::transaction(function () use ($transactionId): array {
-            $transaction = DB::table('tienda_transacciones_pago')
-                ->where('id', $transactionId)->lockForUpdate()->first();
+        return DB::transaction(function () use ($idTransaccion): array {
+            $transaccion = DB::table('tienda_transacciones_pago')
+                ->where('id', $idTransaccion)->lockForUpdate()->first();
 
-            if (! $transaction) {
+            if (! $transaccion) {
                 throw new InvalidArgumentException('La transacción de pago no existe.');
             }
 
-            $order = DB::table('tienda_pedidos')
-                ->where('id', $transaction->pedido_id)->lockForUpdate()->first();
+            $pedido = DB::table('tienda_pedidos')
+                ->where('id', $transaccion->pedido_id)->lockForUpdate()->first();
 
-            if (! $order) {
+            if (! $pedido) {
                 throw new InvalidArgumentException('El pedido asociado no existe.');
             }
 
             // Paso 1: ¿hay verificación de la pasarela y el estado permite cobrar?
-            $status = EstadoCobroPasarela::tryFrom((string) $transaction->estado);
-            $hasServerVerification = $transaction->verificado_en !== null
-                && is_string($transaction->fuente_verificacion)
-                && trim($transaction->fuente_verificacion) !== ''
-                && is_string($transaction->referencia_transaccion_proveedor)
-                && trim($transaction->referencia_transaccion_proveedor) !== '';
+            $estadoCobro = EstadoCobroPasarela::tryFrom((string) $transaccion->estado);
+            $cobroVerificado = $transaccion->verificado_en !== null
+                && is_string($transaccion->fuente_verificacion)
+                && trim($transaccion->fuente_verificacion) !== ''
+                && is_string($transaccion->referencia_transaccion_proveedor)
+                && trim($transaccion->referencia_transaccion_proveedor) !== '';
 
-            if (! $hasServerVerification || ! $status?->estaCobrado()) {
-                return ['result' => 'not_verified', 'order_id' => (int) $order->id];
+            if (! $cobroVerificado || ! $estadoCobro?->estaCobrado()) {
+                return ['result' => 'not_verified', 'order_id' => (int) $pedido->id];
             }
 
             // Paso 2: ¿el pedido ya tiene un pago aplicado?
-            $existing = DB::table('tienda_pagos_aplicados_pedidos')
-                ->where('pedido_id', $order->id)->first();
+            $pagoYaAplicado = DB::table('tienda_pagos_aplicados_pedidos')
+                ->where('pedido_id', $pedido->id)->first();
 
-            if ($existing) {
+            if ($pagoYaAplicado) {
                 // Es el mismo cobro que ya se aplicó: no se hace nada (repetición inofensiva).
-                if ((int) $existing->transaccion_pago_id === (int) $transaction->id) {
-                    return ['result' => 'already_applied', 'order_id' => (int) $order->id];
+                if ((int) $pagoYaAplicado->transaccion_pago_id === (int) $transaccion->id) {
+                    return ['result' => 'already_applied', 'order_id' => (int) $pedido->id];
                 }
 
                 $this->abrirIncidencia(
-                    (int) $order->id,
-                    (int) $transaction->id,
+                    (int) $pedido->id,
+                    (int) $transaccion->id,
                     TipoIncidenciaPago::DuplicateCharge,
                     'Se observó otro cobro verificado para un pedido que ya tiene un pago aplicado. Requiere revisión de Tesorería.',
                 );
 
-                return ['result' => 'duplicate_charge', 'order_id' => (int) $order->id];
+                return ['result' => 'duplicate_charge', 'order_id' => (int) $pedido->id];
             }
 
             // Paso 3: ¿coinciden la moneda y el monto, comparados en céntimos?
             if (
-                $transaction->moneda !== $order->moneda
-                || self::convertirACentimos((string) $transaction->monto) !== self::convertirACentimos((string) $order->monto_total)
+                $transaccion->moneda !== $pedido->moneda
+                || self::convertirACentimos((string) $transaccion->monto) !== self::convertirACentimos((string) $pedido->monto_total)
             ) {
                 $this->abrirIncidencia(
-                    (int) $order->id,
-                    (int) $transaction->id,
+                    (int) $pedido->id,
+                    (int) $transaccion->id,
                     TipoIncidenciaPago::Mismatch,
                     'El monto o la moneda del cobro verificado no coincide con la instantánea del pedido.',
                 );
 
-                return ['result' => 'mismatch', 'order_id' => (int) $order->id];
+                return ['result' => 'mismatch', 'order_id' => (int) $pedido->id];
             }
 
             // Paso 4: ¿el pago empezó antes de que el pedido venciera, y el pedido sigue pendiente?
-            $paymentStartedAt = $transaction->intento_pago_id !== null
-                ? DB::table('tienda_intentos_pago')->where('id', $transaction->intento_pago_id)->value('iniciado_en')
-                : $transaction->observado_en;
-            if ($paymentStartedAt === null) {
-                return ['result' => 'not_verified', 'order_id' => (int) $order->id];
+            $pagoIniciadoEn = $transaccion->intento_pago_id !== null
+                ? DB::table('tienda_intentos_pago')->where('id', $transaccion->intento_pago_id)->value('iniciado_en')
+                : $transaccion->observado_en;
+            if ($pagoIniciadoEn === null) {
+                return ['result' => 'not_verified', 'order_id' => (int) $pedido->id];
             }
 
-            $startedAfterExpiry = $order->vence_en !== null
-                && \Illuminate\Support\Carbon::parse($paymentStartedAt)->greaterThan(\Illuminate\Support\Carbon::parse($order->vence_en));
+            $empezoDespuesDeVencer = $pedido->vence_en !== null
+                && \Illuminate\Support\Carbon::parse($pagoIniciadoEn)->greaterThan(\Illuminate\Support\Carbon::parse($pedido->vence_en));
 
             if (
-                $startedAfterExpiry
-                || ! in_array($order->estado, ['pending', 'expired'], true)
-                || $order->pagado_en !== null
+                $empezoDespuesDeVencer
+                || ! in_array($pedido->estado, ['pending', 'expired'], true)
+                || $pedido->pagado_en !== null
             ) {
                 $this->abrirIncidencia(
-                    (int) $order->id,
-                    (int) $transaction->id,
+                    (int) $pedido->id,
+                    (int) $transaccion->id,
                     TipoIncidenciaPago::LatePayment,
                     'Se verificó un cobro cuando el pedido ya no estaba pendiente y vigente. No se aplicó automáticamente; requiere revisión de Tesorería.',
                 );
 
-                return ['result' => 'late_payment', 'order_id' => (int) $order->id];
+                return ['result' => 'late_payment', 'order_id' => (int) $pedido->id];
             }
 
             // Todo cuadra: se registra el pago, se marca el pedido como pagado,
             // se guarda el cambio en su historial y se anota en la auditoría.
-            $now = now();
+            $ahora = now();
             DB::table('tienda_pagos_aplicados_pedidos')->insert([
-                'pedido_id' => $order->id,
-                'transaccion_pago_id' => $transaction->id,
-                'aplicado_en' => $now,
+                'pedido_id' => $pedido->id,
+                'transaccion_pago_id' => $transaccion->id,
+                'aplicado_en' => $ahora,
             ]);
 
-            DB::table('tienda_pedidos')->where('id', $order->id)->update([
+            DB::table('tienda_pedidos')->where('id', $pedido->id)->update([
                 'estado' => 'paid',
-                'pagado_en' => $now,
-                'updated_at' => $now,
+                'pagado_en' => $ahora,
+                'updated_at' => $ahora,
             ]);
 
             DB::table('tienda_historial_estados_pedido')->insert([
-                'pedido_id' => $order->id,
-                'estado_anterior' => $order->estado,
+                'pedido_id' => $pedido->id,
+                'estado_anterior' => $pedido->estado,
                 'estado_nuevo' => 'paid',
                 'motivo' => 'Pago aplicado después de verificar servidor-servidor la referencia, el monto y la moneda; el inicio ocurrió antes del vencimiento.',
-                'ocurrido_en' => $now,
+                'ocurrido_en' => $ahora,
             ]);
 
-            $this->audit->anotarEvento(RegistrarAuditoria::PAYMENT_CREDITED, 'transaccion_pago', (int) $transaction->id, null,
-                ['pedido_id' => (int) $order->id, 'origen' => 'verificacion_servidor']);
-            $this->audit->anotarEvento(RegistrarAuditoria::ORDER_STATUS_CHANGED, 'pedido', (int) $order->id, null,
-                ['estado_anterior' => $order->estado, 'estado_nuevo' => 'paid']);
+            $this->registrarAuditoria->anotarEvento(RegistrarAuditoria::PAYMENT_CREDITED, 'transaccion_pago', (int) $transaccion->id, null,
+                ['pedido_id' => (int) $pedido->id, 'origen' => 'verificacion_servidor']);
+            $this->registrarAuditoria->anotarEvento(RegistrarAuditoria::ORDER_STATUS_CHANGED, 'pedido', (int) $pedido->id, null,
+                ['estado_anterior' => $pedido->estado, 'estado_nuevo' => 'paid']);
 
-            return ['result' => 'applied', 'order_id' => (int) $order->id];
+            return ['result' => 'applied', 'order_id' => (int) $pedido->id];
         }, 3);
     }
 
     /**
      * Abre una incidencia para Tesorería, sin repetirla si ya hay una abierta del mismo tipo.
      */
-    private function abrirIncidencia(int $orderId, int $transactionId, TipoIncidenciaPago $kind, string $description): void
+    private function abrirIncidencia(int $idPedido, int $idTransaccion, TipoIncidenciaPago $tipoIncidencia, string $descripcion): void
     {
-        $exists = DB::table('tienda_incidencias_pago')
-            ->where('transaccion_pago_id', $transactionId)
-            ->where('tipo', $kind->value)
+        $yaEstaAbierta = DB::table('tienda_incidencias_pago')
+            ->where('transaccion_pago_id', $idTransaccion)
+            ->where('tipo', $tipoIncidencia->value)
             ->where('estado', 'open')
             ->exists();
 
-        if (! $exists) {
+        if (! $yaEstaAbierta) {
             DB::table('tienda_incidencias_pago')->insert([
-                'pedido_id' => $orderId,
-                'transaccion_pago_id' => $transactionId,
-                'tipo' => $kind->value,
+                'pedido_id' => $idPedido,
+                'transaccion_pago_id' => $idTransaccion,
+                'tipo' => $tipoIncidencia->value,
                 'estado' => 'open',
-                'descripcion' => $description,
+                'descripcion' => $descripcion,
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);
@@ -184,18 +184,18 @@ final class MarcarPedidoPagado
      * Convierte un monto en texto a céntimos: "50.2" → 5020.
      * Se trabaja con el texto y no con decimales de la computadora, que pueden redondear mal.
      */
-    public static function convertirACentimos(string $amount): int
+    public static function convertirACentimos(string $monto): int
     {
         // Solo se acepta un número con hasta 2 decimales; nunca se multiplica un decimal de la computadora.
-        if (! preg_match('/^\\d{1,12}(?:\\.(\\d{1,2}))?$/D', $amount, $matches)) {
+        if (! preg_match('/^\\d{1,12}(?:\\.(\\d{1,2}))?$/D', $monto, $coincidencias)) {
             throw new InvalidArgumentException('El monto debe ser no negativo y tener como máximo dos decimales.');
         }
 
-        $parts = explode('.', $amount, 2);
-        $units = $parts[0];
-        $fraction = $parts[1] ?? '';
-        $cents = (int) str_pad($fraction, 2, '0');
+        $partes = explode('.', $monto, 2);
+        $soles = $partes[0];
+        $decimales = $partes[1] ?? '';
+        $centimos = (int) str_pad($decimales, 2, '0');
 
-        return ((int) $units * 100) + $cents;
+        return ((int) $soles * 100) + $centimos;
     }
 }

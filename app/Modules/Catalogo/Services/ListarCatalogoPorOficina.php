@@ -20,7 +20,7 @@ final class ListarCatalogoPorOficina implements NombresYPreciosCatalogo
         'administrative' => 'servicios_administrativos',
     ];
 
-    public function __construct(private readonly LeerConceptosPublicados $catalog, private readonly CalcularPrecioOficialConcepto $prices) {}
+    public function __construct(private readonly LeerConceptosPublicados $leerConceptosPublicados, private readonly CalcularPrecioOficialConcepto $calcularPrecioOficialConcepto) {}
 
     public function consultarSiCobroEnLineaEstaActivo(): array
     {
@@ -28,17 +28,17 @@ final class ListarCatalogoPorOficina implements NombresYPreciosCatalogo
     }
 
     /** Resolve all cart concepts in two queries, independently of catalog pagination. */
-    public function buscarNombresYPrecios(array $ids): Collection
+    public function buscarNombresYPrecios(array $idsConceptos): Collection
     {
-        $items = $this->catalog->buscarConceptosParaCotizar($ids);
-        $quotes = $this->prices->calcularPreciosDePublicaciones($items);
-        return $items->mapWithKeys(static function (object $item) use ($quotes): array {
-            $quote = $quotes[$item->catalog_item_id] ?? null;
-            return [(int) $item->catalog_item_id => [
-                'name' => (string) $item->name,
-                'reference_amount' => $quote !== null
-                    ? sprintf('%d.%02d', intdiv($quote['unit_cents'], 100), $quote['unit_cents'] % 100)
-                    : number_format((float) $item->reference_amount, 2, '.', ''),
+        $conceptos = $this->leerConceptosPublicados->buscarConceptosParaCotizar($idsConceptos);
+        $precios = $this->calcularPrecioOficialConcepto->calcularPreciosDePublicaciones($conceptos);
+        return $conceptos->mapWithKeys(static function (object $concepto) use ($precios): array {
+            $precio = $precios[$concepto->catalog_item_id] ?? null;
+            return [(int) $concepto->catalog_item_id => [
+                'name' => (string) $concepto->name,
+                'reference_amount' => $precio !== null
+                    ? sprintf('%d.%02d', intdiv($precio['unit_cents'], 100), $precio['unit_cents'] % 100)
+                    : number_format((float) $concepto->reference_amount, 2, '.', ''),
             ]];
         });
     }
@@ -46,50 +46,50 @@ final class ListarCatalogoPorOficina implements NombresYPreciosCatalogo
     public function listarOficinas(): Collection
     {
         // Cache only scalar arrays: production disables unserialization of PHP classes.
-        $offices = Cache::remember('catalogo.publico.v2.oficinas', 120, fn (): array => $this->catalog->listarOficinas()
-            ->map(static fn (object $office): array => [
-                'id' => (int) $office->id,
-                'name' => (string) $office->name,
+        $oficinas = Cache::remember('catalogo.publico.v2.oficinas', 120, fn (): array => $this->leerConceptosPublicados->listarOficinas()
+            ->map(static fn (object $oficina): array => [
+                'id' => (int) $oficina->id,
+                'name' => (string) $oficina->name,
             ])
             ->all());
 
-        return collect($offices);
+        return collect($oficinas);
     }
 
     /** @return Collection<int, array<string, mixed>> */
-    public function listarConceptosDeOficina(int $officeId): Collection
+    public function listarConceptosDeOficina(int $idOficina): Collection
     {
-        $items = Cache::remember("catalogo.publico.v2.oficina.{$officeId}", 120, function () use ($officeId): array {
-            $items = $this->catalog->listarConceptosDeOficina($officeId);
-            $quotes = $this->prices->calcularPreciosDePublicaciones($items);
+        $conceptos = Cache::remember("catalogo.publico.v2.oficina.{$idOficina}", 120, function () use ($idOficina): array {
+            $conceptos = $this->leerConceptosPublicados->listarConceptosDeOficina($idOficina);
+            $precios = $this->calcularPrecioOficialConcepto->calcularPreciosDePublicaciones($conceptos);
 
-            return $items->map(function (object $item) use ($quotes): array {
-                $quote = $quotes[$item->catalog_item_id] ?? null;
+            return $conceptos->map(function (object $concepto) use ($precios): array {
+                $precio = $precios[$concepto->catalog_item_id] ?? null;
                 return [
-                    'id' => (int) $item->catalog_item_id,
-                    'slug' => (string) $item->slug,
-                    'code' => (string) $item->codigo_concepto,
-                    'name' => (string) $item->name,
-                    'image_url' => BuscarFotoConcepto::buscarUrlFoto((string) $item->name),
-                    'description' => $item->description,
-                    'requirements' => $item->requirements,
-                    'category' => self::CATEGORIAS_ANTERIORES[$item->category] ?? $item->category,
-                    'categoria_id' => $item->categoria_id === null ? null : (int) $item->categoria_id,
-                    'category_name' => $item->category_name,
-                    'requires_eligibility_check' => (bool) $item->requires_eligibility_check,
+                    'id' => (int) $concepto->catalog_item_id,
+                    'slug' => (string) $concepto->slug,
+                    'code' => (string) $concepto->codigo_concepto,
+                    'name' => (string) $concepto->name,
+                    'image_url' => BuscarFotoConcepto::buscarUrlFoto((string) $concepto->name),
+                    'description' => $concepto->description,
+                    'requirements' => $concepto->requirements,
+                    'category' => self::CATEGORIAS_ANTERIORES[$concepto->category] ?? $concepto->category,
+                    'categoria_id' => $concepto->categoria_id === null ? null : (int) $concepto->categoria_id,
+                    'category_name' => $concepto->category_name,
+                    'requires_eligibility_check' => (bool) $concepto->requires_eligibility_check,
                     'office' => [
-                        'id' => (int) $item->legacy_office_id,
-                        'name' => (string) $item->office_name,
+                        'id' => (int) $concepto->legacy_office_id,
+                        'name' => (string) $concepto->office_name,
                     ],
-                    'reference_amount' => $quote !== null ? sprintf('%d.%02d', intdiv($quote['unit_cents'], 100), $quote['unit_cents'] % 100) : number_format((float) $item->legacy_base_amount, 2, '.', ''),
-                    'orderable' => $quote !== null,
-                    'orderable_reason' => $quote !== null ? null : ($item->requires_eligibility_check ? 'eligibility_required' : 'invalid_or_ambiguous_price'),
+                    'reference_amount' => $precio !== null ? sprintf('%d.%02d', intdiv($precio['unit_cents'], 100), $precio['unit_cents'] % 100) : number_format((float) $concepto->legacy_base_amount, 2, '.', ''),
+                    'orderable' => $precio !== null,
+                    'orderable_reason' => $precio !== null ? null : ($concepto->requires_eligibility_check ? 'eligibility_required' : 'invalid_or_ambiguous_price'),
                 ];
             })->all();
         });
 
-        $status = EstadoCobroEnLinea::consultarSiCobroEnLineaEstaActivo();
+        $estadoCobroEnLinea = EstadoCobroEnLinea::consultarSiCobroEnLineaEstaActivo();
 
-        return collect($items)->map(static fn (array $item): array => [...$item, ...$status]);
+        return collect($conceptos)->map(static fn (array $concepto): array => [...$concepto, ...$estadoCobroEnLinea]);
     }
 }

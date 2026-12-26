@@ -13,7 +13,7 @@ class PreguntasFrecuentesAsistente
 {
     public const FALLBACK = 'Ahora mismo no puedo responder esa pregunta, pero aquí tienes las preguntas frecuentes.';
 
-    public function __construct(private readonly ?string $path = null)
+    public function __construct(private readonly ?string $rutaGuia = null)
     {
     }
 
@@ -21,65 +21,65 @@ class PreguntasFrecuentesAsistente
     public function listarPreguntas(): array
     {
         return array_map(
-            static fn (array $item): array => ['id' => $item['id'], 'pregunta' => $item['pregunta']],
+            static fn (array $preguntaFrecuente): array => ['id' => $preguntaFrecuente['id'], 'pregunta' => $preguntaFrecuente['pregunta']],
             array_values($this->cargarPreguntas()),
         );
     }
 
     /** Respuesta en texto plano, o null si el id no existe. */
-    public function buscarRespuesta(string $id): ?string
+    public function buscarRespuesta(string $idPregunta): ?string
     {
-        return $this->cargarPreguntas()[$id]['respuesta'] ?? null;
+        return $this->cargarPreguntas()[$idPregunta]['respuesta'] ?? null;
     }
 
     /** @return array<string, array{id: string, pregunta: string, respuesta: string}> */
     private function cargarPreguntas(): array
     {
-        $path = $this->path ?? base_path('docs/GUIA_USUARIO_OTIA.md');
+        $rutaGuia = $this->rutaGuia ?? base_path('docs/GUIA_USUARIO_OTIA.md');
 
-        if (! is_file($path) || ! is_readable($path)) {
+        if (! is_file($rutaGuia) || ! is_readable($rutaGuia)) {
             return [];
         }
 
-        $key = 'asistente.faq.'.md5($path).'.'.(int) filemtime($path);
+        $claveCache = 'asistente.faq.'.md5($rutaGuia).'.'.(int) filemtime($rutaGuia);
 
-        return Cache::remember($key, 3600, fn (): array => $this->extraerPreguntasDeGuia((string) file_get_contents($path)));
+        return Cache::remember($claveCache, 3600, fn (): array => $this->extraerPreguntasDeGuia((string) file_get_contents($rutaGuia)));
     }
 
     /** @return array<string, array{id: string, pregunta: string, respuesta: string}> */
-    private function extraerPreguntasDeGuia(string $markdown): array
+    private function extraerPreguntasDeGuia(string $textoGuia): array
     {
-        $items = [];
-        $parts = preg_split('/^##\s+(.+)$/m', $markdown, -1, PREG_SPLIT_DELIM_CAPTURE) ?: [];
+        $preguntas = [];
+        $partesGuia = preg_split('/^##\s+(.+)$/m', $textoGuia, -1, PREG_SPLIT_DELIM_CAPTURE) ?: [];
 
-        for ($i = 1; $i + 1 < count($parts); $i += 2) {
-            $question = trim($parts[$i]);
+        for ($i = 1; $i + 1 < count($partesGuia); $i += 2) {
+            $pregunta = trim($partesGuia[$i]);
 
-            if (! str_starts_with($question, '¿') || ! str_ends_with($question, '?')) {
+            if (! str_starts_with($pregunta, '¿') || ! str_ends_with($pregunta, '?')) {
                 continue;
             }
 
-            $id = Str::slug($question);
-            $answer = $this->quitarMarkdown($parts[$i + 1]);
+            $idPregunta = Str::slug($pregunta);
+            $respuesta = $this->quitarMarkdown($partesGuia[$i + 1]);
 
-            if ($id === '' || $answer === '' || isset($items[$id])) {
+            if ($idPregunta === '' || $respuesta === '' || isset($preguntas[$idPregunta])) {
                 continue;
             }
 
-            $items[$id] = ['id' => $id, 'pregunta' => $question, 'respuesta' => $answer];
+            $preguntas[$idPregunta] = ['id' => $idPregunta, 'pregunta' => $pregunta, 'respuesta' => $respuesta];
         }
 
-        return $items;
+        return $preguntas;
     }
 
     /** Quita el marcado Markdown para mostrarlo como texto en el chat. */
-    private function quitarMarkdown(string $text): string
+    private function quitarMarkdown(string $texto): string
     {
-        $text = preg_replace('/^#{1,6}\s+.*$/m', '', $text) ?? $text;
-        $text = preg_replace('/^\s*[-*]\s+/m', '• ', $text) ?? $text;
-        $text = preg_replace('/(\*\*|__|`)/', '', $text) ?? $text;
-        $text = preg_replace('/\n{3,}/', "\n\n", $text) ?? $text;
+        $texto = preg_replace('/^#{1,6}\s+.*$/m', '', $texto) ?? $texto;
+        $texto = preg_replace('/^\s*[-*]\s+/m', '• ', $texto) ?? $texto;
+        $texto = preg_replace('/(\*\*|__|`)/', '', $texto) ?? $texto;
+        $texto = preg_replace('/\n{3,}/', "\n\n", $texto) ?? $texto;
 
-        return trim($text);
+        return trim($texto);
     }
 }

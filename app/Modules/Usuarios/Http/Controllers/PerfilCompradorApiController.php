@@ -12,35 +12,35 @@ use Illuminate\Support\Facades\Validator;
 /** Entrega y guarda en JSON el perfil del comprador. */
 final class PerfilCompradorApiController extends Controller
 {
-    public function verPerfil(Request $request, GuardarPerfilComprador $service): JsonResponse
+    public function verPerfil(Request $request, GuardarPerfilComprador $guardarPerfilComprador): JsonResponse
     {
         return response()->json([
             'success' => true,
-            'data' => $service->buscarPerfil((int) $request->user()->id),
+            'data' => $guardarPerfilComprador->buscarPerfil((int) $request->user()->id),
             'message' => 'Perfil del comprador consultado.',
         ])->header('Cache-Control', 'no-store');
     }
 
-    public function consultarSiPerfilEstaCompleto(Request $request, GuardarPerfilComprador $service): JsonResponse
+    public function consultarSiPerfilEstaCompleto(Request $request, GuardarPerfilComprador $guardarPerfilComprador): JsonResponse
     {
-        $complete = $service->tienePerfilCompleto((int) $request->user()->id);
+        $perfilCompleto = $guardarPerfilComprador->tienePerfilCompleto((int) $request->user()->id);
 
         return response()->json([
             'success' => true,
             'data' => [
                 'authenticated' => true,
-                'profile_complete' => $complete,
-                'next_step' => $complete ? 'tienda' : 'complete_profile',
-                'profile' => $service->buscarPerfil((int) $request->user()->id),
+                'profile_complete' => $perfilCompleto,
+                'next_step' => $perfilCompleto ? 'tienda' : 'complete_profile',
+                'profile' => $guardarPerfilComprador->buscarPerfil((int) $request->user()->id),
             ],
-            'message' => $complete ? 'El comprador ya completó su registro.' : 'Debe completar sus datos personales.',
+            'message' => $perfilCompleto ? 'El comprador ya completó su registro.' : 'Debe completar sus datos personales.',
         ])->header('Cache-Control', 'no-store');
     }
 
-    public function guardarPerfil(Request $request, GuardarPerfilComprador $service): JsonResponse
+    public function guardarPerfil(Request $request, GuardarPerfilComprador $guardarPerfilComprador): JsonResponse
     {
-        $input = ReglasPerfilComprador::limpiarDatosDelPerfil($request->all());
-        $validator = Validator::make($input, ReglasPerfilComprador::reglasConCamposExtra($input, [
+        $datosPerfil = ReglasPerfilComprador::limpiarDatosDelPerfil($request->all());
+        $validator = Validator::make($datosPerfil, ReglasPerfilComprador::reglasConCamposExtra($datosPerfil, [
             'contact_email' => ['nullable', 'email', 'max:254'],
         ]), ReglasPerfilComprador::mensajesDeError());
         if ($validator->fails()) {
@@ -53,7 +53,7 @@ final class PerfilCompradorApiController extends Controller
 
         return response()->json([
             'success' => true,
-            'data' => $service->guardarPerfil((int) $request->user()->id, $validator->validated()),
+            'data' => $guardarPerfilComprador->guardarPerfil((int) $request->user()->id, $validator->validated()),
             'message' => 'Perfil del comprador guardado.',
         ])->header('Cache-Control', 'no-store');
     }

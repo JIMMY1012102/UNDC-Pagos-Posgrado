@@ -26,15 +26,15 @@ interface PasarelaPago
     public function nombrePasarela(): string;
 
     // Prepara el cobro y devuelve lo necesario para que el navegador abra el formulario.
-    public function armarFormulario(DatosParaPrepararFormulario $request): FormularioPagoListo;
+    public function armarFormulario(DatosParaPrepararFormulario $datosDelPago): FormularioPagoListo;
 
     /**
      * Pregunta a la pasarela, de servidor a servidor, cómo quedó un cobro.
      * Es la única fuente válida para saber si se pagó. Cada pasarela traduce sus estados
      * a EstadoCobroPasarela, y lo que no reconozca lo devuelve como Uncertain (incierto).
      */
-    public function consultarCobro(string $sessionReference): RespuestaCobroPasarela;
+    public function consultarCobro(string $referenciaPago): RespuestaCobroPasarela;
 
     /** Lee un aviso que llega de la pasarela. Nunca decide por sí solo si el pedido está pagado. */
-    public function leerAviso(array $payload, array $headers): ?DatosAvisoPasarela;
+    public function leerAviso(array $datosDelAviso, array $cabeceras): ?DatosAvisoPasarela;
 }

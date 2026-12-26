@@ -32,14 +32,14 @@ final class BuscarFotoConcepto
         ['/^prospecto de admision de posgrado$/u', 'prospecto-admision-posgrado.webp'],
     ];
 
-    public static function buscarUrlFoto(string $name): ?string
+    public static function buscarUrlFoto(string $nombreConcepto): ?string
     {
-        $normalized = preg_replace('/\p{Mn}/u', '', \Normalizer::normalize($name, \Normalizer::FORM_D) ?: $name);
-        $normalized = trim(preg_replace('/\s+/u', ' ', mb_strtolower($normalized)));
+        $nombreSinTildes = preg_replace('/\p{Mn}/u', '', \Normalizer::normalize($nombreConcepto, \Normalizer::FORM_D) ?: $nombreConcepto);
+        $nombreSinTildes = trim(preg_replace('/\s+/u', ' ', mb_strtolower($nombreSinTildes)));
 
-        foreach (self::RULES as [$pattern, $file]) {
-            if (preg_match($pattern, $normalized) === 1) {
-                return asset('assets/catalogo/fotografias/'.$file);
+        foreach (self::RULES as [$patron, $archivoFoto]) {
+            if (preg_match($patron, $nombreSinTildes) === 1) {
+                return asset('assets/catalogo/fotografias/'.$archivoFoto);
             }
         }
 

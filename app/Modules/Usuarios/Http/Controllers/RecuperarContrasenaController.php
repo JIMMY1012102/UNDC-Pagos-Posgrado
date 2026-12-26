@@ -21,12 +21,12 @@ final class RecuperarContrasenaController extends Controller
 
     public function enviarEnlaceDeRecuperacion(Request $request)
     {
-        $data = $request->validate(['email' => ['required', 'email', 'max:254']]);
-        $email = mb_strtolower(trim($data['email']));
+        $datosValidados = $request->validate(['email' => ['required', 'email', 'max:254']]);
+        $correo = mb_strtolower(trim($datosValidados['email']));
 
-        $user = User::query()->where('email', $email)->first();
-        if ($user !== null && ! $user->esCuentaGoogle()) {
-            Password::broker()->sendResetLink(['email' => $email]);
+        $usuario = User::query()->where('email', $correo)->first();
+        if ($usuario !== null && ! $usuario->esCuentaGoogle()) {
+            Password::broker()->sendResetLink(['email' => $correo]);
         }
 
         // Misma respuesta exista o no el correo: no se revela qué cuentas hay.
@@ -38,28 +38,28 @@ final class RecuperarContrasenaController extends Controller
         return view('modules.usuarios.reset-password', ['token' => $token, 'email' => (string) $request->query('email', '')]);
     }
 
-    public function cambiarContrasena(Request $request, RegistrarAuditoria $audit)
+    public function cambiarContrasena(Request $request, RegistrarAuditoria $registrarAuditoria)
     {
         $request->merge(['email' => mb_strtolower(trim((string) $request->input('email')))]);
-        $data = $request->validate([
+        $datosValidados = $request->validate([
             'token' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:254'],
             'password' => ['required', 'string', 'max:128', 'confirmed', PasswordRule::min(12)],
         ]);
 
-        $status = Password::broker()->reset(
-            ['email' => $data['email'], 'password' => $data['password'], 'password_confirmation' => $request->input('password_confirmation'), 'token' => $data['token']],
-            function (User $user, string $password) use ($audit): void {
-                if ($user->esCuentaGoogle()) {
+        $resultadoCambio = Password::broker()->reset(
+            ['email' => $datosValidados['email'], 'password' => $datosValidados['password'], 'password_confirmation' => $request->input('password_confirmation'), 'token' => $datosValidados['token']],
+            function (User $usuario, string $contrasenaNueva) use ($registrarAuditoria): void {
+                if ($usuario->esCuentaGoogle()) {
                     return; // Las cuentas de Google no usan contraseña.
                 }
-                $user->forceFill(['password' => $password, 'remember_token' => Str::random(60)])->save();
-                event(new PasswordReset($user));
-                $audit->anotarEvento('cuenta.contrasena_restablecida', 'usuario', (int) $user->id, (int) $user->id);
+                $usuario->forceFill(['password' => $contrasenaNueva, 'remember_token' => Str::random(60)])->save();
+                event(new PasswordReset($usuario));
+                $registrarAuditoria->anotarEvento('cuenta.contrasena_restablecida', 'usuario', (int) $usuario->id, (int) $usuario->id);
             }
         );
 
-        if ($status !== Password::PASSWORD_RESET) {
+        if ($resultadoCambio !== Password::PASSWORD_RESET) {
             return back()->withErrors(['email' => 'El enlace no es válido o ya venció. Pide uno nuevo.'])->withInput($request->only('email'));
         }
 

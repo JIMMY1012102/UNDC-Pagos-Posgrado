@@ -12,8 +12,8 @@ Route::view('/tienda/accesibilidad', 'paginas.accesibilidad')
 Route::get('/tienda', \App\Modules\Catalogo\Http\Controllers\PortadaTiendaController::class)->name('tienda');
 
 // Siete módulos web; Asistente se registra en routes/api.php bajo middleware API.
-foreach (['Sispagos', 'Catalogo', 'Usuarios', 'Pedidos', 'Pagos', 'Tesoreria', 'Seguridad'] as $module) {
+foreach (['Sispagos', 'Catalogo', 'Usuarios', 'Pedidos', 'Pagos', 'Tesoreria', 'Seguridad'] as $modulo) {
     // Pedidos: con el interruptor de correo encendido, exige correo verificado para crear pedidos.
-    Route::middleware($module === 'Pedidos' ? [\App\Modules\Usuarios\Http\Middleware\ExigirCorreoVerificadoParaPedir::class] : [])
-        ->group(app_path("Modules/{$module}/routes.php"));
+    Route::middleware($modulo === 'Pedidos' ? [\App\Modules\Usuarios\Http\Middleware\ExigirCorreoVerificadoParaPedir::class] : [])
+        ->group(app_path("Modules/{$modulo}/routes.php"));
 }
