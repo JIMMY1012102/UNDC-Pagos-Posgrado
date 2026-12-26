@@ -11,13 +11,13 @@ function cargarArchivoDeCulqi(url){
 function api(path,body){
  return fetch(path,{method:'POST',credentials:'same-origin',headers:{Accept:'application/json','Content-Type':'application/json','X-CSRF-TOKEN':document.querySelector('meta[name="csrf-token"]').content},body:JSON.stringify(body)});
 }
-window.abrirFormularioCulqi=async function({code,attemptId,checkout,onDone,onMessage,onRetry,onOpen,onCharging}){
+window.abrirFormularioCulqi=async function({code,attemptId,checkout,onDone,onMessage,onRetry,onOpen,onCharging,onBankCheck}){
  let checkoutInstance,deviceId=null,tokenId=null,finished=false,authenticating=false;
  const mostrarMensajeDePago=text=>onMessage?.(text);
  const permitirReintentarPago=text=>{finished=true;window.removeEventListener('message',recibirRespuestaDelBanco);mostrarMensajeDePago(text);onRetry?.();};
  const terminarYConsultarPedido=()=>{if(finished)return;finished=true;window.removeEventListener('message',recibirRespuestaDelBanco);onDone?.();};
  async function enviarCobroAlServidor(authentication3ds){
-  onCharging?.();
+  onCharging?.(Boolean(authentication3ds));
   const payload={attempt_id:attemptId,token_id:tokenId,...(deviceId?{device_fingerprint_id:deviceId}:{}),...(authentication3ds?{authentication_3ds:authentication3ds}:{})};
   let response,data;
   try{response=await api(checkout.charge_url,payload);data=await response.json();}catch(error){finished=true;window.removeEventListener('message',recibirRespuestaDelBanco);mostrarMensajeDePago('No se pudo confirmar el resultado. Revisa el estado del pedido antes de volver a pagar.');onDone?.();return;}
@@ -27,7 +27,8 @@ window.abrirFormularioCulqi=async function({code,attemptId,checkout,onDone,onMes
    const threeDS=window.Culqi3DS;
    if(!threeDS){permitirReintentarPago('No se pudo iniciar la verificación del banco.');return;}
    threeDS.settings={charge:{totalAmount:checkout.amount,returnUrl:location.href,currency:checkout.currency},card:{email:checkout.client.email}};
-   threeDS.options={showModal:true,showLoading:true};
+   // Sin su fondo de carga: la espera la muestra nuestra pantalla «Estamos confirmando tu pago».
+   threeDS.options={showModal:true,showLoading:false};onBankCheck?.();
    window.addEventListener('message',recibirRespuestaDelBanco);
    try{await threeDS.initAuthentication(tokenId);}catch(error){permitirReintentarPago('No se pudo completar la verificación del banco.');}
    return;

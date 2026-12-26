@@ -59,19 +59,20 @@ $('generateOrder')?.addEventListener('click',async()=>{
 });
 // La respuesta del navegador nunca acredita: solo se consulta el estado a nuestro servidor.
 async function esperarConfirmacionDelPago(code){
- const message=$('orderDetailMessage');message.textContent='Verificando tu pago…';
+ const message=$('orderDetailMessage');message.textContent='Verificando tu pago…';const espera=window.pantallaConfirmandoPago;espera?.mostrar('Consultando el resultado con Culqi…');
  for(let i=0;i<5;i++){
-  await new Promise(resolve=>setTimeout(resolve,3000));
-  try{const order=await api('pedidos/'+encodeURIComponent(code));if(order.status!=='pending'){await abrirDetalleDelPedido(code,{justPaid:order.status==='paid'});return;}}catch(error){break;}
+  await new Promise(resolve=>setTimeout(resolve,i===0?1000:3000)); // casi siempre ya está confirmado: la primera consulta es rápida
+  try{const order=await api('pedidos/'+encodeURIComponent(code));if(order.status!=='pending'){if(order.status==='paid')await espera?.celebrar();await abrirDetalleDelPedido(code,{justPaid:order.status==='paid'});espera?.ocultar();$('orderDetail').querySelector?.('.paid-order-hero h1')?.focus({preventScroll:true});return;}}catch(error){break;}
  }
- message.textContent='Todavía no tenemos la confirmación. Revisa el estado en unos minutos antes de volver a pagar.';
+ espera?.ocultar();
+ message.textContent='Todavía no tenemos la confirmación. Revisa el estado en unos minutos antes de volver a pagar.';message.scrollIntoView?.({block:'center'});
 }
 async function iniciarPagoDelPedido(code,button){
  if(button.disabled)return;button.disabled=true;
- const message=$('orderDetailMessage');message.textContent='Abriendo el formulario de pago…';
+ const message=$('orderDetailMessage'),espera=window.pantallaConfirmandoPago;message.textContent='Abriendo el formulario de pago…';
  try{
   const {checkout,attempt_id:attemptId}=await api('pedidos/'+encodeURIComponent(code)+'/pago','POST');
-  await window.abrirFormularioCulqi({code,attemptId,checkout,onDone:()=>esperarConfirmacionDelPago(code),onMessage:text=>{message.textContent=text;},onOpen:()=>{button.disabled=false;},onCharging:()=>{button.disabled=true;},onRetry:()=>{button.disabled=false;}});
+  await window.abrirFormularioCulqi({code,attemptId,checkout,onDone:()=>esperarConfirmacionDelPago(code),onMessage:text=>{message.textContent=text;},onOpen:()=>{button.disabled=false;},onCharging:bancoYaVerifico=>{button.disabled=true;message.textContent='Procesando tu pago…';espera?.mostrar(bancoYaVerifico?'Tu banco verificó la tarjeta. Terminando el pago…':'Enviando tu pago de forma segura…');},onBankCheck:()=>{espera?.mostrar('Tu banco está verificando la tarjeta…');},onRetry:()=>{button.disabled=false;espera?.ocultar();message.scrollIntoView?.({block:'center'});}});
  }catch(error){message.textContent=error.message;button.disabled=false;}
 }
 async function abrirDetalleDelPedido(code,{justPaid=false,updateHistory=false}={}){
