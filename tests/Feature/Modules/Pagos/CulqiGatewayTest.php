@@ -471,6 +471,12 @@ class CulqiGatewayTest extends TestCase
     {
         $this->useCulqi();
         $csp = $this->get('/')->headers->get('Content-Security-Policy');
+        // Verificación 3DS: la librería de Culqi envía formularios al verificador del banco (Cardinal) y la
+        // respuesta vuelve por api.culqi.com dentro de un iframe. Si falta un permiso, el pago se queda cargando.
+        foreach (['centinelapi.cardinalcommerce.com', 'centinelapistag.cardinalcommerce.com', 'client.cardinaltrusted.com', 'cas.client.cardinaltrusted.com'] as $verificadorDelBanco) {
+            $this->assertMatchesRegularExpression("/form-action 'self' [^;]*https:\/\/".preg_quote($verificadorDelBanco, '/').'/', $csp);
+        }
+        $this->assertMatchesRegularExpression('/frame-src [^;]*https:\/\/api\.culqi\.com/', $csp);
         $this->assertStringContainsString('https://js.culqi.com', $csp);
         $this->assertStringContainsString('https://api.culqi.com', $csp);
         $this->assertStringContainsString('https://checkout.culqi.com', $csp);
