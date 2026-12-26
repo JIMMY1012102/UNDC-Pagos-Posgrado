@@ -15,7 +15,7 @@ final class VerCatalogoController extends Controller
 
     // Historia: el navegador solicita GET /api/v1/tienda/catalogo/oficinas.
     // La ruta aplica su límite de solicitudes y Laravel llama a esta acción.
-    public function listarOficinas(ListarCatalogoPorOficina $service): JsonResponse
+    public function listarOficinas(ListarCatalogoPorOficina $listarCatalogoPorOficina): JsonResponse
     {
         // Laravel entrega ListarCatalogoPorOficina automáticamente; el servicio busca las oficinas
         // disponibles y este controlador no consulta directamente las tablas.
@@ -23,7 +23,7 @@ final class VerCatalogoController extends Controller
         // no-store pide al navegador y a los intermediarios que no guarden la respuesta HTTP.
         return response()->json([
             'success' => true,
-            'data' => $service->listarOficinas()->values()->all(),
+            'data' => $listarCatalogoPorOficina->listarOficinas()->values()->all(),
             'message' => 'Oficinas con catálogo disponible.',
         ])->header('Cache-Control', 'no-store');
     }
@@ -31,15 +31,15 @@ final class VerCatalogoController extends Controller
     // Historia: el navegador solicita GET /api/v1/tienda/catalogo?office_id=7.
     // La ruta limita las solicitudes y, al ser un controlador de una sola acción,
     // Laravel dirige la petición a este método.
-    public function __invoke(Request $request, ListarCatalogoPorOficina $service): JsonResponse
+    public function __invoke(Request $request, ListarCatalogoPorOficina $listarCatalogoPorOficina): JsonResponse
     {
         // Primero, el controlador lee office_id de la URL. Se exige una oficina explícita:
         // no se inventa una oficina predeterminada ni se supone una correspondencia por slug.
-        $office = $request->query('office_id');
+        $idOficina = $request->query('office_id');
 
         // Antes de consultar, se comprueba que office_id sea un entero positivo válido.
         // Esto rechaza valores vacíos, arreglos, signos, decimales y números fuera del rango de PHP.
-        if (! is_string($office) || ! preg_match('/^[1-9][0-9]*$/', $office) || filter_var($office, FILTER_VALIDATE_INT) === false) {
+        if (! is_string($idOficina) || ! preg_match('/^[1-9][0-9]*$/', $idOficina) || filter_var($idOficina, FILTER_VALIDATE_INT) === false) {
             // Si el dato no sirve, el sistema termina aquí y explica el problema con HTTP 422;
             // así no envía una consulta inválida al servicio.
             return response()->json([
@@ -55,7 +55,7 @@ final class VerCatalogoController extends Controller
         // Finalmente, el controlador empaqueta el resultado en JSON para devolverlo al navegador.
         return response()->json([
             'success' => true,
-            'data' => $service->listarConceptosDeOficina((int) $office)->values()->all(),
+            'data' => $listarCatalogoPorOficina->listarConceptosDeOficina((int) $idOficina)->values()->all(),
             'message' => 'Catálogo consultado correctamente.',
         ]);
     }

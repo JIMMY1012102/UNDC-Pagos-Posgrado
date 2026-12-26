@@ -7,21 +7,21 @@ class LeerGuiaDeUsoParaIA
 {
     private const MAX_CHARS = 12000;
 
-    public function __construct(private readonly ?string $path = null)
+    public function __construct(private readonly ?string $rutaGuia = null)
     {
     }
 
     /** Texto de la guía, o cadena vacía si el archivo no existe o está vacío. */
     public function leerGuia(): string
     {
-        $path = $this->path ?? base_path('docs/GUIA_USUARIO_OTIA.md');
+        $rutaGuia = $this->rutaGuia ?? base_path('docs/GUIA_USUARIO_OTIA.md');
 
-        if (! is_file($path) || ! is_readable($path)) {
+        if (! is_file($rutaGuia) || ! is_readable($rutaGuia)) {
             return '';
         }
 
-        $text = trim((string) file_get_contents($path));
+        $textoGuia = trim((string) file_get_contents($rutaGuia));
 
-        return mb_strlen($text) > self::MAX_CHARS ? mb_substr($text, 0, self::MAX_CHARS) : $text;
+        return mb_strlen($textoGuia) > self::MAX_CHARS ? mb_substr($textoGuia, 0, self::MAX_CHARS) : $textoGuia;
     }
 }

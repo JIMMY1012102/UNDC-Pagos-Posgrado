@@ -11,58 +11,58 @@ use RuntimeException;
 /** Busca la cuenta que corresponde a Google o la crea si es nueva. */
 final class BuscarOCrearCuentaGoogle
 {
-    public function buscarOCrearCuenta(GoogleUser $google): User
+    public function buscarOCrearCuenta(GoogleUser $cuentaGoogle): User
     {
-        $subject = $google->getId();
-        $email = $google->getEmail();
-        $verified = $google->user['verified_email'] ?? $google->user['email_verified'] ?? false;
+        $idGoogle = $cuentaGoogle->getId();
+        $correo = $cuentaGoogle->getEmail();
+        $correoVerificado = $cuentaGoogle->user['verified_email'] ?? $cuentaGoogle->user['email_verified'] ?? false;
 
-        if (! is_string($subject) || $subject === '' ||
-            ! is_string($email) || ! filter_var($email, FILTER_VALIDATE_EMAIL) ||
-            $verified !== true) {
+        if (! is_string($idGoogle) || $idGoogle === '' ||
+            ! is_string($correo) || ! filter_var($correo, FILTER_VALIDATE_EMAIL) ||
+            $correoVerificado !== true) {
             throw new RuntimeException('GOOGLE_IDENTITY_UNVERIFIED');
         }
 
-        return DB::transaction(function () use ($subject, $email, $google): User {
-            $identity = DB::table('tienda_identidades_oauth')
+        return DB::transaction(function () use ($idGoogle, $correo, $cuentaGoogle): User {
+            $identidadGuardada = DB::table('tienda_identidades_oauth')
                 ->where('proveedor', 'google')
-                ->where('provider_subject', $subject)
+                ->where('provider_subject', $idGoogle)
                 ->lockForUpdate()
                 ->first();
 
-            if ($identity !== null) {
-                $user = User::query()->find($identity->usuario_id);
+            if ($identidadGuardada !== null) {
+                $usuario = User::query()->find($identidadGuardada->usuario_id);
 
-                if ($user === null || strcasecmp($user->email, $email) !== 0) {
+                if ($usuario === null || strcasecmp($usuario->email, $correo) !== 0) {
                     throw new RuntimeException('GOOGLE_IDENTITY_CONFLICT');
                 }
 
-                return $user;
+                return $usuario;
             }
 
             // Never link a new Google subject to an existing account by email
             // alone. Account linking requires its own authenticated workflow.
-            if (User::query()->where('email', $email)->exists()) {
+            if (User::query()->where('email', $correo)->exists()) {
                 throw new RuntimeException('GOOGLE_EMAIL_ALREADY_REGISTERED');
             }
 
-            $user = User::query()->create([
-                'name' => (string) ($google->getName() ?: $email),
-                'email' => $email,
+            $usuario = User::query()->create([
+                'name' => (string) ($cuentaGoogle->getName() ?: $correo),
+                'email' => $correo,
                 'password' => Str::random(64),
             ]);
 
             DB::table('tienda_identidades_oauth')->insert([
-                'usuario_id' => $user->id,
+                'usuario_id' => $usuario->id,
                 'proveedor' => 'google',
-                'provider_subject' => $subject,
+                'provider_subject' => $idGoogle,
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);
 
             // No roles/permissions are granted at registration.
             // Google does not verify DNI, student enrollment or office access.
-            return $user;
+            return $usuario;
         });
     }
 }

@@ -11,56 +11,56 @@ use Illuminate\Support\Facades\Http;
 final class PedirRespuestaGemini implements GeneradorRespuestasIA
 {
     public function __construct(
-        private readonly ResumirCatalogoParaIA $context,
-        private readonly LeerGuiaDeUsoParaIA $guide,
+        private readonly ResumirCatalogoParaIA $resumirCatalogoParaIA,
+        private readonly LeerGuiaDeUsoParaIA $leerGuiaDeUsoParaIA,
     ) {
     }
 
-    public function generarRespuesta(string $message): string
+    public function generarRespuesta(string $mensaje): string
     {
         $apiKey = config('services.gemini.api_key');
-        $primaryModel = config('services.gemini.model');
+        $modeloPrincipal = config('services.gemini.model');
 
-        if (! is_string($apiKey) || trim($apiKey) === '' || ! is_string($primaryModel) || trim($primaryModel) === '') {
+        if (! is_string($apiKey) || trim($apiKey) === '' || ! is_string($modeloPrincipal) || trim($modeloPrincipal) === '') {
             throw new AsistenteNoDisponible('El asistente no está configurado todavía. Inténtalo más tarde.');
         }
 
-        $configuredFallbacks = config('services.gemini.fallback_models', []);
-        $models = array_merge(
-            [$primaryModel],
-            is_array($configuredFallbacks) ? $configuredFallbacks : [],
+        $modelosDeRespaldo = config('services.gemini.fallback_models', []);
+        $modelos = array_merge(
+            [$modeloPrincipal],
+            is_array($modelosDeRespaldo) ? $modelosDeRespaldo : [],
             [config('services.gemini.fallback_model')],
         );
 
-        $models = array_values(array_unique(array_filter(
-            array_map(static fn ($model): string => is_string($model) ? trim($model) : '', $models),
-            static fn (string $model): bool => $model !== '',
+        $modelos = array_values(array_unique(array_filter(
+            array_map(static fn ($modelo): string => is_string($modelo) ? trim($modelo) : '', $modelos),
+            static fn (string $modelo): bool => $modelo !== '',
         )));
 
-        $catalog = $this->context->resumirCatalogo();
-        $system = InstruccionesParaIA::SYSTEM.($catalog === ''
+        $resumenCatalogo = $this->resumirCatalogoParaIA->resumirCatalogo();
+        $instrucciones = InstruccionesParaIA::SYSTEM.($resumenCatalogo === ''
             ? ' No tienes datos del catálogo en este momento: no des importes ni códigos.'
-            : "\n\nCatálogo vigente (código · nombre · importe de referencia · categoría · oficina):\n".$catalog);
+            : "\n\nCatálogo vigente (código · nombre · importe de referencia · categoría · oficina):\n".$resumenCatalogo);
 
-        $guide = $this->guide->leerGuia();
-        $system .= $guide === ''
+        $textoGuia = $this->leerGuiaDeUsoParaIA->leerGuia();
+        $instrucciones .= $textoGuia === ''
             ? ' No tienes la guía de uso de la página en este momento: si preguntan cómo usarla, di que no tienes esa información.'
-            : "\n\nGUÍA DE USO DE LA PÁGINA:\n".$guide;
+            : "\n\nGUÍA DE USO DE LA PÁGINA:\n".$textoGuia;
 
-        foreach ($models as $model) {
+        foreach ($modelos as $modelo) {
             $endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/'
-                .rawurlencode($model).':generateContent';
+                .rawurlencode($modelo).':generateContent';
 
             try {
                 $response = Http::acceptJson()
                     ->withHeaders(['x-goog-api-key' => $apiKey])
                     ->timeout(20)
                     ->post($endpoint, [
-                        'systemInstruction' => ['parts' => [['text' => $system]]],
+                        'systemInstruction' => ['parts' => [['text' => $instrucciones]]],
                         'generationConfig' => ['temperature' => 0.2],
                         'contents' => [[
                             'role' => 'user',
-                            'parts' => [['text' => $message]],
+                            'parts' => [['text' => $mensaje]],
                         ]],
                     ]);
             } catch (ConnectionException) {
@@ -85,10 +85,10 @@ final class PedirRespuestaGemini implements GeneradorRespuestasIA
                 );
             }
 
-            $answer = data_get($response->json(), 'candidates.0.content.parts.0.text');
+            $respuestaIA = data_get($response->json(), 'candidates.0.content.parts.0.text');
 
-            if (is_string($answer) && trim($answer) !== '') {
-                return trim($answer);
+            if (is_string($respuestaIA) && trim($respuestaIA) !== '') {
+                return trim($respuestaIA);
             }
         }
 

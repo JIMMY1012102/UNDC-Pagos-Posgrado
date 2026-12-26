@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Validator;
 /** Une el carrito a la cuenta y muestra el resumen antes de pagar. */
 final class ResumenAntesDePagarController extends Controller
 {
-    public function vincularCarritoACuenta(Request $request, AgregarYQuitarDelCarrito $carts): JsonResponse
+    public function vincularCarritoACuenta(Request $request, AgregarYQuitarDelCarrito $agregarYQuitarDelCarrito): JsonResponse
     {
         $validator = Validator::make($request->all(), [
             'cart_token' => ['required', 'string', 'regex:/^[a-f0-9]{64}$/D'],
@@ -22,27 +22,27 @@ final class ResumenAntesDePagarController extends Controller
             return response()->json(['success' => false, 'message' => 'Token de carrito inválido.'], 422)->header('Cache-Control', 'no-store');
         }
 
-        $cart = $carts->vincularCarritoACuenta($validator->validated()['cart_token'], (int) $request->user()->id);
+        $carrito = $agregarYQuitarDelCarrito->vincularCarritoACuenta($validator->validated()['cart_token'], (int) $request->user()->id);
 
-        return $cart === null
+        return $carrito === null
             ? response()->json(['success' => false, 'message' => 'Carrito vencido o ya vinculado.'], 404)->header('Cache-Control', 'no-store')
-            : response()->json(['success' => true, 'data' => $cart, 'message' => 'Carrito vinculado a la cuenta.'])->header('Cache-Control', 'no-store');
+            : response()->json(['success' => true, 'data' => $carrito, 'message' => 'Carrito vinculado a la cuenta.'])->header('Cache-Control', 'no-store');
     }
 
-    public function mostrarResumenAntesDePagar(Request $request, AgregarYQuitarDelCarrito $carts, GuardarPerfilComprador $profiles, NombresYPreciosCatalogo $catalog): JsonResponse
+    public function mostrarResumenAntesDePagar(Request $request, AgregarYQuitarDelCarrito $agregarYQuitarDelCarrito, GuardarPerfilComprador $guardarPerfilComprador, NombresYPreciosCatalogo $nombresYPreciosCatalogo): JsonResponse
     {
-        $userId = (int) $request->user()->id;
-        $complete = $profiles->tienePerfilCompleto($userId);
-        $cart = $carts->buscarCarritoDelComprador($userId);
+        $idUsuario = (int) $request->user()->id;
+        $perfilCompleto = $guardarPerfilComprador->tienePerfilCompleto($idUsuario);
+        $carrito = $agregarYQuitarDelCarrito->buscarCarritoDelComprador($idUsuario);
 
         return response()->json([
             'success' => true,
             'data' => [
-                'profile_complete' => $complete,
-                'profile' => $profiles->buscarPerfil($userId),
-                'cart' => $cart,
-                'next_step' => ! $complete ? 'complete_profile' : ($cart === null || $cart['items_count'] === 0 ? 'cart' : 'review'),
-                ...$catalog->consultarSiCobroEnLineaEstaActivo(),
+                'profile_complete' => $perfilCompleto,
+                'profile' => $guardarPerfilComprador->buscarPerfil($idUsuario),
+                'cart' => $carrito,
+                'next_step' => ! $perfilCompleto ? 'complete_profile' : ($carrito === null || $carrito['items_count'] === 0 ? 'cart' : 'review'),
+                ...$nombresYPreciosCatalogo->consultarSiCobroEnLineaEstaActivo(),
                 'total_amount' => null,
             ],
             'message' => 'Importes oficiales; la disponibilidad de cobro se configura por separado.',

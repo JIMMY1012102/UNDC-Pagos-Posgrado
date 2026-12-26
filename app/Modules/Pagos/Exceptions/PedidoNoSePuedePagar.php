@@ -8,7 +8,7 @@ namespace App\Modules\Pagos\Exceptions;
  * Archivo: PedidoNoSePuedePagar.php
  * ──────────────────────────────────────────────────────────────────────
  * Error que explica por qué un pedido no se puede pagar ahora.
- * $reason guarda el motivo en palabras clave, por ejemplo:
+ * $motivo guarda el motivo en palabras clave, por ejemplo:
  * - order_not_found           → el pedido no existe o no es del comprador.
  * - order_not_payable         → ya está pagado, vencido o no está pendiente.
  * - buyer_snapshot_incomplete → faltan datos del comprador.
@@ -16,8 +16,8 @@ namespace App\Modules\Pagos\Exceptions;
  */
 final class PedidoNoSePuedePagar extends \RuntimeException
 {
-    public function __construct(public readonly string $reason)
+    public function __construct(public readonly string $motivo)
     {
-        parent::__construct($reason);
+        parent::__construct($motivo);
     }
 }

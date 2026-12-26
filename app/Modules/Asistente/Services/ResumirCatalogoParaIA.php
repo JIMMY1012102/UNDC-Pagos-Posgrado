@@ -10,23 +10,23 @@ class ResumirCatalogoParaIA
 {
     private const MAX_CHARS = 8000;
 
-    public function __construct(private readonly ListarCatalogoPorOficina $catalog)
+    public function __construct(private readonly ListarCatalogoPorOficina $listarCatalogoPorOficina)
     {
     }
 
     public function resumirCatalogo(): string
     {
         try {
-            $lines = [];
-            foreach ($this->catalog->listarOficinas() as $office) {
-                foreach ($this->catalog->listarConceptosDeOficina((int) $office['id']) as $item) {
-                    $lines[] = sprintf(
+            $renglones = [];
+            foreach ($this->listarCatalogoPorOficina->listarOficinas() as $oficina) {
+                foreach ($this->listarCatalogoPorOficina->listarConceptosDeOficina((int) $oficina['id']) as $concepto) {
+                    $renglones[] = sprintf(
                         '%s · %s · S/ %s · %s · %s',
-                        $item['code'],
-                        $item['name'],
-                        $item['reference_amount'],
-                        $item['category_name'] ?? $item['category'] ?? '-',
-                        $office['name'],
+                        $concepto['code'],
+                        $concepto['name'],
+                        $concepto['reference_amount'],
+                        $concepto['category_name'] ?? $concepto['category'] ?? '-',
+                        $oficina['name'],
                     );
                 }
             }
@@ -34,8 +34,8 @@ class ResumirCatalogoParaIA
             return '';
         }
 
-        $text = implode("\n", $lines);
+        $resumen = implode("\n", $renglones);
 
-        return mb_strlen($text) > self::MAX_CHARS ? mb_substr($text, 0, self::MAX_CHARS) : $text;
+        return mb_strlen($resumen) > self::MAX_CHARS ? mb_substr($resumen, 0, self::MAX_CHARS) : $resumen;
     }
 }

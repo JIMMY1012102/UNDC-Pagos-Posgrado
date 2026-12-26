@@ -81,16 +81,16 @@ Route::post('/tienda/perfil', [\App\Modules\Usuarios\Http\Controllers\RegistroIn
 // Apagado por el interruptor MARKET_ACCOUNT_MAIL_ENABLED (config/market.php) hasta que la OTI
 // entregue el SMTP: mientras esté en false, todas estas direcciones responden 404.
 Route::middleware([\App\Modules\Usuarios\Http\Middleware\PermitirSoloSiCorreoActivo::class, 'throttle:5,1,olvide-contrasena'])->group(function (): void {
-    $reset = \App\Modules\Usuarios\Http\Controllers\RecuperarContrasenaController::class;
-    Route::get('/tienda/olvide-contrasena', [$reset, 'mostrarOlvideContrasena'])->name('password.request');
-    Route::post('/tienda/olvide-contrasena', [$reset, 'enviarEnlaceDeRecuperacion'])->name('password.email');
-    Route::get('/tienda/restablecer-contrasena/{token}', [$reset, 'mostrarCambioContrasena'])->name('password.reset');
-    Route::post('/tienda/restablecer-contrasena/{token}', [$reset, 'cambiarContrasena'])->name('password.update');
+    $recuperarContrasena = \App\Modules\Usuarios\Http\Controllers\RecuperarContrasenaController::class;
+    Route::get('/tienda/olvide-contrasena', [$recuperarContrasena, 'mostrarOlvideContrasena'])->name('password.request');
+    Route::post('/tienda/olvide-contrasena', [$recuperarContrasena, 'enviarEnlaceDeRecuperacion'])->name('password.email');
+    Route::get('/tienda/restablecer-contrasena/{token}', [$recuperarContrasena, 'mostrarCambioContrasena'])->name('password.reset');
+    Route::post('/tienda/restablecer-contrasena/{token}', [$recuperarContrasena, 'cambiarContrasena'])->name('password.update');
 });
 
 Route::middleware([\App\Modules\Usuarios\Http\Middleware\PermitirSoloSiCorreoActivo::class, 'auth'])->group(function (): void {
-    $verify = \App\Modules\Usuarios\Http\Controllers\VerificarCorreoController::class;
-    Route::get('/tienda/verificar-correo', [$verify, 'mostrarAvisoVerificarCorreo'])->name('tienda.verificacion.aviso');
-    Route::get('/tienda/verificar-correo/{id}/{hash}', [$verify, 'confirmarCorreo'])->middleware(['signed', 'throttle:6,1,verificar-correo'])->name('verification.verify');
-    Route::post('/tienda/verificar-correo/reenviar', [$verify, 'reenviarEnlaceDeVerificacion'])->middleware('throttle:5,1,reenviar-verificacion')->name('tienda.verificacion.reenviar');
+    $verificarCorreo = \App\Modules\Usuarios\Http\Controllers\VerificarCorreoController::class;
+    Route::get('/tienda/verificar-correo', [$verificarCorreo, 'mostrarAvisoVerificarCorreo'])->name('tienda.verificacion.aviso');
+    Route::get('/tienda/verificar-correo/{id}/{hash}', [$verificarCorreo, 'confirmarCorreo'])->middleware(['signed', 'throttle:6,1,verificar-correo'])->name('verification.verify');
+    Route::post('/tienda/verificar-correo/reenviar', [$verificarCorreo, 'reenviarEnlaceDeVerificacion'])->middleware('throttle:5,1,reenviar-verificacion')->name('tienda.verificacion.reenviar');
 });

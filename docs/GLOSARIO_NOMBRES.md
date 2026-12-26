@@ -699,6 +699,882 @@ T186. Se conservan en inglés las utilidades técnicas cortas (`api`, `toast`, `
 | `updateScrollGradient` | `mostrarSiHayMasCampos` |
 | `showStep` | `mostrarPasoDelRegistro` |
 
+## Variables del backend: nombre anterior y nombre actual
+
+Regla (T187): lo que es del negocio va en español y dice qué guarda; lo técnico y corto queda en inglés
+(`$request`, `$response`, `$query`, `$token`, `$url`, `$next`, `$validator`, `$e`, `$i`).
+Un objeto que Laravel entrega listo para usar lleva el nombre de su clase: `$this->marcarPedidoPagado` es la clase `MarcarPedidoPagado`.
+No cambiaron las llaves del JSON, los estados guardados (`pending`, `paid`) ni las columnas.
+
+### `app/Modules/Pedidos/Services/AgregarYQuitarDelCarrito.php`
+
+| Antes | Ahora | Dónde |
+|---|---|---|
+| `$userId` | `$idUsuario` | todo el archivo |
+| `$cart` | `$carrito` | todo el archivo |
+| `$lines` | `$filasCarrito` | todo el archivo |
+| `$line` | `$filaCarrito` | todo el archivo |
+| `$catalogId` | `$idConcepto` | todo el archivo |
+| `$quantity` | `$cantidad` | todo el archivo |
+| `$lineId` | `$idFilaCarrito` | todo el archivo |
+| `$valid` | `$sePuedePedir` | todo el archivo |
+| `$now` | `$ahora` | todo el archivo |
+| `$lock` | `$bloquear` | todo el archivo |
+| `$id` | `$idCarrito` | todo el archivo |
+| `$item` | `$filaLeida` | todo el archivo |
+| `$references` | `$nombresYPrecios` | todo el archivo |
+| `$cart` | `$carritoSinCuenta` | `vincularCarritoACuenta()` |
+| `$existing` | `$carritoDeLaCuenta` | `vincularCarritoACuenta()` |
+| `$target` | `$filaRepetida` | `vincularCarritoACuenta()` |
+| `$quantity` | `$cantidadSumada` | `vincularCarritoACuenta()` |
+| `$this->catalog` | `$this->disponibilidadConcepto` | propiedad |
+| `$this->references` | `$this->nombresYPreciosCatalogo` | propiedad |
+
+### `app/Modules/Pedidos/Services/CrearYModificarPedidos.php`
+
+| Antes | Ahora | Dónde |
+|---|---|---|
+| `$userId` | `$idUsuario` | todo el archivo |
+| `$cartId` | `$idCarrito` | todo el archivo |
+| `$cart` | `$carrito` | todo el archivo |
+| `$order` | `$pedido` | todo el archivo |
+| `$code` | `$codigoPedido` | todo el archivo |
+| `$now` | `$ahora` | todo el archivo |
+| `$cents` | `$centimos` | todo el archivo |
+| `$line` | `$filaPedido` | todo el archivo |
+| `$lines` | `$filasPedido` | todo el archivo |
+| `$event` | `$cambioDeEstado` | todo el archivo |
+| `$lines` | `$filasCarrito` | `cotizarCarrito()` |
+| `$line` | `$filaCarrito` | `cotizarCarrito()` |
+| `$items` | `$conceptosCotizados` | `cotizarCarrito()` |
+| `$item` | `$conceptoCotizado` | `cotizarCarrito()` |
+| `$total` | `$totalCentimos` | `cotizarCarrito()` |
+| `$existing` | `$pedidoYaCreado` | `crearPedido()` |
+| `$checkoutEnabled` | `$cobroEnLineaActivo` | `crearPedido()` |
+| `$quote` | `$cotizacion` | `crearPedido()` |
+| `$profile` | `$perfil` | `crearPedido()` |
+| `$email` | `$correo` | `crearPedido()` |
+| `$id` | `$idPedido` | `crearPedido()` |
+| `$line` | `$conceptoCotizado` | `crearPedido()` |
+| `$cartToken` | `$tokenCarrito` | `modificarPedido()` |
+| `$source` | `$pedidoEncontrado` | `modificarPedido()` |
+| `$context` | `$contexto` | `modificarPedido()` |
+| `$action` | `$accion` | `modificarPedido()` |
+| `$active` | `$tieneOtraSeleccion` | `modificarPedido()` |
+| `$items` | `$conceptosDelPedido` | `armarDatosDelPedido()` |
+| `$history` | `$historial` | `armarDatosDelPedido()` |
+| `$canModify` | `$sePuedeModificar` | `armarDatosDelPedido()` |
+| `$hasUnresolvedPayment` | `$tienePagoSinResolver` | `armarDatosDelPedido()` |
+| `$isPastExpiry` | `$estaVencido` | `armarDatosDelPedido()` |
+| `$status` | `$estadoVisible` | `armarDatosDelPedido()` |
+| `$orderIds` | `$idsPedidos` | `buscarDetallesDePedidos()` |
+| `$published` | `$conceptoPublicado` | `buscarDetallesDePedidos()` |
+| `$match` | `$condicion` | `buscarDetallesDePedidos()` |
+| `$page` | `$pagina` | `listarPedidos()` |
+| `$orders` | `$pedidos` | `listarPedidos()` |
+| `$hasMore` | `$hayMasPedidos` | `listarPedidos()` |
+| `$ids` | `$idsPedidos` | `listarPedidos()` |
+| `$lines` | `$filasPorPedido` | `listarPedidos()` |
+| `$group` | `$filasDelPedido` | `listarPedidos()` |
+| `$history` | `$historialPorPedido` | `listarPedidos()` |
+| `$blocked` | `$idsConAlgunPago` | `listarPedidos()` |
+| `$expiredPendingIds` | `$idsPendientesVencidos` | `listarPedidos()` |
+| `$unresolved` | `$idsConPagoSinResolver` | `listarPedidos()` |
+| `$count` | `$totalVencidos` | `vencerPedidosCaducados()` |
+| `$changed` | `$vencidosEnEstaVuelta` | `vencerPedidosCaducados()` |
+| `$ids` | `$idsPedidos` | `vencerPedidosCaducados()` |
+| `$id` | `$idPedido` | `vencerPedidosCaducados()` |
+| `$this->prices` | `$this->preciosOficiales` | propiedad |
+| `$this->profiles` | `$this->guardarPerfilComprador` | propiedad |
+| `$this->payments` | `$this->pagosDelPedido` | propiedad |
+| `$this->carts` | `$this->agregarYQuitarDelCarrito` | propiedad |
+| `$this->catalog` | `$this->nombresYPreciosCatalogo` | propiedad |
+| `$this->audit` | `$this->registrarAuditoria` | propiedad |
+
+### `app/Modules/Pedidos/Http/Controllers/AgregarYQuitarDelCarritoController.php`
+
+| Antes | Ahora | Dónde |
+|---|---|---|
+| `$service` | `$agregarYQuitarDelCarrito` | todo el archivo |
+| `$result` | `$carritoCreado` | todo el archivo |
+| `$cart` | `$carrito` | todo el archivo |
+| `$quantityLimit` | `$superoLaCantidad` | todo el archivo |
+| `$line` | `$idFilaCarrito` | todo el archivo |
+
+### `app/Modules/Pedidos/Http/Controllers/CrearYModificarPedidosController.php`
+
+| Antes | Ahora | Dónde |
+|---|---|---|
+| `$orders` | `$crearYModificarPedidos` | todo el archivo |
+| `$data` | `$datosValidados` | todo el archivo |
+| `$quote` | `$cotizacion` | todo el archivo |
+| `$line` | `$conceptoCotizado` | todo el archivo |
+| `$code` | `$codigoPedido` | todo el archivo |
+
+### `app/Modules/Pedidos/Http/Controllers/ResumenAntesDePagarController.php`
+
+| Antes | Ahora | Dónde |
+|---|---|---|
+| `$carts` | `$agregarYQuitarDelCarrito` | todo el archivo |
+| `$cart` | `$carrito` | todo el archivo |
+| `$profiles` | `$guardarPerfilComprador` | todo el archivo |
+| `$catalog` | `$nombresYPreciosCatalogo` | todo el archivo |
+| `$userId` | `$idUsuario` | todo el archivo |
+| `$complete` | `$perfilCompleto` | todo el archivo |
+
+### `app/Modules/Pagos/Services/PrepararFormularioPago.php`
+
+| Antes | Ahora | Dónde |
+|---|---|---|
+| `$gateway` | `$pasarelaPago` | todo el archivo |
+| `$userId` | `$idUsuario` | todo el archivo |
+| `$orderCode` | `$codigoPedido` | todo el archivo |
+| `$created` | `$intentoPreparado` | todo el archivo |
+| `$order` | `$pedido` | todo el archivo |
+| `$value` | `$datoObligatorio` | todo el archivo |
+| `$existing` | `$intentoAbierto` | todo el archivo |
+| `$metadata` | `$metadatos` | todo el archivo |
+| `$culqiNoCharge` | `$sinCobroEnCulqi` | todo el archivo |
+| `$n` | `$numeroDeIntento` | todo el archivo |
+| `$idempotencyKey` | `$claveDelIntento` | todo el archivo |
+| `$now` | `$ahora` | todo el archivo |
+| `$attemptId` | `$idIntentoPago` | todo el archivo |
+| `$session` | `$formularioListo` | todo el archivo |
+| `$this->gateway` | `$this->pasarelaPago` | propiedad |
+| `->sessionReference` | `->referenciaPago` | dato del objeto |
+| `->currency` | `->moneda` | dato del objeto |
+| `->buyer` | `->comprador` | dato del objeto |
+| `->checkoutData` | `->datosFormulario` | dato del objeto |
+
+### `app/Modules/Pagos/Services/CrearCargoEnCulqi.php`
+
+| Antes | Ahora | Dónde |
+|---|---|---|
+| `$gateway` | `$conexionApiCulqi` | todo el archivo |
+| `$verifier` | `$consultarCobroEnPasarela` | todo el archivo |
+| `$userId` | `$idUsuario` | todo el archivo |
+| `$orderCode` | `$codigoPedido` | todo el archivo |
+| `$input` | `$datosDelNavegador` | todo el archivo |
+| `$attemptId` | `$idIntentoPago` | todo el archivo |
+| `$outcome` | `$resultadoCargo` | todo el archivo |
+| `$attempt` | `$intentoPago` | todo el archivo |
+| `$order` | `$pedido` | todo el archivo |
+| `$reference` | `$referenciaPago` | todo el archivo |
+| `$metadata` | `$metadatos` | todo el archivo |
+| `$payload` | `$datosDelCargo` | todo el archivo |
+| `$response` | `$respuestaCulqi` | todo el archivo |
+| `$status` | `$codigoHttp` | todo el archivo |
+| `$body` | `$cuerpoRespuesta` | todo el archivo |
+| `$chargeId` | `$idCargo` | todo el archivo |
+| `$message` | `$mensaje` | todo el archivo |
+| `$antifraud` | `$datosAntifraude` | todo el archivo |
+| `$v` | `$valor` | todo el archivo |
+| `$threeDs` | `$datos3ds` | todo el archivo |
+| `$orderId` | `$idPedido` | todo el archivo |
+| `$reason` | `$motivo` | todo el archivo |
+| `$this->gateway` | `$this->conexionApiCulqi` | propiedad |
+| `$this->verifier` | `$this->consultarCobroEnPasarela` | propiedad |
+
+### `app/Modules/Pagos/Services/ConsultarCobroEnPasarela.php`
+
+| Antes | Ahora | Dónde |
+|---|---|---|
+| `$gateway` | `$pasarelaPago` | todo el archivo |
+| `$apply` | `$marcarPedidoPagado` | todo el archivo |
+| `$attemptId` | `$idIntentoPago` | todo el archivo |
+| `$source` | `$origenConsulta` | todo el archivo |
+| `$lock` | `$candado` | todo el archivo |
+| `$attempt` | `$intentoPago` | todo el archivo |
+| `$r` | `$respuestaPasarela` | todo el archivo |
+| `$status` | `$estadoCobro` | todo el archivo |
+| `$attemptStatus` | `$estadoIntento` | todo el archivo |
+| `$attemptUpdate` | `$cambiosDelIntento` | todo el archivo |
+| `$currentAttempt` | `$intentoActual` | todo el archivo |
+| `$transactionId` | `$idTransaccion` | todo el archivo |
+| `$transaction` | `$transaccion` | todo el archivo |
+| `$cents` | `$centimos` | todo el archivo |
+| `$values` | `$datosTransaccion` | todo el archivo |
+| `$res` | `$resultadoAcreditacion` | todo el archivo |
+| `$this->gateway` | `$this->pasarelaPago` | propiedad |
+| `$this->apply` | `$this->marcarPedidoPagado` | propiedad |
+| `->status` | `->estadoCobro` | dato del objeto |
+| `->transactionReference` | `->referenciaTransaccion` | dato del objeto |
+| `->amountCents` | `->montoCentimos` | dato del objeto |
+| `->currency` | `->moneda` | dato del objeto |
+| `->responseDigest` | `->huellaRespuesta` | dato del objeto |
+
+### `app/Modules/Pagos/Services/ConexionApiCulqi.php`
+
+| Antes | Ahora | Dónde |
+|---|---|---|
+| `$request` | `$datosDelPago` | todo el archivo |
+| `$buyer` | `$comprador` | todo el archivo |
+| `$sessionReference` | `$referenciaPago` | todo el archivo |
+| `$response` | `$respuestaCulqi` | todo el archivo |
+| `$body` | `$cuerpoRespuesta` | todo el archivo |
+| `$refunded` | `$montoDevuelto` | todo el archivo |
+| `$hasRefund` | `$tieneDevolucion` | todo el archivo |
+| `$outcome` | `$resultadoCulqi` | todo el archivo |
+| `$outcomeType` | `$tipoResultado` | todo el archivo |
+| `$outcomeCode` | `$codigoResultado` | todo el archivo |
+| `$approved` | `$aprobado` | todo el archivo |
+| `$denied` | `$rechazado` | todo el archivo |
+| `$status` | `$estadoCobro` | todo el archivo |
+| `$amount` | `$monto` | todo el archivo |
+| `$currency` | `$moneda` | todo el archivo |
+| `$timeout` | `$segundosDeEspera` | todo el archivo |
+| `$call` | `$enviarPeticion` | todo el archivo |
+| `$payload` | `$datosDelAviso` | todo el archivo |
+| `$headers` | `$cabeceras` | todo el archivo |
+| `$payload` | `$datosDelCargo` | `crearCargo()` |
+| `->orderCode` | `->codigoPedido` | dato del objeto |
+| `->attemptKey` | `->claveDelIntento` | dato del objeto |
+| `->amountCents` | `->montoCentimos` | dato del objeto |
+| `->currency` | `->moneda` | dato del objeto |
+| `->buyer` | `->comprador` | dato del objeto |
+
+### `app/Modules/Pagos/Contracts/PasarelaPago.php`
+
+| Antes | Ahora | Dónde |
+|---|---|---|
+| `$request` | `$datosDelPago` | todo el archivo |
+| `$sessionReference` | `$referenciaPago` | todo el archivo |
+| `$payload` | `$datosDelAviso` | todo el archivo |
+| `$headers` | `$cabeceras` | todo el archivo |
+
+### `app/Modules/Pagos/Services/PasarelaApagada.php`
+
+| Antes | Ahora | Dónde |
+|---|---|---|
+| `$request` | `$datosDelPago` | todo el archivo |
+| `$sessionReference` | `$referenciaPago` | todo el archivo |
+| `$payload` | `$datosDelAviso` | todo el archivo |
+| `$headers` | `$cabeceras` | todo el archivo |
+
+### `app/Modules/Pagos/Contracts/PagosDelPedido.php`
+
+| Antes | Ahora | Dónde |
+|---|---|---|
+| `$ids` | `$idsPedidos` | todo el archivo |
+| `$orderId` | `$idPedido` | todo el archivo |
+| `$orders` | `$pedidos` | todo el archivo |
+
+### `app/Modules/Pagos/Services/BuscarPagosDelPedido.php`
+
+| Antes | Ahora | Dónde |
+|---|---|---|
+| `$ids` | `$idsPedidos` | todo el archivo |
+| `$orderId` | `$idPedido` | todo el archivo |
+| `$orders` | `$pedidos` | todo el archivo |
+| `$blocked` | `$idsConAlgunPago` | todo el archivo |
+| `$table` | `$tabla` | todo el archivo |
+| `$unresolved` | `$idsConPagoSinResolver` | todo el archivo |
+
+### `app/Modules/Pagos/Services/MarcarPedidoPagado.php`
+
+| Antes | Ahora | Dónde |
+|---|---|---|
+| `$audit` | `$registrarAuditoria` | todo el archivo |
+| `$transactionId` | `$idTransaccion` | todo el archivo |
+| `$transaction` | `$transaccion` | todo el archivo |
+| `$order` | `$pedido` | todo el archivo |
+| `$status` | `$estadoCobro` | todo el archivo |
+| `$hasServerVerification` | `$cobroVerificado` | todo el archivo |
+| `$existing` | `$pagoYaAplicado` | todo el archivo |
+| `$paymentStartedAt` | `$pagoIniciadoEn` | todo el archivo |
+| `$startedAfterExpiry` | `$empezoDespuesDeVencer` | todo el archivo |
+| `$now` | `$ahora` | todo el archivo |
+| `$orderId` | `$idPedido` | todo el archivo |
+| `$kind` | `$tipoIncidencia` | todo el archivo |
+| `$description` | `$descripcion` | todo el archivo |
+| `$exists` | `$yaEstaAbierta` | todo el archivo |
+| `$amount` | `$monto` | todo el archivo |
+| `$matches` | `$coincidencias` | todo el archivo |
+| `$parts` | `$partes` | todo el archivo |
+| `$units` | `$soles` | todo el archivo |
+| `$fraction` | `$decimales` | todo el archivo |
+| `$cents` | `$centimos` | todo el archivo |
+| `$this->audit` | `$this->registrarAuditoria` | propiedad |
+
+### `app/Modules/Pagos/Services/RegistrarAvisoYConfirmarPago.php`
+
+| Antes | Ahora | Dónde |
+|---|---|---|
+| `$verifier` | `$consultarCobroEnPasarela` | todo el archivo |
+| `$provider` | `$nombrePasarela` | todo el archivo |
+| `$ref` | `$aviso` | todo el archivo |
+| `$rawBody` | `$cuerpoOriginal` | todo el archivo |
+| `$retriesUnfinished` | `$reintentaSinTerminar` | todo el archivo |
+| `$attemptId` | `$idIntentoPago` | todo el archivo |
+| `$result` | `$resultado` | todo el archivo |
+| `$unfinished` | `$resultadosSinTerminar` | todo el archivo |
+| `$state` | `$estadoAviso` | todo el archivo |
+| `$sessionReference` | `$referenciaPago` | todo el archivo |
+| `$id` | `$idIntentoPago` | todo el archivo |
+| `$now` | `$ahora` | todo el archivo |
+| `$eventKey` | `$claveAviso` | todo el archivo |
+| `$reason` | `$motivo` | todo el archivo |
+| `$transactionReference` | `$referenciaTransaccion` | todo el archivo |
+| `$attempt` | `$intentoPago` | todo el archivo |
+| `$metadata` | `$metadatos` | todo el archivo |
+| `$this->verifier` | `$this->consultarCobroEnPasarela` | propiedad |
+| `->eventKey` | `->claveAviso` | dato del objeto |
+| `->sessionReference` | `->referenciaPago` | dato del objeto |
+| `->signatureValid` | `->firmaValida` | dato del objeto |
+| `->transactionReference` | `->referenciaTransaccion` | dato del objeto |
+
+### `app/Modules/Pagos/Services/ReconsultarPagosSinResolver.php`
+
+| Antes | Ahora | Dónde |
+|---|---|---|
+| `$verifier` | `$consultarCobroEnPasarela` | todo el archivo |
+| `$counts` | `$conteo` | todo el archivo |
+| `$limit` | `$fechaLimite` | todo el archivo |
+| `$attempts` | `$intentosPago` | todo el archivo |
+| `$attempt` | `$intentoPago` | todo el archivo |
+| `$res` | `$resultadoConsulta` | todo el archivo |
+| `$this->verifier` | `$this->consultarCobroEnPasarela` | propiedad |
+
+### `app/Modules/Pagos/Enums/EstadoCobroPasarela.php`
+
+| Antes | Ahora | Dónde |
+|---|---|---|
+| `$status` | `$estado` | todo el archivo |
+
+### `app/Modules/Pagos/Enums/EstadoIntentoPago.php`
+
+| Antes | Ahora | Dónde |
+|---|---|---|
+| `$status` | `$estado` | todo el archivo |
+
+### `app/Modules/Pagos/Data/DatosAvisoPasarela.php`
+
+| Antes | Ahora | Dónde |
+|---|---|---|
+| `$eventKey` | `$claveAviso` | todo el archivo |
+| `$sessionReference` | `$referenciaPago` | todo el archivo |
+| `$signatureValid` | `$firmaValida` | todo el archivo |
+| `$transactionReference` | `$referenciaTransaccion` | todo el archivo |
+| `$orderCode` | `$codigoPedido` | todo el archivo |
+| `$attemptKey` | `$claveDelIntento` | todo el archivo |
+| `$amountCents` | `$montoCentimos` | todo el archivo |
+| `$currency` | `$moneda` | todo el archivo |
+| `$buyer` | `$comprador` | todo el archivo |
+| `$rawProviderState` | `$estadoOriginalPasarela` | todo el archivo |
+| `$responseDigest` | `$huellaRespuesta` | todo el archivo |
+| `$checkoutData` | `$datosFormulario` | todo el archivo |
+
+### `app/Modules/Pagos/Data/DatosParaPrepararFormulario.php`
+
+| Antes | Ahora | Dónde |
+|---|---|---|
+| `$eventKey` | `$claveAviso` | todo el archivo |
+| `$sessionReference` | `$referenciaPago` | todo el archivo |
+| `$signatureValid` | `$firmaValida` | todo el archivo |
+| `$transactionReference` | `$referenciaTransaccion` | todo el archivo |
+| `$orderCode` | `$codigoPedido` | todo el archivo |
+| `$attemptKey` | `$claveDelIntento` | todo el archivo |
+| `$amountCents` | `$montoCentimos` | todo el archivo |
+| `$currency` | `$moneda` | todo el archivo |
+| `$buyer` | `$comprador` | todo el archivo |
+| `$rawProviderState` | `$estadoOriginalPasarela` | todo el archivo |
+| `$responseDigest` | `$huellaRespuesta` | todo el archivo |
+| `$checkoutData` | `$datosFormulario` | todo el archivo |
+
+### `app/Modules/Pagos/Data/FormularioPagoListo.php`
+
+| Antes | Ahora | Dónde |
+|---|---|---|
+| `$eventKey` | `$claveAviso` | todo el archivo |
+| `$sessionReference` | `$referenciaPago` | todo el archivo |
+| `$signatureValid` | `$firmaValida` | todo el archivo |
+| `$transactionReference` | `$referenciaTransaccion` | todo el archivo |
+| `$orderCode` | `$codigoPedido` | todo el archivo |
+| `$attemptKey` | `$claveDelIntento` | todo el archivo |
+| `$amountCents` | `$montoCentimos` | todo el archivo |
+| `$currency` | `$moneda` | todo el archivo |
+| `$buyer` | `$comprador` | todo el archivo |
+| `$rawProviderState` | `$estadoOriginalPasarela` | todo el archivo |
+| `$responseDigest` | `$huellaRespuesta` | todo el archivo |
+| `$checkoutData` | `$datosFormulario` | todo el archivo |
+
+### `app/Modules/Pagos/Data/RespuestaCobroPasarela.php`
+
+| Antes | Ahora | Dónde |
+|---|---|---|
+| `$eventKey` | `$claveAviso` | todo el archivo |
+| `$sessionReference` | `$referenciaPago` | todo el archivo |
+| `$signatureValid` | `$firmaValida` | todo el archivo |
+| `$transactionReference` | `$referenciaTransaccion` | todo el archivo |
+| `$orderCode` | `$codigoPedido` | todo el archivo |
+| `$attemptKey` | `$claveDelIntento` | todo el archivo |
+| `$amountCents` | `$montoCentimos` | todo el archivo |
+| `$currency` | `$moneda` | todo el archivo |
+| `$buyer` | `$comprador` | todo el archivo |
+| `$rawProviderState` | `$estadoOriginalPasarela` | todo el archivo |
+| `$responseDigest` | `$huellaRespuesta` | todo el archivo |
+| `$checkoutData` | `$datosFormulario` | todo el archivo |
+| `$status` | `$estadoCobro` | todo el archivo |
+
+### `app/Modules/Pagos/Exceptions/PedidoNoSePuedePagar.php`
+
+| Antes | Ahora | Dónde |
+|---|---|---|
+| `$reason` | `$motivo` | todo el archivo |
+
+### `app/Modules/Pagos/Http/Controllers/CrearCargoEnCulqiController.php`
+
+| Antes | Ahora | Dónde |
+|---|---|---|
+| `$code` | `$codigoPedido` | todo el archivo |
+| `$service` | `$crearCargoEnCulqi` | todo el archivo |
+| `$data` | `$datosValidados` | todo el archivo |
+| `$result` | `$resultadoCargo` | todo el archivo |
+
+### `app/Modules/Pagos/Http/Controllers/PrepararFormularioPagoController.php`
+
+| Antes | Ahora | Dónde |
+|---|---|---|
+| `$code` | `$codigoPedido` | todo el archivo |
+| `$service` | `$prepararFormularioPago` | todo el archivo |
+| `$result` | `$intentoPreparado` | todo el archivo |
+| `$status` | `$codigoHttp` | todo el archivo |
+| `->reason` | `->motivo` | dato del objeto |
+
+### `app/Modules/Pagos/Http/Controllers/RecibirAvisosPasarelaController.php`
+
+| Antes | Ahora | Dónde |
+|---|---|---|
+| `$provider` | `$nombrePasarela` | todo el archivo |
+| `$gateway` | `$pasarelaPago` | todo el archivo |
+| `$notifications` | `$registrarAvisoYConfirmarPago` | todo el archivo |
+| `$rawBody` | `$cuerpoOriginal` | todo el archivo |
+| `$ref` | `$aviso` | todo el archivo |
+| `$status` | `$estadoAviso` | todo el archivo |
+| `->signatureValid` | `->firmaValida` | dato del objeto |
+
+### `app/Modules/Pagos/Http/Controllers/VerConstanciaPagoController.php`
+
+| Antes | Ahora | Dónde |
+|---|---|---|
+| `$code` | `$codigoPedido` | todo el archivo |
+| `$audit` | `$registrarAuditoria` | todo el archivo |
+| `$order` | `$pedido` | todo el archivo |
+| `$applied` | `$pagoAplicado` | todo el archivo |
+| `$transaction` | `$transaccion` | todo el archivo |
+| `$lines` | `$filasPedido` | todo el archivo |
+
+### `app/Modules/Tesoreria/Queries/CalcularTotalesTesoreria.php`
+
+| Antes | Ahora | Dónde |
+|---|---|---|
+| `$byStatus` | `$totalesPorEstado` | todo el archivo |
+| `$n` | `$total` | todo el archivo |
+| `$row` | `$concepto` | todo el archivo |
+| `$from` | `$desde` | todo el archivo |
+| `$counts` | `$totalesPorDia` | todo el archivo |
+| `$days` | `$pedidosPorDia` | todo el archivo |
+| `$day` | `$dia` | todo el archivo |
+
+### `app/Modules/Tesoreria/Queries/ListarPedidosYPagosTesoreria.php`
+
+| Antes | Ahora | Dónde |
+|---|---|---|
+| `$status` | `$estado` | todo el archivo |
+
+### `app/Modules/Tesoreria/Http/Controllers/PanelTesoreriaController.php`
+
+| Antes | Ahora | Dónde |
+|---|---|---|
+| `$query` | `$listarPedidosYPagosTesoreria` | todo el archivo |
+| `$metrics` | `$calcularTotalesTesoreria` | todo el archivo |
+
+### `app/Modules/Catalogo/Services/VerificarConceptoDisponible.php`
+
+| Antes | Ahora | Dónde |
+|---|---|---|
+| `$prices` | `$calcularPrecioOficialConcepto` | todo el archivo |
+| `$catalogItemId` | `$idConcepto` | todo el archivo |
+| `$this->prices` | `$this->calcularPrecioOficialConcepto` | propiedad |
+
+### `app/Modules/Catalogo/Contracts/DisponibilidadConcepto.php`
+
+| Antes | Ahora | Dónde |
+|---|---|---|
+| `$catalogItemId` | `$idConcepto` | todo el archivo |
+
+### `app/Modules/Catalogo/Contracts/PreciosOficiales.php`
+
+| Antes | Ahora | Dónde |
+|---|---|---|
+| `$id` | `$idConcepto` | todo el archivo |
+| `$ids` | `$idsConceptos` | todo el archivo |
+| `$quantity` | `$cantidad` | todo el archivo |
+| `$items` | `$conceptos` | todo el archivo |
+
+### `app/Modules/Catalogo/Contracts/NombresYPreciosCatalogo.php`
+
+| Antes | Ahora | Dónde |
+|---|---|---|
+| `$ids` | `$idsConceptos` | todo el archivo |
+
+### `app/Modules/Catalogo/Services/CalcularPrecioOficialConcepto.php`
+
+| Antes | Ahora | Dónde |
+|---|---|---|
+| `$catalog` | `$leerConceptosPublicados` | todo el archivo |
+| `$id` | `$idConcepto` | todo el archivo |
+| `$ids` | `$idsConceptos` | todo el archivo |
+| `$quantity` | `$cantidad` | todo el archivo |
+| `$items` | `$conceptos` | todo el archivo |
+| `$item` | `$concepto` | todo el archivo |
+| `$versions` | `$tarifasPorConcepto` | todo el archivo |
+| `$result` | `$precios` | todo el archivo |
+| `$prices` | `$tarifasVigentes` | todo el archivo |
+| `$amount` | `$monto` | todo el archivo |
+| `$whole` | `$soles` | todo el archivo |
+| `$fraction` | `$decimales` | todo el archivo |
+| `$cents` | `$centimos` | todo el archivo |
+| `$this->catalog` | `$this->leerConceptosPublicados` | propiedad |
+
+### `app/Modules/Catalogo/Services/ListarCatalogoPorOficina.php`
+
+| Antes | Ahora | Dónde |
+|---|---|---|
+| `$catalog` | `$leerConceptosPublicados` | todo el archivo |
+| `$prices` | `$calcularPrecioOficialConcepto` | todo el archivo |
+| `$ids` | `$idsConceptos` | todo el archivo |
+| `$items` | `$conceptos` | todo el archivo |
+| `$item` | `$concepto` | todo el archivo |
+| `$quotes` | `$precios` | todo el archivo |
+| `$quote` | `$precio` | todo el archivo |
+| `$offices` | `$oficinas` | todo el archivo |
+| `$office` | `$oficina` | todo el archivo |
+| `$officeId` | `$idOficina` | todo el archivo |
+| `$status` | `$estadoCobroEnLinea` | todo el archivo |
+| `$this->catalog` | `$this->leerConceptosPublicados` | propiedad |
+| `$this->prices` | `$this->calcularPrecioOficialConcepto` | propiedad |
+
+### `app/Modules/Catalogo/Services/BuscarFotoConcepto.php`
+
+| Antes | Ahora | Dónde |
+|---|---|---|
+| `$name` | `$nombreConcepto` | todo el archivo |
+| `$normalized` | `$nombreSinTildes` | todo el archivo |
+| `$pattern` | `$patron` | todo el archivo |
+| `$file` | `$archivoFoto` | todo el archivo |
+
+### `app/Modules/Catalogo/Services/PrepararCategoriasPosgrado.php`
+
+| Antes | Ahora | Dónde |
+|---|---|---|
+| `$oficinas` | `$idsOficinas` | todo el archivo |
+| `$oficinaId` | `$idOficina` | todo el archivo |
+| `$categoriaId` | `$idCategoria` | todo el archivo |
+| `$this->oficinas` | `$this->buscarOficinasPosgrado` | propiedad |
+
+### `app/Modules/Catalogo/Http/Controllers/VerCatalogoController.php`
+
+| Antes | Ahora | Dónde |
+|---|---|---|
+| `$service` | `$listarCatalogoPorOficina` | todo el archivo |
+| `$office` | `$idOficina` | todo el archivo |
+
+### `app/Modules/Sispagos/Queries/LeerConceptosPublicados.php`
+
+| Antes | Ahora | Dónde |
+|---|---|---|
+| `$legacyOfficeId` | `$idOficina` | todo el archivo |
+| `$limit` | `$limite` | todo el archivo |
+| `$ids` | `$idsConceptos` | todo el archivo |
+| `$fila` | `$concepto` | todo el archivo |
+
+### `app/Modules/Usuarios/Services/GuardarPerfilComprador.php`
+
+| Antes | Ahora | Dónde |
+|---|---|---|
+| `$userId` | `$idUsuario` | todo el archivo |
+| `$profile` | `$perfil` | todo el archivo |
+| `$key` | `$campo` | todo el archivo |
+| `$input` | `$datosPerfil` | todo el archivo |
+| `$columns` | `$columnasPorCampo` | todo el archivo |
+| `$inputKey` | `$campo` | todo el archivo |
+| `$column` | `$columna` | todo el archivo |
+| `$data` | `$datosPorColumna` | todo el archivo |
+
+### `app/Modules/Usuarios/Services/CrearCuentaComprador.php`
+
+| Antes | Ahora | Dónde |
+|---|---|---|
+| `$profiles` | `$guardarPerfilComprador` | todo el archivo |
+| `$data` | `$datosRegistro` | todo el archivo |
+| `$user` | `$usuario` | todo el archivo |
+| `$this->profiles` | `$this->guardarPerfilComprador` | propiedad |
+
+### `app/Modules/Usuarios/Services/BuscarOCrearCuentaGoogle.php`
+
+| Antes | Ahora | Dónde |
+|---|---|---|
+| `$google` | `$cuentaGoogle` | todo el archivo |
+| `$subject` | `$idGoogle` | todo el archivo |
+| `$email` | `$correo` | todo el archivo |
+| `$verified` | `$correoVerificado` | todo el archivo |
+| `$identity` | `$identidadGuardada` | todo el archivo |
+| `$user` | `$usuario` | todo el archivo |
+
+### `app/Modules/Usuarios/Validation/ReglasPerfilComprador.php`
+
+| Antes | Ahora | Dónde |
+|---|---|---|
+| `$input` | `$datosPerfil` | todo el archivo |
+| `$field` | `$campo` | todo el archivo |
+| `$countryCode` | `$codigoPaisTelefono` | todo el archivo |
+| `$code` | `$codigoPais` | todo el archivo |
+| `$extra` | `$reglasExtra` | todo el archivo |
+| `$format` | `$formatoDocumento` | todo el archivo |
+
+### `app/Modules/Usuarios/Http/Middleware/ExigirCorreoVerificadoParaPedir.php`
+
+| Antes | Ahora | Dónde |
+|---|---|---|
+| `$user` | `$usuario` | todo el archivo |
+
+### `app/Modules/Usuarios/Http/Controllers/PerfilCompradorApiController.php`
+
+| Antes | Ahora | Dónde |
+|---|---|---|
+| `$service` | `$guardarPerfilComprador` | todo el archivo |
+| `$complete` | `$perfilCompleto` | todo el archivo |
+| `$input` | `$datosPerfil` | todo el archivo |
+
+### `app/Modules/Usuarios/Http/Controllers/RegistroIngresoYPerfilController.php`
+
+| Antes | Ahora | Dónde |
+|---|---|---|
+| `$accounts` | `$crearCuentaComprador` | todo el archivo |
+| `$data` | `$datosValidados` | todo el archivo |
+| `$user` | `$usuario` | todo el archivo |
+| `$profiles` | `$guardarPerfilComprador` | todo el archivo |
+| `$profile` | `$perfil` | todo el archivo |
+| `$value` | `$dato` | todo el archivo |
+| `$firstTime` | `$esPrimeraVez` | todo el archivo |
+
+### `app/Modules/Usuarios/Http/Controllers/RecuperarContrasenaController.php`
+
+| Antes | Ahora | Dónde |
+|---|---|---|
+| `$data` | `$datosValidados` | todo el archivo |
+| `$email` | `$correo` | todo el archivo |
+| `$user` | `$usuario` | todo el archivo |
+| `$audit` | `$registrarAuditoria` | todo el archivo |
+| `$status` | `$resultadoCambio` | todo el archivo |
+| `$password` | `$contrasenaNueva` | todo el archivo |
+
+### `app/Modules/Usuarios/Http/Controllers/EntrarConGoogleController.php`
+
+| Antes | Ahora | Dónde |
+|---|---|---|
+| `$service` | `$buscarOCrearCuentaGoogle` | todo el archivo |
+| `$profiles` | `$guardarPerfilComprador` | todo el archivo |
+| `$google` | `$cuentaGoogle` | todo el archivo |
+| `$user` | `$usuario` | todo el archivo |
+| `$destination` | `$paginaSiguiente` | todo el archivo |
+
+### `app/Modules/Usuarios/routes.php`
+
+| Antes | Ahora | Dónde |
+|---|---|---|
+| `$reset` | `$recuperarContrasena` | todo el archivo |
+| `$verify` | `$verificarCorreo` | todo el archivo |
+
+### `app/Modules/Asistente/Services/ResumirCatalogoParaIA.php`
+
+| Antes | Ahora | Dónde |
+|---|---|---|
+| `$catalog` | `$listarCatalogoPorOficina` | todo el archivo |
+| `$lines` | `$renglones` | todo el archivo |
+| `$office` | `$oficina` | todo el archivo |
+| `$item` | `$concepto` | todo el archivo |
+| `$text` | `$resumen` | todo el archivo |
+| `$this->catalog` | `$this->listarCatalogoPorOficina` | propiedad |
+
+### `app/Modules/Asistente/Contracts/GeneradorRespuestasIA.php`
+
+| Antes | Ahora | Dónde |
+|---|---|---|
+| `$message` | `$mensaje` | todo el archivo |
+
+### `app/Modules/Asistente/Services/ResponderMensajeAsistente.php`
+
+| Antes | Ahora | Dónde |
+|---|---|---|
+| `$provider` | `$generadorRespuestasIA` | todo el archivo |
+| `$message` | `$mensaje` | todo el archivo |
+| `$this->provider` | `$this->generadorRespuestasIA` | propiedad |
+
+### `app/Modules/Asistente/Services/PreguntasFrecuentesAsistente.php`
+
+| Antes | Ahora | Dónde |
+|---|---|---|
+| `$path` | `$rutaGuia` | todo el archivo |
+| `$item` | `$preguntaFrecuente` | todo el archivo |
+| `$id` | `$idPregunta` | todo el archivo |
+| `$key` | `$claveCache` | todo el archivo |
+| `$markdown` | `$textoGuia` | todo el archivo |
+| `$items` | `$preguntas` | todo el archivo |
+| `$parts` | `$partesGuia` | todo el archivo |
+| `$question` | `$pregunta` | todo el archivo |
+| `$answer` | `$respuesta` | todo el archivo |
+| `$text` | `$texto` | todo el archivo |
+| `$this->path` | `$this->rutaGuia` | propiedad |
+
+### `app/Modules/Asistente/Services/LeerGuiaDeUsoParaIA.php`
+
+| Antes | Ahora | Dónde |
+|---|---|---|
+| `$path` | `$rutaGuia` | todo el archivo |
+| `$text` | `$textoGuia` | todo el archivo |
+| `$this->path` | `$this->rutaGuia` | propiedad |
+
+### `app/Modules/Asistente/Services/PedirRespuestaGemini.php`
+
+| Antes | Ahora | Dónde |
+|---|---|---|
+| `$message` | `$mensaje` | todo el archivo |
+| `$primaryModel` | `$modeloPrincipal` | todo el archivo |
+| `$configuredFallbacks` | `$modelosDeRespaldo` | todo el archivo |
+| `$models` | `$modelos` | todo el archivo |
+| `$model` | `$modelo` | todo el archivo |
+| `$catalog` | `$resumenCatalogo` | todo el archivo |
+| `$system` | `$instrucciones` | todo el archivo |
+| `$guide` | `$textoGuia` | todo el archivo |
+| `$answer` | `$respuestaIA` | todo el archivo |
+| `$this->context` | `$this->resumirCatalogoParaIA` | propiedad |
+| `$this->guide` | `$this->leerGuiaDeUsoParaIA` | propiedad |
+
+### `app/Modules/Asistente/Services/PedirRespuestaAgenteOtia.php`
+
+| Antes | Ahora | Dónde |
+|---|---|---|
+| `$legacyProvider` | `$pedirRespuestaGemini` | todo el archivo |
+| `$message` | `$mensaje` | todo el archivo |
+| `$answer` | `$respuestaIA` | todo el archivo |
+| `$this->legacyProvider` | `$this->pedirRespuestaGemini` | propiedad |
+
+### `app/Modules/Asistente/Services/MenuPreguntasAsistente.php`
+
+| Antes | Ahora | Dónde |
+|---|---|---|
+| `$faq` | `$preguntasFrecuentesAsistente` | todo el archivo |
+| `$path` | `$rutaMenu` | todo el archivo |
+| `$tree` | `$menu` | todo el archivo |
+| `$id` | `$idNodo` | todo el archivo |
+| `$ids` | `$idsNodos` | todo el archivo |
+| `$node` | `$nodo` | todo el archivo |
+| `$nodes` | `$nodos` | todo el archivo |
+| `$data` | `$datosMenu` | todo el archivo |
+| `$errors` | `$errores` | todo el archivo |
+| `$position` | `$posicion` | todo el archivo |
+| `$label` | `$etiqueta` | todo el archivo |
+| `$answer` | `$respuesta` | todo el archivo |
+| `$field` | `$campo` | todo el archivo |
+| `$topics` | `$totalTemas` | todo el archivo |
+| `$topic` | `$tema` | todo el archivo |
+| `$parents` | `$padres` | todo el archivo |
+| `$parent` | `$padre` | todo el archivo |
+| `$levels` | `$niveles` | todo el archivo |
+| `$level` | `$nivel` | todo el archivo |
+| `$walk` | `$recorrerNodo` | todo el archivo |
+| `$children` | `$hijos` | todo el archivo |
+| `$child` | `$hijo` | todo el archivo |
+| `$related` | `$relacionados` | todo el archivo |
+| `$target` | `$relacionado` | todo el archivo |
+| `$key` | `$claveCache` | todo el archivo |
+| `$item` | `$preguntaFrecuente` | todo el archivo |
+| `$refs` | `$opciones` | todo el archivo |
+| `$path` | `$nodosAnteriores` | `validarMenu()` |
+| `$parents` | `$nodosVisitados` | `validarMenu()` |
+| `$this->faq` | `$this->preguntasFrecuentesAsistente` | propiedad |
+| `$this->path` | `$this->rutaMenu` | propiedad |
+
+### `app/Modules/Asistente/Http/Middleware/LimitarMensajesAsistente.php`
+
+| Antes | Ahora | Dónde |
+|---|---|---|
+| `$menu` | `$menuPreguntasAsistente` | todo el archivo |
+| `$limiter` | `$nombreLimite` | todo el archivo |
+| `$who` | `$quienEscribe` | todo el archivo |
+| `$max` | `$limiteDiario` | todo el archivo |
+| `$this->menu` | `$this->menuPreguntasAsistente` | propiedad |
+
+### `app/Modules/Asistente/Http/Controllers/ChatAsistenteController.php`
+
+| Antes | Ahora | Dónde |
+|---|---|---|
+| `$assistant` | `$responderMensajeAsistente` | todo el archivo |
+| `$menu` | `$menuPreguntasAsistente` | todo el archivo |
+| `$data` | `$datosValidados` | todo el archivo |
+| `$node` | `$nodo` | todo el archivo |
+| `$answer` | `$respuestaIA` | todo el archivo |
+
+### `app/Support/RegistrarAuditoria.php`
+
+| Antes | Ahora | Dónde |
+|---|---|---|
+| `$event` | `$nombreEvento` | todo el archivo |
+| `$subjectType` | `$tipoSujeto` | todo el archivo |
+| `$subjectId` | `$idSujeto` | todo el archivo |
+| `$actorUserId` | `$idUsuarioActor` | todo el archivo |
+| `$context` | `$contexto` | todo el archivo |
+| `$unsafe` | `$clavesNoPermitidas` | todo el archivo |
+| `$exists` | `$yaEstaAnotado` | todo el archivo |
+
+### `app/Support/ComprobarTablasSispagos.php`
+
+| Antes | Ahora | Dónde |
+|---|---|---|
+| `$problems` | `$faltantes` | todo el archivo |
+| `$table` | `$tabla` | todo el archivo |
+| `$columns` | `$columnas` | todo el archivo |
+| `$column` | `$columna` | todo el archivo |
+
+### `app/Http/Middleware/AgregarCabecerasSeguridad.php`
+
+| Antes | Ahora | Dónde |
+|---|---|---|
+| `$headers` | `$cabeceras` | todo el archivo |
+| `$extra` | `$origenesCulqi` | todo el archivo |
+| `$policy` | `$politica` | todo el archivo |
+| `$part` | `$regla` | todo el archivo |
+| `$directive` | `$directiva` | todo el archivo |
+| `$value` | `$valor` | todo el archivo |
+| `$sources` | `$origenes` | todo el archivo |
+
+### `app/Providers/AppServiceProvider.php`
+
+| Antes | Ahora | Dónde |
+|---|---|---|
+| `$email` | `$correo` | todo el archivo |
+| `$limits` | `$limites` | todo el archivo |
+| `$who` | `$quienEscribe` | todo el archivo |
+| `$name` | `$nombreLimite` | todo el archivo |
+| `$attempts` | `$intentosPorMinuto` | todo el archivo |
+
+### `routes/web.php`
+
+| Antes | Ahora | Dónde |
+|---|---|---|
+| `$module` | `$modulo` | todo el archivo |
+
+### `routes/console.php`
+
+| Antes | Ahora | Dónde |
+|---|---|---|
+| `$missing` | `$faltantes` | todo el archivo |
+| `$problem` | `$faltante` | todo el archivo |
+| `$reconciler` | `$reconsultarPagosSinResolver` | todo el archivo |
+| `$counts` | `$conteo` | todo el archivo |
+
 ## Clases, contratos y métodos por módulo
 
 > Esta sección conserva los nombres anteriores. Sus propuestas ya no valen: los nombres vigentes de clases y funciones son los de las dos tablas de arriba.

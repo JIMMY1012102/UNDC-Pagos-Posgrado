@@ -25,17 +25,17 @@ final class PasarelaApagada implements PasarelaPago
         return 'unavailable';
     }
 
-    public function armarFormulario(DatosParaPrepararFormulario $request): FormularioPagoListo
+    public function armarFormulario(DatosParaPrepararFormulario $datosDelPago): FormularioPagoListo
     {
         throw new PasarelaNoDisponible('No hay pasarela de pago configurada.');
     }
 
-    public function consultarCobro(string $sessionReference): RespuestaCobroPasarela
+    public function consultarCobro(string $referenciaPago): RespuestaCobroPasarela
     {
         throw new PasarelaNoDisponible('No hay pasarela de pago configurada.');
     }
 
-    public function leerAviso(array $payload, array $headers): ?DatosAvisoPasarela
+    public function leerAviso(array $datosDelAviso, array $cabeceras): ?DatosAvisoPasarela
     {
         return null;
     }

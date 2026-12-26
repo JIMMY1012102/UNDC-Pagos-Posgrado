@@ -11,11 +11,11 @@ Artisan::command('inspire', function () {
 
 // Lectura únicamente: detectar incompatibilidades antes de activar la tienda.
 Artisan::command('treasury:schema-check', function () {
-    $missing = \App\Support\ComprobarTablasSispagos::listarTablasYColumnasFaltantes();
+    $faltantes = \App\Support\ComprobarTablasSispagos::listarTablasYColumnasFaltantes();
 
-    if ($missing !== []) {
-        foreach ($missing as $problem) {
-            $this->error($problem);
+    if ($faltantes !== []) {
+        foreach ($faltantes as $faltante) {
+            $this->error($faltante);
         }
         return 1;
     }
@@ -25,17 +25,17 @@ Artisan::command('treasury:schema-check', function () {
     return 0;
 })->purpose('Comprobar compatibilidad estructural con la base compartida SISPAGOS sin modificarla');
 
-Artisan::command('market:expire', function (CrearYModificarPedidos $orders, AgregarYQuitarDelCarrito $carts) {
-    $orders = $orders->vencerPedidosCaducados();
-    $carts = $carts->vencerCarritosCaducados();
-    $this->info("Pedidos vencidos: {$orders}; carritos vencidos: {$carts}");
+Artisan::command('market:expire', function (CrearYModificarPedidos $crearYModificarPedidos, AgregarYQuitarDelCarrito $agregarYQuitarDelCarrito) {
+    $pedidosVencidos = $crearYModificarPedidos->vencerPedidosCaducados();
+    $carritosVencidos = $agregarYQuitarDelCarrito->vencerCarritosCaducados();
+    $this->info("Pedidos vencidos: {$pedidosVencidos}; carritos vencidos: {$carritosVencidos}");
 })->purpose('Vencer pedidos y retirar carritos caducados sin eliminar historial');
 
 \Illuminate\Support\Facades\Schedule::command('market:expire')->everyFiveMinutes()->withoutOverlapping();
 
-Artisan::command('pagos:conciliar-intentos', function (\App\Modules\Pagos\Services\ReconsultarPagosSinResolver $reconciler) {
-    $counts = $reconciler->reconsultarPagos();
-    $this->info("Verificados: {$counts['verified']}, inciertos: {$counts['uncertain']}, consultas fallidas: {$counts['failed_queries']}");
+Artisan::command('pagos:conciliar-intentos', function (\App\Modules\Pagos\Services\ReconsultarPagosSinResolver $reconsultarPagosSinResolver) {
+    $conteo = $reconsultarPagosSinResolver->reconsultarPagos();
+    $this->info("Verificados: {$conteo['verified']}, inciertos: {$conteo['uncertain']}, consultas fallidas: {$conteo['failed_queries']}");
 })->purpose('Consulta a la pasarela los intentos de pago sin cerrar');
 
 \Illuminate\Support\Facades\Schedule::command('pagos:conciliar-intentos')->everyTenMinutes()->withoutOverlapping();

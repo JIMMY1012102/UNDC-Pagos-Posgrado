@@ -22,7 +22,7 @@ final class EntrarConGoogleController extends Controller
         return Socialite::driver('google')->redirect();
     }
 
-    public function recibirRespuestaDeGoogle(Request $request, BuscarOCrearCuentaGoogle $service, GuardarPerfilComprador $profiles): RedirectResponse
+    public function recibirRespuestaDeGoogle(Request $request, BuscarOCrearCuentaGoogle $buscarOCrearCuentaGoogle, GuardarPerfilComprador $guardarPerfilComprador): RedirectResponse
     {
         abort_unless($this->estaActivoIngresoConGoogle($request), 404);
 
@@ -31,8 +31,8 @@ final class EntrarConGoogleController extends Controller
         }
 
         try {
-            $google = Socialite::driver('google')->user();
-            $user = $service->buscarOCrearCuenta($google);
+            $cuentaGoogle = Socialite::driver('google')->user();
+            $usuario = $buscarOCrearCuentaGoogle->buscarOCrearCuenta($cuentaGoogle);
         } catch (Throwable $e) {
             report($e);
 
@@ -40,20 +40,20 @@ final class EntrarConGoogleController extends Controller
             return redirect('/tienda/login')->with('auth_error', 'No se pudo validar la cuenta. Contacta con soporte.');
         }
 
-        Auth::guard('web')->login($user);
+        Auth::guard('web')->login($usuario);
         $request->session()->regenerate();
         $request->session()->put('market_google_profile', [
-            'first_names' => (string) ($google->user['given_name'] ?? ''),
-            'last_names' => (string) ($google->user['family_name'] ?? ''),
+            'first_names' => (string) ($cuentaGoogle->user['given_name'] ?? ''),
+            'last_names' => (string) ($cuentaGoogle->user['family_name'] ?? ''),
         ]);
 
         // Public catalog remains available before authentication; the first
         // authenticated visit needs a profile once, subsequent visits do not.
-        $destination = $profiles->tienePerfilCompleto((int) $user->id)
+        $paginaSiguiente = $guardarPerfilComprador->tienePerfilCompleto((int) $usuario->id)
             ? '/tienda/carrito'
             : '/tienda/perfil';
 
-        return redirect($destination)->with('auth_success', 'Sesión iniciada correctamente.');
+        return redirect($paginaSiguiente)->with('auth_success', 'Sesión iniciada correctamente.');
     }
 
     public function cerrarSesion(Request $request): RedirectResponse

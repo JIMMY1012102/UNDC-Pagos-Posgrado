@@ -12,12 +12,12 @@ final class CalcularTotalesTesoreria
 
     public function calcularTotalesDePedidos(): array
     {
-        $byStatus = DB::table('tienda_pedidos')->selectRaw('estado, COUNT(*) as total')
-            ->groupBy('estado')->pluck('total', 'estado')->map(fn ($n) => (int) $n);
+        $totalesPorEstado = DB::table('tienda_pedidos')->selectRaw('estado, COUNT(*) as total')
+            ->groupBy('estado')->pluck('total', 'estado')->map(fn ($total) => (int) $total);
 
         return [
-            'by_status' => $byStatus->sortKeys()->all(),
-            'orders' => $byStatus->sum(),
+            'by_status' => $totalesPorEstado->sortKeys()->all(),
+            'orders' => $totalesPorEstado->sum(),
             'paid_amount' => number_format((float) DB::table('tienda_pedidos')->where('estado', 'paid')->sum('monto_total'), 2, '.', ''),
             'top_concepts' => $this->listarConceptosMasPedidos(),
             'by_day' => $this->contarPedidosPorDia(),
@@ -31,23 +31,23 @@ final class CalcularTotalesTesoreria
             ->groupBy('codigo_concepto', 'concepto_nombre')
             ->orderByDesc('total')->orderBy('codigo_concepto')
             ->limit(5)->get()
-            ->map(fn ($row) => ['code' => $row->codigo_concepto, 'name' => $row->concepto_nombre, 'total' => (int) $row->total])
+            ->map(fn ($concepto) => ['code' => $concepto->codigo_concepto, 'name' => $concepto->concepto_nombre, 'total' => (int) $concepto->total])
             ->all();
     }
 
     private function contarPedidosPorDia(): array
     {
-        $from = Carbon::today()->subDays(self::DAYS - 1);
-        $counts = DB::table('tienda_pedidos')->where('created_at', '>=', $from)
+        $desde = Carbon::today()->subDays(self::DAYS - 1);
+        $totalesPorDia = DB::table('tienda_pedidos')->where('created_at', '>=', $desde)
             ->selectRaw('DATE(created_at) as dia, COUNT(*) as total')
             ->groupBy('dia')->pluck('total', 'dia');
 
-        $days = [];
+        $pedidosPorDia = [];
         for ($i = 0; $i < self::DAYS; $i++) {
-            $day = $from->copy()->addDays($i)->toDateString();
-            $days[$day] = (int) ($counts[$day] ?? 0);
+            $dia = $desde->copy()->addDays($i)->toDateString();
+            $pedidosPorDia[$dia] = (int) ($totalesPorDia[$dia] ?? 0);
         }
 
-        return $days;
+        return $pedidosPorDia;
     }
 }

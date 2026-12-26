@@ -8,19 +8,19 @@ use Illuminate\Support\Facades\DB;
 /** Crea el usuario y su perfil de comprador. */
 final class CrearCuentaComprador
 {
-    public function __construct(private readonly GuardarPerfilComprador $profiles) {}
+    public function __construct(private readonly GuardarPerfilComprador $guardarPerfilComprador) {}
 
-    public function crearCuenta(array $data): User
+    public function crearCuenta(array $datosRegistro): User
     {
-        return DB::transaction(function () use ($data): User {
-            $user = User::query()->create([
-                'name' => mb_substr($data['first_names'].' '.$data['last_names'], 0, 255),
-                'email' => $data['email'],
-                'password' => $data['password'], // User casts this to a password hash.
+        return DB::transaction(function () use ($datosRegistro): User {
+            $usuario = User::query()->create([
+                'name' => mb_substr($datosRegistro['first_names'].' '.$datosRegistro['last_names'], 0, 255),
+                'email' => $datosRegistro['email'],
+                'password' => $datosRegistro['password'], // User casts this to a password hash.
             ]);
-            $this->profiles->guardarPerfil((int) $user->id, array_merge($data, ['contact_email' => $data['email']]));
+            $this->guardarPerfilComprador->guardarPerfil((int) $usuario->id, array_merge($datosRegistro, ['contact_email' => $datosRegistro['email']]));
 
-            return $user;
+            return $usuario;
         });
     }
 }

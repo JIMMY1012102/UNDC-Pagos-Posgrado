@@ -10,37 +10,37 @@ use Illuminate\Http\Request;
 /** Cotiza, crea, modifica y muestra los pedidos del comprador. */
 final class CrearYModificarPedidosController extends Controller
 {
-    public function cotizarCarrito(Request $request, CrearYModificarPedidos $orders): JsonResponse
+    public function cotizarCarrito(Request $request, CrearYModificarPedidos $crearYModificarPedidos): JsonResponse
     {
-        $data = $request->validate(['cart_id' => ['required', 'integer', 'min:1']]);
-        $quote = $orders->cotizarCarrito((int) $request->user()->id, (int) $data['cart_id']);
+        $datosValidados = $request->validate(['cart_id' => ['required', 'integer', 'min:1']]);
+        $cotizacion = $crearYModificarPedidos->cotizarCarrito((int) $request->user()->id, (int) $datosValidados['cart_id']);
         return response()->json(['success' => true, 'data' => [
-            'items' => array_map(static fn ($line) => ['name' => $line['concept_name'], 'quantity' => $line['quantity'], 'total_amount' => CrearYModificarPedidos::convertirCentimosATexto($line['total_cents'])], $quote['items']),
-            'total_amount' => CrearYModificarPedidos::convertirCentimosATexto($quote['total_cents']), 'currency' => 'PEN',
+            'items' => array_map(static fn ($conceptoCotizado) => ['name' => $conceptoCotizado['concept_name'], 'quantity' => $conceptoCotizado['quantity'], 'total_amount' => CrearYModificarPedidos::convertirCentimosATexto($conceptoCotizado['total_cents'])], $cotizacion['items']),
+            'total_amount' => CrearYModificarPedidos::convertirCentimosATexto($cotizacion['total_cents']), 'currency' => 'PEN',
         ]])->header('Cache-Control', 'no-store');
     }
 
-    public function crearPedido(Request $request, CrearYModificarPedidos $orders): JsonResponse
+    public function crearPedido(Request $request, CrearYModificarPedidos $crearYModificarPedidos): JsonResponse
     {
-        $data = $request->validate(['cart_id' => ['required', 'integer', 'min:1']]);
-        return response()->json(['success' => true, 'data' => $orders->crearPedido((int) $request->user()->id, (int) $data['cart_id'])], 201)->header('Cache-Control', 'no-store');
+        $datosValidados = $request->validate(['cart_id' => ['required', 'integer', 'min:1']]);
+        return response()->json(['success' => true, 'data' => $crearYModificarPedidos->crearPedido((int) $request->user()->id, (int) $datosValidados['cart_id'])], 201)->header('Cache-Control', 'no-store');
     }
 
-    public function modificarPedido(Request $request, string $code, CrearYModificarPedidos $orders): JsonResponse
+    public function modificarPedido(Request $request, string $codigoPedido, CrearYModificarPedidos $crearYModificarPedidos): JsonResponse
     {
-        $data = $request->validate(['cart_token' => ['nullable', 'string', 'regex:/^[a-f0-9]{64}$/D']]);
-        return response()->json(['success' => true, 'data' => $orders->modificarPedido((int) $request->user()->id, $code, $data['cart_token'] ?? null)])
+        $datosValidados = $request->validate(['cart_token' => ['nullable', 'string', 'regex:/^[a-f0-9]{64}$/D']]);
+        return response()->json(['success' => true, 'data' => $crearYModificarPedidos->modificarPedido((int) $request->user()->id, $codigoPedido, $datosValidados['cart_token'] ?? null)])
             ->header('Cache-Control', 'no-store');
     }
 
-    public function listarPedidos(Request $request, CrearYModificarPedidos $orders): JsonResponse
+    public function listarPedidos(Request $request, CrearYModificarPedidos $crearYModificarPedidos): JsonResponse
     {
-        $data = $request->validate(['page' => ['sometimes', 'integer', 'min:1', 'max:100000']]);
-        return response()->json(['success' => true, 'data' => $orders->listarPedidos((int) $request->user()->id, (int) ($data['page'] ?? 1))])->header('Cache-Control', 'no-store');
+        $datosValidados = $request->validate(['page' => ['sometimes', 'integer', 'min:1', 'max:100000']]);
+        return response()->json(['success' => true, 'data' => $crearYModificarPedidos->listarPedidos((int) $request->user()->id, (int) ($datosValidados['page'] ?? 1))])->header('Cache-Control', 'no-store');
     }
 
-    public function verPedido(Request $request, string $code, CrearYModificarPedidos $orders): JsonResponse
+    public function verPedido(Request $request, string $codigoPedido, CrearYModificarPedidos $crearYModificarPedidos): JsonResponse
     {
-        return response()->json(['success' => true, 'data' => $orders->verPedido((int) $request->user()->id, $code)])->header('Cache-Control', 'no-store');
+        return response()->json(['success' => true, 'data' => $crearYModificarPedidos->verPedido((int) $request->user()->id, $codigoPedido)])->header('Cache-Control', 'no-store');
     }
 }

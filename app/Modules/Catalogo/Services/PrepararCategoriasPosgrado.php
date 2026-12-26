@@ -26,29 +26,29 @@ final class PrepararCategoriasPosgrado
         'servicios_administrativos' => 'administrative',
     ];
 
-    public function __construct(private readonly BuscarOficinasPosgrado $oficinas) {}
+    public function __construct(private readonly BuscarOficinasPosgrado $buscarOficinasPosgrado) {}
 
     public function ejecutar(): int
     {
-        $oficinas = $this->oficinas->listarIdsDeOficinas();
-        DB::transaction(function () use ($oficinas): void {
-            foreach ($oficinas as $oficinaId) {
+        $idsOficinas = $this->buscarOficinasPosgrado->listarIdsDeOficinas();
+        DB::transaction(function () use ($idsOficinas): void {
+            foreach ($idsOficinas as $idOficina) {
                 $orden = 0;
                 foreach (self::CATEGORIAS as $codigo => $nombre) {
                     DB::table('tienda_categorias')->insertOrIgnore([
-                        'legacy_office_id' => $oficinaId, 'codigo' => $codigo,
+                        'legacy_office_id' => $idOficina, 'codigo' => $codigo,
                         'nombre' => $nombre, 'orden' => ++$orden,
                         'created_at' => now(), 'updated_at' => now(),
                     ]);
-                    $categoriaId = DB::table('tienda_categorias')
-                        ->where('legacy_office_id', $oficinaId)->where('codigo', $codigo)->value('id');
+                    $idCategoria = DB::table('tienda_categorias')
+                        ->where('legacy_office_id', $idOficina)->where('codigo', $codigo)->value('id');
                     DB::table('tienda_conceptos_catalogo')
-                        ->where('legacy_office_id', $oficinaId)->whereNull('categoria_id')
+                        ->where('legacy_office_id', $idOficina)->whereNull('categoria_id')
                         ->whereIn('categoria_codigo', [$codigo, self::ANTERIORES[$codigo]])
-                        ->update(['categoria_id' => $categoriaId]);
+                        ->update(['categoria_id' => $idCategoria]);
                 }
             }
         });
-        return $oficinas->count();
+        return $idsOficinas->count();
     }
 }

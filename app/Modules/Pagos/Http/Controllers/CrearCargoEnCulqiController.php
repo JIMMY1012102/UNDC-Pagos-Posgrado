@@ -18,9 +18,9 @@ use Illuminate\Http\Request;
  */
 final class CrearCargoEnCulqiController
 {
-    public function crearCargo(Request $request, string $code, CrearCargoEnCulqi $service): JsonResponse
+    public function crearCargo(Request $request, string $codigoPedido, CrearCargoEnCulqi $crearCargoEnCulqi): JsonResponse
     {
-        $data = $request->validate([
+        $datosValidados = $request->validate([
             'attempt_id' => ['required', 'integer', 'min:1'],
             'token_id' => ['required', 'string', 'regex:/^(tkn|ype)_(test|live)_[A-Za-z0-9]+$/D'],
             'device_fingerprint_id' => ['nullable', 'string', 'max:100'],
@@ -32,8 +32,8 @@ final class CrearCargoEnCulqiController
             'authentication_3ds.directoryServerTransactionId' => ['nullable', 'string', 'max:200'],
         ]);
 
-        $result = $service->crearCargo((int) $request->user()->getAuthIdentifier(), $code, $data);
+        $resultadoCargo = $crearCargoEnCulqi->crearCargo((int) $request->user()->getAuthIdentifier(), $codigoPedido, $datosValidados);
 
-        return response()->json($result['body'], $result['status'])->header('Cache-Control', 'no-store');
+        return response()->json($resultadoCargo['body'], $resultadoCargo['status'])->header('Cache-Control', 'no-store');
     }
 }

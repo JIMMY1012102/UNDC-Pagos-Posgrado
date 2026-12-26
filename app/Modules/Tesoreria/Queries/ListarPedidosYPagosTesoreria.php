@@ -10,10 +10,10 @@ final class ListarPedidosYPagosTesoreria
 {
     private const LIMIT = 50;
 
-    public function listarPedidosPorEstado(string $status): Collection
+    public function listarPedidosPorEstado(string $estado): Collection
     {
         return DB::table('tienda_pedidos')
-            ->where('estado', $status)
+            ->where('estado', $estado)
             ->orderByDesc('id')
             ->limit(self::LIMIT)
             ->get(['id', 'codigo', 'estado', 'moneda', 'monto_total', 'vence_en', 'pagado_en', 'created_at']);

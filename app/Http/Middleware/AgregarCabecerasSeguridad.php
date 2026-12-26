@@ -28,19 +28,19 @@ class AgregarCabecerasSeguridad
     public function handle(Request $request, Closure $next): Response
     {
         $response = $next($request);
-        $headers = $response->headers;
+        $cabeceras = $response->headers;
 
-        $headers->set('X-Content-Type-Options', 'nosniff');
-        $headers->set('X-Frame-Options', 'DENY');
-        $headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
-        $headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=()');
-        $headers->set('Content-Security-Policy', $this->armarPoliticaContenido());
-        $headers->remove('Content-Security-Policy-Report-Only');
+        $cabeceras->set('X-Content-Type-Options', 'nosniff');
+        $cabeceras->set('X-Frame-Options', 'DENY');
+        $cabeceras->set('Referrer-Policy', 'strict-origin-when-cross-origin');
+        $cabeceras->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=()');
+        $cabeceras->set('Content-Security-Policy', $this->armarPoliticaContenido());
+        $cabeceras->remove('Content-Security-Policy-Report-Only');
 
         if ($request->isSecure()) {
-            $headers->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+            $cabeceras->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
         } else {
-            $headers->remove('Strict-Transport-Security');
+            $cabeceras->remove('Strict-Transport-Security');
         }
 
         return $response;
@@ -54,26 +54,26 @@ class AgregarCabecerasSeguridad
         }
 
         // Solo se agregan los orígenes de Culqi.
-        $extra = (array) config('payments.culqi.csp');
+        $origenesCulqi = (array) config('payments.culqi.csp');
 
-        $policy = [];
-        foreach (explode('; ', self::CSP) as $part) {
-            [$directive, $value] = explode(' ', $part, 2);
-            $policy[$directive] = $value;
+        $politica = [];
+        foreach (explode('; ', self::CSP) as $regla) {
+            [$directiva, $valor] = explode(' ', $regla, 2);
+            $politica[$directiva] = $valor;
         }
 
-        foreach ($extra as $directive => $sources) {
+        foreach ($origenesCulqi as $directiva => $origenes) {
             // Solo orígenes https concretos: nada de comodines sueltos ni texto que abra otra directiva.
-            $sources = preg_grep('#^https://(\*\.)?[a-z0-9-]+(\.[a-z0-9-]+)+(:\d+)?$#Di', $sources);
-            if ($sources !== []) {
-                $policy[$directive] = ($policy[$directive] ?? "'self'").' '.implode(' ', $sources);
+            $origenes = preg_grep('#^https://(\*\.)?[a-z0-9-]+(\.[a-z0-9-]+)+(:\d+)?$#Di', $origenes);
+            if ($origenes !== []) {
+                $politica[$directiva] = ($politica[$directiva] ?? "'self'").' '.implode(' ', $origenes);
             }
         }
 
         return implode('; ', array_map(
-            fn (string $directive, string $value): string => "$directive $value",
-            array_keys($policy),
-            $policy,
+            fn (string $directiva, string $valor): string => "$directiva $valor",
+            array_keys($politica),
+            $politica,
         ));
     }
 }

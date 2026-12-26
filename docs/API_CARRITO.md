@@ -9,7 +9,7 @@ El módulo Pedidos usa `tienda_carritos` y `tienda_detalles_carrito`. El carrito
 | POST | `/api/v1/tienda/carritos` | Crea un carrito y retorna un token bearer aleatorio por única vez |
 | GET | `/api/v1/tienda/carritos/actual` | Token anónimo o sesión del propietario |
 | POST | `/api/v1/tienda/carritos/actual/items` | Token anónimo o sesión; JSON `{"catalog_item_id":101,"quantity":1}` |
-| DELETE | `/api/v1/tienda/carritos/actual/items/{line}` | Token anónimo o sesión; elimina solo líneas de ese carrito |
+| DELETE | `/api/v1/tienda/carritos/actual/items/{idFilaCarrito}` | Token anónimo o sesión; elimina solo líneas de ese carrito |
 
 ## Reglas de seguridad
 

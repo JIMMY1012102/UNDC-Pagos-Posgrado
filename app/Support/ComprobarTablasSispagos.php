@@ -24,21 +24,21 @@ final class ComprobarTablasSispagos
     /** @return list<string> */
     public static function listarTablasYColumnasFaltantes(): array
     {
-        $problems = [];
+        $faltantes = [];
 
-        foreach (self::REQUIRED_COLUMNS as $table => $columns) {
-            if (! Schema::hasTable($table)) {
-                $problems[] = "Tabla ausente: {$table}";
+        foreach (self::REQUIRED_COLUMNS as $tabla => $columnas) {
+            if (! Schema::hasTable($tabla)) {
+                $faltantes[] = "Tabla ausente: {$tabla}";
                 continue;
             }
 
-            foreach ($columns as $column) {
-                if (! Schema::hasColumn($table, $column)) {
-                    $problems[] = "Columna ausente: {$table}.{$column}";
+            foreach ($columnas as $columna) {
+                if (! Schema::hasColumn($tabla, $columna)) {
+                    $faltantes[] = "Columna ausente: {$tabla}.{$columna}";
                 }
             }
         }
 
-        return $problems;
+        return $faltantes;
     }
 }

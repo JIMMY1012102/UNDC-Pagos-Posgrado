@@ -15,8 +15,8 @@ Route::middleware('throttle:60,1,carrito')
         Route::post('/carritos', [AgregarYQuitarDelCarritoController::class, 'crearCarrito'])->name('carritos.create');
         Route::get('/carritos/actual', [AgregarYQuitarDelCarritoController::class, 'verCarrito'])->name('carritos.show');
         Route::post('/carritos/actual/items', [AgregarYQuitarDelCarritoController::class, 'agregarConcepto'])->name('carritos.add');
-        Route::delete('/carritos/actual/items/{line}', [AgregarYQuitarDelCarritoController::class, 'quitarConcepto'])
-            ->whereNumber('line')->name('carritos.remove');
+        Route::delete('/carritos/actual/items/{idFilaCarrito}', [AgregarYQuitarDelCarritoController::class, 'quitarConcepto'])
+            ->whereNumber('idFilaCarrito')->name('carritos.remove');
     });
 
 Route::middleware(['auth', 'throttle:30,1,precompra'])
@@ -32,6 +32,6 @@ Route::middleware(['auth', 'throttle:30,1,pedidos'])->prefix('api/v1/tienda')->g
     Route::post('/pedidos/cotizar', [CrearYModificarPedidosController::class, 'cotizarCarrito']);
     Route::post('/pedidos', [CrearYModificarPedidosController::class, 'crearPedido']);
     Route::get('/pedidos', [CrearYModificarPedidosController::class, 'listarPedidos']);
-    Route::post('/pedidos/{code}/modificar', [CrearYModificarPedidosController::class, 'modificarPedido'])->where('code', 'UNDC-[0-9A-Z]{26}');
-    Route::get('/pedidos/{code}', [CrearYModificarPedidosController::class, 'verPedido'])->where('code', 'UNDC-[0-9A-Z]{26}');
+    Route::post('/pedidos/{codigoPedido}/modificar', [CrearYModificarPedidosController::class, 'modificarPedido'])->where('codigoPedido', 'UNDC-[0-9A-Z]{26}');
+    Route::get('/pedidos/{codigoPedido}', [CrearYModificarPedidosController::class, 'verPedido'])->where('codigoPedido', 'UNDC-[0-9A-Z]{26}');
 });

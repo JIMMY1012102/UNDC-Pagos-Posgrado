@@ -22,12 +22,12 @@ final class LeerConceptosPublicados
     }
 
     /** @return Collection<int, object> */
-    public function listarConceptosDeOficina(int $legacyOfficeId, int $limit = 50): Collection
+    public function listarConceptosDeOficina(int $idOficina, int $limite = 50): Collection
     {
         return $this->consultaPublicacionesDisponibles()
-            ->where('publication.legacy_office_id', $legacyOfficeId)
+            ->where('publication.legacy_office_id', $idOficina)
             ->orderBy('concept.concepto')
-            ->limit(max(1, min($limit, 100)))
+            ->limit(max(1, min($limite, 100)))
             ->get([
                 'publication.id as catalog_item_id',
                 'publication.slug',
@@ -47,17 +47,17 @@ final class LeerConceptosPublicados
     }
 
     /** Public reference data for cart lines, without approving checkout tariffs. */
-    public function buscarNombresYPrecios(array $ids): Collection
+    public function buscarNombresYPrecios(array $idsConceptos): Collection
     {
-        return $this->consultaPublicacionesDisponibles()->whereIn('publication.id', $ids)->get([
+        return $this->consultaPublicacionesDisponibles()->whereIn('publication.id', $idsConceptos)->get([
             'publication.id as catalog_item_id', 'concept.concepto as name',
             'concept.costo as reference_amount',
         ])->map(self::nombreVisible(...));
     }
 
-    public function buscarConceptosParaCotizar(array $ids): Collection
+    public function buscarConceptosParaCotizar(array $idsConceptos): Collection
     {
-        return $this->consultaPublicacionesDisponibles()->whereIn('publication.id', $ids)->get([
+        return $this->consultaPublicacionesDisponibles()->whereIn('publication.id', $idsConceptos)->get([
             'publication.id as catalog_item_id', 'publication.requiere_verificacion_elegibilidad as requires_eligibility_check',
             'publication.legacy_concept_id', 'publication.legacy_office_id',
             'concept.codigo_concepto', 'concept.concepto as name', 'concept.costo as reference_amount',
@@ -65,11 +65,11 @@ final class LeerConceptosPublicados
     }
 
     /** El nombre de SISPAGOS viene en MAYÚSCULAS; al comprador se le muestra bien escrito. */
-    private static function nombreVisible(object $fila): object
+    private static function nombreVisible(object $concepto): object
     {
-        $fila->name = NombreTramiteVisible::desde($fila->name ?? '');
+        $concepto->name = NombreTramiteVisible::desde($concepto->name ?? '');
 
-        return $fila;
+        return $concepto;
     }
 
     private function consultaPublicacionesDisponibles(): Builder

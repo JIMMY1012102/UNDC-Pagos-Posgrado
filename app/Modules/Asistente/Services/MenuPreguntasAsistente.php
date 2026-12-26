@@ -20,47 +20,47 @@ class MenuPreguntasAsistente
     public const MAX_RELATED = 3;
 
     public function __construct(
-        private readonly PreguntasFrecuentesAsistente $faq,
-        private readonly ?string $path = null,
+        private readonly PreguntasFrecuentesAsistente $preguntasFrecuentesAsistente,
+        private readonly ?string $rutaMenu = null,
     ) {
     }
 
     /**
-     * Nodo listo para la API (la raíz si $id es null o «inicio»), o null si no existe.
+     * Nodo listo para la API (la raíz si $idNodo es null o «inicio»), o null si no existe.
      *
      * @return array{id: string, etiqueta: string, respuesta: ?string, hijos: list<array{id: string, etiqueta: string}>, relacionados: list<array{id: string, etiqueta: string}>, padre: ?string, nivel: int}|null
      */
-    public function buscarOpcionDelMenu(?string $id = null): ?array
+    public function buscarOpcionDelMenu(?string $idNodo = null): ?array
     {
-        $tree = $this->cargarMenu();
-        $id = ($id === null || $id === '') ? self::ROOT_ID : $id;
+        $menu = $this->cargarMenu();
+        $idNodo = ($idNodo === null || $idNodo === '') ? self::ROOT_ID : $idNodo;
 
-        if ($id === self::ROOT_ID) {
+        if ($idNodo === self::ROOT_ID) {
             return [
                 'id' => self::ROOT_ID,
                 'etiqueta' => 'Inicio',
                 'respuesta' => null,
-                'hijos' => $this->armarListaDeOpciones($tree, $tree['raiz']),
+                'hijos' => $this->armarListaDeOpciones($menu, $menu['raiz']),
                 'relacionados' => [],
                 'padre' => null,
                 'nivel' => 0,
             ];
         }
 
-        $node = $tree['nodos'][$id] ?? null;
+        $nodo = $menu['nodos'][$idNodo] ?? null;
 
-        if ($node === null) {
+        if ($nodo === null) {
             return null;
         }
 
         return [
-            'id' => $node['id'],
-            'etiqueta' => $node['etiqueta'],
-            'respuesta' => $node['respuesta'] ?? null,
-            'hijos' => $this->armarListaDeOpciones($tree, $node['hijos']),
-            'relacionados' => $this->armarListaDeOpciones($tree, $node['relacionados']),
-            'padre' => $tree['padres'][$id] ?? self::ROOT_ID,
-            'nivel' => $tree['niveles'][$id] ?? 1,
+            'id' => $nodo['id'],
+            'etiqueta' => $nodo['etiqueta'],
+            'respuesta' => $nodo['respuesta'] ?? null,
+            'hijos' => $this->armarListaDeOpciones($menu, $nodo['hijos']),
+            'relacionados' => $this->armarListaDeOpciones($menu, $nodo['relacionados']),
+            'padre' => $menu['padres'][$idNodo] ?? self::ROOT_ID,
+            'nivel' => $menu['niveles'][$idNodo] ?? 1,
         ];
     }
 
@@ -71,9 +71,9 @@ class MenuPreguntasAsistente
     }
 
     /** Respuesta de un nodo, o null si no existe o es solo un tema. */
-    public function buscarRespuesta(string $id): ?string
+    public function buscarRespuesta(string $idNodo): ?string
     {
-        return $this->buscarOpcionDelMenu($id)['respuesta'] ?? null;
+        return $this->buscarOpcionDelMenu($idNodo)['respuesta'] ?? null;
     }
 
     /**
@@ -81,126 +81,126 @@ class MenuPreguntasAsistente
      *
      * @return list<string> errores (vacío si es válido)
      */
-    public static function validarMenu(mixed $data): array
+    public static function validarMenu(mixed $datosMenu): array
     {
-        if (! is_array($data) || ! isset($data['raiz'], $data['nodos']) || ! is_array($data['raiz']) || ! is_array($data['nodos'])) {
+        if (! is_array($datosMenu) || ! isset($datosMenu['raiz'], $datosMenu['nodos']) || ! is_array($datosMenu['raiz']) || ! is_array($datosMenu['nodos'])) {
             return ['Estructura inválida: se esperan «raiz» y «nodos».'];
         }
 
-        $errors = [];
-        $nodes = [];
+        $errores = [];
+        $nodos = [];
 
-        foreach ($data['nodos'] as $position => $node) {
-            $id = is_array($node) ? ($node['id'] ?? null) : null;
+        foreach ($datosMenu['nodos'] as $posicion => $nodo) {
+            $idNodo = is_array($nodo) ? ($nodo['id'] ?? null) : null;
 
-            if (! is_string($id) || $id === '' || $id === self::ROOT_ID || strlen($id) > 160) {
-                $errors[] = "Nodo #{$position}: id inválido.";
-
-                continue;
-            }
-
-            if (isset($nodes[$id])) {
-                $errors[] = "Id duplicado: {$id}.";
+            if (! is_string($idNodo) || $idNodo === '' || $idNodo === self::ROOT_ID || strlen($idNodo) > 160) {
+                $errores[] = "Nodo #{$posicion}: id inválido.";
 
                 continue;
             }
 
-            $label = $node['etiqueta'] ?? null;
+            if (isset($nodos[$idNodo])) {
+                $errores[] = "Id duplicado: {$idNodo}.";
 
-            if (! is_string($label) || trim($label) === '' || mb_strlen($label) > self::MAX_LABEL) {
-                $errors[] = "{$id}: la etiqueta debe tener entre 1 y ".self::MAX_LABEL.' caracteres.';
+                continue;
             }
 
-            $answer = $node['respuesta'] ?? null;
+            $etiqueta = $nodo['etiqueta'] ?? null;
 
-            if ($answer !== null && (! is_string($answer) || trim($answer) === '' || mb_strlen($answer) > self::MAX_ANSWER)) {
-                $errors[] = "{$id}: la respuesta debe tener entre 1 y ".self::MAX_ANSWER.' caracteres.';
+            if (! is_string($etiqueta) || trim($etiqueta) === '' || mb_strlen($etiqueta) > self::MAX_LABEL) {
+                $errores[] = "{$idNodo}: la etiqueta debe tener entre 1 y ".self::MAX_LABEL.' caracteres.';
             }
 
-            foreach (['hijos', 'relacionados'] as $field) {
-                if (isset($node[$field]) && (! is_array($node[$field]) || ! array_is_list($node[$field]))) {
-                    $errors[] = "{$id}: «{$field}» debe ser una lista de ids.";
+            $respuesta = $nodo['respuesta'] ?? null;
+
+            if ($respuesta !== null && (! is_string($respuesta) || trim($respuesta) === '' || mb_strlen($respuesta) > self::MAX_ANSWER)) {
+                $errores[] = "{$idNodo}: la respuesta debe tener entre 1 y ".self::MAX_ANSWER.' caracteres.';
+            }
+
+            foreach (['hijos', 'relacionados'] as $campo) {
+                if (isset($nodo[$campo]) && (! is_array($nodo[$campo]) || ! array_is_list($nodo[$campo]))) {
+                    $errores[] = "{$idNodo}: «{$campo}» debe ser una lista de ids.";
                 }
             }
 
-            $nodes[$id] = $node;
+            $nodos[$idNodo] = $nodo;
         }
 
-        $topics = count($data['raiz']);
+        $totalTemas = count($datosMenu['raiz']);
 
-        if ($topics < self::MIN_TOPICS || $topics > self::MAX_TOPICS) {
-            $errors[] = 'La raíz debe tener entre '.self::MIN_TOPICS.' y '.self::MAX_TOPICS.' temas.';
+        if ($totalTemas < self::MIN_TOPICS || $totalTemas > self::MAX_TOPICS) {
+            $errores[] = 'La raíz debe tener entre '.self::MIN_TOPICS.' y '.self::MAX_TOPICS.' temas.';
         }
 
-        if ($errors !== []) {
-            return $errors;
+        if ($errores !== []) {
+            return $errores;
         }
 
-        $parents = [];
-        $walk = function (string $id, int $level, array $path) use (&$walk, &$errors, &$parents, $nodes): void {
-            if (! isset($nodes[$id])) {
-                $errors[] = "Id inexistente: {$id}.";
+        $nodosVisitados = [];
+        $recorrerNodo = function (string $idNodo, int $nivel, array $nodosAnteriores) use (&$recorrerNodo, &$errores, &$nodosVisitados, $nodos): void {
+            if (! isset($nodos[$idNodo])) {
+                $errores[] = "Id inexistente: {$idNodo}.";
 
                 return;
             }
 
-            if (in_array($id, $path, true)) {
-                $errors[] = "Ciclo en el menú: {$id}.";
+            if (in_array($idNodo, $nodosAnteriores, true)) {
+                $errores[] = "Ciclo en el menú: {$idNodo}.";
 
                 return;
             }
 
-            if (isset($parents[$id])) {
-                $errors[] = "{$id} aparece bajo más de un padre.";
+            if (isset($nodosVisitados[$idNodo])) {
+                $errores[] = "{$idNodo} aparece bajo más de un padre.";
 
                 return;
             }
 
-            if ($level > self::MAX_LEVELS) {
-                $errors[] = "{$id}: el menú supera ".self::MAX_LEVELS.' niveles.';
+            if ($nivel > self::MAX_LEVELS) {
+                $errores[] = "{$idNodo}: el menú supera ".self::MAX_LEVELS.' niveles.';
 
                 return;
             }
 
-            $parents[$id] = true;
-            $children = $nodes[$id]['hijos'] ?? [];
+            $nodosVisitados[$idNodo] = true;
+            $hijos = $nodos[$idNodo]['hijos'] ?? [];
 
-            if ($children === [] && ! isset($nodes[$id]['respuesta'])) {
-                $errors[] = "{$id}: una hoja necesita respuesta.";
+            if ($hijos === [] && ! isset($nodos[$idNodo]['respuesta'])) {
+                $errores[] = "{$idNodo}: una hoja necesita respuesta.";
             }
 
-            foreach ($children as $child) {
-                is_string($child) ? $walk($child, $level + 1, [...$path, $id]) : $errors[] = "{$id}: hijo inválido.";
+            foreach ($hijos as $hijo) {
+                is_string($hijo) ? $recorrerNodo($hijo, $nivel + 1, [...$nodosAnteriores, $idNodo]) : $errores[] = "{$idNodo}: hijo inválido.";
             }
         };
 
-        foreach ($data['raiz'] as $topic) {
-            is_string($topic) ? $walk($topic, 1, []) : $errors[] = 'Tema de raíz inválido.';
+        foreach ($datosMenu['raiz'] as $tema) {
+            is_string($tema) ? $recorrerNodo($tema, 1, []) : $errores[] = 'Tema de raíz inválido.';
         }
 
-        foreach (array_diff_key($nodes, $parents) as $id => $_) {
-            $errors[] = "{$id}: no se puede llegar desde la raíz.";
+        foreach (array_diff_key($nodos, $nodosVisitados) as $idNodo => $_) {
+            $errores[] = "{$idNodo}: no se puede llegar desde la raíz.";
         }
 
-        foreach ($nodes as $id => $node) {
-            $related = $node['relacionados'] ?? [];
+        foreach ($nodos as $idNodo => $nodo) {
+            $relacionados = $nodo['relacionados'] ?? [];
 
-            if (count($related) > self::MAX_RELATED) {
-                $errors[] = "{$id}: máximo ".self::MAX_RELATED.' relacionados.';
+            if (count($relacionados) > self::MAX_RELATED) {
+                $errores[] = "{$idNodo}: máximo ".self::MAX_RELATED.' relacionados.';
             }
 
-            foreach ($related as $target) {
-                if (! is_string($target) || ! isset($nodes[$target]) || $target === $id || ! isset($nodes[$target]['respuesta'])) {
-                    $errors[] = "{$id}: relacionado inválido (".(is_string($target) ? $target : '?').').';
+            foreach ($relacionados as $relacionado) {
+                if (! is_string($relacionado) || ! isset($nodos[$relacionado]) || $relacionado === $idNodo || ! isset($nodos[$relacionado]['respuesta'])) {
+                    $errores[] = "{$idNodo}: relacionado inválido (".(is_string($relacionado) ? $relacionado : '?').').';
                 }
             }
 
-            if (isset($node['respuesta']) && ($node['hijos'] ?? []) === [] && ($node['relacionados'] ?? []) === []) {
-                $errors[] = "{$id}: una respuesta final debe ofrecer entre 1 y ".self::MAX_RELATED.' relacionados.';
+            if (isset($nodo['respuesta']) && ($nodo['hijos'] ?? []) === [] && ($nodo['relacionados'] ?? []) === []) {
+                $errores[] = "{$idNodo}: una respuesta final debe ofrecer entre 1 y ".self::MAX_RELATED.' relacionados.';
             }
         }
 
-        return array_values(array_unique($errors));
+        return array_values(array_unique($errores));
     }
 
     /**
@@ -210,97 +210,97 @@ class MenuPreguntasAsistente
      */
     private function cargarMenu(): array
     {
-        $path = $this->path ?? base_path('docs/OTIA_MENU.json');
+        $rutaMenu = $this->rutaMenu ?? base_path('docs/OTIA_MENU.json');
 
-        if (! is_file($path) || ! is_readable($path)) {
+        if (! is_file($rutaMenu) || ! is_readable($rutaMenu)) {
             return $this->armarMenuConPreguntasFrecuentes();
         }
 
-        $key = 'asistente.menu.'.md5($path).'.'.(int) filemtime($path);
+        $claveCache = 'asistente.menu.'.md5($rutaMenu).'.'.(int) filemtime($rutaMenu);
 
-        return Cache::remember($key, 3600, function () use ($path): array {
-            $data = json_decode((string) file_get_contents($path), true);
-            $errors = self::validarMenu($data);
+        return Cache::remember($claveCache, 3600, function () use ($rutaMenu): array {
+            $datosMenu = json_decode((string) file_get_contents($rutaMenu), true);
+            $errores = self::validarMenu($datosMenu);
 
-            if ($errors !== []) {
-                Log::warning('OTIA: docs/OTIA_MENU.json inválido; se usa la lista plana.', ['errores' => array_slice($errors, 0, 5)]);
+            if ($errores !== []) {
+                Log::warning('OTIA: docs/OTIA_MENU.json inválido; se usa la lista plana.', ['errores' => array_slice($errores, 0, 5)]);
 
                 return $this->armarMenuConPreguntasFrecuentes();
             }
 
-            return $this->armarMenu($data);
+            return $this->armarMenu($datosMenu);
         });
     }
 
-    /** @param array<string, mixed> $data */
-    private function armarMenu(array $data): array
+    /** @param array<string, mixed> $datosMenu */
+    private function armarMenu(array $datosMenu): array
     {
-        $nodes = [];
+        $nodos = [];
 
-        foreach ($data['nodos'] as $node) {
-            $nodes[$node['id']] = [
-                'id' => $node['id'],
-                'etiqueta' => $node['etiqueta'],
-                'respuesta' => $node['respuesta'] ?? null,
-                'hijos' => array_values($node['hijos'] ?? []),
-                'relacionados' => array_values($node['relacionados'] ?? []),
+        foreach ($datosMenu['nodos'] as $nodo) {
+            $nodos[$nodo['id']] = [
+                'id' => $nodo['id'],
+                'etiqueta' => $nodo['etiqueta'],
+                'respuesta' => $nodo['respuesta'] ?? null,
+                'hijos' => array_values($nodo['hijos'] ?? []),
+                'relacionados' => array_values($nodo['relacionados'] ?? []),
             ];
         }
 
-        $parents = [];
-        $levels = [];
-        $walk = function (string $id, string $parent, int $level) use (&$walk, &$parents, &$levels, $nodes): void {
-            $parents[$id] = $parent;
-            $levels[$id] = $level;
+        $padres = [];
+        $niveles = [];
+        $recorrerNodo = function (string $idNodo, string $padre, int $nivel) use (&$recorrerNodo, &$padres, &$niveles, $nodos): void {
+            $padres[$idNodo] = $padre;
+            $niveles[$idNodo] = $nivel;
 
-            foreach ($nodes[$id]['hijos'] as $child) {
-                $walk($child, $id, $level + 1);
+            foreach ($nodos[$idNodo]['hijos'] as $hijo) {
+                $recorrerNodo($hijo, $idNodo, $nivel + 1);
             }
         };
 
-        foreach ($data['raiz'] as $topic) {
-            $walk($topic, self::ROOT_ID, 1);
+        foreach ($datosMenu['raiz'] as $tema) {
+            $recorrerNodo($tema, self::ROOT_ID, 1);
         }
 
-        return ['raiz' => array_values($data['raiz']), 'nodos' => $nodes, 'padres' => $parents, 'niveles' => $levels];
+        return ['raiz' => array_values($datosMenu['raiz']), 'nodos' => $nodos, 'padres' => $padres, 'niveles' => $niveles];
     }
 
     /** Respaldo: la lista plana de T104 como un solo nivel de hojas. */
     private function armarMenuConPreguntasFrecuentes(): array
     {
-        $nodes = [];
+        $nodos = [];
 
-        foreach ($this->faq->listarPreguntas() as $item) {
-            $nodes[$item['id']] = [
-                'id' => $item['id'],
-                'etiqueta' => $item['pregunta'],
-                'respuesta' => $this->faq->buscarRespuesta($item['id']),
+        foreach ($this->preguntasFrecuentesAsistente->listarPreguntas() as $preguntaFrecuente) {
+            $nodos[$preguntaFrecuente['id']] = [
+                'id' => $preguntaFrecuente['id'],
+                'etiqueta' => $preguntaFrecuente['pregunta'],
+                'respuesta' => $this->preguntasFrecuentesAsistente->buscarRespuesta($preguntaFrecuente['id']),
                 'hijos' => [],
                 'relacionados' => [],
             ];
         }
 
-        $ids = array_keys($nodes);
+        $idsNodos = array_keys($nodos);
 
         return [
-            'raiz' => $ids,
-            'nodos' => $nodes,
-            'padres' => array_fill_keys($ids, self::ROOT_ID),
-            'niveles' => array_fill_keys($ids, 1),
+            'raiz' => $idsNodos,
+            'nodos' => $nodos,
+            'padres' => array_fill_keys($idsNodos, self::ROOT_ID),
+            'niveles' => array_fill_keys($idsNodos, 1),
         ];
     }
 
     /** @return list<array{id: string, etiqueta: string}> */
-    private function armarListaDeOpciones(array $tree, array $ids): array
+    private function armarListaDeOpciones(array $menu, array $idsNodos): array
     {
-        $refs = [];
+        $opciones = [];
 
-        foreach ($ids as $id) {
-            if (isset($tree['nodos'][$id])) {
-                $refs[] = ['id' => $id, 'etiqueta' => $tree['nodos'][$id]['etiqueta']];
+        foreach ($idsNodos as $idNodo) {
+            if (isset($menu['nodos'][$idNodo])) {
+                $opciones[] = ['id' => $idNodo, 'etiqueta' => $menu['nodos'][$idNodo]['etiqueta']];
             }
         }
 
-        return $refs;
+        return $opciones;
     }
 }
